@@ -45,7 +45,7 @@ const noteOpen = ref(props.run.note !== '')
     </div>
 
     <div class="flex flex-col gap-2">
-      <label :for="`stage-${index}`" class="text-sm font-semibold">
+      <label :for="`stage-${index}`" class="field-label">
         Stage <span class="tabular-nums">{{ run.stage }}</span>
       </label>
       <div class="flex items-center gap-3 text-sm tabular-nums">

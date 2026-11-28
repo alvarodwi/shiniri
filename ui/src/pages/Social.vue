@@ -37,7 +37,7 @@ const points = computed(() => {
     <template v-else>
       <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
-          <label for="social-times" class="field-label">Times (pulls)</label>
+          <label for="social-times" class="field-label">Pulls</label>
           <input
             id="social-times"
             v-model="store.entry.times"

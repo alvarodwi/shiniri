@@ -87,7 +87,7 @@ onMounted(() => store.load())
               />
             </div>
             <div class="flex flex-col gap-1">
-              <label for="other-times" class="field-label">Times</label>
+              <label for="other-times" class="field-label">Pulls</label>
               <input
                 id="other-times"
                 v-model="store.entry.times"
@@ -112,7 +112,7 @@ onMounted(() => store.load())
         </template>
         <template v-else>
           <section class="flex flex-col gap-1 text-sm" aria-label="Nikke">
-            <h3 class="field-label">Nikke</h3>
+            <h3 class="field-label">NIKKE</h3>
             <NikkePicker
               single
               :nikkes="store.pool"

@@ -65,15 +65,15 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
         </section>
 
         <label v-if="byMonth" class="flex flex-col gap-1 self-start text-sm">
-          Month
+          <span class="field-label">Month</span>
           <select v-model="store.entry.month" class="focus rule-ink paper min-h-11 border px-2">
-            <option value="">From date ({{ monthOf(store.entry.date) || 'none' }})</option>
+            <option value="">From date: {{ monthOf(store.entry.date) || 'none' }}</option>
             <option v-for="m in MONTHS" :key="m" :value="m">{{ m }}</option>
           </select>
         </label>
 
         <div v-if="byName" class="flex flex-col gap-1 text-sm">
-          <label for="spending-name">Package name</label>
+          <label for="spending-name" class="field-label">Package name</label>
           <input
             id="spending-name"
             v-model="store.entry.name"
@@ -89,7 +89,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
 
         <div class="flex flex-wrap gap-3 text-sm">
           <div class="flex flex-col gap-1">
-            <label for="spending-idr">Price (IDR)</label>
+            <label for="spending-idr" class="field-label">IDR price</label>
             <input
               id="spending-idr"
               v-model="store.entry.priceIdr"
@@ -106,7 +106,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
             </span>
           </div>
           <div class="flex flex-col gap-1">
-            <label for="spending-usd">Price (USD)</label>
+            <label for="spending-usd" class="field-label">USD price</label>
             <input
               id="spending-usd"
               v-model="store.entry.priceUsd"
@@ -139,7 +139,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
         </div>
 
         <label class="flex flex-col gap-1 text-sm">
-          Notes
+          <span class="field-label">Notes</span>
           <input
             v-model="store.entry.notes"
             type="text"

@@ -157,7 +157,7 @@ const rateUp: Filter = {
 }
 const oneRateUp: Filter = { id: 'rateUp', label: 'Rate-up', options: rateUpNames }
 const goal: Filter = { id: 'goal', label: 'Goal', options: Object.keys(GOALS) }
-const odds: Filter = { id: 'odds', label: 'Odds', options: ['1%', '2%'] }
+const odds: Filter = { id: 'odds', label: 'Rate-up odds', options: ['1%', '2%'] }
 
 const reads = (...columns: string[]) => [{ tab: EVENT_TAB, columns: ['date', ...columns] }]
 const withDb = (event: string[], db: string[]) => [

@@ -112,7 +112,7 @@ type Finish = ReturnType<typeof finishes>[number]
 const timeAndDay = (f: Finish | undefined) => (f ? `${clock(f.since)}, ${formatDate(f.day)}` : null)
 
 const range = dateRange((cols) => cols[tab].date)
-const what: Filter = { id: 'what', label: 'What', options: Object.keys(WHAT) }
+const what: Filter = { id: 'what', label: 'Resource', options: Object.keys(WHAT) }
 
 const reads = (...columns: string[]) => [{ tab: PROFILE_TAB, columns: ['date', ...columns] }]
 const growthReads = reads(...new Set(Object.values(WHAT).flat()))
@@ -236,7 +236,7 @@ export const PROFILE_FACTS: Fact[] = [
     id: 'profile-segment-share',
     category: 'Progress',
     title: 'Time of day',
-    question: 'What % of days did I finish in the {segment} (server time) {range}?',
+    question: 'What % of days did I finish in the {segment} by server time {range}?',
     filters: [{ id: 'segment', label: 'Time of day', options: Object.keys(SEGMENTS) }, range],
     reads: timingReads,
     compute: (c, v, today) => {
@@ -248,7 +248,7 @@ export const PROFILE_FACTS: Fact[] = [
     id: 'profile-top-segment',
     category: 'Progress',
     title: 'Favourite time',
-    question: 'When in the day (server time) do I usually finish {range}?',
+    question: 'At what time of day, server time, do I usually finish {range}?',
     filters: [range],
     reads: timingReads,
     compute: (c, v, today) => {

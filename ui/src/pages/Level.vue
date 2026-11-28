@@ -52,7 +52,7 @@ function setTarget(input: HTMLInputElement) {
       <LevelChart :points="store.history" />
 
       <label class="flex flex-col gap-1 text-sm">
-        Level reached
+        <span class="field-label">Level reached</span>
         <input
           :value="store.target ?? ''"
           type="number"
@@ -65,7 +65,7 @@ function setTarget(input: HTMLInputElement) {
       </label>
 
       <label class="flex flex-col gap-1 text-sm">
-        Note
+        <span class="field-label">Notes</span>
         <input
           v-model="store.note"
           type="text"

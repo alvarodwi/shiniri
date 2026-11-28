@@ -71,7 +71,7 @@ onUnmounted(() => observer?.disconnect())
     <!-- A failed refresh keeps showing the costumes already read -->
     <template v-else-if="!store.error || store.costumes.length">
       <label class="flex flex-col gap-1 text-sm">
-        <span class="ink-soft">Search</span>
+        <span class="field-label">Search</span>
         <input
           v-model="query"
           type="search"

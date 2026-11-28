@@ -46,7 +46,7 @@ const field = 'focus rule-ink paper min-h-11 w-28 border px-2 tabular-nums'
     </div>
     <div class="flex flex-col gap-1 text-sm">
       <label :for="`${props.id}-tix`" class="field-label"
-        ><CurrencyLabel :currency="props.tixIcon">Tix used</CurrencyLabel></label
+        ><CurrencyLabel :currency="props.tixIcon">Tix</CurrencyLabel></label
       >
       <input
         :id="`${props.id}-tix`"

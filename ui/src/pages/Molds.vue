@@ -66,7 +66,7 @@ onMounted(() => store.load())
     <template v-else>
       <div class="flex flex-wrap gap-3">
         <label class="flex flex-col gap-1 text-sm">
-          Date
+          <span class="field-label">Date</span>
           <input
             v-model="store.entry.date"
             type="date"
@@ -76,7 +76,7 @@ onMounted(() => store.load())
       </div>
 
       <div class="flex flex-col gap-1 text-sm">
-        <span id="mold-family" class="font-semibold"><GlossText text="Mold" hover /></span>
+        <span id="mold-family" class="field-label"><GlossText text="Mold" hover /></span>
         <ManufacturerTaps
           :model-value="maker"
           label="Manufacturer mold"
@@ -117,7 +117,7 @@ onMounted(() => store.load())
 
       <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
-          <label for="molds-amount">Amount opened</label>
+          <label for="molds-amount" class="field-label">Opens</label>
           <input
             id="molds-amount"
             v-model="store.entry.amount"
@@ -146,7 +146,7 @@ onMounted(() => store.load())
       </section>
 
       <label class="flex flex-col gap-1 text-sm">
-        Notes
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.notes"
           type="text"

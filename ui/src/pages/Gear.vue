@@ -43,7 +43,7 @@ function setCountFrom(input: HTMLInputElement) {
         class="focus rule-ink paper min-h-11 border px-2"
       />
       <label class="flex min-h-11 items-center gap-2 text-sm">
-        Items
+        <span class="field-label">Items</span>
         <input
           :value="store.count"
           type="number"

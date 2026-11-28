@@ -44,7 +44,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
     <template v-else>
       <div class="flex flex-wrap gap-3">
         <label class="flex flex-col gap-1 text-sm">
-          Season
+          <span class="field-label">Season</span>
           <input
             :value="store.entry.season ?? ''"
             type="number"
@@ -55,7 +55,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
           />
         </label>
         <label class="flex flex-col gap-1 text-sm">
-          Attempt date
+          <span class="field-label">Attempt date</span>
           <input
             v-model="store.entry.date"
             type="date"
@@ -65,7 +65,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </div>
 
       <label class="flex flex-col gap-1 text-sm">
-        Boss
+        <span class="field-label">Boss</span>
         <input
           v-model="store.entry.boss"
           type="text"
@@ -79,7 +79,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </label>
 
       <fieldset class="flex flex-col gap-1 text-sm">
-        <legend class="pb-1"><GlossText text="Weakness" hover /></legend>
+        <legend class="field-label pb-1"><GlossText text="Weakness" hover /></legend>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="w in WEAKNESSES"
@@ -97,7 +97,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
 
       <div class="flex flex-col gap-1 text-sm">
         <div class="flex items-baseline justify-between">
-          <label for="solo-raid-damage">Total damage</label>
+          <label for="solo-raid-damage" class="field-label">Total damage</label>
           <!-- Outside the label so it isn't read as part of the field's name. -->
           <span id="solo-raid-damage-echo" class="ink-soft tabular-nums" aria-live="polite">{{
             damageEcho
@@ -115,7 +115,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </div>
 
       <div class="flex flex-col gap-1 text-sm">
-        <label for="solo-raid-rank"><GlossText text="Rank" hover /></label>
+        <label for="solo-raid-rank" class="field-label"><GlossText text="Rank" hover /></label>
         <div class="flex gap-2">
           <div role="group" aria-label="Rank type" class="flex">
             <button
@@ -143,7 +143,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </div>
 
       <label class="flex flex-col gap-1 text-sm">
-        Comments
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.comments"
           type="text"
