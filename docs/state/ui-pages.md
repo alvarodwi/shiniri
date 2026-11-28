@@ -97,7 +97,7 @@ Shared pieces:
   `OVERSPEC_LINE` and does not raise the level. Header errors from the reads name the tab.
 - Anomaly: turning Double day off drops the edits made to runs 6 to 10. The sheet link and the
   "fix in the sheet" line are hidden below `sm` on purpose.
-- Costumes: reads `A1:H`; `releaseDate` is column H, a date serial or typed text.
+- Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free chip, blank or text shows none); `releaseDate` is column H, a date serial or typed text.
   `costumeImage` accepts only `character/mi/<name>.webp`. Cards render 24 at a time.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids
   are distinct. `vite.config.ts` pins test env ids so tests never read `.env.local`.

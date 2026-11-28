@@ -45,6 +45,7 @@ describe('toCostumes', () => {
         image: 'character/mi/mi_c019_01_s.webp',
         owned: true,
         releaseDate: '',
+        priceUsd: null,
       },
     ])
   })
@@ -85,6 +86,7 @@ const make = (cid: string, nikke: string, name: string, owned: boolean): Costume
   image: '',
   owned,
   releaseDate: '',
+  priceUsd: null,
 })
 const sample = [
   make('1', 'Marian', 'Last Affection', true),
@@ -119,6 +121,16 @@ describe('costumeImage', () => {
     expect(costumeImage('character/si/si_c019_00_s.webp')).toBeNull()
     expect(costumeImage('character/mi/x.png')).toBeNull()
     expect(costumeImage('')).toBeNull()
+  })
+})
+
+describe('priceUsd', () => {
+  it('reads the named column; Free is 0, blank, text and negative are null', () => {
+    const r = (v: unknown) => [...row('1', 'A', 'a'), '', v] as string[]
+    expect(
+      toCostumes([r(4.99), r('Free'), r(0), r(''), r('?'), r(-1)], 8).map((c) => c.priceUsd),
+    ).toEqual([4.99, 0, 0, null, null, null])
+    expect(toCostumes([r(4.99)])[0].priceUsd).toBeNull()
   })
 })
 

@@ -14,10 +14,19 @@ export type Costume = {
   image: string
   owned: boolean
   releaseDate: string
+  // The owner's priceUsd column: 0 for Free or 0, null when blank, other text or missing.
+  priceUsd: number | null
 }
 
-// Data rows only (no header).
-export function toCostumes(rows: string[][]): Costume[] {
+function toUsd(cell: unknown): number | null {
+  const t = String(cell ?? '').trim()
+  if (/^free$/i.test(t)) return 0
+  const n = t === '' ? NaN : Number(t)
+  return Number.isFinite(n) && n >= 0 ? n : null
+}
+
+// Data rows only (no header). `priceCol` is the priceUsd column index, -1 when the sheet has none.
+export function toCostumes(rows: string[][], priceCol = -1): Costume[] {
   return rows.flatMap((row) => {
     const [costumeId, nikke, costumeName, grade, source, image, owned, releaseDate] =
       COSTUME_DATABASE_TAB.headers.map((_, i) => String(row[i] ?? '').trim())
@@ -32,6 +41,7 @@ export function toCostumes(rows: string[][]): Costume[] {
         image,
         owned: owned.toUpperCase() === 'TRUE',
         releaseDate: cellToIsoDate(releaseDate),
+        priceUsd: priceCol < 0 ? null : toUsd(row[priceCol]),
       },
     ]
   })
@@ -42,11 +52,15 @@ export async function readCostumes(api: SheetsApi): Promise<Costume[]> {
   // Unformatted, so a date is a serial number.
   const [header = [], ...rows] = await api.getValues(
     spreadsheetId,
-    `'${tab.replace(/'/g, "''")}'!A1:H`,
+    `'${tab.replace(/'/g, "''")}'!A1:I`,
     'UNFORMATTED_VALUE',
   )
   checkHeaders(COSTUME_DATABASE_TAB, header)
-  return toCostumes(rows)
+  // The owner's column sits outside the header check; find it by name.
+  return toCostumes(
+    rows,
+    header.findIndex((h) => String(h).trim() === 'priceUsd'),
+  )
 }
 
 // Appended rows follow the game's id order, so the newest costume is the last row.

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import BackToTop from '@/components/BackToTop.vue'
 import {
   attrIcon,
   attrLabel,
@@ -77,6 +78,7 @@ function onEnter(e: KeyboardEvent) {
 // behind stops scrolling meanwhile.
 // shortcut: no focus trap, Tab can leave the dialog; add one if keyboard use matters.
 const dialog = ref<HTMLElement | null>(null)
+const scroller = ref<HTMLElement | null>(null)
 const opener = document.activeElement as HTMLElement | null
 onMounted(() => {
   dialog.value?.focus()
@@ -111,7 +113,7 @@ const chipOn = (key: FilterKey, on: boolean) =>
       role="dialog"
       aria-modal="true"
       aria-label="Pick Nikke"
-      class="sheet-panel paper ink border-gold mx-auto flex h-[88dvh] w-full max-w-xl flex-col border-t-2 outline-none"
+      class="sheet-panel paper ink border-gold relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col border-t-2 outline-none"
       @keydown.esc="emit('close')"
     >
       <div class="px-4 pt-3 pb-2">
@@ -162,7 +164,7 @@ const chipOn = (key: FilterKey, on: boolean) =>
 
       <!-- Everything between the selection and Done scrolls as one, so a short phone never loses the
            grid: the search sticks, the filters scroll away. -->
-      <div class="rule-ink min-h-0 grow overflow-y-auto border-t-2">
+      <div ref="scroller" class="rule-ink min-h-0 grow overflow-y-auto border-t-2">
         <div class="paper sticky top-0 z-10 px-4 pt-2 pb-1">
           <input
             v-model="query"
@@ -262,6 +264,7 @@ const chipOn = (key: FilterKey, on: boolean) =>
         </ul>
       </div>
 
+      <BackToTop :scroller="scroller" />
       <div class="rule-ink border-t-2 px-4 py-2">
         <button type="button" class="btn-save" @click="emit('close')">
           {{ single ? 'Close' : `Done (${picked.length})` }}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import BackToTop from '@/components/BackToTop.vue'
 import { costumeImage, ownedNewestFirst, searchOwned } from '@/services/costume/costumeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
 
@@ -11,6 +12,8 @@ const query = ref('')
 const visible = ref(BATCH)
 const results = computed(() => searchOwned(store.costumes, query.value))
 const ownedCount = computed(() => ownedNewestFirst(store.costumes).length)
+// Of the owned costumes the search shows; Free and blank prices add 0.
+const total = computed(() => results.value.reduce((sum, c) => sum + (c.priceUsd ?? 0), 0))
 const shown = computed(() => results.value.slice(0, visible.value))
 // Images whose file is missing; the fallback tile shows instead of a broken image.
 const broken = ref(new Set<string>())
@@ -44,7 +47,7 @@ onUnmounted(() => observer?.disconnect())
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col px-4 pb-12" :aria-busy="store.status === 'loading'">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-12" :aria-busy="store.status === 'loading'">
     <div class="flex items-center gap-3 py-4">
       <h2 class="page-title">Costumes</h2>
       <button
@@ -76,34 +79,46 @@ onUnmounted(() => observer?.disconnect())
           class="focus rule-ink paper min-h-11 border px-3"
         />
       </label>
-      <p class="ink-soft py-2 text-sm">{{ ownedCount }} owned</p>
+      <p class="ink-soft flex justify-between py-2 text-sm tabular-nums">
+        <span>{{ ownedCount }} owned</span>
+        <span v-if="total">${{ total.toFixed(2) }}</span>
+      </p>
 
       <p v-if="!ownedCount" class="ink-soft py-8">No owned costumes yet.</p>
       <p v-else-if="!results.length" class="ink-soft py-8">No match.</p>
-      <ul v-else class="grid grid-cols-2 gap-3">
-        <li v-for="c in shown" :key="c.costumeId" class="rule flex flex-col border">
-          <img
-            v-if="costumeImage(c.image) && !broken.has(c.costumeId)"
-            :src="costumeImage(c.image)!"
-            alt=""
-            loading="lazy"
-            class="aspect-square w-full object-cover"
-            @error="broken.add(c.costumeId)"
-          />
-          <span
-            v-else
-            class="rule-ink ink-soft flex aspect-square w-full items-center justify-center border text-3xl"
-          >
-            {{ (c.costumeName || c.nikke).charAt(0) }}
-          </span>
-          <span class="flex flex-col gap-0.5 p-2 text-sm">
-            <span class="font-semibold">{{ c.nikke }}</span>
-            <span>{{ c.costumeName }}</span>
-            <span v-if="c.releaseDate" class="ink-soft text-xs">{{ c.releaseDate }}</span>
+      <!-- Tiles follow the Nikke picker: bordered portrait, price chip in the corner, names below -->
+      <ul v-else class="grid grid-cols-3 content-start gap-2 sm:grid-cols-4">
+        <li v-for="c in shown" :key="c.costumeId">
+          <span class="block">
+            <span class="paper rule relative block aspect-[3/4] overflow-hidden border-2">
+              <img
+                v-if="costumeImage(c.image) && !broken.has(c.costumeId)"
+                :src="costumeImage(c.image)!"
+                alt=""
+                loading="lazy"
+                class="size-full object-cover object-[50%_25%]"
+                @error="broken.add(c.costumeId)"
+              />
+              <span v-else class="ink-soft grid size-full place-items-center text-xl">
+                {{ (c.costumeName || c.nikke).charAt(0) }}
+              </span>
+              <span
+                v-if="c.priceUsd !== null"
+                class="paper rule-ink absolute right-0 bottom-0 border-t border-l px-1 text-xs font-bold tabular-nums"
+              >
+                {{ c.priceUsd ? `$${c.priceUsd}` : 'Free' }}
+              </span>
+            </span>
+            <span class="mt-0.5 block truncate text-xs font-bold">{{ c.nikke }}</span>
+            <span class="block truncate text-xs">{{ c.costumeName }}</span>
+            <span v-if="c.releaseDate" class="ink-soft block text-[10px] tabular-nums">
+              {{ c.releaseDate }}
+            </span>
           </span>
         </li>
       </ul>
       <div ref="sentinel" class="h-px" aria-hidden="true" />
+      <BackToTop />
     </template>
   </main>
 </template>
