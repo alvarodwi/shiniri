@@ -10,7 +10,7 @@ defineProps<{ classType: ClassType | null; slotType: Slot | null }>()
 <template>
   <div
     class="grid aspect-square place-items-center border-2"
-    :class="slotType && classType ? 'border-[var(--pick)] bg-[#dfe3e6]' : 'rule border-dashed'"
+    :class="slotType && classType ? 'border-[var(--pick)] bg-[var(--well)]' : 'rule border-dashed'"
   >
     <img
       v-if="classType && slotType"

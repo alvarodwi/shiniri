@@ -89,6 +89,10 @@
   --pick-ink: #ffffff;
   --seal-text: #fff6e6;
   --banner: #e3b347; /* brass behind Yan on the sign-in banner */
+  --stage: #f3dda0; /* Stats stage behind Yan */
+  --stage-ink: #161b21;
+  --stage-accent: #8f6410;
+  --well: #dfe3e6; /* a filled preview well */
 }
 /* The `dark` class is set on <html> by index.html before first paint and by utils/theme.ts. */
 :root.dark {
@@ -98,6 +102,10 @@
   --pick: #e3b347;
   --pick-ink: #161b21;
   --banner: #a77a1f;
+  --stage: #3a2d12;
+  --stage-ink: #f3f6f8;
+  --stage-accent: #e3b347;
+  --well: #232b34;
 }
 
 body {

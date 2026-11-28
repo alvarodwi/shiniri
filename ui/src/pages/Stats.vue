@@ -115,13 +115,13 @@ function closeNikke() {
     <!-- Yan stays on stage for every state, so the card reads as her answer. -->
     <div
       class="-mx-4 flex flex-1 flex-col gap-4 overflow-x-clip px-4 pt-4"
-      style="background: #f3dda0; color: #161b21"
+      style="background: var(--stage); color: var(--stage-ink)"
     >
       <p
         v-if="store.card.status === 'idle'"
         class="font-shop text-[clamp(3.25rem,17vw,5.5rem)] leading-[0.95] tracking-tight"
       >
-        What do you want to<span class="block" style="color: #8f6410">know?</span>
+        What do you want to<span class="block" style="color: var(--stage-accent)">know?</span>
       </p>
       <section
         v-if="store.card.status !== 'idle'"
