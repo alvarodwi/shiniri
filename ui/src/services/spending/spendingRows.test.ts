@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  lastMonthly,
+  lastPrices,
   monthOf,
   packageName,
   pastNames,
@@ -54,10 +54,10 @@ describe('packageName', () => {
   })
 
   it('ignores the field the type does not use', () => {
-    expect(packageName(entry({ type: 'Costume', ssr: 'Centi', name: 'Campaign Pass 1' }))).toBe(
+    expect(packageName(entry({ type: 'Costume', ssr: 'Centi', name: 'Some Pack' }))).toBe(
       'Centi Costume',
     )
-    expect(packageName(entry({ type: 'Campaign Pass', ssr: 'Centi' }))).toBe('')
+    expect(packageName(entry({ type: 'Music Pack', ssr: 'Centi' }))).toBe('')
     expect(packageName(entry({ type: 'Event Pass' }))).toBe('')
     expect(packageName(entry({ type: '' }))).toBe('')
   })
@@ -90,9 +90,9 @@ describe('history', () => {
     expect(suggestedPlatform(history, 'Centi Costume', 'Costume')).toBe('')
   })
 
-  it('finds the last monthly pass', () => {
-    expect(lastMonthly(history)?.priceIdr).toBe('79000')
-    expect(lastMonthly([])).toBeUndefined()
+  it('finds the last purchase of a type', () => {
+    expect(lastPrices(history, 'Monthly Pass')?.priceIdr).toBe('79000')
+    expect(lastPrices([], 'Monthly Pass')).toBeUndefined()
   })
 
   it('lists past names of a type, newest first, once each', () => {

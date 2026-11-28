@@ -1,6 +1,5 @@
 export const SPENDING_TYPES = [
   'Monthly Pass',
-  'Campaign Pass',
   'Costume',
   'Mission Pass',
   'Event Pass',
@@ -31,7 +30,7 @@ export const MONTHS = [
 export const MONTHLY = '30-day supply'
 
 // Form state, kept as typed; spendingRows turns it into a sheet row. `name` is the free-text package
-// name (Campaign Pass, Music Pack), `ssr` the picked Nikke for the SSR-based types, and `month` an
+// name (Music Pack), `ssr` the picked Nikke for the SSR-based types, and `month` an
 // override of the purchase date's month ('' follows the date). `platform` '' means the suggested one.
 export type SpendingEntry = {
   date: string

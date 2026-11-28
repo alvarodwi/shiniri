@@ -49,7 +49,6 @@ export function packageName(e: SpendingEntry): string {
     case 'Costume Gacha':
     case 'Costume':
       return ssr ? `${ssr} ${e.type}` : ''
-    case 'Campaign Pass':
     case 'Music Pack':
       return e.name.trim()
     default:
@@ -76,9 +75,9 @@ const USD = /^(?!0+(\.0+)?$)\d+(\.\d{1,2})?$/
 export const validIdr = (s: string): boolean => IDR.test(s.trim())
 export const validUsd = (s: string): boolean => USD.test(s.trim())
 
-// The last monthly pass with usable prices, so one hand row without prices can't blank the fill.
-export const lastMonthly = (history: Purchase[]): Purchase | undefined =>
-  last(history, (p) => p.packageName === MONTHLY && validIdr(p.priceIdr) && validUsd(p.priceUsd))
+// The last purchase of a type with usable prices, so one hand row without prices can't blank the fill.
+export const lastPrices = (history: Purchase[], type: string): Purchase | undefined =>
+  last(history, (p) => p.type === type && validIdr(p.priceIdr) && validUsd(p.priceUsd))
 
 // Names logged under a type, newest first, for the free-text suggestions.
 export const pastNames = (history: Purchase[], type: string): string[] => [

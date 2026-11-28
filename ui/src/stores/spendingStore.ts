@@ -6,7 +6,7 @@ import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { checkHeaders, writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import {
-  lastMonthly,
+  lastPrices,
   packageName,
   pastNames,
   spendingPool,
@@ -85,7 +85,8 @@ export const useSpendingStore = defineStore('spending', {
       }
     },
 
-    // Clears what the new type doesn't use, so a stale name or SSR can't reach the sheet.
+    // Clears what the new type doesn't use, so a stale name or SSR can't reach the sheet. Prices start
+    // as the type's last purchase (they rarely change); the owner can still overtype them.
     setType(t: string) {
       const e = this.entry
       if (e.type === t) return
@@ -94,17 +95,9 @@ export const useSpendingStore = defineStore('spending', {
       e.ssr = ''
       e.month = ''
       e.platform = ''
-      e.priceIdr = ''
-      e.priceUsd = ''
-    },
-
-    // The monthly pass in one tap: prices and platform as last time, when there is a last time.
-    quickMonthly() {
-      this.setType('Monthly Pass')
-      const prev = lastMonthly(this.history)
-      this.entry.platform = ''
-      this.entry.priceIdr = prev?.priceIdr ?? ''
-      this.entry.priceUsd = prev?.priceUsd ?? ''
+      const prev = lastPrices(this.history, t)
+      e.priceIdr = prev?.priceIdr ?? ''
+      e.priceUsd = prev?.priceUsd ?? ''
     },
 
     async save(api: SheetsApi = sheetsApi) {

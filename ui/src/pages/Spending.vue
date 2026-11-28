@@ -4,7 +4,7 @@ import { computed, onMounted } from 'vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
 import { useSpendingStore } from '@/stores/spendingStore'
-import { MONTHLY, MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
+import { MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
 
 const store = useSpendingStore()
 
@@ -15,45 +15,37 @@ const bySsr = computed(() =>
   ['Mission Pass', 'Event Pass', 'Costume Gacha', 'Costume'].includes(type.value),
 )
 const byMonth = computed(() => ['Mission Pass', 'Event Pass'].includes(type.value))
-const byName = computed(() => ['Campaign Pass', 'Music Pack'].includes(type.value))
+const byName = computed(() => type.value === 'Music Pack')
 // Typed but unusable prices say why Save stays off; a blank one needs no hint.
 const badIdr = computed(() => !!store.entry.priceIdr.trim() && !validIdr(store.entry.priceIdr))
 const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.entry.priceUsd))
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Spending</h2>
+  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Spending</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Purchase date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
       Reading the sheet…
     </p>
     <template v-else>
-      <button
-        type="button"
-        class="focus press rule-ink paper min-h-11 self-start border px-3 text-sm"
-        @click="store.quickMonthly()"
-      >
-        + {{ MONTHLY }}
-      </button>
-
-      <label class="flex flex-col gap-1 self-start text-sm">
-        Purchase date
-        <input
-          v-model="store.entry.date"
-          type="date"
-          class="focus rule-ink paper min-h-11 border px-2"
-        />
-      </label>
-
       <div role="group" aria-label="Type" class="flex flex-wrap gap-2 text-sm">
         <button
           v-for="t in SPENDING_TYPES"
           :key="t"
           type="button"
           :aria-pressed="type === t"
-          class="focus press rule-ink paper min-h-11 border px-3 aria-pressed:font-semibold aria-pressed:underline"
+          class="focus press rule min-h-11 border px-3"
+          :class="type === t ? 'tap-pick font-semibold' : ''"
           @click="store.setType(t)"
         >
           {{ t }}
@@ -62,7 +54,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
 
       <template v-if="type">
         <section v-if="bySsr" class="flex flex-col gap-1 text-sm" aria-label="SSR">
-          <h3 class="font-semibold">SSR</h3>
+          <h3 class="field-label">SSR</h3>
           <NikkePicker
             single
             :nikkes="store.pool"
@@ -137,7 +129,8 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
             :key="p"
             type="button"
             :aria-pressed="store.platform === p"
-            class="focus press rule-ink paper min-h-11 border px-3 aria-pressed:font-semibold aria-pressed:underline"
+            class="focus press rule min-h-11 border px-3"
+            :class="store.platform === p ? 'tap-pick font-semibold' : ''"
             @click="store.entry.platform = p"
           >
             {{ p }}

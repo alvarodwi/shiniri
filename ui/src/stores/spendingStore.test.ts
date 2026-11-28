@@ -57,10 +57,10 @@ describe('spendingStore', () => {
     expect(store.error).toMatch(/date/)
   })
 
-  it('fills the monthly pass from the last one', async () => {
+  it('fills the monthly pass prices from the last one', async () => {
     const store = useSpendingStore()
     await store.load(fakeApi(MONTHLY_ROWS))
-    store.quickMonthly()
+    store.setType('Monthly Pass')
     expect(store.name).toBe('30-day supply')
     expect(store.platform).toBe('RazerGold')
     expect(store.row?.slice(1)).toEqual([
@@ -76,7 +76,7 @@ describe('spendingStore', () => {
   it('leaves prices blank for a first monthly pass', async () => {
     const store = useSpendingStore()
     await store.load(fakeApi())
-    store.quickMonthly()
+    store.setType('Monthly Pass')
     expect(store.entry.type).toBe('Monthly Pass')
     expect(store.entry.priceIdr).toBe('')
     expect(store.row).toBeNull()
@@ -95,28 +95,19 @@ describe('spendingStore', () => {
   it('does not carry monthly prices into another type', async () => {
     const store = useSpendingStore()
     await store.load(fakeApi(MONTHLY_ROWS))
-    store.quickMonthly()
+    store.setType('Monthly Pass')
     store.setType('Event Pass')
     store.entry.ssr = 'Isabel'
     expect(store.entry.priceIdr).toBe('')
     expect(store.row).toBeNull()
   })
 
-  it('resets a tapped platform on a repeat quick fill', async () => {
-    const store = useSpendingStore()
-    await store.load(fakeApi(MONTHLY_ROWS))
-    store.quickMonthly()
-    store.entry.platform = 'Apple'
-    store.quickMonthly()
-    expect(store.platform).toBe('RazerGold')
-  })
-
-  it('quick-fills from the last monthly row with usable prices', async () => {
+  it('fills from the last monthly row with usable prices', async () => {
     const store = useSpendingStore()
     await store.load(
       fakeApi([...MONTHLY_ROWS, [46200, '30-day supply', 'Monthly Pass', '', '', 'Apple', '']]),
     )
-    store.quickMonthly()
+    store.setType('Monthly Pass')
     expect([store.entry.priceIdr, store.entry.priceUsd]).toEqual(['79000', '4.99'])
   })
 
@@ -124,7 +115,7 @@ describe('spendingStore', () => {
     const api = fakeApi(MONTHLY_ROWS)
     const store = useSpendingStore()
     await store.load(api)
-    store.quickMonthly()
+    store.setType('Monthly Pass')
     store.entry.date = '2026-11-22'
     await store.save(api)
     expect(store.status).toBe('saved')
