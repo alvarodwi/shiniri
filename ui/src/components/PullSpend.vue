@@ -79,8 +79,8 @@ const field = 'input-line w-28 tabular-nums'
     </template>
     <template v-else-if="gems || tix">Under 1 pull</template>
     <template v-else>
-      300 <CurrencyIcon currency="gems" alt="gems" /> = 1
-      <CurrencyIcon :currency="props.tixIcon" alt="tix" /> = 1 pull
+      1 pull = 300 <CurrencyIcon currency="gems" alt="gems" /> = 1
+      <CurrencyIcon :currency="props.tixIcon" alt="tix" />
     </template>
   </p>
 </template>
