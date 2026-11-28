@@ -19,10 +19,7 @@ const group = computed(() => groupOf(route.path))
 </script>
 
 <template>
-  <div
-    class="paper ink mx-auto flex min-h-screen max-w-xl flex-col"
-    :class="auth.signedIn ? 'md:rule md:border-x' : 'md:border-gold md:border-x-4'"
-  >
+  <div class="paper ink rule mx-auto flex min-h-screen max-w-xl flex-col md:border-x">
     <header class="shop-header overflow-hidden px-4 pt-3">
       <div class="relative mx-auto max-w-xl">
         <div
