@@ -4,10 +4,10 @@
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
-      "cream": {
+      "glass": {
         "role": "neutral",
-        "displayName": "Account-Book Cream",
-        "canonical": "#f6eedd",
+        "displayName": "Glass White",
+        "canonical": "#f3f6f8",
         "tonalRamp": [
           "#342b19",
           "#6b511c",
@@ -19,10 +19,10 @@
           "#f7f4ee"
         ]
       },
-      "charcoal": {
+      "graphite": {
         "role": "neutral",
-        "displayName": "Charcoal Ink",
-        "canonical": "#241719",
+        "displayName": "Graphite Ink",
+        "canonical": "#151a20",
         "tonalRamp": [
           "#2b2123",
           "#523539",
@@ -34,10 +34,10 @@
           "#f4f1f1"
         ]
       },
-      "lacquer": {
+      "fascia": {
         "role": "neutral",
-        "displayName": "Lacquer Black",
-        "canonical": "#170d0f",
+        "displayName": "Fascia Graphite",
+        "canonical": "#161b21",
         "tonalRamp": [
           "#2d2022",
           "#563138",
@@ -109,9 +109,9 @@
           "#f8f4ec"
         ]
       },
-      "gold-on-lacquer": {
+      "gold-on-graphite": {
         "role": "secondary",
-        "displayName": "Brass Gold (on lacquer)",
+        "displayName": "Brass Gold (on graphite)",
         "canonical": "#e3b347",
         "tonalRamp": [
           "#372d15",
@@ -139,9 +139,9 @@
           "#f8eeed"
         ]
       },
-      "error-on-lacquer": {
+      "error-on-graphite": {
         "role": "neutral",
-        "displayName": "Error (on lacquer)",
+        "displayName": "Error (on graphite)",
         "canonical": "#ff9078",
         "tonalRamp": [
           "#3d170f",
@@ -227,21 +227,21 @@
       "refersTo": "coin-icon",
       "description": "Gold-ringed coin icon before a field label.",
       "html": "<span class=\"ds-label\"><span class=\"ds-coin\">★</span>Rate-up</span>",
-      "css": ".ds-label{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#241719}.ds-coin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;border:1.5px solid #8f6410;color:#8f6410}"
+      "css": ".ds-label{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#151a20}.ds-coin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;border:1.5px solid #8f6410;color:#8f6410}"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "description": "Square, paper fill, 70% ink border.",
       "html": "<label class=\"ds-field\">Gems<input class=\"ds-input\" value=\"300\"></label>",
-      "css": ".ds-field{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#241719}.ds-input{min-height:44px;width:112px;padding:0 8px;background:#f6eedd;border:1px solid rgba(36,23,25,.7);border-radius:0;font:inherit;font-variant-numeric:tabular-nums}.ds-input:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+      "css": ".ds-field{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#151a20}.ds-input{min-height:44px;width:112px;padding:0 8px;background:#f3f6f8;border:1px solid rgba(21,26,32,.7);border-radius:0;font:inherit;font-variant-numeric:tabular-nums}.ds-input:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
     },
     {
       "name": "Header Nav",
       "kind": "nav",
-      "description": "Lacquer band, gold active item.",
+      "description": "Fascia band, gold active item.",
       "html": "<nav class=\"ds-nav\"><a class=\"on\">Journal</a><a>Gacha</a><a>Log</a></nav>",
-      "css": ".ds-nav{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;gap:16px;background:#170d0f;border-bottom:2px solid #e3b347;padding:0 16px}.ds-nav a{min-height:44px;display:flex;align-items:center;font-size:14px;color:rgba(246,238,221,.8);border-bottom:2px solid transparent}.ds-nav a.on{color:#e3b347;border-bottom-color:#e3b347;font-weight:700}"
+      "css": ".ds-nav{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;gap:16px;background:#161b21;border-bottom:2px solid #e3b347;padding:0 16px}.ds-nav a{min-height:44px;display:flex;align-items:center;font-size:14px;color:rgba(243,246,248,.8);border-bottom:2px solid transparent}.ds-nav a.on{color:#e3b347;border-bottom-color:#e3b347;font-weight:700}"
     },
     {
       "name": "Selected Tap",
@@ -249,15 +249,15 @@
       "refersTo": "tap-selected",
       "description": "44px square tap; selected fills vermilion.",
       "html": "<button class=\"ds-tap\">Tetra</button><button class=\"ds-tap on\">Pilgrim</button>",
-      "css": ".ds-tap{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;margin-right:8px;background:#f6eedd;color:#241719;border:1px solid rgba(36,23,25,.7);font-weight:700;font-size:14px}.ds-tap.on{background:#c23a24;border-color:#c23a24;color:#f6eedd}.ds-tap:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+      "css": ".ds-tap{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;margin-right:8px;background:#f3f6f8;color:#151a20;border:1px solid rgba(21,26,32,.7);font-weight:700;font-size:14px}.ds-tap.on{background:#c23a24;border-color:#c23a24;color:#f3f6f8}.ds-tap:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
     }
   ],
   "narrative": {
-    "northStar": "The Merchant's Counter",
-    "overview": "Shiniri is a shop counter at night. The shell is black lacquer with a brass rule under it and Yan, the in-game merchant, behind the counter. The pages below it are account-book paper in light mode and dark lacquer in dark mode, ruled in brass. Every save is a vermilion seal pressed into the book. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the seal), never through layout or controls.\n\nYan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.",
+    "northStar": "The Storefront",
+    "overview": "Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shop-sign fascia: graphite, with a brass rule under it and Yan at the corner. The pages below are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.\n\nYan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.",
     "keyCharacteristics": [
-      "Lacquer shell, paper pages, brass rules, one vermilion seal.",
-      "Zen Antique for display only; Zen Kaku Gothic New for everything people read and type.",
+      "Graphite fascia, glass-white pages, brass rules, one vermilion shop-sign button.",
+      "Zen Maru Gothic for display only; Zen Kaku Gothic New for everything people read and type.",
       "Light and dark are both first-class, switched by a header button; dark is the lantern-lit shop.",
       "Icons sit on gold-ringed coins beside short labels; the text stays for screen readers.",
       "Phone-first single column, `max-w-xl` centered on desktop."
@@ -275,12 +275,12 @@
       },
       {
         "name": "The Swap Rule",
-        "body": "Dark mode swaps cream and charcoal through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays lacquer in both themes.",
+        "body": "Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays fascia graphite in both themes.",
         "section": "colors"
       },
       {
         "name": "The Signboard Rule",
-        "body": "Zen Antique names things (the app, a page). It never sets a label, an input or a sentence.",
+        "body": "Zen Maru Gothic names things (the app, a page). It never sets a label, an input or a sentence.",
         "section": "typography"
       },
       {
@@ -302,7 +302,7 @@
       "**Do** check any new color in both themes; gold and error have separate light and dark values."
     ],
     "donts": [
-      "**Don't** use Zen Antique for labels, inputs or running text.",
+      "**Don't** use Zen Maru Gothic for labels, inputs or running text.",
       "**Don't** add drop shadows, blur or gradients for depth; use a border edge.",
       "**Don't** use vermilion as decoration or on more than one primary action per screen.",
       "**Don't** introduce a third page color in dark mode.",

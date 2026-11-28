@@ -19,7 +19,7 @@ const group = computed(() => groupOf(route.path))
 </script>
 
 <template>
-  <div class="paper ink min-h-screen">
+  <div class="paper ink md:rule mx-auto flex min-h-screen max-w-xl flex-col md:border-x">
     <header class="shop-header overflow-hidden px-4 pt-3">
       <div class="relative mx-auto max-w-xl">
         <div
@@ -41,7 +41,7 @@ const group = computed(() => groupOf(route.path))
           <button
             type="button"
             :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
-            class="focus press text-cream/80 -my-3 flex min-h-11 min-w-11 items-center justify-center self-center text-lg"
+            class="focus press text-glass/80 -my-3 flex min-h-11 min-w-11 items-center justify-center self-center text-lg"
             @click="toggleTheme()"
           >
             <span
@@ -49,7 +49,7 @@ const group = computed(() => groupOf(route.path))
               aria-hidden="true"
             />
           </button>
-          <span class="text-cream/60 hidden text-xs sm:inline">v{{ version }}</span>
+          <span class="text-glass/60 hidden text-xs sm:inline">v{{ version }}</span>
         </div>
         <nav
           v-if="auth.signedIn"
@@ -65,7 +65,7 @@ const group = computed(() => groupOf(route.path))
             :class="
               group?.key === g.key
                 ? 'text-gold border-gold font-semibold'
-                : 'text-cream/80 border-transparent'
+                : 'text-glass/80 border-transparent'
             "
           >
             <span :class="g.icon" aria-hidden="true" />
@@ -73,7 +73,7 @@ const group = computed(() => groupOf(route.path))
           </RouterLink>
           <button
             aria-label="Sign out"
-            class="focus press text-cream/80 flex min-h-11 min-w-11 items-center justify-center text-lg"
+            class="focus press text-glass/80 flex min-h-11 min-w-11 items-center justify-center text-lg"
             @click="auth.signOut()"
           >
             <span class="i-ph-sign-out-duotone" aria-hidden="true" />
@@ -89,7 +89,7 @@ const group = computed(() => groupOf(route.path))
             :key="link.to"
             :to="link.to"
             class="focus flex min-h-11 items-center gap-1.5 text-sm whitespace-nowrap"
-            :class="route.path === link.to ? 'text-cream font-semibold' : 'text-cream/60'"
+            :class="route.path === link.to ? 'text-glass font-semibold' : 'text-glass/60'"
           >
             <span
               :class="[link.icon, route.path === link.to ? 'text-gold' : '']"
@@ -105,16 +105,17 @@ const group = computed(() => groupOf(route.path))
 
     <RouterView v-if="auth.signedIn" />
 
-    <main v-else class="mx-auto flex max-w-xl flex-col items-center gap-4 pb-16 text-center">
-      <img
-        :src="`${base}img/yan-burst-smile.webp`"
-        alt="Yan, the merchant, smiling behind her red fan"
-        width="5607"
-        height="2874"
-        class="aspect-[16/9] w-full object-cover"
-      />
+    <main v-else class="flex flex-1 flex-col items-center justify-center gap-4 pb-6 text-center">
+      <div class="relative max-h-[34rem] min-h-48 w-full flex-1" style="background: var(--banner)">
+        <img
+          :src="`${base}img/yan-burst-smile.webp`"
+          alt="Yan, the merchant, smiling behind her red fan"
+          width="5607"
+          height="2874"
+          class="absolute inset-0 h-full w-full object-cover object-bottom"
+        />
+      </div>
       <p class="shop-title px-4 text-xl">Welcome, rookie.</p>
-      <p class="ink-soft px-4 text-sm">Sign in with the Google account that owns the journal.</p>
       <button class="btn-save !mx-0 !w-auto px-6" :disabled="auth.busy" @click="auth.signIn()">
         <span class="i-ph-google-logo-bold mr-2 align-[-0.15em]" aria-hidden="true" />
         {{ auth.busy ? 'Signing in…' : 'Sign in with Google' }}

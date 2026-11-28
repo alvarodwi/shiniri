@@ -21,7 +21,7 @@ const isPicked = (c: ClassType, s: Slot) => props.classType === c && props.slotT
         :aria-label="`${c} ${s}`"
         :aria-pressed="isPicked(c, s)"
         class="focus press rule min-h-11 border"
-        :class="isPicked(c, s) ? 'bg-accent text-charcoal border-accent-ink' : ''"
+        :class="isPicked(c, s) ? 'bg-accent text-graphite border-accent-ink' : ''"
         @click="emit('pick', { classType: c, slot: s })"
       >
         <span v-if="isPicked(c, s)" aria-hidden="true">●</span>

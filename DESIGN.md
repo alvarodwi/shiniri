@@ -1,27 +1,27 @@
 ---
 name: Shiniri
-description: A merchant's counter for logging NIKKE progress: lacquer shell, account-book pages, a vermilion seal for Save.
+description: A shopfront for logging NIKKE progress: graphite fascia, glass-white pages, a brass rule and a vermilion shop-sign button for Save.
 colors:
-  cream: "#f6eedd"
-  charcoal: "#241719"
-  lacquer: "#170d0f"
+  glass: "#f3f6f8"
+  graphite: "#151a20"
+  fascia: "#161b21"
   seal: "#c23a24"
   seal-edge: "#8e2514"
   seal-text: "#fff6e6"
   gold-on-paper: "#8f6410"
-  gold-on-lacquer: "#e3b347"
+  gold-on-graphite: "#e3b347"
   error-on-paper: "#b3301c"
-  error-on-lacquer: "#ff9078"
+  error-on-graphite: "#ff9078"
   accent: "#d48275"
 typography:
   display:
-    fontFamily: "Zen Antique, Noto Serif JP, serif"
+    fontFamily: "Zen Maru Gothic, system-ui, sans-serif"
     fontSize: "1.5rem"
     fontWeight: 400
     lineHeight: 1.25
     letterSpacing: "0.025em"
   wordmark:
-    fontFamily: "Zen Antique, Noto Serif JP, serif"
+    fontFamily: "Zen Maru Gothic, system-ui, sans-serif"
     fontSize: "1.875rem"
     fontWeight: 400
     lineHeight: 1
@@ -58,43 +58,43 @@ components:
     backgroundColor: "{colors.seal}"
     textColor: "{colors.seal-text}"
   header-shell:
-    backgroundColor: "{colors.lacquer}"
-    textColor: "{colors.cream}"
+    backgroundColor: "{colors.fascia}"
+    textColor: "{colors.glass}"
   coin-icon:
     textColor: "{colors.gold-on-paper}"
     rounded: "{rounded.coin}"
     size: "28px"
   tap-selected:
     backgroundColor: "{colors.seal}"
-    textColor: "{colors.cream}"
+    textColor: "{colors.glass}"
     size: "44px"
   cell-picked:
     backgroundColor: "{colors.accent}"
-    textColor: "{colors.charcoal}"
+    textColor: "{colors.graphite}"
 ---
 
 # Design System: Shiniri
 
 ## Overview
 
-**Creative North Star: "The Merchant's Counter"**
+**Creative North Star: "The Storefront"**
 
-Shiniri is a shop counter at night. The shell is black lacquer with a brass rule under it and Yan, the in-game merchant, behind the counter. The pages below it are account-book paper in light mode and dark lacquer in dark mode, ruled in brass. Every save is a vermilion seal pressed into the book. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.
+Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shop-sign fascia: graphite, with a brass rule under it and Yan at the corner. The pages below are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.
 
-The app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the seal), never through layout or controls.
+The app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.
 
 Yan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.
 
 **Key Characteristics:**
-- Lacquer shell, paper pages, brass rules, one vermilion seal.
-- Zen Antique for display only; Zen Kaku Gothic New for everything people read and type.
-- Light and dark are both first-class, switched by a header button; dark is the lantern-lit shop.
+- Graphite fascia, glass-white pages, brass rules, one vermilion shop-sign button.
+- Zen Maru Gothic (bold) for display only; Zen Kaku Gothic New for everything people read and type.
+- Light and dark are both first-class, switched by a header button; dark is the mall after sunset.
 - Icons sit on gold-ringed coins beside short labels; the text stays for screen readers.
 - Phone-first single column, `max-w-xl` centered on desktop.
 
 ## Colors
 
-Two grounds, one shell, one seal. Paper and lacquer swap with the theme; the header never does.
+Two grounds, one shell, one seal. Glass and graphite swap with the theme; the header never does.
 
 ### Primary
 - **Vermilion Seal** (#c23a24): the Save button, sign-in button, selected taps and the saved stamp. It carries the action on a screen and is not used as decoration.
@@ -102,41 +102,41 @@ Two grounds, one shell, one seal. Paper and lacquer swap with the theme; the hea
 - **Seal Ink** (#fff6e6): text on the seal.
 
 ### Secondary
-- **Brass Gold** (#8f6410 on paper, #e3b347 on lacquer): rules under titles and the header, the Save bar's top rule, coin rings, the active nav item and the 新入り tag. It is a CSS variable (`--gold`) that follows the theme.
-- **Salmon Fill** (#d48275): a picked cell in the gear and class-slot grids, with charcoal text.
+- **Brass Gold** (#8f6410 on paper, #e3b347 on graphite): rules under titles and the header, the Save bar's top rule, coin rings, the active nav item and the 新入り tag. It is a CSS variable (`--gold`) that follows the theme.
+- **Salmon Fill** (#d48275): a picked cell in the gear and class-slot grids, with graphite text.
 
 ### Neutral
-- **Account-Book Cream** (#f6eedd): the page in light mode; text in dark mode.
-- **Charcoal Ink** (#241719): text in light mode; the page in dark mode.
-- **Lacquer Black** (#170d0f): the header band in both themes.
-- **Error** (#b3301c on paper, #ff9078 on lacquer): hint and error text, via `--err`.
+- **Glass White** (#f3f6f8): the page in light mode; text in dark mode.
+- **Graphite Ink** (#151a20): text in light mode; the page in dark mode.
+- **Fascia Graphite** (#161b21): the header band in both themes.
+- **Error** (#b3301c on paper, #ff9078 on graphite): hint and error text, via `--err`.
 
 ### Named Rules
-**The Seal Is The Action Rule.** Vermilion marks the one primary action or a selected state. If two vermilion things compete on a screen, one of them is wrong.
+**The Sign Is The Action Rule.** Vermilion marks the one primary action or a selected state. If two vermilion things compete on a screen, one of them is wrong.
 **The Brass Is Structure Rule.** Gold draws rules, rings and the active item. It is never a text fill for body copy.
-**The Swap Rule.** Dark mode swaps cream and charcoal through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays lacquer in both themes.
+**The Swap Rule.** Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays fascia graphite in both themes.
 
 ## Typography
 
-**Display Font:** Zen Antique (with Noto Serif JP, serif)
+**Display Font:** Zen Maru Gothic Bold (with system-ui, sans-serif)
 **Body Font:** Zen Kaku Gothic New (with system-ui, sans-serif)
 
-**Character:** an antique signboard over a clean gothic. The serif is a signboard voice, used sparingly, and the gothic does the reading and typing. Both ship as self-hosted woff2. Body ships Latin plus a glyph subset for 新入り only; adding Japanese copy means re-subsetting.
+**Character:** a rounded shop sign over a clean gothic. The rounded face is a signage voice, used sparingly, and the gothic does the reading and typing. Both ship as self-hosted woff2. Body ships Latin plus a glyph subset for 新入り only; adding Japanese copy means re-subsetting.
 
 ### Hierarchy
-- **Wordmark** (400, 1.875rem, 1): "Shiniri" in the header.
+- **Wordmark** (700, 1.875rem, 1): "Shiniri" in the header.
 - **Display** (400, 1.5rem, 1.25, +0.025em): page titles, with a brass rule beneath (`page-title`).
 - **Title** (700, 0.875rem): section labels such as "Rate-up" and "SSR pulled".
 - **Body** (400, 0.875rem, 1.4): inputs, labels, list rows.
 - **Label** (400, 0.75rem): hints and grid column headers.
 
 ### Named Rules
-**The Signboard Rule.** Zen Antique names things (the app, a page). It never sets a label, an input or a sentence.
+**The Signboard Rule.** Zen Maru Gothic names things (the app, a page). It never sets a label, an input or a sentence.
 **The Tabular Rule.** Numeric inputs use tabular figures so columns of counts line up.
 
 ## Layout
 
-Single column, `max-w-xl` centered, 16px side padding, spacing steps 8, 12 and 16px. The header is a full-width lacquer band whose content is held to the same column: wordmark, 新入り, theme button, a group nav row and a section nav row. The Yan portrait sits at the top right of that column. Section blocks separate with hairline rules, not cards. The Save bar is fixed to the bottom with a brass top rule. On phones the version number is hidden to leave the theme button clear of Yan.
+Single column, `max-w-xl` centered, 16px side padding, spacing steps 8, 12 and 16px. From 768px up the column is a glass or graphite panel with side rules, over a fixed street backdrop (`main-bg.webp`, dimmed and cooled in dark mode); phones get plain paper and no image. The header is a fascia band across the column, holding: wordmark, 新入り, theme button, a group nav row and a section nav row. The Yan portrait sits at the top right of that column. Section blocks separate with hairline rules, not cards. The Save bar is fixed to the bottom of the column with a brass top rule. On phones the version number is hidden to leave the theme button clear of Yan.
 
 ## Elevation & Depth
 
@@ -151,13 +151,13 @@ Controls are square: inputs, selects, taps and grid cells have no radius and a 1
 
 ## Components
 
-### Seal button
+### Shop-sign button
 - **Shape:** 6px radius, 2px seal-edge border with a 5px bottom edge, full width, 48px tall, semibold with slight tracking.
 - **States:** pressing flattens the bottom edge and nudges the button 3px down; disabled drops to 45% opacity; focus is a 2px offset outline (seal on paper, gold on lacquer).
 - **Saved:** the "Saved to…" line shows a seal-check icon and a stamp-in animation, skipped under reduced motion.
 
 ### Header and navigation
-- **Shell:** lacquer band, brass bottom rule, cream text. The group nav and section nav are icon plus label; the active group is gold with a 2px gold underline, the active section is cream and semibold with a gold icon.
+- **Shell:** graphite fascia band, brass bottom rule, glass-white text. The group nav and section nav are icon plus label; the active group is gold with a 2px gold underline, the active section is cream and semibold with a gold icon.
 - **Sign out and theme:** icon-only 44px buttons with `aria-label`s.
 - **Yan portrait:** `yan-default.webp` cropped to bust-up, decorative (`alt=""`), faded at the bottom.
 
@@ -169,11 +169,11 @@ A Phosphor duotone icon in a gold-ringed coin before a label. `hideText` hides t
 - **Focus:** the shared 2px offset outline. **Error:** hint text in the error color, linked by `aria-describedby`.
 
 ### Tap groups and grid cells
-- **Taps:** 44px square outlined buttons; selected fills vermilion with cream text.
-- **Cells:** empty is outlined; picked is salmon with charcoal text.
+- **Taps:** 44px square outlined buttons; selected fills vermilion with glass-white text.
+- **Cells:** empty is outlined; picked is salmon with graphite text.
 
 ### Sign-in screen
-The smiling `yan-burst-smile.webp` as a 16:9 banner, a short welcome line in Zen Antique, and a seal button with the Google icon.
+The smiling `yan-burst-smile.webp` cutout on a solid sky-blue banner (`--banner`, a deep slate-blue in dark mode) that fills the screen height up to 34rem, one welcome line ("Welcome, rookie.") in Zen Maru Gothic, and a shop-sign button with the Google icon. There is no subtitle; the block is centered vertically so it leaves no dead space below.
 
 ## Do's and Don'ts
 
@@ -185,7 +185,7 @@ The smiling `yan-burst-smile.webp` as a 16:9 banner, a short welcome line in Zen
 - **Do** check any new color in both themes; gold and error have separate light and dark values.
 
 ### Don't:
-- **Don't** use Zen Antique for labels, inputs or running text.
+- **Don't** use Zen Maru Gothic for labels, inputs or running text.
 - **Don't** add drop shadows, blur or gradients for depth; use a border edge.
 - **Don't** use vermilion as decoration or on more than one primary action per screen.
 - **Don't** introduce a third page color in dark mode.

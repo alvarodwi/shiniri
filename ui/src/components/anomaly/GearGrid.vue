@@ -26,7 +26,7 @@ const isPicked = (g: Gear) =>
         class="focus press rule min-h-11 border"
         :class="
           isPicked({ classType: c, manufacturer: m })
-            ? 'bg-accent text-charcoal border-accent-ink'
+            ? 'bg-accent text-graphite border-accent-ink'
             : ''
         "
         @click="emit('update:modelValue', { classType: c, manufacturer: m })"
