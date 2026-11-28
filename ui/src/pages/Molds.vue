@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import ManufacturerTaps from '@/components/gear/ManufacturerTaps.vue'
+import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import {
   MOLD_MAKERS,
@@ -73,7 +74,7 @@ onMounted(() => store.load())
       </div>
 
       <div class="flex flex-col gap-1 text-sm">
-        <span id="mold-family" class="font-semibold">Mold</span>
+        <span id="mold-family" class="font-semibold"><GlossText text="Mold" hover /></span>
         <ManufacturerTaps
           :model-value="maker"
           label="Manufacturer mold"

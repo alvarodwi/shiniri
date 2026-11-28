@@ -158,6 +158,9 @@ A copy a NIKKE has whose date and source were never logged. Always one of the ea
 A copy of a NIKKE, up to Core 7, that has been pulled but not yet spent on a limit break or core level.
 _Avoid_: Spare, spare copy
 
+**Gold mileage**:
+Mileage earned by event pulls. It carries over between banners, and 200 of it is a spark.
+
 **Silver mileage**:
 Mileage earned by ordinary pulls. It exchanges for fewer NIKKE than gold mileage does: never the current rate-up, and Noah is the only Pilgrim.
 

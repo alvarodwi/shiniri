@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 
 import { annotate, define } from '@/services/glossary/glossary'
 
-// Text whose game terms are underlined: hover gives the glossary line, a tap opens it below.
-const props = defineProps<{ text: string }>()
+// Text whose game terms are underlined: hover gives the glossary line. Unless `hover` is set,
+// a tap also opens it below, for phones.
+const props = defineProps<{ text: string; hover?: boolean }>()
 const segments = computed(() => annotate(props.text))
 const open = ref('')
 const toggle = (t: string) => (open.value = open.value === t ? '' : t)
@@ -13,8 +14,14 @@ const toggle = (t: string) => (open.value = open.value === t ? '' : t)
 <template>
   <span>
     <template v-for="(s, i) in segments" :key="i">
+      <span
+        v-if="s.term && hover"
+        class="cursor-help underline decoration-dotted underline-offset-4"
+        :title="define(s.term)"
+        >{{ s.text }}</span
+      >
       <button
-        v-if="s.term"
+        v-else-if="s.term"
         type="button"
         class="focus cursor-help underline decoration-dotted underline-offset-4"
         :class="open === s.term ? 'decoration-solid' : ''"
@@ -26,7 +33,11 @@ const toggle = (t: string) => (open.value = open.value === t ? '' : t)
       </button>
       <template v-else>{{ s.text }}</template>
     </template>
-    <span v-if="open" role="note" class="rule mt-2 block border px-3 py-2 text-sm text-pretty">
+    <span
+      v-if="open && !hover"
+      role="note"
+      class="rule mt-2 block border px-3 py-2 text-sm text-pretty"
+    >
       <b class="capitalize">{{ open }}.</b> {{ define(open) }}
     </span>
   </span>

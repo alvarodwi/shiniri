@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { pullsHint } from '@/services/gacha/pulls'
 import { useEventStore } from '@/stores/eventStore'
@@ -48,7 +49,7 @@ onMounted(() => store.load())
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
-        <h3 class="field-label">Rate-up</h3>
+        <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
         <NikkePicker
           single
           :nikkes="store.pool"

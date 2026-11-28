@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
@@ -60,7 +61,7 @@ onMounted(() => store.load())
           class="flex flex-col gap-1 text-sm"
           aria-label="Rate-up"
         >
-          <h3 class="field-label">Rate-up</h3>
+          <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
           <NikkePicker
             single
             :nikkes="store.pool"

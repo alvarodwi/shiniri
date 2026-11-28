@@ -2,6 +2,7 @@
 import { onMounted } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
@@ -45,7 +46,7 @@ onMounted(() => store.load())
           :class="store.entry.source === s ? 'tap-pick font-semibold' : ''"
           @click="store.setSource(s)"
         >
-          <CurrencyLabel :currency="SOURCE_ICON[s]">{{ s }}</CurrencyLabel>
+          <CurrencyLabel :currency="SOURCE_ICON[s]"><GlossText :text="s" hover /></CurrencyLabel>
         </button>
       </div>
 

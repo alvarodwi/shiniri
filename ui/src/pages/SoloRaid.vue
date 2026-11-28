@@ -3,6 +3,7 @@ import { computed, onMounted } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
 import Glyph from '@/components/gear/Glyph.vue'
+import GlossText from '@/components/GlossText.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
 import { parseDamage } from '@/services/soloRaid/soloRaidRows'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
@@ -77,7 +78,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </label>
 
       <fieldset class="flex flex-col gap-1 text-sm">
-        <legend class="pb-1">Weakness</legend>
+        <legend class="pb-1"><GlossText text="Weakness" hover /></legend>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="w in WEAKNESSES"
@@ -113,7 +114,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
       </div>
 
       <div class="flex flex-col gap-1 text-sm">
-        <label for="solo-raid-rank">Rank</label>
+        <label for="solo-raid-rank"><GlossText text="Rank" hover /></label>
         <div class="flex gap-2">
           <div role="group" aria-label="Rank type" class="flex">
             <button

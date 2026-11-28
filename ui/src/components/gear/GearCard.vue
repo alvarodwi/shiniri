@@ -27,7 +27,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
       />
 
       <template v-for="i in [0, 1] as const" :key="i">
-        <h3 class="text-sm font-semibold">Sacrifice {{ i + 1 }}</h3>
+        <h3 class="text-sm font-semibold"><GlossText :text="`Sacrifice ${i + 1}`" hover /></h3>
         <GearPicker
           :label="`Sacrifice ${i + 1}`"
           :manufacturer="card.sacrifices[i].manufacturer"
