@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import PullSpend from '@/components/PullSpend.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
-import { pullsHint } from '@/services/gacha/pulls'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
 
@@ -60,38 +59,12 @@ onMounted(() => store.load())
         />
       </section>
 
-      <div class="flex flex-wrap gap-3">
-        <div class="flex flex-col gap-1 text-sm">
-          <label for="event-gems" class="field-label"
-            ><CurrencyLabel currency="gems">Gems (multiple of 300)</CurrencyLabel></label
-          >
-          <input
-            id="event-gems"
-            v-model="store.entry.gems"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            class="focus rule-ink paper min-h-11 w-28 border px-2"
-          />
-        </div>
-        <div class="flex flex-col gap-1 text-sm">
-          <label for="event-tix" class="field-label"
-            ><CurrencyLabel currency="adv_recruit_voucher">Tix (vouchers)</CurrencyLabel></label
-          >
-          <input
-            id="event-tix"
-            v-model="store.entry.tix"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            aria-describedby="event-pulls-hint"
-            class="focus rule-ink paper min-h-11 w-28 border px-2"
-          />
-        </div>
-      </div>
-      <p id="event-pulls-hint" class="ink-soft text-sm" aria-live="polite">
-        {{ pullsHint(store.entry) }}
-      </p>
+      <PullSpend
+        id="event"
+        v-model:gems="store.entry.gems"
+        v-model:tix="store.entry.tix"
+        tix-icon="adv_recruit_voucher"
+      />
 
       <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
         <h3 class="field-label">SSR pulled</h3>

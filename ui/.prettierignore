@@ -5,3 +5,4 @@ coverage
 
 # Tool-managed
 .claude/
+.impeccable/

@@ -4,15 +4,13 @@ export type Currency = { gems: string; tix: string }
 const amount = (s: string): number | null =>
   s.trim() === '' ? 0 : /^\d+$/.test(s.trim()) ? Number(s) : null
 
-// The line under the currency inputs: the pull count, or why the entry can't be saved yet.
-export function pullsHint(c: Currency): string {
-  if (!c.gems.trim() && !c.tix.trim()) return '300 gems = 1 voucher = 1 pull'
-  const gems = amount(c.gems)
-  const tix = amount(c.tix)
-  if (gems === null || tix === null) return 'Gems and tix are whole numbers'
-  if (gems % 300 !== 0) return 'Gems come in multiples of 300'
-  const times = tix + gems / 300
-  return times < 1 ? 'Under 1 pull' : `${times} pulls`
+// Pulls entered as one number, split across currencies: tix cover pulls first (capped at the total),
+// gems pay for the rest at 300 each. Blank pulls blank both.
+export function splitPulls(times: string, tix: string): Currency {
+  const t = amount(times)
+  if (!t) return times.trim() === '' || t === null ? { gems: '', tix: '' } : { gems: '0', tix: '0' }
+  const x = Math.min(amount(tix) ?? 0, t)
+  return { gems: String((t - x) * 300), tix: String(x) }
 }
 
 // The amounts and the pull count (what the sheet's own formula gives: 300 gems = 1 voucher = 1 pull),

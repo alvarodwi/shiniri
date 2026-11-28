@@ -1,28 +1,24 @@
 import { describe, expect, it } from 'vitest'
 
-import { pulls, pullsHint } from './pulls'
+import { pulls, splitPulls } from './pulls'
 
 const c = (gems: string, tix: string) => ({ gems, tix })
 
-describe('pullsHint', () => {
-  it('explains the rate while both currencies are blank', () => {
-    expect(pullsHint(c('', ''))).toBe('300 gems = 1 voucher = 1 pull')
+describe('splitPulls', () => {
+  it('pays every pull in gems by default', () => {
+    expect(splitPulls('20', '')).toEqual({ gems: '6000', tix: '0' })
   })
 
-  it('shows the pull count', () => {
-    expect(pullsHint(c('600', '1'))).toBe('3 pulls')
+  it('lets tix replace gems pull for pull', () => {
+    expect(splitPulls('20', '5')).toEqual({ gems: '4500', tix: '5' })
   })
 
-  it('says why a total below one pull cannot be saved', () => {
-    expect(pullsHint(c('0', '0'))).toBe('Under 1 pull')
+  it('caps tix at the pull count, which zeroes the gems', () => {
+    expect(splitPulls('3', '9')).toEqual({ gems: '0', tix: '3' })
   })
 
-  it('says why gems that are not a multiple of 300 cannot be saved', () => {
-    expect(pullsHint(c('450', '1'))).toBe('Gems come in multiples of 300')
-  })
-
-  it('says when an amount is not a whole number', () => {
-    expect(pullsHint(c('abc', '1'))).toBe('Gems and tix are whole numbers')
+  it('blanks both while pulls is blank', () => {
+    expect(splitPulls('', '5')).toEqual({ gems: '', tix: '' })
   })
 })
 

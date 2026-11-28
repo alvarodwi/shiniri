@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
-import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import CurrencyIcon from '@/components/CurrencyIcon.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
@@ -12,11 +12,9 @@ const store = useSocialStore()
 onMounted(() => store.load())
 
 // Social pulls cost 10 social points each, so the pull count doubles as a points check.
-const pointsHint = computed(() => {
+const points = computed(() => {
   const n = store.row?.[1]
-  return typeof n === 'number'
-    ? `${n} pulls = ${n * 10} social points`
-    : '1 pull = 10 social points'
+  return typeof n === 'number' ? n * 10 : null
 })
 </script>
 
@@ -39,9 +37,7 @@ const pointsHint = computed(() => {
     <template v-else>
       <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
-          <label for="social-times" class="field-label"
-            ><CurrencyLabel currency="social_points">Times (pulls)</CurrencyLabel></label
-          >
+          <label for="social-times" class="field-label">Times (pulls)</label>
           <input
             id="social-times"
             v-model="store.entry.times"
@@ -51,7 +47,10 @@ const pointsHint = computed(() => {
             aria-describedby="social-times-hint"
             class="focus rule-ink paper min-h-11 w-24 border px-2"
           />
-          <span id="social-times-hint" class="ink-soft" aria-live="polite">{{ pointsHint }}</span>
+          <span id="social-times-hint" class="ink-soft" aria-live="polite"
+            >{{ points === null ? '1 pull' : `${store.row?.[1]} pulls` }} = {{ points ?? 10 }}
+            <CurrencyIcon currency="social_points" alt="social points"
+          /></span>
         </div>
       </div>
 
