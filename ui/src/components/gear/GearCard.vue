@@ -37,6 +37,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
           :label="`Sacrifice ${i + 1} class and slot`"
           :class-type="card.sacrifices[i].classType"
           :slot-type="card.sacrifices[i].slot"
+          :manufacturer="card.sacrifices[i].manufacturer"
           @pick="setSacrifice(i, $event)"
         />
       </template>
@@ -48,6 +49,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
         label="Result class and slot"
         :class-type="card.classType"
         :slot-type="card.slot"
+        :manufacturer="card.target"
         @pick="emit('update', $event)"
       />
     </template>
@@ -62,6 +64,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
         label="Class and slot"
         :class-type="card.classType"
         :slot-type="card.slot"
+        :manufacturer="card.manufacturer"
         @pick="emit('update', $event)"
       />
     </template>

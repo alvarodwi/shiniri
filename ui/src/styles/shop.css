@@ -85,6 +85,8 @@
   color-scheme: light;
   --gold: #8f6410; /* brass on paper: 4.5:1 on glass, but only 3.6:1 on fascia: never use it there */
   --err: #b3301c;
+  --pick: #0b6aa8; /* in-game azure: a selected tap, so vermilion stays for Save */
+  --pick-ink: #ffffff;
   --seal-text: #fff6e6;
   --banner: #e3b347; /* brass behind Yan on the sign-in banner */
 }
@@ -93,6 +95,8 @@
   color-scheme: dark;
   --gold: #e3b347; /* signage brass on graphite */
   --err: #ff9078;
+  --pick: #4db3ee;
+  --pick-ink: #0b1a26;
   --banner: #a77a1f;
 }
 

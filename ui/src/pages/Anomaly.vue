@@ -2,8 +2,10 @@
 import { onMounted, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
+import { bossArt } from '@/components/gear/art'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
+import type { Boss } from '@/types/anomaly'
 
 const store = useAnomalyStore()
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadsheetId}/edit`
@@ -48,11 +50,14 @@ watch(
           :key="i"
           class="rule flex flex-col gap-1 border-b py-3"
         >
-          <span>
-            <span class="inline-block w-12 font-bold">#{{ i + 1 }}</span>
-            {{ row[1] }} · stage {{ row[2] }} · {{ row[3] === 'TRUE' ? 'dropped' : 'no drop' }} ·
-            {{ row[4] }} modules
-            <template v-if="row[5]">· {{ row[5] }} {{ row[6] }}</template>
+          <span class="flex items-center gap-2">
+            <img :src="bossArt(row[1] as Boss)" alt="" class="size-8 object-cover" />
+            <span class="font-bold">#{{ i + 1 }}</span>
+            <span>
+              {{ row[1] }} · stage {{ row[2] }} · {{ row[3] === 'TRUE' ? 'dropped' : 'no drop' }} ·
+              {{ row[4] }} modules
+              <template v-if="row[5]">· {{ row[5] }} {{ row[6] }}</template></span
+            >
           </span>
           <span v-if="row[8]" class="ink-soft pl-12 text-sm">{{ row[8] }}</span>
         </li>
