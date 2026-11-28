@@ -156,18 +156,19 @@ function closeNikke() {
           >
             <span class="ink-soft">{{ f.label }}</span> {{ chip(f) }}
           </button>
-          <button
-            type="button"
-            class="btn-line paper ml-auto"
-            aria-label="Randomize every filter"
-            @click="picker.rollFilters()"
-          >
-            <span
-              class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
-              aria-hidden="true"
-            />Randomize
-          </button>
         </div>
+        <button
+          v-if="store.card.fact.filters && 'options' in store.card"
+          type="button"
+          class="btn-line paper self-end"
+          aria-label="Randomize every filter"
+          @click="picker.rollFilters()"
+        >
+          <span
+            class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />Randomize
+        </button>
         <p v-if="store.card.status === 'loading'" class="ink-soft py-2">Reading…</p>
         <p
           v-else-if="store.card.status === 'ready'"
