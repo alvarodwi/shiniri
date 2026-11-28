@@ -140,14 +140,6 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* Graphite fascia: the shop-sign band, brass hairline under it, in both themes. */
-.shop-header {
-  --gold: #e3b347; /* the shell is fascia in both themes, so it always takes the lantern brass */
-  background: #161b21;
-  color: #f3f6f8;
-  border-bottom: 2px solid var(--gold);
-  box-shadow: 0 1px 0 #161b21;
-}
 .shop-title {
   font-family: 'Zen Maru Gothic', system-ui, sans-serif;
   letter-spacing: 0.02em;
