@@ -3,9 +3,13 @@ import { computed, onMounted } from 'vue'
 
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
 import { useSpendingStore } from '@/stores/spendingStore'
 import { MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
+
+const TYPE_OPTIONS = SPENDING_TYPES.map((t) => ({ value: t, label: t }))
+const PLATFORM_OPTIONS = PLATFORMS.map((t) => ({ value: t, label: t }))
 
 const store = useSpendingStore()
 
@@ -26,12 +30,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
   <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Spending</h2>
-      <input
-        v-model="store.entry.date"
-        type="date"
-        aria-label="Purchase date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.entry.date" type="date" aria-label="Purchase date" class="input-line" />
     </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -39,19 +38,13 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
       Reading the sheet…
     </p>
     <template v-else>
-      <div role="group" aria-label="Type" class="grid grid-cols-2 gap-1 text-sm">
-        <button
-          v-for="t in SPENDING_TYPES"
-          :key="t"
-          type="button"
-          :aria-pressed="type === t"
-          class="focus press rule min-h-11 border px-2"
-          :class="type === t ? 'tap-pick font-semibold' : ''"
-          @click="store.setType(t)"
-        >
-          {{ t }}
-        </button>
-      </div>
+      <TapGroup
+        label="Type"
+        :options="TYPE_OPTIONS"
+        :selected="type"
+        :cols="2"
+        @pick="store.setType($event as (typeof SPENDING_TYPES)[number])"
+      />
 
       <template v-if="type">
         <section v-if="bySsr" class="flex flex-col gap-1 text-sm" aria-label="SSR">
@@ -66,7 +59,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
 
         <label v-if="byMonth" class="flex flex-col gap-1 self-start text-sm">
           <span class="field-label">Month</span>
-          <select v-model="store.entry.month" class="focus rule-ink paper min-h-11 border px-2">
+          <select v-model="store.entry.month" class="input-line">
             <option value="">From date: {{ monthOf(store.entry.date) || 'none' }}</option>
             <option v-for="m in MONTHS" :key="m" :value="m">{{ m }}</option>
           </select>
@@ -80,7 +73,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
             type="text"
             list="spending-names"
             autocomplete="off"
-            class="focus rule-ink paper min-h-11 border px-2"
+            class="input-line"
           />
           <datalist id="spending-names">
             <option v-for="n in store.pastNames" :key="n" :value="n" />
@@ -99,7 +92,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               placeholder="79000"
               :aria-invalid="badIdr"
               aria-describedby="spending-idr-hint"
-              class="focus rule-ink paper min-h-11 w-32 border px-2"
+              class="input-line w-32"
             />
             <span v-if="badIdr" id="spending-idr-hint" class="text-accent-ink text-xs">
               Whole rupiah, no dots or commas
@@ -116,7 +109,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               placeholder="4.99"
               :aria-invalid="badUsd"
               aria-describedby="spending-usd-hint"
-              class="focus rule-ink paper min-h-11 w-28 border px-2"
+              class="input-line w-28"
             />
             <span v-if="badUsd" id="spending-usd-hint" class="text-accent-ink text-xs">
               Like 4.99, dot for cents
@@ -124,19 +117,13 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           </div>
         </div>
 
-        <div role="group" aria-label="Platform" class="grid grid-cols-2 gap-1 text-sm">
-          <button
-            v-for="p in PLATFORMS"
-            :key="p"
-            type="button"
-            :aria-pressed="store.platform === p"
-            class="focus press rule min-h-11 border px-2"
-            :class="store.platform === p ? 'tap-pick font-semibold' : ''"
-            @click="store.entry.platform = p"
-          >
-            {{ p }}
-          </button>
-        </div>
+        <TapGroup
+          label="Platform"
+          :options="PLATFORM_OPTIONS"
+          :selected="store.platform"
+          :cols="2"
+          @pick="store.entry.platform = $event as (typeof PLATFORMS)[number]"
+        />
 
         <label class="flex flex-col gap-1 text-sm">
           <span class="field-label">Notes</span>
@@ -144,7 +131,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
             v-model="store.entry.notes"
             type="text"
             placeholder="Optional"
-            class="focus rule-ink paper min-h-11 border px-2"
+            class="input-line"
           />
         </label>
 

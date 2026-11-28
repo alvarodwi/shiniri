@@ -52,7 +52,7 @@ onUnmounted(() => observer?.disconnect())
       <h2 class="page-title">Costumes</h2>
       <button
         type="button"
-        class="focus press rule-ink ml-auto min-h-11 border px-3 text-sm"
+        class="btn-line ml-auto"
         :disabled="store.status === 'loading'"
         @click="store.load()"
       >
@@ -72,12 +72,7 @@ onUnmounted(() => observer?.disconnect())
     <template v-else-if="!store.error || store.costumes.length">
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Search</span>
-        <input
-          v-model="query"
-          type="search"
-          placeholder="nikke or costume…"
-          class="focus rule-ink paper min-h-11 border px-3"
-        />
+        <input v-model="query" type="search" placeholder="nikke or costume…" class="input-line" />
       </label>
       <p class="ink-soft flex justify-between py-2 text-sm tabular-nums">
         <span>{{ ownedCount }} owned</span>

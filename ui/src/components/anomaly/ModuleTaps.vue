@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { rockArt } from '@/components/gear/art'
+import TapGroup from '@/components/TapGroup.vue'
 import type { ModuleCount } from '@/types/anomaly'
 
 defineProps<{ modelValue: ModuleCount }>()
 const emit = defineEmits<{ 'update:modelValue': [value: ModuleCount] }>()
-const counts: ModuleCount[] = [0, 1, 2, 3]
+const options = [0, 1, 2, 3].map((n) => ({ value: String(n), label: String(n) }))
 </script>
 
 <template>
@@ -12,18 +13,11 @@ const counts: ModuleCount[] = [0, 1, 2, 3]
     <p class="flex items-center gap-1.5 text-sm font-semibold">
       <img :src="rockArt" alt="" class="size-6" />Modules
     </p>
-    <div role="group" aria-label="Modules" class="grid grid-cols-4 gap-2">
-      <button
-        v-for="n in counts"
-        :key="n"
-        type="button"
-        :aria-pressed="modelValue === n"
-        class="focus press rule-ink flex min-h-12 items-center justify-center gap-1.5 border text-lg font-semibold tabular-nums"
-        :class="modelValue === n ? 'tap-pick' : ''"
-        @click="emit('update:modelValue', n)"
-      >
-        {{ n }}
-      </button>
-    </div>
+    <TapGroup
+      label="Modules"
+      :options="options"
+      :selected="String(modelValue)"
+      @pick="emit('update:modelValue', Number($event) as ModuleCount)"
+    />
   </div>
 </template>

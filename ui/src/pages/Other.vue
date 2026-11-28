@@ -5,9 +5,12 @@ import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
+
+const TYPE_OPTIONS = OTHER_TYPES.map((t) => ({ value: t, label: t }))
 
 const store = useOtherStore()
 
@@ -18,12 +21,7 @@ onMounted(() => store.load())
   <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Extra</h2>
-      <input
-        v-model="store.entry.date"
-        type="date"
-        aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.entry.date" type="date" aria-label="Date" class="input-line" />
     </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -31,19 +29,13 @@ onMounted(() => store.load())
       Reading the sheet…
     </p>
     <template v-else>
-      <div role="group" aria-label="Type" class="flex flex-wrap gap-2 text-sm">
-        <button
-          v-for="t in OTHER_TYPES"
-          :key="t"
-          type="button"
-          :aria-pressed="store.entry.sourceType === t"
-          class="focus press rule min-h-11 border px-3"
-          :class="store.entry.sourceType === t ? 'tap-pick font-semibold' : ''"
-          @click="store.setSourceType(t)"
-        >
-          {{ t }}
-        </button>
-      </div>
+      <TapGroup
+        label="Type"
+        :options="TYPE_OPTIONS"
+        :selected="store.entry.sourceType"
+        :cols="2"
+        @pick="store.setSourceType($event as (typeof OTHER_TYPES)[number])"
+      />
 
       <template v-if="store.entry.sourceType">
         <div v-if="store.entry.sourceType !== FREE_PULLS" class="flex flex-col gap-1 text-sm">
@@ -54,7 +46,7 @@ onMounted(() => store.load())
             type="text"
             placeholder="3.5 Anniv, Step Up 2026, Tutorial"
             autocomplete="off"
-            class="focus rule-ink paper min-h-11 border px-2"
+            class="input-line"
           />
         </div>
 
@@ -83,7 +75,7 @@ onMounted(() => store.load())
                 inputmode="numeric"
                 autocomplete="off"
                 placeholder="Optional"
-                class="focus rule-ink paper min-h-11 w-28 border px-2"
+                class="input-line w-28"
               />
             </div>
             <div class="flex flex-col gap-1">
@@ -94,7 +86,7 @@ onMounted(() => store.load())
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
-                class="focus rule-ink paper min-h-11 w-28 border px-2"
+                class="input-line w-28"
               />
             </div>
           </div>
@@ -129,7 +121,7 @@ onMounted(() => store.load())
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="focus rule-ink paper min-h-11 w-28 border px-2"
+              class="input-line w-28"
             />
             <p id="other-copies-hint" class="ink-soft">
               1 to {{ MAX_COPIES }} copies, one row each.
@@ -143,7 +135,7 @@ onMounted(() => store.load())
             v-model="store.entry.notes"
             type="text"
             placeholder="Optional"
-            class="focus rule-ink paper min-h-11 border px-2"
+            class="input-line"
           />
         </label>
       </template>

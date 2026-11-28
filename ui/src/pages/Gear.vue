@@ -3,10 +3,13 @@ import { computed } from 'vue'
 
 import GearCard from '@/components/gear/GearCard.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { GEAR_MAX_ITEMS } from '@/config/limits'
 import { useGearStore } from '@/stores/gearStore'
 import { GEAR_SOURCES } from '@/types/gear'
 import type { GearSource } from '@/types/gear'
+
+const SOURCE_OPTIONS = Object.entries(GEAR_SOURCES).map(([value, label]) => ({ value, label }))
 
 const store = useGearStore()
 
@@ -36,12 +39,7 @@ function setCountFrom(input: HTMLInputElement) {
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Gear</h2>
-      <input
-        v-model="store.date"
-        type="date"
-        aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
     </div>
     <label class="flex min-h-11 items-center gap-2 py-4 text-sm">
       <span class="field-label">Items</span>
@@ -50,24 +48,17 @@ function setCountFrom(input: HTMLInputElement) {
         type="number"
         min="1"
         :max="GEAR_MAX_ITEMS"
-        class="focus rule-ink paper min-h-11 w-16 border px-2 text-center"
+        class="input-line w-16 text-center"
         @change="setCountFrom($event.target as HTMLInputElement)"
       />
     </label>
 
-    <div role="group" aria-label="Source" class="grid grid-cols-3 gap-1">
-      <button
-        v-for="(label, key) in GEAR_SOURCES"
-        :key="key"
-        type="button"
-        :aria-pressed="store.source === key"
-        class="focus press rule min-h-11 border px-1 text-sm font-semibold"
-        :class="store.source === key ? 'tap-pick' : ''"
-        @click="store.setSource(key)"
-      >
-        {{ label }}
-      </button>
-    </div>
+    <TapGroup
+      label="Source"
+      :options="SOURCE_OPTIONS"
+      :selected="store.source"
+      @pick="store.setSource($event as GearSource)"
+    />
 
     <p class="ink-soft pt-3 text-sm">{{ HINTS[store.source] }}</p>
 

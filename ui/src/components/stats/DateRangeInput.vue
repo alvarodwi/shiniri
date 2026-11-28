@@ -25,7 +25,7 @@ const groups = computed(() =>
 )
 
 const head = 'ink-soft text-xs font-semibold uppercase tracking-wide'
-const field = 'focus rule-ink paper min-h-11 w-full border px-2'
+const field = 'input-line w-full'
 </script>
 
 <template>

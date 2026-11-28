@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import TapGroup from '@/components/TapGroup.vue'
 import EventPage from '@/pages/Event.vue'
 import MoldsPage from '@/pages/Molds.vue'
 import OrdinaryPage from '@/pages/Ordinary.vue'
@@ -22,6 +23,8 @@ import { useOrdinaryStore } from '@/stores/ordinaryStore'
 import { useOtherStore } from '@/stores/otherStore'
 import { useSocialStore } from '@/stores/socialStore'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
+
+const FORM_OPTIONS = PULL_FORMS.map((f) => ({ value: f.key, label: f.label }))
 
 const pages = {
   social: Social,
@@ -64,23 +67,14 @@ function pick(key: PullFormKey) {
 
 <template>
   <main>
-    <div
-      role="group"
-      aria-label="Pull form"
-      class="mx-auto grid max-w-xl grid-cols-3 gap-1 px-4 pt-4"
-    >
-      <button
-        v-for="f in PULL_FORMS"
-        :key="f.key"
-        type="button"
-        :aria-pressed="current === f.key"
-        class="focus press rule min-h-11 border text-sm font-semibold"
-        :class="current === f.key ? 'tap-pick' : ''"
-        @click="pick(f.key)"
-      >
-        {{ f.label }}
-      </button>
-    </div>
+    <TapGroup
+      class="mx-auto max-w-xl px-4 pt-4"
+      label="Pull form"
+      :options="FORM_OPTIONS"
+      :selected="current"
+      :cols="3"
+      @pick="pick($event as PullFormKey)"
+    />
     <KeepAlive>
       <component :is="pages[current]" />
     </KeepAlive>

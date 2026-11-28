@@ -44,7 +44,7 @@ const glyph = (o: string) =>
     v-model="query"
     type="search"
     autocomplete="off"
-    class="focus rule-ink paper min-h-11 w-full shrink-0 border px-2"
+    class="input-line w-full shrink-0"
     :placeholder="`Search ${options.length} ${label}`"
     :aria-label="`Search ${label}`"
     @keydown.enter="onEnter"

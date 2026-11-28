@@ -26,7 +26,7 @@ function push(t: string, x: string) {
 }
 const allTix = () => push(times.value, tix.value === times.value ? '0' : times.value)
 const spend = computed(() => pulls({ gems: gems.value, tix: tix.value }))
-const field = 'focus rule-ink paper min-h-11 w-28 border px-2 tabular-nums'
+const field = 'input-line w-28 tabular-nums'
 </script>
 
 <template>

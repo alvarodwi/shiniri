@@ -39,12 +39,7 @@ function setTarget(input: HTMLInputElement) {
   <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Level</h2>
-      <input
-        v-model="store.date"
-        type="date"
-        aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
     </div>
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
@@ -59,19 +54,14 @@ function setTarget(input: HTMLInputElement) {
           inputmode="numeric"
           :step="LEVEL_STEP"
           :min="LEVEL_STEP"
-          class="focus rule-ink paper min-h-11 w-32 border px-2"
+          class="input-line w-32"
           @input="setTarget($event.target as HTMLInputElement)"
         />
       </label>
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>
-        <input
-          v-model="store.note"
-          type="text"
-          class="focus rule-ink paper min-h-11 border px-2"
-          placeholder="Optional"
-        />
+        <input v-model="store.note" type="text" class="input-line" placeholder="Optional" />
       </label>
 
       <div class="ink-soft min-h-10 text-sm" aria-live="polite">

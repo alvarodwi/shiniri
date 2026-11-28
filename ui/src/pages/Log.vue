@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import TapGroup from '@/components/TapGroup.vue'
 import { formsOf } from '@/services/log/entries'
 import { hasMore, useLogStore } from '@/stores/logStore'
 
@@ -11,6 +12,7 @@ const active = computed(() => store.sections.find((s) => s.name === activeName.v
 const picked = ref<Record<string, string>>({})
 const form = computed(() => picked.value[activeName.value] ?? '')
 const forms = computed(() => formsOf(activeName.value, active.value.entries))
+const formOptions = computed(() => forms.value.map((f) => ({ value: f, label: f })))
 const shown = computed(() =>
   form.value ? active.value.entries.filter((e) => e.form === form.value) : active.value.entries,
 )
@@ -93,19 +95,14 @@ onBeforeUnmount(() => observer?.disconnect())
     </p>
 
     <section id="log-panel" role="tabpanel" :aria-labelledby="`log-tab-${activeName}`" class="py-2">
-      <div role="group" aria-label="Filter by form" class="flex flex-wrap gap-2 py-2">
-        <button
-          v-for="f in forms"
-          :key="f"
-          type="button"
-          class="focus press rule-ink min-h-11 border px-3 text-sm"
-          :class="{ 'tap-pick': form === f }"
-          :aria-pressed="form === f"
-          @click="pick(f)"
-        >
-          {{ f }}
-        </button>
-      </div>
+      <TapGroup
+        class="py-2"
+        label="Filter by form"
+        :options="formOptions"
+        :selected="form"
+        :cols="4"
+        @pick="pick"
+      />
       <p v-if="active.busy && !active.loaded" class="ink-soft py-8">Reading the audit log…</p>
       <p v-if="active.error" role="alert" class="text-accent-ink py-2">
         {{ active.error }}

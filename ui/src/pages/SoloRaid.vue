@@ -47,12 +47,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
   <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Solo Raid</h2>
-      <input
-        v-model="store.entry.date"
-        type="date"
-        aria-label="Attempt date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.entry.date" type="date" aria-label="Attempt date" class="input-line" />
     </div>
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
@@ -64,7 +59,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
           type="number"
           inputmode="numeric"
           min="1"
-          class="focus rule-ink paper min-h-11 w-24 border px-2"
+          class="input-line w-24"
           @input="setSeason($event.target as HTMLInputElement)"
         />
       </label>
@@ -76,7 +71,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
           type="text"
           list="solo-raid-bosses"
           autocomplete="off"
-          class="focus rule-ink paper min-h-11 border px-2"
+          class="input-line"
         />
         <datalist id="solo-raid-bosses">
           <option v-for="b in store.bosses" :key="b" :value="b" />
@@ -109,7 +104,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
           inputmode="numeric"
           autocomplete="off"
           aria-describedby="solo-raid-damage-echo"
-          class="focus rule-ink paper min-h-11 border px-2"
+          class="input-line"
         />
       </div>
 
@@ -136,7 +131,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
             :inputmode="store.entry.rankMode === 'percent' ? 'decimal' : 'numeric'"
             type="text"
             autocomplete="off"
-            class="focus rule-ink paper min-h-11 w-full min-w-0 flex-1 border px-2"
+            class="input-line w-full min-w-0 flex-1"
           />
         </div>
       </div>
@@ -147,7 +142,7 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
           v-model="store.entry.comments"
           type="text"
           placeholder="Optional"
-          class="focus rule-ink paper min-h-11 border px-2"
+          class="input-line"
         />
       </label>
     </template>

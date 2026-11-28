@@ -24,12 +24,7 @@ watch(
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <div class="flex flex-wrap items-center gap-3 py-4">
       <h2 class="page-title">Anomaly</h2>
-      <input
-        v-model="store.date"
-        type="date"
-        aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
       <label v-if="!store.locked" class="flex min-h-11 items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -94,7 +89,7 @@ watch(
     <button
       v-if="store.status === 'error' && !store.runs.length"
       type="button"
-      class="focus press rule-ink paper min-h-11 self-start border px-4"
+      class="btn-line paper self-start"
       @click="store.load()"
     >
       Try again

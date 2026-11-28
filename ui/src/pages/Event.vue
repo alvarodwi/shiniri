@@ -6,8 +6,11 @@ import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
+
+const RATE_UP_OPTIONS = RATE_UP_TYPES.map((t) => ({ value: t, label: t }))
 
 const store = useEventStore()
 
@@ -22,7 +25,7 @@ onMounted(() => store.load())
         :value="store.entry.date"
         type="date"
         aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
+        class="input-line"
         @input="store.setDate(($event.target as HTMLInputElement).value)"
       />
     </div>
@@ -34,19 +37,13 @@ onMounted(() => store.load())
     <template v-else>
       <div class="flex flex-col gap-1 text-sm">
         <span id="banner-type" class="field-label">Banner type</span>
-        <div role="group" aria-labelledby="banner-type" class="grid grid-cols-2 gap-1">
-          <button
-            v-for="t in RATE_UP_TYPES"
-            :key="t"
-            type="button"
-            :aria-pressed="store.entry.rateUpType === t"
-            class="focus press rule min-h-11 border px-1"
-            :class="store.entry.rateUpType === t ? 'tap-pick font-semibold' : ''"
-            @click="store.setRateUpType(t)"
-          >
-            {{ t }}
-          </button>
-        </div>
+        <TapGroup
+          label="Banner type"
+          :options="RATE_UP_OPTIONS"
+          :selected="store.entry.rateUpType"
+          :cols="2"
+          @pick="store.setRateUpType($event as (typeof RATE_UP_TYPES)[number])"
+        />
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
@@ -79,12 +76,7 @@ onMounted(() => store.load())
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>
-        <input
-          v-model="store.entry.notes"
-          type="text"
-          placeholder="Optional"
-          class="focus rule-ink paper min-h-11 border px-2"
-        />
+        <input v-model="store.entry.notes" type="text" placeholder="Optional" class="input-line" />
       </label>
     </template>
 

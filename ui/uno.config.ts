@@ -31,6 +31,8 @@ export default defineConfig({
       'outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-seal dark:focus-visible:outline-gold',
     // An outlined 44px text button (Stats).
     'btn-line': 'focus press rule-ink min-h-11 border px-3 text-sm',
+    // A 44px text input, select or date field.
+    'input-line': 'focus rule-ink paper min-h-11 border px-2',
     press:
       'transition-transform duration-150 ease-out active:translate-y-px motion-reduce:transition-none',
     // A selected tap or toggle: the seal colour.

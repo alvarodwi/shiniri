@@ -96,7 +96,7 @@ const noteOpen = ref(props.run.note !== '')
     <input
       v-else
       type="text"
-      class="focus rule-ink paper min-h-11 border px-2"
+      class="input-line"
       placeholder="Note (event, update, anything unusual)"
       aria-label="Note"
       :value="run.note"

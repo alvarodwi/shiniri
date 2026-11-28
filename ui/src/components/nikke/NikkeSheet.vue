@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
             autocomplete="off"
             aria-label="Search Nikke"
             placeholder="Search name"
-            class="focus rule-ink paper min-h-11 w-full border px-2"
+            class="input-line w-full"
             @keydown.enter="onEnter"
           />
         </div>

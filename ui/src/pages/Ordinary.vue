@@ -16,12 +16,7 @@ onMounted(() => store.load())
   <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Ordinary</h2>
-      <input
-        v-model="store.entry.date"
-        type="date"
-        aria-label="Date"
-        class="focus rule-ink paper min-h-11 border px-2"
-      />
+      <input v-model="store.entry.date" type="date" aria-label="Date" class="input-line" />
     </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -48,12 +43,7 @@ onMounted(() => store.load())
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>
-        <input
-          v-model="store.entry.notes"
-          type="text"
-          placeholder="Optional"
-          class="focus rule-ink paper min-h-11 border px-2"
-        />
+        <input v-model="store.entry.notes" type="text" placeholder="Optional" class="input-line" />
       </label>
     </template>
 
