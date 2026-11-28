@@ -3,6 +3,7 @@ import { classArt, corpArt } from './art'
 import GearPreview from './GearPreview.vue'
 import Glyph from './Glyph.vue'
 
+import TapGroup from '@/components/TapGroup.vue'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 
@@ -21,10 +22,9 @@ const emit = defineEmits<{
   pick: [patch: { manufacturer?: Manufacturer; classType?: ClassType; slot?: Slot }]
 }>()
 
-// The glyphs are white: inverted on paper, and again on the selected fill in dark mode.
-const TAP = 'focus press rule grid min-h-11 place-items-center border'
-const on = (picked: boolean) =>
-  picked ? 'tap-pick dark:[&_img]:invert' : '[&_img]:invert dark:[&_img]:invert-0'
+const MAKERS = MANUFACTURERS.map((m) => ({ value: m, label: m, icon: corpArt(m) }))
+const CLASSES = CLASS_TYPES.map((c) => ({ value: c, label: c, icon: classArt(c) }))
+const SLOT_OPTIONS = SLOTS.map((v) => ({ value: v, label: v }))
 </script>
 
 <template>
@@ -39,52 +39,30 @@ const on = (picked: boolean) =>
         <Glyph v-if="manufacturer" :src="corpArt(manufacturer)" />
         {{ manufacturer ?? 'Pick the target first' }}
       </div>
-      <div v-else role="group" :aria-label="`${label} manufacturer`" class="grid grid-cols-5 gap-1">
-        <button
-          v-for="m in MANUFACTURERS"
-          :key="m"
-          type="button"
-          :aria-label="m"
-          :title="m"
-          :aria-pressed="manufacturer === m"
-          :class="[TAP, on(manufacturer === m)]"
-          @click="emit('pick', { manufacturer: m })"
-        >
-          <img :src="corpArt(m)" alt="" class="size-6 object-contain" />
-        </button>
-      </div>
-      <div role="group" :aria-label="`${label} class`" class="grid grid-cols-3 gap-1">
-        <button
-          v-for="c in CLASS_TYPES"
-          :key="c"
-          type="button"
-          :aria-label="c"
-          :title="c"
-          :aria-pressed="classType === c"
-          :class="[TAP, on(classType === c)]"
-          @click="emit('pick', { classType: c })"
-        >
-          <img :src="classArt(c)" alt="" class="size-6 object-contain" />
-        </button>
-      </div>
+      <TapGroup
+        v-else
+        variant="icon"
+        :label="`${label} manufacturer`"
+        :options="MAKERS"
+        :selected="manufacturer"
+        @pick="emit('pick', { manufacturer: $event as Manufacturer })"
+      />
+      <TapGroup
+        variant="icon"
+        :label="`${label} class`"
+        :options="CLASSES"
+        :selected="classType"
+        @pick="emit('pick', { classType: $event as ClassType })"
+      />
     </div>
-    <div
+    <TapGroup
       v-if="!lockSlot"
-      role="group"
-      :aria-label="`${label} slot`"
-      class="col-span-2 mt-1 grid grid-cols-4 gap-1"
-    >
-      <button
-        v-for="s in SLOTS"
-        :key="s"
-        type="button"
-        :aria-pressed="slotType === s"
-        :class="[TAP, 'text-sm', slotType === s ? 'tap-pick font-bold' : '']"
-        @click="emit('pick', { slot: s })"
-      >
-        {{ s }}
-      </button>
-    </div>
+      class="col-span-2 mt-1"
+      :label="`${label} slot`"
+      :options="SLOT_OPTIONS"
+      :selected="slotType"
+      @pick="emit('pick', { slot: $event as Slot })"
+    />
     <p
       class="col-span-2 mt-1 text-sm"
       role="status"

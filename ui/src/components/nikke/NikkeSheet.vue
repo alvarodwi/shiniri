@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import {
   attrIcon,
   attrLabel,
@@ -33,7 +34,18 @@ const facets = computed(() => facetCounts(props.nikkes, query.value, filters.val
 // Three lines on a phone: the 9 + 8 + 6 chips of the five attributes.
 const ROWS: FilterKey[][] = [['manufacturer', 'burst'], ['class', 'element'], ['weapon']]
 const rows = computed(() =>
-  ROWS.map((keys) => keys.map((key) => ({ key, options: attrOptions(props.nikkes, key) }))),
+  ROWS.map((keys) =>
+    keys.map((key) => ({
+      key,
+      options: attrOptions(props.nikkes, key).map((v) => ({
+        value: v,
+        label: attrLabel(key, v),
+        icon: attrIcon(key, v),
+        color: key === 'element', // element icons are already coloured
+        dim: dead(key, v),
+      })),
+    })),
+  ),
 )
 // A chip nobody matches under the current combination is dimmed, unless it is already on (so it can
 // still be turned off).
@@ -88,18 +100,6 @@ onBeforeUnmount(() => {
   document.documentElement.style.overflow = ''
   opener?.focus()
 })
-
-// The attribute glyphs are white: inverted on paper, and again on the selected fill in dark mode.
-const CHIP = 'focus press rule grid size-[30px] place-items-center border text-sm font-bold'
-// Element icons are already coloured, so they are never inverted.
-const chipOn = (key: FilterKey, on: boolean) =>
-  key === 'element'
-    ? on
-      ? 'tap-pick'
-      : ''
-    : on
-      ? 'tap-pick dark:[&_img]:invert'
-      : '[&_img]:invert dark:[&_img]:invert-0'
 </script>
 
 <template>
@@ -180,26 +180,15 @@ const chipOn = (key: FilterKey, on: boolean) =>
         <!-- Each attribute is a run of icons with its name floating above, like ruby text. -->
         <div class="flex flex-col gap-1 px-4 pt-1 text-sm" role="toolbar" aria-label="Filters">
           <div v-for="(row, r) in rows" :key="r" class="flex flex-wrap gap-x-2">
-            <div v-for="g in row" :key="g.key" role="group" :aria-label="g.key">
+            <div v-for="g in row" :key="g.key">
               <div class="ink-soft text-xs leading-3 capitalize">{{ g.key }}</div>
-              <div class="flex gap-1">
-                <button
-                  v-for="v in g.options"
-                  :key="v"
-                  type="button"
-                  :aria-label="attrLabel(g.key, v)"
-                  :title="attrLabel(g.key, v)"
-                  :aria-pressed="filters[g.key].includes(v)"
-                  :class="[
-                    CHIP,
-                    chipOn(g.key, filters[g.key].includes(v)),
-                    dead(g.key, v) ? 'opacity-35' : '',
-                  ]"
-                  @click="toggle(g.key, v)"
-                >
-                  <img :src="attrIcon(g.key, v)" alt="" class="size-5 object-contain" />
-                </button>
-              </div>
+              <TapGroup
+                variant="chip"
+                :label="g.key"
+                :options="g.options"
+                :selected="filters[g.key]"
+                @pick="toggle(g.key, $event)"
+              />
             </div>
           </div>
         </div>

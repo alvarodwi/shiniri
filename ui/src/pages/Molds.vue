@@ -6,6 +6,7 @@ import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import {
   MOLD_MAKERS,
   MOLD_OTHERS,
@@ -30,6 +31,11 @@ watch(
   },
   { immediate: true },
 )
+const OTHER_OPTIONS = MOLD_OTHERS.map((f) => ({ value: f, label: f }))
+const variants = computed(() => [
+  { value: 'Normal', label: 'Normal' },
+  { value: 'Perfect', label: 'Perfect', disabled: !perfectExists.value },
+])
 const maker = computed(() => MOLD_MAKERS.find((m) => m === family.value) ?? null)
 // Switching family keeps Perfect where that mold exists, else falls back to Normal.
 const keepPerfect = (f: string) => (moldType(f, perfect.value) ? perfect.value : false)
@@ -57,24 +63,21 @@ onMounted(() => store.load())
 
 <template>
   <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Mold</h2>
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Mold</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="field-label">Date</span>
-          <input
-            v-model="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-          />
-        </label>
-      </div>
-
       <div class="flex flex-col gap-1 text-sm">
         <span id="mold-family" class="field-label"><GlossText text="Mold" hover /></span>
         <ManufacturerTaps
@@ -83,36 +86,19 @@ onMounted(() => store.load())
           :options="MOLD_MAKERS"
           @update:model-value="pickMold($event, keepPerfect($event))"
         />
-        <div role="group" aria-label="HQ or Purple" class="mt-1 grid grid-cols-2 gap-1">
-          <button
-            v-for="f in MOLD_OTHERS"
-            :key="f"
-            type="button"
-            :aria-pressed="family === f"
-            class="focus press rule min-h-11 border"
-            :class="family === f ? 'tap-pick font-semibold' : ''"
-            @click="pickMold(f, keepPerfect(f))"
-          >
-            {{ f }}
-          </button>
-        </div>
-        <div role="group" aria-label="Variant" class="rule-ink mt-2 grid grid-cols-2 border">
-          <button
-            v-for="v in [false, true]"
-            :key="String(v)"
-            type="button"
-            :aria-pressed="!!family && perfect === v"
-            :disabled="v && !perfectExists"
-            class="focus press min-h-11 disabled:opacity-45"
-            :class="[
-              v ? 'rule-ink border-l' : '',
-              family && perfect === v ? 'tap-pick font-semibold' : '',
-            ]"
-            @click="pickMold(family, v)"
-          >
-            {{ v ? 'Perfect' : 'Normal' }}
-          </button>
-        </div>
+        <TapGroup
+          label="HQ or Purple"
+          :options="OTHER_OPTIONS"
+          :selected="family"
+          @pick="pickMold($event, keepPerfect($event))"
+        />
+        <TapGroup
+          class="mt-2"
+          label="Variant"
+          :options="variants"
+          :selected="family ? (perfect ? 'Perfect' : 'Normal') : null"
+          @pick="pickMold(family, $event === 'Perfect')"
+        />
       </div>
 
       <div class="flex flex-wrap gap-3">
