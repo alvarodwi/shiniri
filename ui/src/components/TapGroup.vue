@@ -2,9 +2,10 @@
 // One row of tap choices, so every picker shares a look. The parent owns the state: `selected`
 // says what is on (one value or several) and `pick` reports a tap; toggling is the parent's call.
 //   icon  the icon alone at 44px (a class)
-//   chip  a 30px icon for dense filter rows
+//   chip  a 44px square with a 20px icon for filter rows
 //   text  the label alone, bold when on
 // Game glyphs are white, so they invert on paper and again on the selected fill in dark mode;
+// A `label` slot (given the option) replaces the text, for a label that carries its own icon.
 // `color` marks an icon that is already coloured and must never invert.
 export type TapOption = {
   value: string
@@ -32,7 +33,7 @@ const isOn = (v: string) =>
 
 const BASE: Record<string, string> = {
   icon: 'rule grid min-h-11 place-items-center',
-  chip: 'rule grid size-[30px] place-items-center',
+  chip: 'rule grid size-11 place-items-center',
   text: 'rule grid min-h-11 place-items-center text-sm',
 }
 const cell = (o: TapOption) => [
@@ -76,7 +77,7 @@ const cell = (o: TapOption) => [
         alt=""
         :class="variant === 'chip' ? 'size-5 object-contain' : 'size-6 object-contain'"
       />
-      <template v-else>{{ o.label }}</template>
+      <slot v-else name="label" :option="o">{{ o.label }}</slot>
     </button>
   </div>
 </template>

@@ -22,7 +22,7 @@ watch(
 
 <template>
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <div class="flex flex-wrap items-center gap-3 py-4">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Anomaly</h2>
       <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
       <label v-if="!store.locked" class="flex min-h-11 items-center gap-2 text-sm">

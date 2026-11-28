@@ -32,7 +32,7 @@ const field = 'input-line w-28 tabular-nums'
 <template>
   <div class="flex flex-wrap items-end gap-3">
     <div class="flex flex-col gap-1 text-sm">
-      <label :for="`${props.id}-pulls`" class="field-label">Pulls</label>
+      <label :for="`${props.id}-pulls`" class="field-label flex min-h-7 items-center">Pulls</label>
       <input
         :id="`${props.id}-pulls`"
         :value="times"
@@ -45,7 +45,7 @@ const field = 'input-line w-28 tabular-nums'
       />
     </div>
     <div class="flex flex-col gap-1 text-sm">
-      <label :for="`${props.id}-tix`" class="field-label"
+      <label :for="`${props.id}-tix`" class="field-label flex min-h-7 items-center"
         ><CurrencyLabel :currency="props.tixIcon">Tix</CurrencyLabel></label
       >
       <input

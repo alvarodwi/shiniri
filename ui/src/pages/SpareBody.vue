@@ -6,10 +6,13 @@ import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
 import { SPARE_SOURCES } from '@/types/spareBody'
+import type { SpareSource } from '@/types/spareBody'
 
+const SOURCE_OPTIONS = SPARE_SOURCES.map((s) => ({ value: s, label: s }))
 const SOURCE_ICON = {
   'Gold Mileage': 'gold_mileage',
   'Silver Mileage': 'silver_mileage',
@@ -33,19 +36,18 @@ onMounted(() => store.load())
       Reading the sheet…
     </p>
     <template v-else>
-      <div role="group" aria-label="Source" class="flex flex-wrap gap-2 text-sm">
-        <button
-          v-for="s in SPARE_SOURCES"
-          :key="s"
-          type="button"
-          :aria-pressed="store.entry.source === s"
-          class="focus press rule flex min-h-11 items-center border px-3"
-          :class="store.entry.source === s ? 'tap-pick font-semibold' : ''"
-          @click="store.setSource(s)"
-        >
-          <CurrencyLabel :currency="SOURCE_ICON[s]"><GlossText :text="s" hover /></CurrencyLabel>
-        </button>
-      </div>
+      <TapGroup
+        label="Source"
+        :options="SOURCE_OPTIONS"
+        :selected="store.entry.source"
+        @pick="store.setSource($event as SpareSource)"
+      >
+        <template #label="{ option }">
+          <CurrencyLabel :currency="SOURCE_ICON[option.value as SpareSource]"
+            ><GlossText :text="option.label" hover
+          /></CurrencyLabel>
+        </template>
+      </TapGroup>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Target">
         <h3 class="field-label">Target</h3>
