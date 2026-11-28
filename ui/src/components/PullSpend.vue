@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
-import { pulls, splitPulls } from '@/services/gacha/pulls'
+import { GEMS_PER_PULL, pulls, splitPulls } from '@/services/gacha/pulls'
 
 // Pulls are entered once and paid in gems; tix replace gems one for one. The gems/tix pair stays the
 // model, so stores and sheet rows are untouched.
@@ -15,7 +15,9 @@ const digits = (e: Event) =>
   ((e.target as HTMLInputElement).value = (e.target as HTMLInputElement).value.replace(/\D/g, ''))
 
 const fromModel = () =>
-  !gems.value && !tix.value ? '' : String(Number(tix.value || 0) + Number(gems.value || 0) / 300)
+  !gems.value && !tix.value
+    ? ''
+    : String(Number(tix.value || 0) + Number(gems.value || 0) / GEMS_PER_PULL)
 const times = ref(fromModel())
 // A save resets the entry from outside: clear the typed count too.
 watch([gems, tix], () => !gems.value && !tix.value && (times.value = ''))
@@ -79,7 +81,7 @@ const field = 'input-line w-28 tabular-nums'
     </template>
     <template v-else-if="gems || tix">Under 1 pull</template>
     <template v-else>
-      1 pull = 300 <CurrencyIcon currency="gems" alt="gems" /> = 1
+      1 pull = {{ GEMS_PER_PULL }} <CurrencyIcon currency="gems" alt="gems" /> = 1
       <CurrencyIcon :currency="props.tixIcon" alt="tix" />
     </template>
   </p>

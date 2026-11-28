@@ -1,4 +1,4 @@
-import type { AuditEntry } from '@/stores/logStore'
+import type { AuditEntry } from '@/types/sheet'
 
 // Forms each sheet's writers log, in the order the filter shows them. A form seen in the audit tab
 // but missing here still gets a chip, at the end.

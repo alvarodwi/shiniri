@@ -25,8 +25,8 @@ function toUsd(cell: unknown): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null
 }
 
-// Data rows only (no header). `priceCol` is the priceUsd column index, -1 when the sheet has none.
-export function toCostumes(rows: string[][], priceCol = -1): Costume[] {
+// Data rows only (no header). `priceCol` is the priceUsd column index, omitted when the sheet has none.
+export function toCostumes(rows: string[][], priceCol?: number): Costume[] {
   return rows.flatMap((row) => {
     const [costumeId, nikke, costumeName, grade, source, image, owned, releaseDate] =
       COSTUME_DATABASE_TAB.headers.map((_, i) => String(row[i] ?? '').trim())
@@ -41,7 +41,7 @@ export function toCostumes(rows: string[][], priceCol = -1): Costume[] {
         image,
         owned: owned.toUpperCase() === 'TRUE',
         releaseDate: cellToIsoDate(releaseDate),
-        priceUsd: priceCol < 0 ? null : toUsd(row[priceCol]),
+        priceUsd: priceCol === undefined ? null : toUsd(row[priceCol]),
       },
     ]
   })
@@ -57,10 +57,8 @@ export async function readCostumes(api: SheetsApi): Promise<Costume[]> {
   )
   checkHeaders(COSTUME_DATABASE_TAB, header)
   // The owner's column sits outside the header check; find it by name.
-  return toCostumes(
-    rows,
-    header.findIndex((h) => String(h).trim() === 'priceUsd'),
-  )
+  const priceCol = header.findIndex((h) => String(h).trim() === 'priceUsd')
+  return toCostumes(rows, priceCol < 0 ? undefined : priceCol)
 }
 
 // Appended rows follow the game's id order, so the newest costume is the last row.

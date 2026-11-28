@@ -5,10 +5,10 @@ import type { Spreadsheet } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { nextEmptyRow, readColumnA, readRows } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
+import type { AuditEntry } from '@/types/sheet'
 
 const CHUNK = 20
 
-export type AuditEntry = { savedAt: string; form: string; ranges: string; rows: string }
 // oldest is the first sheet row read so far; row 1 is the header, so 2 means nothing older is left.
 export type LogSection = {
   name: string
