@@ -27,6 +27,7 @@ const WEAKNESS_OPTIONS = WEAKNESSES.map((w) => ({
   color: true,
 }))
 
+const MODE_OPTIONS = MODES.map((m) => ({ value: m.mode, label: m.label }))
 const rankHint = computed(() => MODES.find((m) => m.mode === store.entry.rankMode)!.hint)
 
 // Echo the damage with separators, so a missing or extra digit is easy to spot.
@@ -39,8 +40,6 @@ const damageEcho = computed(() => {
 function setSeason(input: HTMLInputElement) {
   store.entry.season = input.value === '' ? null : Number(input.value)
 }
-
-const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink paper border')
 </script>
 
 <template>
@@ -111,19 +110,13 @@ const tap = (on: boolean) => (on ? 'tap-pick border font-semibold' : 'rule-ink p
       <div class="flex flex-col gap-1 text-sm">
         <label for="solo-raid-rank" class="field-label"><GlossText text="Rank" hover /></label>
         <div class="flex gap-2">
-          <div role="group" aria-label="Rank type" class="flex">
-            <button
-              v-for="m in MODES"
-              :key="m.mode"
-              type="button"
-              class="focus press min-h-11 px-3"
-              :class="tap(store.entry.rankMode === m.mode)"
-              :aria-pressed="store.entry.rankMode === m.mode"
-              @click="store.setRankMode(m.mode)"
-            >
-              {{ m.label }}
-            </button>
-          </div>
+          <TapGroup
+            class="w-40 shrink-0"
+            label="Rank type"
+            :options="MODE_OPTIONS"
+            :selected="store.entry.rankMode"
+            @pick="store.setRankMode($event as RankMode)"
+          />
           <input
             id="solo-raid-rank"
             v-model="store.entry.rank"
