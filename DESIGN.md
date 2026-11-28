@@ -1,10 +1,12 @@
 ---
 name: Shiniri
-description: A shopfront for logging NIKKE progress: graphite fascia, glass-white pages, a brass rule and a vermilion shop-sign button for Save.
+description: A shopfront for logging NIKKE progress: glass-white pages (graphite after dark), brass rules and selections, and a vermilion shop-sign button for Save.
 colors:
   glass: "#f3f6f8"
   graphite: "#151a20"
   fascia: "#161b21"
+  pick-on-paper: "#8f6410"
+  pick-on-graphite: "#e3b347"
   seal: "#c23a24"
   seal-edge: "#8e2514"
   seal-text: "#fff6e6"
@@ -58,16 +60,20 @@ components:
     backgroundColor: "{colors.seal}"
     textColor: "{colors.seal-text}"
   header-shell:
-    backgroundColor: "{colors.fascia}"
-    textColor: "{colors.glass}"
+    backgroundColor: "{colors.glass}"
+    textColor: "{colors.graphite}"
   coin-icon:
     textColor: "{colors.gold-on-paper}"
     rounded: "{rounded.coin}"
     size: "28px"
   tap-selected:
-    backgroundColor: "{colors.seal}"
-    textColor: "{colors.glass}"
-    size: "44px"
+    backgroundColor: "{colors.pick-on-paper}"
+    textColor: "#ffffff"
+    height: "44px"
+  btn-line:
+    backgroundColor: "{colors.glass}"
+    textColor: "{colors.graphite}"
+    height: "44px"
   cell-picked:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.graphite}"
@@ -79,42 +85,44 @@ components:
 
 **Creative North Star: "The Storefront"**
 
-Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shop-sign fascia: graphite, with a brass rule under it and Yan at the corner. The pages below are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.
+Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shopfront: the header sits on the same paper as the page, ruled in brass, with Yan at the left corner. Pages are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.
 
 The app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.
 
 Yan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.
 
 **Key Characteristics:**
-- Graphite fascia, glass-white pages, brass rules, one vermilion shop-sign button.
+- Glass-white (or graphite) pages and header, brass rules and selections, one vermilion shop-sign button.
 - Zen Maru Gothic (bold) for display only; Zen Kaku Gothic New for everything people read and type.
 - Light and dark are both first-class, switched by a header button; dark is the mall after sunset.
 - Icons sit on gold-ringed coins beside short labels; the text stays for screen readers.
+- Outlined, square 44px taps; brass marks what is picked, vermilion stays for Save.
 - Phone-first single column, `max-w-xl` centered on desktop.
 
 ## Colors
 
-Two grounds, one shell, one seal. Glass and graphite swap with the theme; the header never does.
+Two grounds and one seal. Glass and graphite swap with the theme, header included; brass marks structure and selection.
 
 ### Primary
-- **Vermilion Seal** (#c23a24): the Save button, sign-in button, selected taps and the saved stamp. It carries the action on a screen and is not used as decoration.
+- **Vermilion Seal** (#c23a24): the Save button, sign-in button, the saved stamp and the text caret. It carries the action on a screen and is not used as decoration.
 - **Seal Edge** (#8e2514): the seal's border, thicker on the bottom edge.
 - **Seal Ink** (#fff6e6): text on the seal.
 
 ### Secondary
-- **Brass Gold** (#8f6410 on paper, #e3b347 on graphite): rules under titles and the header, the Save bar's top rule, coin rings, the active nav item and the 新入り tag. It is a CSS variable (`--gold`) that follows the theme.
+- **Brass Gold** (#8f6410 on paper, #e3b347 on graphite): rules under titles and the header, the Save bar's top rule, coin rings, the active section tab, the 新入り tag, text selection and the sign-in banner. It is a CSS variable (`--gold`) that follows the theme.
+- **Brass Pick** (#8f6410 on paper, #e3b347 on graphite; `--pick`): the fill of a selected tap, group nav item or toggle, with white text on paper and graphite text on graphite (`--pick-ink`).
 - **Salmon Fill** (#d48275): a picked cell in the gear and class-slot grids, with graphite text.
 
 ### Neutral
 - **Glass White** (#f3f6f8): the page in light mode; text in dark mode.
 - **Graphite Ink** (#151a20): text in light mode; the page in dark mode.
-- **Fascia Graphite** (#161b21): the header band in both themes.
+- **Fascia Graphite** (#161b21): ink on a brass pick in dark mode.
 - **Error** (#b3301c on paper, #ff9078 on graphite): hint and error text, via `--err`.
 
 ### Named Rules
-**The Sign Is The Action Rule.** Vermilion marks the one primary action or a selected state. If two vermilion things compete on a screen, one of them is wrong.
+**The Sign Is The Action Rule.** Vermilion marks the one primary action. Selection is brass, never vermilion. If two vermilion things compete on a screen, one of them is wrong.
 **The Brass Is Structure Rule.** Gold draws rules, rings and the active item. It is never a text fill for body copy.
-**The Swap Rule.** Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays fascia graphite in both themes.
+**The Swap Rule.** Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header is on the page color in both themes.
 
 ## Typography
 
@@ -136,7 +144,7 @@ Two grounds, one shell, one seal. Glass and graphite swap with the theme; the he
 
 ## Layout
 
-Single column, `max-w-xl` centered, 16px side padding, spacing steps 8, 12 and 16px. From 768px up the column is a glass or graphite panel with side rules, over a fixed street backdrop (`main-bg.webp`, dimmed and cooled in dark mode); phones get plain paper and no image. The header is a fascia band across the column, holding: wordmark, 新入り, theme button, a group nav row and a section nav row. The Yan portrait sits at the top right of that column. Section blocks separate with hairline rules, not cards. The Save bar is fixed to the bottom of the column with a brass top rule. On phones the version number is hidden to leave the theme button clear of Yan.
+Single column, `max-w-xl` centered, 16px side padding, spacing steps 8, 12 and 16px. From 768px up the column is a glass or graphite panel with side rules, over a fixed street backdrop (`main-bg.webp`, dimmed and cooled in dark mode); phones get plain paper and no image. The header spans the column, holding: wordmark, 新入り, theme button, a group nav row and a section nav row. The header is on paper with a 2px brass bottom rule. The Yan portrait sits at the top left (hidden on Stats, which carries its own art). Section blocks separate with hairline rules, not cards. The Save bar is fixed to the bottom of the column with a brass top rule. On phones the version number is hidden to leave the theme button clear of Yan.
 
 ## Elevation & Depth
 
@@ -147,7 +155,7 @@ Flat. Depth is borders and rules, not shadows. The seal is the one thing with we
 
 ## Shapes
 
-Controls are square: inputs, selects, taps and grid cells have no radius and a 1px border at 70% ink. The seal is the exception, with a 6px radius. Icons sit on round coins (28px, 1.5px brass ring).
+Controls are square: inputs, selects, taps, grid cells and outlined buttons have no radius and a 1px border at 70% ink. The seal is the exception, with a 6px radius. Icons sit on round coins (28px, 1.5px brass ring).
 
 ## Components
 
@@ -157,28 +165,31 @@ Controls are square: inputs, selects, taps and grid cells have no radius and a 1
 - **Saved:** the "Saved to…" line shows a seal-check icon and a stamp-in animation, skipped under reduced motion.
 
 ### Header and navigation
-- **Shell:** graphite fascia band, brass bottom rule, glass-white text. The group nav and section nav are icon plus label; the active group is gold with a 2px gold underline, the active section is cream and semibold with a gold icon.
+- **Shell:** paper band with a 2px brass bottom rule. The group nav is a row of bordered 44px taps (icon plus label); the active group fills brass (`tap-pick`). The section nav is icon plus label tabs at 44px; the active tab is semibold with a 2px brass underline, the rest `ink-soft`.
 - **Sign out and theme:** icon-only 44px buttons with `aria-label`s.
-- **Yan portrait:** `yan-default.webp` cropped to bust-up, decorative (`alt=""`), faded at the bottom.
+- **Yan portrait:** `yan-default.webp` cropped to bust-up at the header's left, decorative (`alt=""`); the wordmark stacks beside it.
 
 ### Coin icons (FieldLabel)
 A Phosphor duotone icon in a gold-ringed coin before a label. `hideText` hides the text visually and keeps it for screen readers. Which fields get an icon is decided per form by the owner.
 
 ### Inputs / Fields
-- **Style:** paper fill, 1px 70%-ink border, square, 44px minimum height, labels above in 14px.
+- **Style:** the `input-line` shortcut: paper fill, 1px 70%-ink border, square, 44px minimum height, 16px text so iOS does not zoom; labels above in bold 14px (`field-label`).
 - **Focus:** the shared 2px offset outline. **Error:** hint text in the error color, linked by `aria-describedby`.
 
+### Outlined button
+`btn-line`: 44px, square, 1px 70%-ink border, no fill; for secondary actions (Shuffle, Refresh, All tix). A toggled one takes `tap-pick`.
+
 ### Tap groups and grid cells
-- **Taps:** 44px square outlined buttons; selected fills vermilion with glass-white text.
+- **TapGroup:** one shared component for every picker row, in `icon`, `chip` (44px square, 20px icon) or `text` variants. Selected fills brass; game glyphs invert with the theme.
 - **Cells:** empty is outlined; picked is salmon with graphite text.
 
 ### Sign-in screen
-The smiling `yan-burst-smile.webp` cutout on a solid sky-blue banner (`--banner`, a deep slate-blue in dark mode) that fills the screen height up to 34rem, one welcome line ("Welcome, rookie.") in Zen Maru Gothic, and a shop-sign button with the Google icon. There is no subtitle; the block is centered vertically so it leaves no dead space below.
+The smiling `yan-burst-smile.webp` cutout on a solid brass banner (`--banner`, a deeper brass in dark mode) that fills the screen height up to 34rem, one welcome line ("Welcome, rookie.") in Zen Maru Gothic, and a shop-sign button with the Google icon. There is no subtitle; the block is centered vertically so it leaves no dead space below.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-on`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`.
+- **Do** use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`, and `TapGroup` for any row of choices.
 - **Do** keep touch targets at 44px or more and Save at 48px.
 - **Do** keep pages sparse: one column, labels above inputs.
 - **Do** honor `prefers-reduced-motion`, and keep text beside every icon in the markup.
@@ -187,6 +198,6 @@ The smiling `yan-burst-smile.webp` cutout on a solid sky-blue banner (`--banner`
 ### Don't:
 - **Don't** use Zen Maru Gothic for labels, inputs or running text.
 - **Don't** add drop shadows, blur or gradients for depth; use a border edge.
-- **Don't** use vermilion as decoration or on more than one primary action per screen.
+- **Don't** use vermilion as decoration, for a selected state, or on more than one primary action per screen.
 - **Don't** introduce a third page color in dark mode.
 - **Don't** list logged history on form pages; that belongs to a future dashboard.

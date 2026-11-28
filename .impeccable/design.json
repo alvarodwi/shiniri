@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T12:59:18.288537+00:00",
+  "generatedAt": "2026-11-28T13:08:47.423726+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -168,6 +168,36 @@
           "#ebc5bf",
           "#f6efee"
         ]
+      },
+      "pick-on-paper": {
+        "role": "secondary",
+        "displayName": "Brass Pick (paper)",
+        "canonical": "#8f6410",
+        "tonalRamp": [
+          "#392c14",
+          "#79550e",
+          "#ae7913",
+          "#e29e19",
+          "#ebb54b",
+          "#f1ca7f",
+          "#f7e0b4",
+          "#f8f4ec"
+        ]
+      },
+      "pick-on-graphite": {
+        "role": "secondary",
+        "displayName": "Brass Pick (graphite)",
+        "canonical": "#e3b347",
+        "tonalRamp": [
+          "#392c14",
+          "#79550e",
+          "#ae7913",
+          "#e29e19",
+          "#ebb54b",
+          "#f1ca7f",
+          "#f7e0b4",
+          "#f8f4ec"
+        ]
       }
     },
     "typographyMeta": {
@@ -239,33 +269,42 @@
     {
       "name": "Header Nav",
       "kind": "nav",
-      "description": "Fascia band, gold active item.",
-      "html": "<nav class=\"ds-nav\"><a class=\"on\">Journal</a><a>Gacha</a><a>Log</a></nav>",
-      "css": ".ds-nav{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;gap:16px;background:#161b21;border-bottom:2px solid #e3b347;padding:0 16px}.ds-nav a{min-height:44px;display:flex;align-items:center;font-size:14px;color:rgba(243,246,248,.8);border-bottom:2px solid transparent}.ds-nav a.on{color:#e3b347;border-bottom-color:#e3b347;font-weight:700}"
+      "description": "Paper band, brass rule; bordered 44px group taps, brass-filled when active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\">Journal</a><a>Gacha</a><a>Log</a><a>Stats</a></nav>",
+      "css": ".ds-nav{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f3f6f8;border-bottom:2px solid #8f6410;padding:0 16px 4px}.ds-nav a{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#151a20;border:1px solid rgba(21,26,32,.2)}.ds-nav a.on{background:#8f6410;border-color:#8f6410;color:#fff;font-weight:700}"
     },
     {
       "name": "Selected Tap",
       "kind": "chip",
       "refersTo": "tap-selected",
-      "description": "44px square tap; selected fills vermilion.",
+      "description": "44px square tap; selected fills brass.",
       "html": "<button class=\"ds-tap\">Tetra</button><button class=\"ds-tap on\">Pilgrim</button>",
-      "css": ".ds-tap{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;margin-right:8px;background:#f3f6f8;color:#151a20;border:1px solid rgba(21,26,32,.7);font-weight:700;font-size:14px}.ds-tap.on{background:#c23a24;border-color:#c23a24;color:#f3f6f8}.ds-tap:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+      "css": ".ds-tap{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;margin-right:8px;background:#f3f6f8;color:#151a20;border:1px solid rgba(21,26,32,.7);font-weight:700;font-size:14px}.ds-tap.on{background:#8f6410;border-color:#8f6410;color:#fff}.ds-tap:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+    },
+    {
+      "name": "Outlined Button",
+      "kind": "button",
+      "refersTo": "btn-line",
+      "description": "Secondary 44px action: square, 70% ink border, no fill.",
+      "html": "<button class=\"ds-line\">Refresh</button>",
+      "css": ".ds-line{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;background:transparent;color:#151a20;border:1px solid rgba(21,26,32,.7);font-size:14px}.ds-line:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Storefront",
-    "overview": "Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shop-sign fascia: graphite, with a brass rule under it and Yan at the corner. The pages below are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.\n\nYan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.",
+    "overview": "Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shopfront: the header sits on the same paper as the page, ruled in brass, with Yan at the left corner. Pages are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.\n\nYan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.",
     "keyCharacteristics": [
-      "Graphite fascia, glass-white pages, brass rules, one vermilion shop-sign button.",
-      "Zen Maru Gothic for display only; Zen Kaku Gothic New for everything people read and type.",
-      "Light and dark are both first-class, switched by a header button; dark is the lantern-lit shop.",
+      "Glass-white (or graphite) pages and header, brass rules and selections, one vermilion shop-sign button.",
+      "Zen Maru Gothic (bold) for display only; Zen Kaku Gothic New for everything people read and type.",
+      "Light and dark are both first-class, switched by a header button; dark is the mall after sunset.",
       "Icons sit on gold-ringed coins beside short labels; the text stays for screen readers.",
+      "Outlined, square 44px taps; brass marks what is picked, vermilion stays for Save.",
       "Phone-first single column, `max-w-xl` centered on desktop."
     ],
     "rules": [
       {
-        "name": "The Seal Is The Action Rule",
-        "body": "Vermilion marks the one primary action or a selected state. If two vermilion things compete on a screen, one of them is wrong.",
+        "name": "The Sign Is The Action Rule",
+        "body": "Vermilion marks the one primary action. Selection is brass, never vermilion. If two vermilion things compete on a screen, one of them is wrong.",
         "section": "colors"
       },
       {
@@ -275,7 +314,7 @@
       },
       {
         "name": "The Swap Rule",
-        "body": "Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header stays fascia graphite in both themes.",
+        "body": "Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header is on the page color in both themes.",
         "section": "colors"
       },
       {
@@ -295,18 +334,18 @@
       }
     ],
     "dos": [
-      "**Do** use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-on`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`.",
-      "**Do** keep touch targets at 44px or more and Save at 48px.",
-      "**Do** keep pages sparse: one column, labels above inputs.",
-      "**Do** honor `prefers-reduced-motion`, and keep text beside every icon in the markup.",
-      "**Do** check any new color in both themes; gold and error have separate light and dark values."
+      "Do use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`, and `TapGroup` for any row of choices.",
+      "Do keep touch targets at 44px or more and Save at 48px.",
+      "Do keep pages sparse: one column, labels above inputs.",
+      "Do honor `prefers-reduced-motion`, and keep text beside every icon in the markup.",
+      "Do check any new color in both themes; gold and error have separate light and dark values."
     ],
     "donts": [
-      "**Don't** use Zen Maru Gothic for labels, inputs or running text.",
-      "**Don't** add drop shadows, blur or gradients for depth; use a border edge.",
-      "**Don't** use vermilion as decoration or on more than one primary action per screen.",
-      "**Don't** introduce a third page color in dark mode.",
-      "**Don't** list logged history on form pages; that belongs to a future dashboard."
+      "Don't use Zen Maru Gothic for labels, inputs or running text.",
+      "Don't add drop shadows, blur or gradients for depth; use a border edge.",
+      "Don't use vermilion as decoration, for a selected state, or on more than one primary action per screen.",
+      "Don't introduce a third page color in dark mode.",
+      "Don't list logged history on form pages; that belongs to a future dashboard."
     ]
   }
 }
