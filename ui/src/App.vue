@@ -79,7 +79,7 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'stats')
             :key="g.key"
             :to="g.to"
             :aria-current="group?.key === g.key ? 'true' : undefined"
-            class="focus press rule flex min-h-9 items-center justify-center gap-1.5 border text-sm whitespace-nowrap"
+            class="focus press rule flex min-h-11 items-center justify-center gap-1.5 border text-sm whitespace-nowrap"
             :class="group?.key === g.key ? 'tap-pick font-semibold' : ''"
           >
             <span :class="g.icon" aria-hidden="true" />
@@ -95,7 +95,7 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'stats')
             v-for="link in group.links"
             :key="link.to"
             :to="link.to"
-            class="focus flex min-h-9 items-center gap-1.5 border-b-2 text-sm whitespace-nowrap"
+            class="focus flex min-h-11 items-center gap-1.5 border-b-2 text-sm whitespace-nowrap"
             :class="
               route.path === link.to ? 'border-gold font-semibold' : 'ink-soft border-transparent'
             "
