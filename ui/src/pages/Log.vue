@@ -1,11 +1,22 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { formsOf } from '@/services/log/entries'
 import { hasMore, useLogStore } from '@/stores/logStore'
 
 const store = useLogStore()
 const activeName = ref(store.sections[0].name)
 const active = computed(() => store.sections.find((s) => s.name === activeName.value)!)
+// One form filter per sheet, so switching tabs keeps each one's choice. '' is all forms.
+const picked = ref<Record<string, string>>({})
+const form = computed(() => picked.value[activeName.value] ?? '')
+const forms = computed(() => formsOf(activeName.value, active.value.entries))
+const shown = computed(() =>
+  form.value ? active.value.entries.filter((e) => e.form === form.value) : active.value.entries,
+)
+const pick = (f: string) => (picked.value[activeName.value] = form.value === f ? '' : f)
+// The one colour on the page: the active tab's rule, brass for Journal and azure for Gacha.
+const SHEET_COLOR: Record<string, string> = { Journal: 'var(--gold)', Gacha: 'var(--pick)' }
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
@@ -53,15 +64,10 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col px-4 pb-12" :aria-busy="active.busy">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-12" :aria-busy="active.busy">
     <div class="flex items-center gap-3 py-4">
       <h2 class="page-title">Log</h2>
-      <button
-        type="button"
-        class="focus press rule-ink ml-auto min-h-11 border px-3 text-sm"
-        :disabled="active.busy"
-        @click="refresh"
-      >
+      <button type="button" class="btn-line ml-auto" :disabled="active.busy" @click="refresh">
         {{ active.busy && !active.loaded ? 'Reading…' : 'Refresh' }}
       </button>
     </div>
@@ -75,8 +81,9 @@ onBeforeUnmount(() => observer?.disconnect())
         :aria-selected="s.name === activeName"
         :tabindex="s.name === activeName ? 0 : -1"
         aria-controls="log-panel"
-        class="focus flex min-h-11 items-center px-1 text-sm"
-        :class="s.name === activeName ? 'ink font-semibold underline' : 'ink-soft'"
+        class="focus flex min-h-11 items-center border-b-2 px-1 text-sm"
+        :class="s.name === activeName ? 'ink font-semibold' : 'ink-soft border-transparent'"
+        :style="s.name === activeName ? { borderColor: SHEET_COLOR[s.name] } : undefined"
         @click="select(s.name)"
         @keydown="onTabKey"
       >
@@ -88,26 +95,35 @@ onBeforeUnmount(() => observer?.disconnect())
     </p>
 
     <section id="log-panel" role="tabpanel" :aria-labelledby="`log-tab-${activeName}`" class="py-2">
+      <div role="group" aria-label="Filter by form" class="flex flex-wrap gap-2 py-2">
+        <button
+          v-for="f in forms"
+          :key="f"
+          type="button"
+          class="focus press rule-ink min-h-11 border px-3 text-sm"
+          :class="{ 'tap-pick': form === f }"
+          :aria-pressed="form === f"
+          @click="pick(f)"
+        >
+          {{ f }}
+        </button>
+      </div>
       <p v-if="active.busy && !active.loaded" class="ink-soft py-8">Reading the audit log…</p>
       <p v-if="active.error" role="alert" class="text-accent-ink py-2">
         {{ active.error }}
-        <button
-          type="button"
-          class="focus press rule-ink ml-2 min-h-11 border px-3 text-sm"
-          @click="retry"
-        >
-          Retry
-        </button>
+        <button type="button" class="btn-line ml-2" @click="retry">Retry</button>
       </p>
       <p v-else-if="active.loaded && !active.entries.length" class="ink-soft py-2 text-sm">
         No saves yet.
       </p>
-      <ol v-if="active.entries.length">
-        <li
-          v-for="(entry, i) in active.entries"
-          :key="i"
-          class="rule flex flex-col gap-1 border-b py-3"
-        >
+      <p
+        v-else-if="active.loaded && form && !shown.length && !hasMore(active)"
+        class="ink-soft py-2 text-sm"
+      >
+        No {{ form }} saves.
+      </p>
+      <ol v-if="shown.length">
+        <li v-for="(entry, i) in shown" :key="i" class="rule flex flex-col gap-1 border-b py-3">
           <span>
             {{ entry.savedAt }} · <span class="font-semibold">{{ entry.form }}</span> ·
             {{ entry.rows }} {{ entry.rows === '1' ? 'row' : 'rows' }}
