@@ -30,8 +30,8 @@ export const NAV: NavGroup[] = [
       { to: '/gacha/costumes', label: 'Costumes', icon: 'i-ph-t-shirt-duotone' },
     ],
   },
-  { key: 'stats', label: 'Stats', icon: 'i-ph-chart-bar-duotone', to: '/stats', links: [] },
   { key: 'log', label: 'Log', icon: 'i-ph-scroll-duotone', to: '/log', links: [] },
+  { key: 'stats', label: 'Stats', icon: 'i-ph-chart-bar-duotone', to: '/stats', links: [] },
 ]
 
 export const groupOf = (path: string): NavGroup | null =>
