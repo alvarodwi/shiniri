@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 
 import { isAny, optionArt } from '@/services/stats/optionArt'
 
-// Tiles for a list of options, picked like the NIKKE grid: a selected tile takes the azure fill.
+// Tiles for a list of options, picked like the NIKKE grid: a selected tile takes the brass fill.
 // Options with an icon sit in a three-column run with their name under the glyph; the rest are
 // two-column text tiles. `pinAny` lifts the "any …" option out of the list into one wide tile on top.
 // Over about 12 options a search box comes first.

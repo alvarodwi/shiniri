@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 
+import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
 import FilterSheet from '@/components/stats/FilterSheet.vue'
 import PickSheet from '@/components/stats/PickSheet.vue'
@@ -128,9 +129,11 @@ function closeNikke() {
         class="paper border-gold relative flex flex-col gap-3 border-2 border-b-8 p-4"
       >
         <div>
-          <h3 class="text-lg font-bold">{{ store.card.fact.title }}</h3>
-          <p class="ink-soft text-sm">
-            {{ fillQuestion(store.card.fact, store.card.values) }}
+          <h3 class="text-xl leading-tight font-bold text-balance">
+            <GlossText :text="store.card.fact.title" />
+          </h3>
+          <p class="ink-soft mt-1 text-base leading-snug text-pretty">
+            <GlossText :text="fillQuestion(store.card.fact, store.card.values)" />
           </p>
         </div>
         <div

@@ -181,7 +181,7 @@ const chipOn = (key: FilterKey, on: boolean) =>
         <div class="flex flex-col gap-1 px-4 pt-1 text-sm" role="toolbar" aria-label="Filters">
           <div v-for="(row, r) in rows" :key="r" class="flex flex-wrap gap-x-2">
             <div v-for="g in row" :key="g.key" role="group" :aria-label="g.key">
-              <div class="ink-soft text-[10px] leading-3 capitalize">{{ g.key }}</div>
+              <div class="ink-soft text-xs leading-3 capitalize">{{ g.key }}</div>
               <div class="flex gap-1">
                 <button
                   v-for="v in g.options"

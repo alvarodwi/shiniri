@@ -15,8 +15,6 @@ const shown = computed(() =>
   form.value ? active.value.entries.filter((e) => e.form === form.value) : active.value.entries,
 )
 const pick = (f: string) => (picked.value[activeName.value] = form.value === f ? '' : f)
-// The one colour on the page: the active tab's rule, brass for Journal and azure for Gacha.
-const SHEET_COLOR: Record<string, string> = { Journal: 'var(--gold)', Gacha: 'var(--pick)' }
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
@@ -83,7 +81,7 @@ onBeforeUnmount(() => observer?.disconnect())
         aria-controls="log-panel"
         class="focus flex min-h-11 items-center border-b-2 px-1 text-sm"
         :class="s.name === activeName ? 'ink font-semibold' : 'ink-soft border-transparent'"
-        :style="s.name === activeName ? { borderColor: SHEET_COLOR[s.name] } : undefined"
+        :style="s.name === activeName ? { borderColor: 'var(--gold)' } : undefined"
         @click="select(s.name)"
         @keydown="onTabKey"
       >

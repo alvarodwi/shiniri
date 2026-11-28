@@ -85,7 +85,7 @@
   color-scheme: light;
   --gold: #8f6410; /* brass on paper: 4.5:1 on glass, but only 3.6:1 on fascia: never use it there */
   --err: #b3301c;
-  --pick: #0b6aa8; /* in-game azure: a selected tap, so vermilion stays for Save */
+  --pick: #8f6410; /* brass: a selected tap, so vermilion stays for Save */
   --pick-ink: #ffffff;
   --seal-text: #fff6e6;
   --banner: #e3b347; /* brass behind Yan on the sign-in banner */
@@ -95,8 +95,8 @@
   color-scheme: dark;
   --gold: #e3b347; /* signage brass on graphite */
   --err: #ff9078;
-  --pick: #4db3ee;
-  --pick-ink: #0b1a26;
+  --pick: #e3b347;
+  --pick-ink: #161b21;
   --banner: #a77a1f;
 }
 
@@ -110,7 +110,15 @@ body {
 input,
 select {
   caret-color: #c23a24;
-  accent-color: #c23a24;
+  accent-color: var(--pick);
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 /* One role for every field name: same size and weight, whether it is a label or a section heading. */
 .field-label {

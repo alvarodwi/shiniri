@@ -35,7 +35,7 @@ export default defineConfig({
       'transition-transform duration-150 ease-out active:translate-y-px motion-reduce:transition-none',
     // A selected tap or toggle: the seal colour.
     'tap-on': 'bg-seal text-glass border-seal',
-    // A selected tap in the in-game azure; vermilion is kept for Save.
+    // A selected tap in brass; vermilion is kept for Save.
     'tap-pick': 'bg-[var(--pick)] text-[var(--pick-ink)] border-[var(--pick)]',
     // The vermilion seal that every Save and sign-in uses.
     'btn-save':

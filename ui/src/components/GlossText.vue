@@ -1,0 +1,33 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+
+import { annotate, define } from '@/services/glossary/glossary'
+
+// Text whose game terms are underlined: hover gives the glossary line, a tap opens it below.
+const props = defineProps<{ text: string }>()
+const segments = computed(() => annotate(props.text))
+const open = ref('')
+const toggle = (t: string) => (open.value = open.value === t ? '' : t)
+</script>
+
+<template>
+  <span>
+    <template v-for="(s, i) in segments" :key="i">
+      <button
+        v-if="s.term"
+        type="button"
+        class="focus cursor-help underline decoration-dotted underline-offset-4"
+        :class="open === s.term ? 'decoration-solid' : ''"
+        :title="define(s.term)"
+        :aria-expanded="open === s.term"
+        @click="toggle(s.term)"
+      >
+        {{ s.text }}
+      </button>
+      <template v-else>{{ s.text }}</template>
+    </template>
+    <span v-if="open" role="note" class="rule mt-2 block border px-3 py-2 text-sm text-pretty">
+      <b class="capitalize">{{ open }}.</b> {{ define(open) }}
+    </span>
+  </span>
+</template>
