@@ -2,6 +2,7 @@
 import GearPicker from './GearPicker.vue'
 import ManufacturerTaps from './ManufacturerTaps.vue'
 
+import GlossText from '@/components/GlossText.vue'
 import type { GearCard, GearItem, GearSource } from '@/types/gear'
 
 const props = defineProps<{ card: GearCard; index: number; source: GearSource }>()
@@ -26,16 +27,16 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
         @update:model-value="emit('update', { target: $event })"
       />
 
-      <template v-for="i in [0, 1] as const" :key="i">
-        <h3 class="text-sm font-semibold"><GlossText :text="`Sacrifice ${i + 1}`" hover /></h3>
-        <GearPicker
-          :label="`Sacrifice ${i + 1}`"
-          :manufacturer="card.sacrifices[i].manufacturer"
-          :class-type="card.sacrifices[i].classType"
-          :slot-type="card.sacrifices[i].slot"
-          @pick="setSacrifice(i, $event)"
-        />
-      </template>
+      <h3 class="text-sm font-semibold"><GlossText text="Sacrifice" hover /></h3>
+      <GearPicker
+        v-for="i in [0, 1] as const"
+        :key="i"
+        :label="`Sacrifice ${i + 1}`"
+        :manufacturer="card.sacrifices[i].manufacturer"
+        :class-type="card.sacrifices[i].classType"
+        :slot-type="card.sacrifices[i].slot"
+        @pick="setSacrifice(i, $event)"
+      />
 
       <h3 class="text-sm font-semibold">Result</h3>
       <GearPicker

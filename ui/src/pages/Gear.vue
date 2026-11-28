@@ -34,7 +34,7 @@ function setCountFrom(input: HTMLInputElement) {
 
 <template>
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <div class="flex flex-wrap items-center gap-3 py-4">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Gear</h2>
       <input
         v-model="store.date"
@@ -42,18 +42,18 @@ function setCountFrom(input: HTMLInputElement) {
         aria-label="Date"
         class="focus rule-ink paper min-h-11 border px-2"
       />
-      <label class="flex min-h-11 items-center gap-2 text-sm">
-        <span class="field-label">Items</span>
-        <input
-          :value="store.count"
-          type="number"
-          min="1"
-          :max="GEAR_MAX_ITEMS"
-          class="focus rule-ink paper min-h-11 w-16 border px-2 text-center"
-          @change="setCountFrom($event.target as HTMLInputElement)"
-        />
-      </label>
     </div>
+    <label class="flex min-h-11 items-center gap-2 py-4 text-sm">
+      <span class="field-label">Items</span>
+      <input
+        :value="store.count"
+        type="number"
+        min="1"
+        :max="GEAR_MAX_ITEMS"
+        class="focus rule-ink paper min-h-11 w-16 border px-2 text-center"
+        @change="setCountFrom($event.target as HTMLInputElement)"
+      />
+    </label>
 
     <div role="group" aria-label="Source" class="grid grid-cols-3 gap-1">
       <button
