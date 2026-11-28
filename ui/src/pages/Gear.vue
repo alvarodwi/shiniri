@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import GearCard from '@/components/gear/GearCard.vue'
 import { GEAR_MAX_ITEMS } from '@/config/limits'
 import { useGearStore } from '@/stores/gearStore'
@@ -6,6 +8,14 @@ import { GEAR_SOURCES } from '@/types/gear'
 import type { GearSource } from '@/types/gear'
 
 const store = useGearStore()
+
+const saveHint = computed(() =>
+  !store.date
+    ? 'Pick a date to save.'
+    : store.firstIncomplete
+      ? `Finish item ${store.firstIncomplete} to save.`
+      : '',
+)
 
 // Arms is gacha (log what came out); a Selection Box is a choice (log what was picked).
 const HINTS: Record<GearSource, string> = {
@@ -22,7 +32,7 @@ function setCountFrom(input: HTMLInputElement) {
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col px-4 pb-24">
+  <main class="mx-auto flex max-w-xl flex-col px-4 pb-32">
     <div class="flex flex-wrap items-center gap-3 py-4">
       <h2 class="page-title">Gear</h2>
       <input
@@ -69,7 +79,14 @@ function setCountFrom(input: HTMLInputElement) {
     </p>
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
+      <p v-if="saveHint" id="save-hint" class="ink-soft pb-2 text-center text-sm">{{ saveHint }}</p>
+      <button
+        type="button"
+        class="btn-save"
+        :aria-describedby="saveHint ? 'save-hint' : undefined"
+        :disabled="!store.canSave"
+        @click="store.save()"
+      >
         {{
           store.status === 'saving'
             ? 'Saving…'

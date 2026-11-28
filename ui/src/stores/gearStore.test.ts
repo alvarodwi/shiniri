@@ -39,6 +39,17 @@ function setup() {
 beforeEach(() => setActivePinia(createPinia()))
 
 describe('gearStore', () => {
+  it('blocks saving without a date and names the first unfinished item', () => {
+    const { store } = setup()
+    store.setCount(2)
+    store.setCard(0, pick)
+    expect(store.firstIncomplete).toBe(2)
+    store.setCard(1, pick)
+    expect(store.firstIncomplete).toBe(0)
+    store.date = ''
+    expect(store.canSave).toBe(false)
+  })
+
   it('saves an arms opening as one Gear row per item', async () => {
     const { store, api } = setup()
     store.setCount(3)

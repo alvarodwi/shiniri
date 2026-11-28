@@ -124,8 +124,9 @@ Nothing persistent. Entry state is in-memory Pinia state. The sheet is the only 
 
 ## Known gaps
 
-- `GearGrid.vue` is still in `components/anomaly/` though the Gear page uses it; moving it to
-  `components/gear/` was planned and not done.
+- Gear pieces (Anomaly drops and every Gear card piece) render through `components/gear/GearPicker.vue`:
+  preview beside manufacturer and class rows, a slot row below unless the boss fixes it. Furnace results
+  lock the manufacturer to the target.
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the

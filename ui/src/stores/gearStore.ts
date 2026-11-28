@@ -23,10 +23,13 @@ export const useGearStore = defineStore('gear', {
 
   getters: {
     activeCards: (state) => state.cards,
+    // 1-based number of the first card still missing a pick, or 0.
+    firstIncomplete(): number {
+      return this.activeCards.findIndex((c) => !isCardComplete(c, this.source)) + 1
+    },
+    // Clearing the date input yields '', which would write a blank date.
     canSave(): boolean {
-      return (
-        this.status !== 'saving' && this.activeCards.every((c) => isCardComplete(c, this.source))
-      )
+      return !!this.date && this.status !== 'saving' && !this.firstIncomplete
     },
   },
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ClassSlotGrid from './ClassSlotGrid.vue'
+import GearPicker from './GearPicker.vue'
 import ManufacturerTaps from './ManufacturerTaps.vue'
 
 import type { GearCard, GearItem, GearSource } from '@/types/gear'
@@ -15,8 +15,8 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
 </script>
 
 <template>
-  <section class="rule flex flex-col gap-3 border-b py-4" :aria-label="`Item ${index + 1}`">
-    <span class="font-bold">#{{ index + 1 }}</span>
+  <section class="rule flex flex-col gap-4 border-b py-5" :aria-label="`Item ${index + 1}`">
+    <span class="font-shop text-xl">#{{ index + 1 }}</span>
 
     <template v-if="source === 'furnace'">
       <h3 class="text-sm font-semibold">Target manufacturer</h3>
@@ -28,45 +28,33 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
 
       <template v-for="i in [0, 1] as const" :key="i">
         <h3 class="text-sm font-semibold">Sacrifice {{ i + 1 }}</h3>
-        <ManufacturerTaps
-          :label="`Sacrifice ${i + 1} manufacturer`"
-          :model-value="card.sacrifices[i].manufacturer"
-          @update:model-value="setSacrifice(i, { manufacturer: $event })"
-        />
-        <ClassSlotGrid
-          :label="`Sacrifice ${i + 1} class and slot`"
+        <GearPicker
+          :label="`Sacrifice ${i + 1}`"
+          :manufacturer="card.sacrifices[i].manufacturer"
           :class-type="card.sacrifices[i].classType"
           :slot-type="card.sacrifices[i].slot"
-          :manufacturer="card.sacrifices[i].manufacturer"
           @pick="setSacrifice(i, $event)"
         />
       </template>
 
-      <h3 class="text-sm font-semibold">
-        Result<span v-if="card.target" class="ink-soft font-normal"> ({{ card.target }})</span>
-      </h3>
-      <ClassSlotGrid
-        label="Result class and slot"
+      <h3 class="text-sm font-semibold">Result</h3>
+      <GearPicker
+        label="Result"
+        lock-manufacturer
+        :manufacturer="card.target"
         :class-type="card.classType"
         :slot-type="card.slot"
-        :manufacturer="card.target"
         @pick="emit('update', $event)"
       />
     </template>
 
-    <template v-else>
-      <ManufacturerTaps
-        label="Manufacturer"
-        :model-value="card.manufacturer"
-        @update:model-value="emit('update', { manufacturer: $event })"
-      />
-      <ClassSlotGrid
-        label="Class and slot"
-        :class-type="card.classType"
-        :slot-type="card.slot"
-        :manufacturer="card.manufacturer"
-        @pick="emit('update', $event)"
-      />
-    </template>
+    <GearPicker
+      v-else
+      label="Gear"
+      :manufacturer="card.manufacturer"
+      :class-type="card.classType"
+      :slot-type="card.slot"
+      @pick="emit('update', $event)"
+    />
   </section>
 </template>
