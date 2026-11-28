@@ -78,12 +78,79 @@ export function nikkeIcon(resourceId: string): string | null {
     : null
 }
 
-// Name search for the picker: names starting with the query first, then the rest in sheet order.
-// A blank query matches nothing, so the picker shows no list until the owner types.
-export function searchNikkes(nikkes: Nikke[], query: string, limit = 8): Nikke[] {
+export const FILTER_KEYS = ['manufacturer', 'class', 'weapon', 'element', 'burst'] as const
+export type FilterKey = (typeof FILTER_KEYS)[number]
+export type Filters = Record<FilterKey, string[]>
+export const noFilters = (): Filters => ({
+  manufacturer: [],
+  class: [],
+  weapon: [],
+  element: [],
+  burst: [],
+})
+
+// Filter + name search for the picker sheet, in sheet order. Within one attribute the picks are
+// OR (Fire or Wind); across attributes they are AND. Values compare case-insensitively.
+export function filterNikkes(nikkes: Nikke[], query: string, filters: Filters): Nikke[] {
   const q = query.trim().toLowerCase()
-  if (!q) return []
-  const hits = nikkes.filter((n) => n.name.toLowerCase().includes(q))
-  const starts = hits.filter((n) => n.name.toLowerCase().startsWith(q))
-  return [...starts, ...hits.filter((n) => !starts.includes(n))].slice(0, limit)
+  return nikkes.filter(
+    (n) =>
+      n.name.toLowerCase().includes(q) &&
+      FILTER_KEYS.every(
+        (k) => !filters[k].length || filters[k].some((v) => v.toLowerCase() === n[k].toLowerCase()),
+      ),
+  )
+}
+
+// For each filter chip, how many Nikkes a tap on it would show on top of the name search and the
+// OTHER attributes' picks (its own attribute's picks are OR, so they do not narrow it). A chip at 0
+// leads nowhere with the current combination.
+export function facetCounts(
+  nikkes: Nikke[],
+  query: string,
+  filters: Filters,
+): Record<FilterKey, Map<string, number>> {
+  const out = {} as Record<FilterKey, Map<string, number>>
+  for (const key of FILTER_KEYS) {
+    const pool = filterNikkes(nikkes, query, { ...filters, [key]: [] })
+    const m = new Map<string, number>()
+    for (const n of pool) m.set(n[key].toLowerCase(), (m.get(n[key].toLowerCase()) ?? 0) + 1)
+    out[key] = m
+  }
+  return out
+}
+
+// The values to offer for one attribute, lower-case: every known one in game order (so a small pool
+// still shows all the icons), then any other value found in the data. filterNikkes ignores case.
+export function attrOptions(nikkes: Nikke[], key: FilterKey): string[] {
+  const known = ATTR_ORDER[key]
+  const extra = nikkes.map((n) => n[key].toLowerCase()).filter((v) => v && !known.includes(v))
+  return [...known, ...new Set(extra)]
+}
+const ATTR_ORDER: Record<FilterKey, string[]> = {
+  manufacturer: ['elysion', 'missilis', 'tetra', 'pilgrim', 'abnormal'],
+  class: ['attacker', 'defender', 'supporter'],
+  weapon: ['ar', 'smg', 'sg', 'sr', 'rl', 'mg'],
+  element: ['fire', 'water', 'wind', 'iron', 'electronic'],
+  burst: ['step1', 'step2', 'step3', 'allstep'],
+}
+
+// Short name under an icon: AR, Fire, I, II, III, All.
+export function attrLabel(key: FilterKey, value: string): string {
+  const v = value.trim()
+  if (key === 'burst') {
+    const step = /(\d)$/.exec(v)
+    return step ? ['I', 'II', 'III'][Number(step[1]) - 1] : /^all/i.test(v) ? 'All' : v
+  }
+  return v.length <= 3 ? v.toUpperCase() : v.charAt(0).toUpperCase() + v.slice(1).toLowerCase()
+}
+
+// Icon file for any filterable value: Step1..3 -> burst1..3, AllStep -> burstp, Electronic -> electric.
+export function attrIcon(key: FilterKey, value: string): string {
+  const v = value.trim().toLowerCase()
+  const file =
+    key === 'burst'
+      ? `burst${/(\d)$/.exec(v)?.[1] ?? 'p'}`
+      : `${{ manufacturer: 'corp', class: 'class', weapon: 'weapon', element: 'ele' }[key]}_${v === 'electronic' ? 'electric' : v}`
+  return `${import.meta.env.BASE_URL}img/icons/icn_${file}.webp`
 }

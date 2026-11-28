@@ -23,7 +23,7 @@ test next to each store and rows file. Tabs and headers are in `config/sheets.ts
 
 Shared pieces:
 
-- Nikke names: `services/nikke/nikkeDatabase.ts` (`readNikkes`, `searchNikkes`, `nikkeIcon`) and
+- Nikke names: `services/nikke/nikkeDatabase.ts` (`readNikkes`, `filterNikkes`, `attrOptions`, `attrIcon`, `attrLabel`, `nikkeIcon`) and
   `nikkePool.ts` (`ssrPool`), picked with `components/nikke/NikkePicker.vue`. Reads the CLI-written
   `NikkeDatabase` tab and caches nothing. `Nikke.limited` and `Nikke.overspec` are true only for a `TRUE` cell.
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores.
@@ -101,8 +101,10 @@ Shared pieces:
   `costumeImage` accepts only `character/mi/<name>.webp`. Cards render 24 at a time.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids
   are distinct. `vite.config.ts` pins test env ids so tests never read `.env.local`.
-- `NikkePicker`: the same name can be picked again, Enter picks the last hit, results are capped at 8
-  with prefix matches first, and `pinned` is ignored in `single` mode.
+- `NikkePicker`: a trigger button plus picked chips; the pick happens in `NikkeSheet`, a bottom sheet with
+  a portrait grid, name search and attribute filters (OR within one attribute, AND across; options come
+  from the data). The same name can be picked again (badge counts repeats, the tray removes one),
+  Enter picks the last hit, `single` picks and closes, and `pinned` is ignored in `single` mode.
 
 ## Owns
 

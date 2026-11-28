@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { nikkeIcon, readNikkes, searchNikkes, toNikkes } from './nikkeDatabase'
+import {
+  attrIcon,
+  attrLabel,
+  attrOptions,
+  facetCounts,
+  filterNikkes,
+  nikkeIcon,
+  noFilters,
+  readNikkes,
+  toNikkes,
+} from './nikkeDatabase'
 import type { Nikke } from './nikkeDatabase'
 
 import { NIKKE_DATABASE_TAB } from '@/config/sheets'
@@ -116,26 +126,87 @@ describe('nikkeIcon', () => {
   })
 })
 
-describe('searchNikkes', () => {
-  const nikke = (name: string): Nikke => ({ ...toNikkes([['1', name]])[0] })
-  const list = ['Biscuit', 'Soline: Frost Ticket', 'Frima', 'Admi', 'Maiden'].map(nikke)
-  const names = (q: string, limit?: number) => searchNikkes(list, q, limit).map((n) => n.name)
+describe('filterNikkes', () => {
+  const nikke = (name: string, manufacturer = '', element = '', burst = ''): Nikke => ({
+    ...toNikkes([['1', name]])[0],
+    manufacturer,
+    element,
+    burst,
+  })
+  const list = [
+    nikke('Biscuit', 'TETRA', 'Fire', 'Step1'),
+    nikke('Soline: Frost Ticket', 'PILGRIM', 'Water', 'Step3'),
+    nikke('Frima', 'ELYSION', 'Fire', 'AllStep'),
+  ]
+  const names = (q: string, f = {}) =>
+    filterNikkes(list, q, { ...noFilters(), ...f }).map((n) => n.name)
+
+  it('lists everyone for a blank query, in sheet order', () => {
+    expect(names('  ')).toEqual(['Biscuit', 'Soline: Frost Ticket', 'Frima'])
+  })
 
   it('matches mid-string, ignoring case and surrounding spaces', () => {
-    expect(names('frost')).toEqual(['Soline: Frost Ticket'])
-    expect(names('  BIS ')).toEqual(['Biscuit'])
+    expect(names('  FROST ')).toEqual(['Soline: Frost Ticket'])
   })
 
-  it('returns nothing for a blank query', () => {
-    expect(names('')).toEqual([])
-    expect(names('   ')).toEqual([])
+  it('ORs values of one attribute, ANDs attributes, ignoring case', () => {
+    expect(names('', { element: ['fire'] })).toEqual(['Biscuit', 'Frima'])
+    expect(names('', { element: ['Fire', 'Water'] })).toHaveLength(3)
+    expect(names('', { element: ['Fire'], manufacturer: ['tetra'] })).toEqual(['Biscuit'])
+  })
+})
+
+describe('attribute helpers', () => {
+  const nikke = (weapon: string) => ({ ...toNikkes([['1', 'x']])[0], weapon })
+
+  it('always offers the known values in game order, then others from the data', () => {
+    expect(attrOptions([nikke('SMG'), nikke('Odd'), nikke('odd')], 'weapon')).toEqual([
+      'ar',
+      'smg',
+      'sg',
+      'sr',
+      'rl',
+      'mg',
+      'odd',
+    ])
+    expect(attrOptions([], 'burst')).toEqual(['step1', 'step2', 'step3', 'allstep'])
   })
 
-  it('caps the results at the limit', () => {
-    expect(names('i', 2)).toHaveLength(2)
+  it('labels burst as I, II, III or All, and others short', () => {
+    expect(['step1', 'step2', 'step3', 'allstep'].map((v) => attrLabel('burst', v))).toEqual([
+      'I',
+      'II',
+      'III',
+      'All',
+    ])
+    expect(['ar', 'fire'].map((v) => attrLabel('weapon', v))).toEqual(['AR', 'Fire'])
   })
 
-  it('lists names starting with the query before mid-string matches', () => {
-    expect(names('ma')).toEqual(['Maiden', 'Frima'])
+  it('maps a value to its icon file', () => {
+    expect(attrIcon('element', 'Electronic')).toMatch(/icn_ele_electric\.webp$/)
+    expect(attrIcon('manufacturer', 'ELYSION')).toMatch(/icn_corp_elysion\.webp$/)
+    expect(attrIcon('burst', 'Step2')).toMatch(/icn_burst2\.webp$/)
+    expect(attrIcon('burst', 'AllStep')).toMatch(/icn_burstp\.webp$/)
+  })
+})
+
+describe('facetCounts', () => {
+  const n = (name: string, element: string, weapon: string): Nikke => ({
+    ...toNikkes([['1', name]])[0],
+    element,
+    weapon,
+  })
+  const list = [n('A', 'Fire', 'AR'), n('B', 'Fire', 'SG'), n('C', 'Water', 'AR')]
+
+  it('counts a chip against the other attributes, not its own', () => {
+    const c = facetCounts(list, '', { ...noFilters(), element: ['fire'], weapon: ['ar'] })
+    expect(c.element.get('fire')).toBe(1) // fire + AR
+    expect(c.element.get('water')).toBe(1) // water would add C, whatever element is picked
+    expect(c.weapon.get('sg')).toBe(1) // SG among fire
+    expect(c.weapon.get('mg')).toBeUndefined()
+  })
+
+  it('follows the name search', () => {
+    expect(facetCounts(list, 'c', noFilters()).element.get('fire')).toBeUndefined()
   })
 })
