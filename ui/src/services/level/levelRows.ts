@@ -1,5 +1,5 @@
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
-import { asText } from '@/services/anomaly/anomalyRows'
+import { asText, cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { RowCell } from '@/services/sheets/tabWriter'
 
 // The last filled cell of column A (row 1 is the header) and its sheet row. It must be a level:
@@ -35,3 +35,20 @@ export const toRows = (steps: number[], date: string, note: string): RowCell[][]
     daysElapsed,
     i === steps.length - 1 ? asText(note.trim()) : '',
   ])
+
+export type LevelPoint = { date: string; level: number }
+
+// Columns A:B as read (row 1 is the header) into one point per date, oldest first. A jump logs
+// several levels on one date; the highest is where that day ended. Unreadable rows are skipped.
+export function levelHistory(rows: string[][]): LevelPoint[] {
+  const byDate = new Map<string, number>()
+  for (const [a = '', b = ''] of rows.slice(1)) {
+    const level = Number(String(a).trim())
+    const date = cellToIsoDate(String(b))
+    if (!String(a).trim() || !Number.isFinite(level) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    byDate.set(date, Math.max(byDate.get(date) ?? 0, level))
+  }
+  return [...byDate]
+    .map(([date, level]) => ({ date, level }))
+    .sort((x, y) => x.date.localeCompare(y.date))
+}

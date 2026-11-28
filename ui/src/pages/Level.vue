@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
+import LevelChart from '@/components/level/LevelChart.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
 import { useLevelStore } from '@/stores/levelStore'
 
@@ -10,14 +11,21 @@ onMounted(() => store.load())
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 
-const preview = computed(() => {
-  const last = `Last logged: ${store.last ?? 'none'}${store.lastDate ? ` on ${store.lastDate}` : ''}.`
+// Two fixed lines, so the form and Save never move while the target changes.
+const logged = computed(() =>
+  store.last === null
+    ? 'Nothing logged yet.'
+    : `Last logged: ${store.last}${store.lastDate ? ` on ${store.lastDate}` : ''}.`,
+)
+const hint = computed(() => {
   const steps = store.steps
-  if (!steps.length)
-    return store.last === null
-      ? `${last} Enter a multiple of ${LEVEL_STEP}.`
-      : `${last} Enter a multiple of ${LEVEL_STEP} above ${store.last}, at most ${LEVEL_MAX_JUMP} levels.`
-  return `${last} Writes ${rows(steps.length)}: ${steps.join(', ')}`
+  if (steps.length) {
+    const list = steps.length > 3 ? `${steps[0]} … ${steps[steps.length - 1]}` : steps.join(', ')
+    return `Writes ${rows(steps.length)}: ${list}`
+  }
+  return store.last === null
+    ? `Enter a multiple of ${LEVEL_STEP}.`
+    : `Enter a multiple of ${LEVEL_STEP} above ${store.last}, at most ${LEVEL_MAX_JUMP} levels.`
 })
 
 // An emptied box reads as NaN; null keeps Save disabled without a misleading number.
@@ -27,7 +35,7 @@ function setTarget(input: HTMLInputElement) {
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
+  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Level</h2>
       <input
@@ -40,6 +48,8 @@ function setTarget(input: HTMLInputElement) {
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
     <template v-else>
+      <LevelChart :points="store.history" />
+
       <label class="flex flex-col gap-1 text-sm">
         Level reached
         <input
@@ -63,8 +73,11 @@ function setTarget(input: HTMLInputElement) {
         />
       </label>
 
-      <p class="ink-soft text-sm" aria-live="polite">{{ preview }}</p>
-      <p v-if="store.dateProblem" class="text-accent-ink text-sm">{{ store.dateProblem }}</p>
+      <div class="ink-soft min-h-10 text-sm" aria-live="polite">
+        <p>{{ logged }}</p>
+        <p class="line-clamp-1">{{ hint }}</p>
+      </div>
+      <p class="text-accent-ink min-h-5 text-sm">{{ store.dateProblem }}</p>
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { lastLevel, levelSteps, toRows } from './levelRows'
+import { lastLevel, levelHistory, levelSteps, toRows } from './levelRows'
 
 describe('lastLevel', () => {
   it('reads the last level and its sheet row, skipping trailing blanks', () => {
@@ -69,5 +69,22 @@ describe('toRows', () => {
 
   it('leaves the note empty when none is given', () => {
     expect(toRows([215], '2026-11-19', '  ')[0][3]).toBe('')
+  })
+})
+
+describe('levelHistory', () => {
+  it('keeps the top level per date, oldest first, and skips the header and bad rows', () => {
+    const rows = [
+      ['synchroLevel', 'date'],
+      ['775', '2026-11-08'],
+      ['770', '2026-11-08'],
+      ['760', '46297'],
+      ['', '2026-11-09'],
+      ['780', 'soon'],
+    ]
+    expect(levelHistory(rows)).toEqual([
+      { date: '2026-10-02', level: 760 },
+      { date: '2026-11-08', level: 775 },
+    ])
   })
 })

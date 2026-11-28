@@ -4,21 +4,30 @@ import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { lastLevel, levelSteps, toRows } from '@/services/level/levelRows'
-import { readColumnA, writeTabsAtEnd } from '@/services/sheets/tabWriter'
+import {
+  type LevelPoint,
+  lastLevel,
+  levelHistory,
+  levelSteps,
+  toRows,
+} from '@/services/level/levelRows'
+import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
 
-// The last level and its date as ISO text, read unformatted so the display format can't matter.
+// The last level and its date as ISO text, plus the history for the chart. Read unformatted so the
+// display format can't matter.
 async function readLast(api: SheetsApi) {
-  const entry = lastLevel(await readColumnA(api, LEVEL_TAB))
-  if (!entry) return { level: null, date: null }
-  const [[b = ''] = []] = await api.getValues(
+  const rows = await api.getValues(
     LEVEL_TAB.spreadsheetId,
-    `'${LEVEL_TAB.tab}'!B${entry.row}`,
+    `'${LEVEL_TAB.tab}'!A:B`,
     'UNFORMATTED_VALUE',
   )
-  return { level: entry.level, date: cellToIsoDate(String(b)) || null }
+  const entry = lastLevel(rows.map((r) => String(r[0] ?? '')))
+  const history = levelHistory(rows)
+  if (!entry) return { level: null, date: null, history }
+  const b = String(rows[entry.row - 1]?.[1] ?? '')
+  return { level: entry.level, date: cellToIsoDate(b) || null, history }
 }
 
 // ISO dates compare as text. A date before the last level's would make its daysElapsed negative.
@@ -34,6 +43,7 @@ export const useLevelStore = defineStore('level', {
     date: gameDay(),
     last: null as number | null,
     lastDate: null as string | null,
+    history: [] as LevelPoint[],
     target: null as number | null,
     note: '',
     status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
@@ -59,9 +69,10 @@ export const useLevelStore = defineStore('level', {
       this.status = 'loading'
       this.error = null
       try {
-        const { level, date } = await readLast(api)
+        const { level, date, history } = await readLast(api)
         this.last = level
         this.lastDate = date
+        this.history = history
         this.target = level === null ? null : level + LEVEL_STEP
         this.status = 'idle'
         return true
