@@ -39,13 +39,13 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
       Reading the sheet…
     </p>
     <template v-else>
-      <div role="group" aria-label="Type" class="flex flex-wrap gap-2 text-sm">
+      <div role="group" aria-label="Type" class="grid grid-cols-2 gap-1 text-sm">
         <button
           v-for="t in SPENDING_TYPES"
           :key="t"
           type="button"
           :aria-pressed="type === t"
-          class="focus press rule min-h-11 border px-3"
+          class="focus press rule min-h-11 border px-2"
           :class="type === t ? 'tap-pick font-semibold' : ''"
           @click="store.setType(t)"
         >
@@ -124,13 +124,13 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           </div>
         </div>
 
-        <div role="group" aria-label="Platform" class="flex flex-wrap gap-2 text-sm">
+        <div role="group" aria-label="Platform" class="grid grid-cols-2 gap-1 text-sm">
           <button
             v-for="p in PLATFORMS"
             :key="p"
             type="button"
             :aria-pressed="store.platform === p"
-            class="focus press rule min-h-11 border px-3"
+            class="focus press rule min-h-11 border px-2"
             :class="store.platform === p ? 'tap-pick font-semibold' : ''"
             @click="store.entry.platform = p"
           >
