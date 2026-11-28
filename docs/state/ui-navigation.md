@@ -13,7 +13,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*`, `/gacha/*`, `/stats`, `/log`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
-- Pulls page: `ui/src/pages/Pulls.vue`, a `<select>` over `PULL_FORMS`
+- Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Stats page: `/stats`, `ui/src/pages/Stats.vue`. Its facts, store, loading, cache and range presets are in
   `ui-stats.md`.
@@ -24,7 +24,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 - The active group comes from the URL, never from a hand-kept list. Tested in `nav.test.ts`.
 - Old bookmarks keep working. Tested in `redirects.test.ts`.
-- Switching form with unsaved input asks first. Cancel keeps the form and snaps the select back.
+- Switching form with unsaved input asks first. Cancel keeps the form and keeps the old tap selected.
   Confirm calls the old store's `discard()`, so the old input cannot be saved later. Leaving Pulls
   through the header is not guarded.
 - Every pull store exposes `isDirty` and `discard()`. `isDirty` is `isEntryDirty`
@@ -35,6 +35,11 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Log reads one audit tab per `open(name)`, chunks of 20 from the bottom. `oldest` is the cursor;
   row 1 is the header and is never read. `busy` blocks overlapping reads. A failed `more` keeps the
   loaded entries. Tested in `logStore.test.ts`.
+- Log filters by form: one `TapGroup` per sheet (`picked`, '' is all). `FORMS` in
+  `ui/src/services/log/entries.ts` lists each sheet's forms in order; `formsOf` adds any other form seen
+  in the loaded entries. The filter works on loaded entries only, so a form further down shows after
+  more scrolling (`entries.test.ts`).
+- `BackToTop` (`ui/src/components/BackToTop.vue`) appears after 600px of scroll; only Costumes uses it.
 - Tab labels are the `name` of each `SPREADSHEETS` entry (`Journal`, `Gacha`). The mock fixtures
   key their audit rows by the same name (`ui/src/services/mock/fixtures.ts`).
 - The mock sheets API reads whole-row ranges like `'Tab'!1:1` as well as `A1:G1`, `A:A` and `B12`

@@ -29,6 +29,11 @@ Shared pieces:
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores.
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`). Overcore lines: `config/overcoreLines.ts`.
+- Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip` or `text`; the parent owns the state);
+  `SavedStamp` is the line after a save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
+  `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
+  reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a
+  term once per text). `vite.config.ts` lets the dev server read the repo root for it.
 - Dates: `gameDay` (`utils/gameDay.ts`), `wibTimestamp`, `isEntryDirty` (`utils/dirty.ts`).
 - Cell text: `asText` and `cellToIsoDate` in `services/anomaly/anomalyRows.ts`, reused by other forms.
 
@@ -50,6 +55,9 @@ Shared pieces:
   - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
     Rejects a date before the last logged date.
   - Pull forms, Spending and Gear have no duplicate guard: several entries per day are normal.
+- Level also keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
+  level, unreadable rows skipped), read with the last level from columns A:B and drawn by
+  `components/level/LevelChart.vue` when there are two points or more.
 - Level writes one row per `LEVEL_STEP` (5) level, never more than `LEVEL_MAX_JUMP` (20) per save.
   Column C carries a per-row formula (`daysElapsed` in `levelRows.ts`), so these rows hold a formula
   the app writes.
@@ -63,6 +71,9 @@ Shared pieces:
 - Spending: a purchase belongs to its WIB calendar day, not the game day. Prices are validated as
   whole rupiah and dollars with up to two decimals (`validIdr`, `validUsd`); separators are rejected so
   `79.000` never lands as 79. The store checks the `Spending` headers when it reads history.
+- Spending: choosing a type prefills both prices from the last purchase of that type (`lastPrices`), and
+  the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
+  read.
 - Solo Raid damage is typed with locale separators; `parseDamage` accepts only whole groups of
   three, and `rankText` keeps two decimals at most, comma or dot.
 - Pull stores expose `isDirty` and `discard()` (see `ui-navigation.md`).
@@ -81,8 +92,11 @@ Shared pieces:
   `Summer Pilgrim Limited` banners the limited units of that season from earlier years, told by the
   `releaseDate` month (December, June to August) and `overspec`. Changing the rate-up, type or date
   prunes picks, by the unit's own flags, so an unloaded database wipes nothing.
+- Event, Ordinary and Other take pulls and tix in `components/PullSpend.vue`. `splitPulls` turns them
+  into the gems/tix strings the stores already hold: tix first, capped at the total, gems pay the rest,
+  so the written rows are unchanged. "All tix" sets tix to the whole count.
 - `pulls()` (`services/gacha/pulls.ts`, shared by Event, Ordinary and Other): a blank currency is 0, gems
-  must be a multiple of 300, and under 1 pull is `null`. Molds: `toRow` is `null` when names exceed the
+  must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when names exceed the
   amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
 - Spare Body writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
   Other. Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank; Guaranteed SSR
