@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import GearCard from '@/components/gear/GearCard.vue'
+import SavedStamp from '@/components/SavedStamp.vue'
 import { GEAR_MAX_ITEMS } from '@/config/limits'
 import { useGearStore } from '@/stores/gearStore'
 import { GEAR_SOURCES } from '@/types/gear'
@@ -80,9 +81,9 @@ function setCountFrom(input: HTMLInputElement) {
     />
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <p v-for="saved in store.lastSaved" :key="saved.updatedRange" role="status" class="py-1">
-      Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
-    </p>
+    <SavedStamp v-for="saved in store.lastSaved" :key="saved.updatedRange"
+      >Saved {{ saved.count }} rows to {{ saved.updatedRange }}.</SavedStamp
+    >
 
     <div class="savebar">
       <p v-if="saveHint" id="save-hint" class="ink-soft pb-2 text-center text-sm">{{ saveHint }}</p>

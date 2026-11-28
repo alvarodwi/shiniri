@@ -3,6 +3,7 @@ import { onMounted, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
 import { bossArt } from '@/components/gear/art'
+import SavedStamp from '@/components/SavedStamp.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { BOSSES } from '@/types/anomaly'
@@ -98,9 +99,9 @@ watch(
     >
       Try again
     </button>
-    <p v-for="saved in store.lastSaved" :key="saved.updatedRange" role="status" class="py-1">
-      Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
-    </p>
+    <SavedStamp v-for="saved in store.lastSaved" :key="saved.updatedRange"
+      >Saved {{ saved.count }} rows to {{ saved.updatedRange }}.</SavedStamp
+    >
 
     <div v-if="!store.locked && store.runs.length" class="savebar">
       <p v-if="store.missingGear" id="save-hint" class="ink-soft pb-2 text-center text-sm">

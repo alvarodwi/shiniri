@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
+import SavedStamp from '@/components/SavedStamp.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
 import { useLevelStore } from '@/stores/levelStore'
 
@@ -81,9 +82,9 @@ function setTarget(input: HTMLInputElement) {
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <p v-if="store.lastSaved" role="status" class="py-1">
-      Saved {{ rows(store.lastSaved.count) }} to {{ store.lastSaved.updatedRange }}.
-    </p>
+    <SavedStamp v-if="store.lastSaved" :key="store.lastSaved.updatedRange"
+      >Saved {{ rows(store.lastSaved.count) }} to {{ store.lastSaved.updatedRange }}.</SavedStamp
+    >
 
     <div class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">

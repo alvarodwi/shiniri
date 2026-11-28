@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
+import SavedStamp from '@/components/SavedStamp.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
 import { useSpendingStore } from '@/stores/spendingStore'
 import { MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
@@ -152,15 +153,9 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <p
-      v-if="store.lastSaved"
-      :key="store.lastSaved"
-      role="status"
-      class="stamp-in text-seal dark:text-gold flex items-center gap-2 py-1"
+    <SavedStamp v-if="store.lastSaved" :key="store.lastSaved"
+      >Saved to {{ store.lastSaved }}.</SavedStamp
     >
-      <span class="i-ph-seal-check-duotone text-2xl" aria-hidden="true" />
-      <span class="ink">Saved to {{ store.lastSaved }}.</span>
-    </p>
 
     <div class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
