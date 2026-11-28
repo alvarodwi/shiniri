@@ -51,32 +51,35 @@ if (fromBookmark) {
   router.replace({ query: {} })
 }
 
-function onChange(e: Event) {
-  const select = e.target as HTMLSelectElement
+function pick(key: PullFormKey) {
+  if (key === current.value) return
   const leaving = stores[current.value]
   if (allowSwitch(leaving.isDirty, (m) => window.confirm(m))) {
     leaving.discard() // confirmed: the old input must not come back, or Save would write it
-    current.value = select.value as PullFormKey
-    rememberForm(current.value)
-  } else {
-    select.value = current.value
+    current.value = key
+    rememberForm(key)
   }
 }
 </script>
 
 <template>
   <main>
-    <div class="mx-auto flex max-w-xl px-4 pt-4">
-      <label class="flex items-center gap-3 text-sm">
-        Form
-        <select
-          :value="current"
-          class="focus rule-ink paper min-h-11 border px-2"
-          @change="onChange"
-        >
-          <option v-for="f in PULL_FORMS" :key="f.key" :value="f.key">{{ f.label }}</option>
-        </select>
-      </label>
+    <div
+      role="group"
+      aria-label="Pull form"
+      class="mx-auto grid max-w-xl grid-cols-3 gap-1 px-4 pt-4"
+    >
+      <button
+        v-for="f in PULL_FORMS"
+        :key="f.key"
+        type="button"
+        :aria-pressed="current === f.key"
+        class="focus press rule min-h-11 border text-sm font-semibold"
+        :class="current === f.key ? 'tap-pick' : ''"
+        @click="pick(f.key)"
+      >
+        {{ f.label }}
+      </button>
     </div>
     <KeepAlive>
       <component :is="pages[current]" />
