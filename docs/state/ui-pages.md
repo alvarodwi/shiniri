@@ -72,6 +72,9 @@ Shared pieces:
   A Union Chip gives only `LIBERATION_UNITS` (`Sin`, `Quency`, `Guilty`, `Nihilister`), by exact name
   (`types/spareBody.ts`). Changing the mold type or source prunes picks outside the new pool
   (`setMoldType`, `setSource`).
+- The Mold page picks a family (`MOLD_FAMILIES`) and Normal or Perfect, and `moldType` turns the pair into
+  the sheet string; Purple has no Perfect. Yellow Mold is retired: not pickable, but it stays in
+  `MOLD_TYPES` and the stats tables so old rows still read.
 - Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal (by `manufacturer`) only on a
   collaboration banner. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
   non-limited SSRs, the chosen rate-up, and on `Winter Limited`, `Summer Limited` and

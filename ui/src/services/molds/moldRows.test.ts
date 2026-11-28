@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isPerfect, moldPool, toRow } from './moldRows'
+import { isPerfect, moldFamily, moldPool, moldType, MOLD_FAMILIES, toRow } from './moldRows'
 
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import type { MoldsEntry } from '@/types/molds'
@@ -91,5 +91,22 @@ describe('toRow', () => {
     expect(
       toRow(entry({ moldType: 'HQ Perfect Mold', amount: '2', names: ['A', 'B'] })),
     ).not.toBeNull()
+  })
+})
+
+describe('mold picker mapping', () => {
+  it('builds the exact sheet string, and null for Purple Perfect', () => {
+    expect(moldType('Pilgrim', true)).toBe('Pilgrim Perfect Mold')
+    expect(moldType('HQ', false)).toBe('HQ Mold')
+    expect(moldType('Purple', true)).toBeNull()
+  })
+
+  it('round-trips every family, and offers none that cannot be built', () => {
+    for (const f of MOLD_FAMILIES) {
+      const t = moldType(f, false)
+      expect(t).not.toBeNull()
+      expect(moldFamily(t!)).toBe(f)
+    }
+    expect(moldFamily('Elysion Perfect Mold')).toBe('Elysion')
   })
 })

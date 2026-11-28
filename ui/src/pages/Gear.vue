@@ -41,14 +41,6 @@ function setCountFrom(input: HTMLInputElement) {
         aria-label="Date"
         class="focus rule-ink paper min-h-11 border px-2"
       />
-      <select
-        class="focus rule-ink paper min-h-11 border px-2"
-        aria-label="Source"
-        :value="store.source"
-        @change="store.setSource(($event.target as HTMLSelectElement).value as GearSource)"
-      >
-        <option v-for="(label, key) in GEAR_SOURCES" :key="key" :value="key">{{ label }}</option>
-      </select>
       <label class="flex min-h-11 items-center gap-2 text-sm">
         Items
         <input
@@ -62,7 +54,21 @@ function setCountFrom(input: HTMLInputElement) {
       </label>
     </div>
 
-    <p class="ink-soft text-sm">{{ HINTS[store.source] }}</p>
+    <div role="group" aria-label="Source" class="grid grid-cols-3 gap-1">
+      <button
+        v-for="(label, key) in GEAR_SOURCES"
+        :key="key"
+        type="button"
+        :aria-pressed="store.source === key"
+        class="focus press rule min-h-11 border px-1 text-sm font-semibold"
+        :class="store.source === key ? 'tap-pick' : ''"
+        @click="store.setSource(key)"
+      >
+        {{ label }}
+      </button>
+    </div>
+
+    <p class="ink-soft pt-3 text-sm">{{ HINTS[store.source] }}</p>
 
     <GearCard
       v-for="(card, i) in store.activeCards"

@@ -1,12 +1,27 @@
 import { asText } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
+import { MOLD_TYPES } from '@/types/molds'
 import type { MoldsEntry, MoldType } from '@/types/molds'
 import type { Cell } from '@/types/sheet'
 
 const MAKERS = ['missilis', 'elysion', 'tetra']
 
 export const isPerfect = (t: MoldType): boolean => t.includes('Perfect')
+
+// What the picker offers. Yellow Mold is retired: it stays in MOLD_TYPES for old rows and stats, but
+// is no longer pickable.
+export const MOLD_MAKERS = ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const // gear picker order
+export const MOLD_OTHERS = ['HQ', 'Purple'] as const
+export const MOLD_FAMILIES = [...MOLD_MAKERS, ...MOLD_OTHERS] as const
+
+// The sheet string for a family and variant, or null when that mold doesn't exist (Purple Perfect).
+export function moldType(family: string, perfect: boolean): MoldType | null {
+  const t = `${family}${perfect ? ' Perfect' : ''} Mold`
+  return (MOLD_TYPES as readonly string[]).includes(t) ? (t as MoldType) : null
+}
+
+export const moldFamily = (t: MoldType): string => t.replace(' Perfect', '').replace(' Mold', '')
 
 // The SSRs a mold can give, never a limited one: every overspec one for Pilgrim, one manufacturer's
 // non-overspec for the other manufacturer molds, else the mixed pool.

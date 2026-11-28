@@ -31,17 +31,23 @@ onMounted(() => store.load())
             @input="store.setDate(($event.target as HTMLInputElement).value)"
           />
         </label>
-        <label class="flex flex-col gap-1 text-sm">
-          Banner type
-          <select
-            :value="store.entry.rateUpType"
-            class="focus rule-ink paper min-h-11 border px-2"
-            @change="store.setRateUpType(($event.target as HTMLSelectElement).value)"
+      </div>
+
+      <div class="flex flex-col gap-1 text-sm">
+        <span id="banner-type" class="font-semibold">Banner type</span>
+        <div role="group" aria-labelledby="banner-type" class="grid grid-cols-2 gap-1">
+          <button
+            v-for="t in RATE_UP_TYPES"
+            :key="t"
+            type="button"
+            :aria-pressed="store.entry.rateUpType === t"
+            class="focus press rule min-h-11 border px-1"
+            :class="store.entry.rateUpType === t ? 'tap-pick font-semibold' : ''"
+            @click="store.setRateUpType(t)"
           >
-            <option value="" disabled>Choose…</option>
-            <option v-for="t in RATE_UP_TYPES" :key="t" :value="t">{{ t }}</option>
-          </select>
-        </label>
+            {{ t }}
+          </button>
+        </div>
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">

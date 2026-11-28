@@ -1,13 +1,41 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
+import ManufacturerTaps from '@/components/gear/ManufacturerTaps.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
-import { isPerfect } from '@/services/molds/moldRows'
+import {
+  MOLD_MAKERS,
+  MOLD_OTHERS,
+  isPerfect,
+  moldFamily,
+  moldType,
+} from '@/services/molds/moldRows'
 import { useMoldsStore } from '@/stores/moldsStore'
-import { MOLD_TYPES } from '@/types/molds'
-import type { MoldType } from '@/types/molds'
 
 const store = useMoldsStore()
+
+// The picker holds family and variant apart so either can be chosen first; the store keeps the one
+// sheet string, which is set once both exist.
+const family = ref<string | null>(null)
+const perfect = ref(false)
+const perfectExists = computed(() => !family.value || moldType(family.value, true) !== null)
+watch(
+  () => store.entry.moldType,
+  (t) => {
+    family.value = t ? moldFamily(t) : null
+    perfect.value = t ? isPerfect(t) : false
+  },
+  { immediate: true },
+)
+const maker = computed(() => MOLD_MAKERS.find((m) => m === family.value) ?? null)
+// Switching family keeps Perfect where that mold exists, else falls back to Normal.
+const keepPerfect = (f: string) => (moldType(f, perfect.value) ? perfect.value : false)
+function pickMold(f: string | null, p: boolean) {
+  family.value = f
+  perfect.value = p
+  const t = f ? moldType(f, p) : null
+  if (t) store.setMoldType(t)
+}
 
 const amount = computed(() =>
   /^\d+$/.test(store.entry.amount.trim()) ? Number(store.entry.amount) : null,
@@ -44,18 +72,47 @@ onMounted(() => store.load())
         </label>
       </div>
 
-      <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Mold type
-          <select
-            :value="store.entry.moldType"
-            class="focus rule-ink paper min-h-11 border px-2"
-            @change="store.setMoldType(($event.target as HTMLSelectElement).value as MoldType)"
+      <div class="flex flex-col gap-1 text-sm">
+        <span id="mold-family" class="font-semibold">Mold</span>
+        <ManufacturerTaps
+          :model-value="maker"
+          label="Manufacturer mold"
+          :options="MOLD_MAKERS"
+          @update:model-value="pickMold($event, keepPerfect($event))"
+        />
+        <div role="group" aria-label="HQ or Purple" class="mt-1 grid grid-cols-2 gap-1">
+          <button
+            v-for="f in MOLD_OTHERS"
+            :key="f"
+            type="button"
+            :aria-pressed="family === f"
+            class="focus press rule min-h-11 border"
+            :class="family === f ? 'tap-pick font-semibold' : ''"
+            @click="pickMold(f, keepPerfect(f))"
           >
-            <option value="" disabled>Pick a mold</option>
-            <option v-for="t in MOLD_TYPES" :key="t" :value="t">{{ t }}</option>
-          </select>
-        </label>
+            {{ f }}
+          </button>
+        </div>
+        <div role="group" aria-label="Variant" class="rule-ink mt-2 grid grid-cols-2 border">
+          <button
+            v-for="v in [false, true]"
+            :key="String(v)"
+            type="button"
+            :aria-pressed="!!family && perfect === v"
+            :disabled="v && !perfectExists"
+            class="focus press min-h-11 disabled:opacity-45"
+            :class="[
+              v ? 'rule-ink border-l' : '',
+              family && perfect === v ? 'tap-pick font-semibold' : '',
+            ]"
+            @click="pickMold(family, v)"
+          >
+            {{ v ? 'Perfect' : 'Normal' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
           <label for="molds-amount">Amount opened</label>
           <input

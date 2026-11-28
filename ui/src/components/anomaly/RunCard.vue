@@ -17,7 +17,6 @@ const emit = defineEmits<{
 }>()
 
 const noteOpen = ref(props.run.note !== '')
-const stages = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 </script>
 
 <template>
@@ -45,25 +44,34 @@ const stages = [1, 2, 3, 4, 5, 6, 7, 8, 9]
       </button>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-      <select
-        class="focus rule-ink paper min-h-11 border px-2"
-        aria-label="Stage"
-        :value="run.stage"
-        @change="emit('defaults', { stage: Number(($event.target as HTMLSelectElement).value) })"
-      >
-        <option v-for="s in stages" :key="s" :value="s">Stage {{ s }}</option>
-      </select>
-      <label v-if="run.stage !== 9" class="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          class="size-5"
-          :checked="run.dropped"
-          @change="emit('update', { dropped: ($event.target as HTMLInputElement).checked })"
-        />
-        Dropped
+    <div class="flex flex-col gap-2">
+      <label :for="`stage-${index}`" class="text-sm font-semibold">
+        Stage <span class="tabular-nums">{{ run.stage }}</span>
       </label>
+      <div class="flex items-center gap-3 text-sm tabular-nums">
+        1
+        <input
+          :id="`stage-${index}`"
+          type="range"
+          min="1"
+          max="9"
+          step="1"
+          :value="run.stage"
+          class="focus h-11 flex-1 accent-[var(--pick)]"
+          @input="emit('defaults', { stage: Number(($event.target as HTMLInputElement).value) })"
+        />
+        9
+      </div>
     </div>
+    <label v-if="run.stage !== 9" class="flex min-h-11 items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        class="size-5"
+        :checked="run.dropped"
+        @change="emit('update', { dropped: ($event.target as HTMLInputElement).checked })"
+      />
+      Dropped
+    </label>
 
     <ModuleTaps
       :model-value="run.modules"
