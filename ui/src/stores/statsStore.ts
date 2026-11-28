@@ -78,11 +78,17 @@ export const useStatsStore = defineStore('stats', () => {
     if (fact) await show(fact, api, {}, (options) => rollValues(options, random), now)
   }
 
+  // The same fact with every filter drawn again from its real options.
+  function rollFilters(api?: SheetsApi, random = Math.random, now?: Date) {
+    if (card.value.status === 'idle') return
+    return show(card.value.fact, api, {}, (options) => rollValues(options, random), now)
+  }
+
   // Back to a blank page; the read cache stays for the session.
   function reset() {
     card.value = { status: 'idle' }
     lastPick = undefined
   }
 
-  return { card, show, retry, setFilter, roll, reset }
+  return { card, show, retry, setFilter, roll, rollFilters, reset }
 })

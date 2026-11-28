@@ -179,6 +179,17 @@ describe('statsStore', () => {
       await s.roll(fakeApi(), [filtered()], () => 0.5) // 4 options -> index 2
       expect(s.card).toMatchObject({ status: 'ready', values: { f: '2' }, answer: '2' })
     })
+    it('rollFilters keeps the fact and draws its filters again', async () => {
+      const s = useStatsStore()
+      await s.show(filtered(), fakeApi(), { f: '1' })
+      await s.rollFilters(fakeApi(), () => 0.5)
+      expect(s.card).toMatchObject({ status: 'ready', values: { f: '2' } })
+    })
+    it('rollFilters on a blank page does nothing', async () => {
+      const s = useStatsStore()
+      await s.rollFilters(fakeApi())
+      expect(s.card.status).toBe('idle')
+    })
     it('does not re-roll on 0 or empty after a filter roll', async () => {
       const s = useStatsStore()
       await s.roll(fakeApi(), [filtered()], () => 0.99) // last option '0' -> answer 0

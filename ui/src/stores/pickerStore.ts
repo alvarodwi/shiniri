@@ -76,6 +76,12 @@ export const usePickerStore = defineStore('picker', () => {
     return stats.roll(api, facts, random, now)
   }
 
+  // The card's fact stays; only its filter values are drawn again.
+  function rollFilters(api?: SheetsApi, random?: () => number, now?: Date) {
+    editing.value = undefined
+    return stats.rollFilters(api, random, now)
+  }
+
   const toggleFilter = (id: string) => (editing.value = openFilter.value === id ? null : id)
   const closeFilter = () => (editing.value = null)
   const closePicker = () => {
@@ -97,6 +103,7 @@ export const usePickerStore = defineStore('picker', () => {
     pickFact,
     pickFilter,
     roll,
+    rollFilters,
     toggleFilter,
     closeFilter,
     closePicker,

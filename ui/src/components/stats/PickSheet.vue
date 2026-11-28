@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed } from 'vue'
 
 import SearchList from '@/components/stats/SearchList.vue'
+import SheetShell from '@/components/stats/SheetShell.vue'
 import { CATEGORIES, FACTS } from '@/services/stats/facts'
 import { usePickerStore } from '@/stores/pickerStore'
 import { useStatsStore } from '@/stores/statsStore'
@@ -12,67 +13,51 @@ const categories = CATEGORIES.filter((c) => FACTS.some((f) => f.category === c))
 const facts = computed(() => FACTS.filter((f) => !store.category || f.category === store.category))
 const pickTitle = (title: string) => store.pickFact(facts.value.find((f) => f.title === title)) // titles are unique per category
 const loading = computed(() => stats.card.status === 'loading')
-// Esc only fires from inside the dialog, so focus it on open and on every step (the clicked
-// button is replaced), and hand focus back to the opener on close.
-// shortcut: no focus trap, Tab can leave the dialog; add one if keyboard use matters.
-const dialog = ref<HTMLElement | null>(null)
-let opener: HTMLElement | null = null
-watch(
-  () => store.sheet?.step,
-  async (step, was) => {
-    if (step === undefined) {
-      // A filter panel that opened under the sheet has already taken the focus; leave it there.
-      const at = document.activeElement
-      if (!at || at === document.body || dialog.value?.contains(at)) opener?.focus()
-      opener = null
-      return
-    }
-    if (was === undefined) opener = document.activeElement as HTMLElement | null
-    await nextTick()
-    dialog.value?.focus()
-  },
-)
-const btn = 'btn-line text-left'
 </script>
 
 <template>
-  <div
+  <SheetShell
     v-if="store.sheet"
-    class="fixed inset-0 z-40 flex items-end bg-black/50"
-    @click.self="store.closePicker()"
-    @keydown.esc="store.closePicker()"
+    :title="store.sheet.step === 'category' ? 'Category' : (store.category ?? 'Fact')"
+    label="Pick a fact"
+    @close="store.closePicker()"
   >
-    <div
-      ref="dialog"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Pick a fact"
-      class="paper ink flex max-h-[80dvh] w-full flex-col gap-2 overflow-y-auto p-4 outline-none sm:mx-auto sm:max-w-xl"
-    >
-      <div class="flex items-center justify-between">
-        <h3 class="font-semibold">
-          {{ store.sheet.step === 'category' ? 'Category' : 'Fact' }}
-        </h3>
-        <button type="button" :class="btn" @click="store.closePicker()">Close</button>
-      </div>
-      <p v-if="loading" class="ink-soft py-2">Reading…</p>
-      <template v-else-if="store.sheet.step === 'category'">
-        <button type="button" :class="btn" @click="store.pickCategory()">Random</button>
-        <button
-          v-for="c in categories"
-          :key="c"
-          type="button"
-          :class="btn"
-          @click="store.pickCategory(c)"
-        >
-          {{ c }}
-        </button>
-      </template>
-      <template v-else>
-        <button type="button" :class="btn" @click="store.pickFact()">Random</button>
-        <SearchList :options="facts.map((f) => f.title)" label="facts" @pick="pickTitle" />
-      </template>
+    <template #actions>
+      <button
+        v-if="store.sheet.step === 'fact'"
+        type="button"
+        class="btn-line"
+        @click="store.openPicker()"
+      >
+        <span
+          class="i-ph-caret-left-bold mr-1 inline-block align-[-0.15em]"
+          aria-hidden="true"
+        />Categories
+      </button>
+      <button
+        v-if="!loading"
+        type="button"
+        class="btn-line"
+        @click="store.sheet.step === 'category' ? store.pickCategory() : store.pickFact()"
+      >
+        <span
+          class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
+          aria-hidden="true"
+        />Random
+      </button>
+    </template>
+    <p v-if="loading" class="ink-soft py-2">Reading…</p>
+    <div v-else-if="store.sheet.step === 'category'" class="grid grid-cols-2 gap-2">
+      <button
+        v-for="c in categories"
+        :key="c"
+        type="button"
+        class="btn-line paper text-left"
+        @click="store.pickCategory(c)"
+      >
+        {{ c }}
+      </button>
     </div>
-  </div>
+    <SearchList v-else rows :options="facts.map((f) => f.title)" label="facts" @pick="pickTitle" />
+  </SheetShell>
 </template>

@@ -37,7 +37,7 @@ const field = 'focus rule-ink paper min-h-11 w-full border px-2'
         :key="o"
         type="button"
         class="btn-line"
-        :class="o === value && 'tap-on'"
+        :class="o === value && 'tap-pick font-bold'"
         :aria-pressed="o === value"
         @click="emit('pick', o)"
       >
