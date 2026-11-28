@@ -38,8 +38,13 @@ export const useAnomalyStore = defineStore('anomaly', {
       return this.runs.slice(0, this.dailyLimit)
     },
     locked: (state) => state.loggedRows.length > 0,
+    // 1-based number of the first run still waiting for its gear, or 0.
+    missingGear(): number {
+      return this.activeRuns.findIndex((r) => !isRunComplete(r)) + 1
+    },
     canSave(): boolean {
       return (
+        !!this.date &&
         !this.locked &&
         this.status !== 'saving' &&
         this.status !== 'loading' &&

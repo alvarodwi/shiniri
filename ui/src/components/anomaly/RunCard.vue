@@ -29,6 +29,7 @@ const stages = [1, 2, 3, 4, 5, 6, 7, 8, 9]
         v-for="b in BOSSES"
         :key="b"
         type="button"
+        :aria-label="b"
         :aria-pressed="run.boss === b"
         class="focus press flex flex-col items-center gap-1 text-[11px]"
         :class="run.boss === b ? 'font-bold' : 'opacity-60'"

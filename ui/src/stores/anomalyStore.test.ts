@@ -50,6 +50,16 @@ function fillModules(store: ReturnType<typeof useAnomalyStore>) {
 beforeEach(() => setActivePinia(createPinia()))
 
 describe('anomalyStore', () => {
+  it('names the first run missing gear and refuses to save without a date', async () => {
+    const { store } = await loaded(['date', '2026-11-16'])
+    expect(store.missingGear).toBe(1)
+    fillModules(store)
+    expect(store.missingGear).toBe(0)
+    expect(store.canSave).toBe(true)
+    store.date = ''
+    expect(store.canSave).toBe(false)
+  })
+
   it('defaults every run to the last row', async () => {
     const { store } = await loaded()
     expect(store.runs).toHaveLength(10)
