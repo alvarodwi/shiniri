@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
+import { elementArt } from '@/components/gear/art'
+import Glyph from '@/components/gear/Glyph.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
 import { parseDamage } from '@/services/soloRaid/soloRaidRows'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
@@ -12,8 +14,8 @@ const store = useSoloRaidStore()
 onMounted(() => store.load())
 
 const MODES: { mode: RankMode; label: string; hint: string }[] = [
-  { mode: 'percent', label: '%', hint: 'Top %, two decimals' },
-  { mode: 'place', label: '#', hint: `Placement 1-${SOLO_RAID_MAX_PLACE}` },
+  { mode: 'percent', label: 'Top %', hint: 'e.g. 3.50' },
+  { mode: 'place', label: 'Place', hint: `1-${SOLO_RAID_MAX_PLACE}` },
 ]
 
 const rankHint = computed(() => MODES.find((m) => m.mode === store.entry.rankMode)!.hint)
@@ -33,7 +35,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
+  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <h2 class="page-title pt-4">Solo Raid</h2>
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
@@ -81,18 +83,24 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
             v-for="w in WEAKNESSES"
             :key="w"
             type="button"
-            class="focus press min-h-11 px-3"
+            class="focus press flex min-h-11 items-center gap-2 px-3"
             :class="tap(store.entry.weakness === w)"
             :aria-pressed="store.entry.weakness === w"
             @click="store.setWeakness(w)"
           >
-            {{ w }}
+            <Glyph :src="elementArt(w)" />{{ w }}
           </button>
         </div>
       </fieldset>
 
       <div class="flex flex-col gap-1 text-sm">
-        <label for="solo-raid-damage">Total damage</label>
+        <div class="flex items-baseline justify-between">
+          <label for="solo-raid-damage">Total damage</label>
+          <!-- Outside the label so it isn't read as part of the field's name. -->
+          <span id="solo-raid-damage-echo" class="ink-soft tabular-nums" aria-live="polite">{{
+            damageEcho
+          }}</span>
+        </div>
         <input
           id="solo-raid-damage"
           v-model="store.entry.damage"
@@ -102,8 +110,6 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
           aria-describedby="solo-raid-damage-echo"
           class="focus rule-ink paper min-h-11 border px-2"
         />
-        <!-- Kept outside the label so it isn't read as part of the field's name. -->
-        <span id="solo-raid-damage-echo" class="ink-soft" aria-live="polite">{{ damageEcho }}</span>
       </div>
 
       <div class="flex flex-col gap-1 text-sm">
@@ -114,7 +120,7 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
               v-for="m in MODES"
               :key="m.mode"
               type="button"
-              class="focus press min-h-11 w-11"
+              class="focus press min-h-11 px-3"
               :class="tap(store.entry.rankMode === m.mode)"
               :aria-pressed="store.entry.rankMode === m.mode"
               @click="store.setRankMode(m.mode)"
@@ -125,14 +131,13 @@ const tap = (on: boolean) => (on ? 'tap-on' : 'rule-ink paper border')
           <input
             id="solo-raid-rank"
             v-model="store.entry.rank"
-            aria-describedby="solo-raid-rank-hint"
+            :placeholder="rankHint"
+            :inputmode="store.entry.rankMode === 'percent' ? 'decimal' : 'numeric'"
             type="text"
-            inputmode="decimal"
             autocomplete="off"
-            class="focus rule-ink paper min-h-11 w-32 border px-2"
+            class="focus rule-ink paper min-h-11 w-full min-w-0 flex-1 border px-2"
           />
         </div>
-        <span id="solo-raid-rank-hint" class="ink-soft">{{ rankHint }}</span>
       </div>
 
       <label class="flex flex-col gap-1 text-sm">

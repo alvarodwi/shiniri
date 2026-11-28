@@ -53,7 +53,7 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <h2 class="page-title pt-4">Mold</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -127,7 +127,7 @@ onMounted(() => store.load())
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-        <h3 class="font-semibold">SSR pulled</h3>
+        <h3 class="field-label">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.pool"
           :model-value="store.entry.names"

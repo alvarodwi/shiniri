@@ -32,7 +32,7 @@ function setCountFrom(input: HTMLInputElement) {
 </script>
 
 <template>
-  <main class="mx-auto flex max-w-xl flex-col px-4 pb-32">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <div class="flex flex-wrap items-center gap-3 py-4">
       <h2 class="page-title">Gear</h2>
       <input

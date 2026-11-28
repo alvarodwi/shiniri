@@ -112,12 +112,24 @@ select {
   caret-color: #c23a24;
   accent-color: #c23a24;
 }
+/* One role for every field name: same size and weight, whether it is a label or a section heading. */
+.field-label {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* 16px keeps iOS from zooming the page when an input gets focus. */
+input:not([type='checkbox']):not([type='radio']) {
+  font-size: 1rem;
+}
 input[type='number'],
 input[inputmode='numeric'] {
   font-variant-numeric: tabular-nums;
 }
 html {
   scrollbar-color: var(--gold) transparent;
+  /* Reserve the scrollbar lane so centered pages do not shift sideways when a page grows tall. */
+  scrollbar-gutter: stable;
 }
 
 /* Graphite fascia: the shop-sign band, brass hairline under it, in both themes. */

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { useSocialStore } from '@/stores/socialStore'
 
@@ -18,8 +19,16 @@ const pointsHint = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Social</h2>
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Social</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
@@ -27,16 +36,10 @@ const pointsHint = computed(() => {
     </p>
     <template v-else>
       <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Date
-          <input
-            v-model="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-          />
-        </label>
         <div class="flex flex-col gap-1 text-sm">
-          <label for="social-times">Times (pulls)</label>
+          <label for="social-times" class="field-label"
+            ><CurrencyLabel currency="social_points">Times (pulls)</CurrencyLabel></label
+          >
           <input
             id="social-times"
             v-model="store.entry.times"
@@ -50,15 +53,18 @@ const pointsHint = computed(() => {
         </div>
       </div>
 
-      <NikkePicker
-        :nikkes="store.ssrNikkes"
-        :model-value="store.entry.names"
-        @update:model-value="store.entry.names = $event"
-      />
-      <p class="text-sm" aria-live="polite">SSR: {{ store.entry.names.length }}</p>
+      <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
+        <h3 class="field-label">SSR pulled</h3>
+        <NikkePicker
+          :nikkes="store.ssrNikkes"
+          :model-value="store.entry.names"
+          @update:model-value="store.entry.names = $event"
+        />
+        <p class="ink-soft tabular-nums" aria-live="polite">SSR: {{ store.entry.names.length }}</p>
+      </section>
 
       <label class="flex flex-col gap-1 text-sm">
-        Notes
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.notes"
           type="text"

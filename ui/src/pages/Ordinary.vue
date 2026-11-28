@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { pullsHint } from '@/services/gacha/pulls'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
@@ -11,8 +12,16 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Ordinary</h2>
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Ordinary</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
@@ -20,19 +29,10 @@ onMounted(() => store.load())
     </p>
     <template v-else>
       <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Date
-          <input
-            v-model="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-          />
-        </label>
-      </div>
-
-      <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
-          <label for="ordinary-gems">Gems (multiple of 300)</label>
+          <label for="ordinary-gems" class="field-label"
+            ><CurrencyLabel currency="gems">Gems (multiple of 300)</CurrencyLabel></label
+          >
           <input
             id="ordinary-gems"
             v-model="store.entry.gems"
@@ -43,7 +43,9 @@ onMounted(() => store.load())
           />
         </div>
         <div class="flex flex-col gap-1 text-sm">
-          <label for="ordinary-tix">Tix (vouchers)</label>
+          <label for="ordinary-tix" class="field-label"
+            ><CurrencyLabel currency="recruit_voucher">Tix (vouchers)</CurrencyLabel></label
+          >
           <input
             id="ordinary-tix"
             v-model="store.entry.tix"
@@ -60,17 +62,17 @@ onMounted(() => store.load())
       </p>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-        <h3 class="font-semibold">SSR pulled</h3>
+        <h3 class="field-label">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.pool"
           :model-value="store.entry.names"
           @update:model-value="store.entry.names = $event"
         />
-        <p aria-live="polite">SSR: {{ store.entry.names.length }}</p>
+        <p class="ink-soft tabular-nums" aria-live="polite">SSR: {{ store.entry.names.length }}</p>
       </section>
 
       <label class="flex flex-col gap-1 text-sm">
-        Notes
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.notes"
           type="text"

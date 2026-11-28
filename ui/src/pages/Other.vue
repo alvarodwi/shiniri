@@ -12,32 +12,30 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Extra</h2>
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Extra</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Date
-          <input
-            v-model="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-          />
-        </label>
-      </div>
-
       <div role="group" aria-label="Type" class="flex flex-wrap gap-2 text-sm">
         <button
           v-for="t in OTHER_TYPES"
           :key="t"
           type="button"
           :aria-pressed="store.entry.sourceType === t"
-          class="focus press rule-ink paper min-h-11 border px-3 aria-pressed:font-semibold aria-pressed:underline"
+          class="focus press rule min-h-11 border px-3"
+          :class="store.entry.sourceType === t ? 'tap-pick font-semibold' : ''"
           @click="store.setSourceType(t)"
         >
           {{ t }}
@@ -46,7 +44,7 @@ onMounted(() => store.load())
 
       <template v-if="store.entry.sourceType">
         <div v-if="store.entry.sourceType !== FREE_PULLS" class="flex flex-col gap-1 text-sm">
-          <label for="other-info">Info</label>
+          <label for="other-info" class="field-label">Info</label>
           <input
             id="other-info"
             v-model="store.entry.sourceInfo"
@@ -62,7 +60,7 @@ onMounted(() => store.load())
           class="flex flex-col gap-1 text-sm"
           aria-label="Rate-up"
         >
-          <h3 class="font-semibold">Rate-up</h3>
+          <h3 class="field-label">Rate-up</h3>
           <NikkePicker
             single
             :nikkes="store.pool"
@@ -74,7 +72,7 @@ onMounted(() => store.load())
         <template v-if="store.entry.sourceType === GUARANTEED">
           <div class="flex flex-wrap gap-3 text-sm">
             <div class="flex flex-col gap-1">
-              <label for="other-gems">Gems</label>
+              <label for="other-gems" class="field-label">Gems</label>
               <input
                 id="other-gems"
                 v-model="store.entry.gems"
@@ -86,7 +84,7 @@ onMounted(() => store.load())
               />
             </div>
             <div class="flex flex-col gap-1">
-              <label for="other-times">Times</label>
+              <label for="other-times" class="field-label">Times</label>
               <input
                 id="other-times"
                 v-model="store.entry.times"
@@ -98,18 +96,20 @@ onMounted(() => store.load())
             </div>
           </div>
           <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-            <h3 class="font-semibold">SSR pulled</h3>
+            <h3 class="field-label">SSR pulled</h3>
             <NikkePicker
               :nikkes="store.pool"
               :model-value="store.entry.names"
               @update:model-value="store.entry.names = $event"
             />
-            <p aria-live="polite">SSR: {{ store.entry.names.length }}</p>
+            <p class="ink-soft tabular-nums" aria-live="polite">
+              SSR: {{ store.entry.names.length }}
+            </p>
           </section>
         </template>
         <template v-else>
           <section class="flex flex-col gap-1 text-sm" aria-label="Nikke">
-            <h3 class="font-semibold">Nikke</h3>
+            <h3 class="field-label">Nikke</h3>
             <NikkePicker
               single
               :nikkes="store.pool"
@@ -118,7 +118,7 @@ onMounted(() => store.load())
             />
           </section>
           <div v-if="store.entry.sourceType !== FREE_PULLS" class="flex flex-col gap-1 text-sm">
-            <label for="other-copies">Copies</label>
+            <label for="other-copies" class="field-label">Copies</label>
             <input
               id="other-copies"
               v-model="store.entry.copies"
@@ -135,7 +135,7 @@ onMounted(() => store.load())
         </template>
 
         <label class="flex flex-col gap-1 text-sm">
-          Notes
+          <span class="field-label">Notes</span>
           <input
             v-model="store.entry.notes"
             type="text"

@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
 import { SPARE_SOURCES } from '@/types/spareBody'
+
+const SOURCE_ICON = {
+  'Gold Mileage': 'gold_mileage',
+  'Silver Mileage': 'silver_mileage',
+  'Union Chip': 'union_chip',
+} as const
 
 const store = useSpareBodyStore()
 
@@ -12,40 +19,38 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Exchange</h2>
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Exchange</h2>
+      <input
+        v-model="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Date
-          <input
-            v-model="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-          />
-        </label>
-      </div>
-
       <div role="group" aria-label="Source" class="flex flex-wrap gap-2 text-sm">
         <button
           v-for="s in SPARE_SOURCES"
           :key="s"
           type="button"
           :aria-pressed="store.entry.source === s"
-          class="focus press rule-ink paper min-h-11 border px-3 aria-pressed:font-semibold aria-pressed:underline"
+          class="focus press rule flex min-h-11 items-center border px-3"
+          :class="store.entry.source === s ? 'tap-pick font-semibold' : ''"
           @click="store.setSource(s)"
         >
-          {{ s }}
+          <CurrencyLabel :currency="SOURCE_ICON[s]">{{ s }}</CurrencyLabel>
         </button>
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Target">
-        <h3 class="font-semibold">Target</h3>
+        <h3 class="field-label">Target</h3>
         <NikkePicker
           v-if="store.entry.source"
           single
@@ -57,7 +62,7 @@ onMounted(() => store.load())
       </section>
 
       <div class="flex flex-col gap-1 text-sm">
-        <label for="sparebody-copies">Copies</label>
+        <label for="sparebody-copies" class="field-label">Copies</label>
         <input
           id="sparebody-copies"
           v-model="store.entry.copies"
@@ -73,7 +78,7 @@ onMounted(() => store.load())
       </div>
 
       <label class="flex flex-col gap-1 text-sm">
-        Notes
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.notes"
           type="text"

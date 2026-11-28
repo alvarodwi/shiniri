@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import FieldLabel from '@/components/FieldLabel.vue'
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import { pullsHint } from '@/services/gacha/pulls'
 import { useEventStore } from '@/stores/eventStore'
@@ -13,28 +13,25 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Event</h2>
+  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <div class="flex flex-wrap items-center gap-3 pt-4">
+      <h2 class="page-title">Event</h2>
+      <input
+        :value="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="focus rule-ink paper min-h-11 border px-2"
+        @input="store.setDate(($event.target as HTMLInputElement).value)"
+      />
+    </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-wrap gap-3">
-        <label class="flex flex-col gap-1 text-sm">
-          Date
-          <input
-            :value="store.entry.date"
-            type="date"
-            class="focus rule-ink paper min-h-11 border px-2"
-            @input="store.setDate(($event.target as HTMLInputElement).value)"
-          />
-        </label>
-      </div>
-
       <div class="flex flex-col gap-1 text-sm">
-        <span id="banner-type" class="font-semibold">Banner type</span>
+        <span id="banner-type" class="field-label">Banner type</span>
         <div role="group" aria-labelledby="banner-type" class="grid grid-cols-2 gap-1">
           <button
             v-for="t in RATE_UP_TYPES"
@@ -51,9 +48,7 @@ onMounted(() => store.load())
       </div>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
-        <h3 class="font-semibold">
-          <FieldLabel icon="i-ph-star-duotone">Rate-up</FieldLabel>
-        </h3>
+        <h3 class="field-label">Rate-up</h3>
         <NikkePicker
           single
           :nikkes="store.pool"
@@ -64,8 +59,8 @@ onMounted(() => store.load())
 
       <div class="flex flex-wrap gap-3">
         <div class="flex flex-col gap-1 text-sm">
-          <label for="event-gems"
-            ><FieldLabel icon="i-ph-diamond-duotone">Gems (multiple of 300)</FieldLabel></label
+          <label for="event-gems" class="field-label"
+            ><CurrencyLabel currency="gems">Gems (multiple of 300)</CurrencyLabel></label
           >
           <input
             id="event-gems"
@@ -77,8 +72,8 @@ onMounted(() => store.load())
           />
         </div>
         <div class="flex flex-col gap-1 text-sm">
-          <label for="event-tix"
-            ><FieldLabel icon="i-ph-ticket-duotone">Tix (vouchers)</FieldLabel></label
+          <label for="event-tix" class="field-label"
+            ><CurrencyLabel currency="adv_recruit_voucher">Tix (vouchers)</CurrencyLabel></label
           >
           <input
             id="event-tix"
@@ -96,20 +91,18 @@ onMounted(() => store.load())
       </p>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-        <h3 class="font-semibold">
-          <FieldLabel icon="i-ph-sparkle-duotone">SSR pulled</FieldLabel>
-        </h3>
+        <h3 class="field-label">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.listPool"
           :model-value="store.entry.names"
           :pinned="store.entry.rateUpName"
           @update:model-value="store.entry.names = $event"
         />
-        <p aria-live="polite">SSR: {{ store.entry.names.length }}</p>
+        <p class="ink-soft tabular-nums" aria-live="polite">SSR: {{ store.entry.names.length }}</p>
       </section>
 
       <label class="flex flex-col gap-1 text-sm">
-        Notes
+        <span class="field-label">Notes</span>
         <input
           v-model="store.entry.notes"
           type="text"
