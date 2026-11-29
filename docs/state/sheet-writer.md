@@ -17,6 +17,7 @@ UI:
 - `SheetsApi` (`getValues`, `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
   `ui/src/stores/authStore.ts`.
+- Worker: `ui/src/worker.ts` + `ui/wrangler.jsonc`. Env: secret `SERVICE_ACCOUNT_KEY`, vars `TEAM_DOMAIN`, `POLICY_AUD` (empty = every token request refused, so fill before release), `DEV=1` in `.dev.vars` (skips Access on localhost only).
 - Sign-in: `ui/src/services/google/auth.ts` (fetches `/api/token` from `ui/src/worker.ts`, which mints a `spreadsheets` service account token behind Cloudflare Access; ADR 0009).
 - Mock: `createMockSheetsApi` in `ui/src/services/mock/mockSheetsApi.ts`, data in
   `ui/src/services/mock/fixtures.ts`.
@@ -82,7 +83,7 @@ CLI:
   rename updates it. The live sheet still has legacy values the code no longer writes: old `AllPulls`
   source values (`Molds`, `SpareBody`, `Other`, matched by the owner's `SWITCH` formula) and old
   `AuditLog` `form`/`ranges` rows. Why: `docs/decisions/0004-sheet-names-one-cutover.md`.
-- Releases: Cloudflare deploys `main` through Workers static assets, not classic Pages. The live
+- Releases: Cloudflare deploys `main` as one Worker with static assets (not classic Pages). The live
   origin is `shiniri.varoa-dwi.workers.dev` (`README.md`). Hash
   history means no redirect rules. The CLI ships by the homeserver pulling `develop`
   (`CONTRIBUTING.md`, `ui/CLAUDE.md`).

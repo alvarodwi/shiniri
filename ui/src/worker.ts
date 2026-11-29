@@ -111,7 +111,8 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     if (new URL(req.url).pathname !== '/api/token') return env.ASSETS.fetch(req)
     if (req.method !== 'GET') return new Response('Method not allowed', { status: 405 })
-    if (env.DEV !== '1') {
+    // DEV only counts on localhost, so a stray DEV=1 in production cannot skip Access.
+    if (!(env.DEV === '1' && new URL(req.url).hostname === 'localhost')) {
       const jwt = req.headers.get('Cf-Access-Jwt-Assertion')
       const certs = jwt
         ? await fetch(`https://${env.TEAM_DOMAIN}/cdn-cgi/access/certs`)

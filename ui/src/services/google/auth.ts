@@ -35,7 +35,10 @@ export const getToken: TokenGetter = async (opts) => {
   if (!opts?.forceRefresh && isFresh(cached)) return cached.token
   pending ??= (async () => {
     const res = await fetch('/api/token')
-    if (!res.ok) throw new Error('Session expired, reload.')
+    if (!res.ok)
+      throw new Error(
+        res.status === 403 ? 'Session expired, reload.' : `Token request failed (${res.status}).`,
+      )
     const { token, expiresIn } = (await res.json()) as { token: string; expiresIn: number }
     store({ token, expiresAt: Date.now() + expiresIn * 1000 })
     return token

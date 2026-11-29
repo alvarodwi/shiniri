@@ -65,6 +65,12 @@ describe('mintToken', () => {
 })
 
 describe('worker', () => {
+  it('skips Access only for DEV=1 on localhost', async () => {
+    const env = { DEV: '1', SERVICE_ACCOUNT_KEY: 'bad' } as unknown as Env
+    expect((await worker.fetch(new Request('http://localhost/api/token'), env)).status).toBe(502)
+    expect((await worker.fetch(new Request('https://x/api/token'), env)).status).toBe(403)
+  })
+
   it('returns 403 on /api/token without an Access JWT, passes other paths to assets', async () => {
     const env = { ASSETS: { fetch: async () => new Response('asset') } } as unknown as Env
     expect((await worker.fetch(new Request('https://x/api/token'), env)).status).toBe(403)
