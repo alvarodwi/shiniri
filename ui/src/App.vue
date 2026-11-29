@@ -135,8 +135,7 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'stats')
           >
         </p>
         <button class="btn-save mt-4" :disabled="auth.busy" @click="auth.signIn()">
-          <span class="i-ph-google-logo-bold mr-2 align-[-0.15em]" aria-hidden="true" />
-          {{ auth.busy ? 'Signing in…' : 'Sign in with Google' }}
+          {{ auth.busy ? 'Signing in…' : 'Enter' }}
         </button>
         <p v-if="auth.error" role="alert" class="text-accent-ink mt-3">{{ auth.error }}</p>
       </div>

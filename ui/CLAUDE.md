@@ -1,9 +1,11 @@
 # shiniri ui
 
 The web app: a personal input app for NIKKE farming logs. Vue 3 + Vite + UnoCSS + Pinia SPA with
-hash routing and no backend. It writes to Google Sheets via the Sheets REST API with a browser OAuth
-token (Google Identity Services). Cloudflare deploys from `main`, with build settings in the Cloudflare dashboard (root
-directory `ui`, build command `yarn build`). There is no wrangler file in the repo. Preview builds are off (Settings, Build, Branch control), so only `main` deploys.
+hash routing. No server-side copy of data and no fullstack framework: the only server code is one
+token-minting Worker (`src/worker.ts`, ADR 0009). The browser writes to Google Sheets directly with a
+short-lived service account token from `GET /api/token`; Cloudflare Access gates the site.
+Cloudflare deploys from `main`, with build settings in the Cloudflare dashboard (root
+directory `ui`, build command `yarn build`) and `wrangler.jsonc` in the repo. Preview builds are off (Settings, Build, Branch control), so only `main` deploys.
 
 The sheet contract and development flow are in `../CLAUDE.md`. Paths here are relative to `ui/`.
 
@@ -45,7 +47,7 @@ dashboard), label every input, and hide sheet links on small screens.
 - Stats: see `docs/state/ui-stats.md`, `docs/state/ui-stats-facts.md` and ADR 0008.
 - A pre-commit hook (`.githooks/pre-commit`) runs `check`, `lint` (warnings fail), `typecheck` and `test`
   when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
-- Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and Google sign-in
+- Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in
   are verified by hand against a sheet copy.
 - Pre-merge check for the owner: log a few runs against the sheet copy and confirm the rows land
   directly below the existing data, with nothing else changed.

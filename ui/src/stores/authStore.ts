@@ -25,7 +25,6 @@ export const useAuthStore = defineStore('auth', {
   }),
 
   actions: {
-    // Must run from a click: the consent popup is blocked otherwise.
     async signIn() {
       if (__MOCK__) {
         this.signedIn = true
@@ -44,8 +43,11 @@ export const useAuthStore = defineStore('auth', {
     },
 
     signOut() {
-      if (!__MOCK__) signOut()
       this.signedIn = false
+      if (__MOCK__) return
+      signOut()
+      // Ends the Access session; the next load goes through the Access login again.
+      location.assign('/cdn-cgi/access/logout')
     },
   },
 })

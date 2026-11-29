@@ -10,20 +10,14 @@ Current forms:
 - **Anomaly Interception**: the day's runs, written to the `Anomaly` tab of _NIKKE Progression
   Journal_.
 
-Stack: Vue 3, Vite, UnoCSS, Pinia, TypeScript. It's a static site with no backend. Google sign-in
-in the browser is the only access control.
+Stack: Vue 3, Vite, UnoCSS, Pinia, TypeScript. Static assets plus one Worker
+route (`GET /api/token`) that mints a service account token. Cloudflare Access is the only access control.
 
 ## Google Cloud setup (once)
 
 1. Create a project in Google Cloud console and enable the **Google Sheets API**.
-2. Set up the OAuth consent screen: user type **External**, publishing status **Testing**, with your
-   own Google account as the only test user. Only test users can get a token, so nobody else can
-   use the app even if they find the URL. Google shows an "unverified app" warning at sign-in;
-   that's expected.
-3. Under Credentials, create an **OAuth client ID** of type Web application. Add these
-   authorized JavaScript origins:
-   - `http://localhost:5173`
-   - the Cloudflare site URL (`https://shiniri.varoa-dwi.workers.dev`)
+2. Create a service account (its own, not the CLI's) and a JSON key. Share the real sheet and the
+   copy with its email as Editor.
 
 ## Local development
 
@@ -55,13 +49,16 @@ Without it, every save is refused: a missing tab shows `Sheets API 400: Unable t
 ## Deploy (Cloudflare)
 
 1. Connect the GitHub repo in the Cloudflare dashboard (Workers & Pages). Production branch: `main`.
-2. Build settings live in the dashboard: root directory `ui`, build command `yarn build`. The repo
-   has no wrangler file.
-3. Build variables (Settings, Build, Build variables and secrets; not the Worker's runtime
-   "Variables and secrets", which a static-assets Worker can't have): `VITE_GOOGLE_CLIENT_ID`, and
-   `VITE_JOURNAL_SHEET_ID` set to the **real** sheet. Vite bakes `VITE_*` values in at build time,
-   so redeploy after changing them.
-4. Add the Cloudflare URL to the OAuth client's JavaScript origins.
+2. Build settings live in the dashboard: root directory `ui`, build command `yarn build`. The
+   Worker config is `wrangler.jsonc`.
+3. Build variables (Settings, Build, Build variables and secrets): `VITE_JOURNAL_SHEET_ID` set to the
+   **real** sheet. Vite bakes `VITE_*` values in at build time, so redeploy after changing them.
+4. Worker secret `SERVICE_ACCOUNT_KEY`: the full JSON key. Fill `TEAM_DOMAIN` and `POLICY_AUD` in
+   `wrangler.jsonc`.
+5. Zero Trust, Access: create an application on the site's hostname with an email allowlist.
+
+Local token flow (optional): copy `.dev.vars.example` to `.dev.vars`, run `yarn build && yarn wrangler dev`
+next to `yarn dev`; Vite proxies `/api` to it and the Access check is skipped.
 
 ## Checks
 

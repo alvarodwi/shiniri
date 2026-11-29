@@ -18,7 +18,7 @@ export default defineConfig(({ command, mode }) => {
       },
     },
     // GLOSSARY.md sits at the repo root and feeds the Stats tooltips.
-    server: { fs: { allow: ['..'] } },
+    server: { fs: { allow: ['..'] }, proxy: { '/api': 'http://localhost:8787' } },
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
       // yarn dev:mock only. A literal false in every build, so mock code is dropped from the bundle.

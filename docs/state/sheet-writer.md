@@ -17,7 +17,7 @@ UI:
 - `SheetsApi` (`getValues`, `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
   `ui/src/stores/authStore.ts`.
-- Sign-in: `ui/src/services/google/auth.ts` (Google Identity Services, scope `spreadsheets`).
+- Sign-in: `ui/src/services/google/auth.ts` (fetches `/api/token` from `ui/src/worker.ts`, which mints a `spreadsheets` service account token behind Cloudflare Access; ADR 0009).
 - Mock: `createMockSheetsApi` in `ui/src/services/mock/mockSheetsApi.ts`, data in
   `ui/src/services/mock/fixtures.ts`.
 - Tab and spreadsheet config: `ui/src/config/sheets.ts` (`TabSpec`, `SPREADSHEETS`, `AUDIT_HEADERS`).
@@ -52,10 +52,10 @@ CLI:
 
 ## Owns
 
-- Env: `VITE_GOOGLE_CLIENT_ID`, `VITE_JOURNAL_SHEET_ID`, `VITE_GACHA_SHEET_ID` (`ui/.env.example`).
+- Env: `VITE_JOURNAL_SHEET_ID`, `VITE_GACHA_SHEET_ID` (`ui/.env.example`).
 - The `AuditLog` tab of each spreadsheet and its headers (`AUDIT_HEADERS`, `AUDIT_HEADERS` in
   `sheets.py`).
-- Browser `sessionStorage` key `shiniri.token` (access token, about 1h, no refresh token).
+- Browser `sessionStorage` key `shiniri.token` (access token from `/api/token`, about 1h).
 - CLI service-account file, read by `service_account_token`.
 - Mock mode: `yarn dev:mock` only. `vite.config.ts` throws on `build` in mock mode and `__MOCK__` is
   a literal `false` in every build.
@@ -83,7 +83,7 @@ CLI:
   source values (`Molds`, `SpareBody`, `Other`, matched by the owner's `SWITCH` formula) and old
   `AuditLog` `form`/`ranges` rows. Why: `docs/decisions/0004-sheet-names-one-cutover.md`.
 - Releases: Cloudflare deploys `main` through Workers static assets, not classic Pages. The live
-  origin is `shiniri.varoa-dwi.workers.dev` (`README.md`) and the OAuth origin must match it. Hash
+  origin is `shiniri.varoa-dwi.workers.dev` (`README.md`). Hash
   history means no redirect rules. The CLI ships by the homeserver pulling `develop`
   (`CONTRIBUTING.md`, `ui/CLAUDE.md`).
 
