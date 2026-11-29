@@ -5,6 +5,7 @@ import httpx
 import pytest
 
 from shiniri_cli import banners
+from shiniri_cli.aliases import ids_by_name
 
 # 2026-11-19 03:00 UTC to 2026-12-02 19:59:59 UTC: the game day runs 20:00 to 19:59:59 UTC.
 START, END = "1795057200", "1796241599"
@@ -113,7 +114,7 @@ def test_summaries_give_banners_with_the_end_one_day_earlier(store):
     folder = store.root / "data" / "summaries"
     folder.mkdir(parents=True)
     (folder / "2026-11-19 Update on November 19.md").write_text(SUMMARY, encoding="utf-8")
-    found, unresolved = banners.from_summaries(store, banners.ids_by_name(store))
+    found, unresolved = banners.from_summaries(store, ids_by_name(store))
     assert found == [
         {"kind": "nikke", "resourceId": "330", "name": "Crown", "start": "2026-11-19", "end": "2026-12-02", "source": "summary"},
         {"kind": "costume", "resourceId": "330", "name": "Crown", "costume": "Naked King", "start": "2026-11-19", "end": "2026-12-02", "source": "summary"},

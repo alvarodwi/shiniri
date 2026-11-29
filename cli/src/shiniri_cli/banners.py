@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
+from .aliases import ids_by_name
 from .fetch import HEADERS
 from .store import Store, atomic_write
 
@@ -36,10 +37,6 @@ def _names(store: Store) -> list[tuple[str, str]]:
 
 def names_by_id(store: Store) -> dict[str, str]:
     return dict(_names(store))
-
-
-def ids_by_name(store: Store) -> dict[str, str]:
-    return {name: rid for rid, name in _names(store)}
 
 
 def _entry(kind, rid, name, start, end, source, costume=None) -> dict:

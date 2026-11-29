@@ -546,6 +546,20 @@
  },
  {
   "kind": "nikke",
+  "resourceId": "835",
+  "name": "Asuka Shikinami Langley: WILLE",
+  "start": "2025-02-20",
+  "end": "2025-03-12"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "834",
+  "name": "Rei Ayanami (Tentative Name)",
+  "start": "2025-02-27",
+  "end": "2025-03-12"
+ },
+ {
+  "kind": "nikke",
   "resourceId": "412",
   "name": "Trina",
   "start": "2025-03-13",
@@ -721,6 +735,20 @@
  },
  {
   "kind": "nikke",
+  "resourceId": "840",
+  "name": "Ada Wong",
+  "start": "2025-09-24",
+  "end": "2025-10-20"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "841",
+  "name": "Jill Valentine",
+  "start": "2025-10-02",
+  "end": "2025-10-20"
+ },
+ {
+  "kind": "nikke",
   "resourceId": "23",
   "name": "Delta: Ninja Thief",
   "start": "2025-10-16",
@@ -820,6 +848,20 @@
   "name": "Mast",
   "costume": "Mast: Romantic Maid - Tea Service",
   "start": "2026-02-12",
+  "end": "2026-03-11"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "860",
+  "name": "Chisato Nishikigi",
+  "start": "2026-02-12",
+  "end": "2026-03-11"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "861",
+  "name": "Takina Inoue",
+  "start": "2026-02-19",
   "end": "2026-03-11"
  },
  {
@@ -976,6 +1018,20 @@
   "name": "Phantom",
   "costume": "Saint Thief",
   "start": "2026-08-13",
+  "end": "2026-09-09"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "870",
+  "name": "Queen (Makoto Niijima)",
+  "start": "2026-08-13",
+  "end": "2026-09-09"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "871",
+  "name": "Yukiko Amagi",
+  "start": "2026-08-20",
   "end": "2026-09-09"
  },
  {
