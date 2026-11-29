@@ -21,7 +21,7 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'stats')
 </script>
 
 <template>
-  <div class="paper ink rule mx-auto flex min-h-screen max-w-xl flex-col md:border-x">
+  <div class="paper ink rule mx-auto flex min-h-dvh max-w-xl flex-col md:border-x">
     <header class="paper ink border-gold border-b-2">
       <div class="mx-auto max-w-xl px-4">
         <div
