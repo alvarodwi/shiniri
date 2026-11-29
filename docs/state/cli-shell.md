@@ -66,8 +66,9 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   times. A summary prints JST end dates, so its `end` is cut by one day. An entry counts as the same banner
   as a stored one of the same unit and costume with an overlapping window, so a day of drift makes no
   duplicate and a rerun (a later window) is its own entry. A stored entry is never rewritten. Names are
-  looked up in `nikke_list_en` and in `aliases.json` (`aliases.py`, spellings a patch note or NikkeDatabase
-  uses for a name the game list shortens, such as `Ada Wong` for `Ada`; any NIKKE-name lookup can use it).
+  looked up in `nikke_list_en` and in `aliases.json` (`aliases.py`: a name as a patch note or NikkeDatabase
+  writes it, to a resource id, for names the game list shortens such as `Ada Wong` or spells twice such as
+  `Rei`; an alias wins, and one whose id isn't in the list is ignored; any NIKKE-name lookup can use it).
   A name in neither is printed, never guessed: add a line to `aliases.json`. A failed fetch raises
   and changes nothing. Run it at least every two weeks: the calendar lists upcoming banners but never
   past ones. `test_banners.py`.

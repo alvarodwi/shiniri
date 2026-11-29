@@ -12,7 +12,7 @@ those rows before step 2. Commands run from `cli/` on the dev machine.
    `data/summaries/<update date> <title>.md`.
 3. `banners` in the shell (every patch, and at least every two weeks), then `uv run python tools/publish_banners.py`
    and commit `ui/public/banners.json`. The calendar never lists past banners, so a skipped run loses them.
-   A name it can't place is printed: add it to `cli/src/shiniri_cli/aliases.json` (alias to the game's name) and
+   A name it can't place is printed: add it to `cli/src/shiniri_cli/aliases.json` (name to its `resourceId`, as in the NikkeDatabase tab) and
    run `banners` again.
 
 ## 2. NikkeDatabase
