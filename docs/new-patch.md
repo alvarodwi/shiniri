@@ -8,8 +8,11 @@ those rows before step 2. Commands run from `cli/` on the dev machine.
 ## 1. Fetch the patch
 
 1. `uv run shiniri-cli`, then `sync` (reference files and roledata) and `news` (patch notes).
-2. `uv run python tools/summarize.py` (needs a signed-in Claude Code). The summary lands in
-   `data/summaries/<update date> <title>.md`.
+2. `banners` in the shell (every patch, and at least every two weeks), then
+   `uv run python tools/publish_banners.py` and commit `ui/public/banners.json`. The calendar never lists past
+   banners, so a skipped run loses them.
+
+The patch note itself is in `data/parsed/news/` (Markdown, one file per note); read it for anything below.
 
 ## 2. NikkeDatabase
 
@@ -17,14 +20,14 @@ For each new row:
 
 - `nikke`: rename it if the game data name isn't the one you want, as with collab names. Do this early,
   because later rows in other tabs copy the name from here.
-- `releaseDate`: the `start` column of `New Nikkes` in the summary. This is the start of the NIKKE's own
-  banner or event, which can be later than the update date (see **Release date** in `../GLOSSARY.md`).
-  If `start` is `-` (a free or Liberation NIKKE, for example), check the patch note in `data/parsed/news/`.
+- `releaseDate`: the `start` of the NIKKE's banner in `data/banners.json` (see **Release date** in
+  `../GLOSSARY.md`: it can be later than the update date). For a free or Liberation NIKKE there is no banner:
+  read the patch note in `data/parsed/news/`.
 - `limited`: Abnormal NIKKEs are already `TRUE`. Set a seasonal limited one to `TRUE` yourself.
 
 ## 3. CostumeDatabase
 
-Check each new row against the `Costumes` table in the summary:
+Check each new row against the costume section of the patch note in `data/parsed/news/`:
 
 - `source`: fill it if blank, with the exact text used by other rows.
 - `releaseDate`: fill it if blank. A rerun never changes it.

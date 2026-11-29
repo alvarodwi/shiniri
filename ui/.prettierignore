@@ -7,3 +7,4 @@ coverage
 .claude/
 .impeccable/
 public/news/
+public/banners.json

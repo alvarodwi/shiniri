@@ -5,6 +5,7 @@ import { useEventStore } from './eventStore'
 import { baseline, overcoreValues } from './overcoreTestData'
 
 import { EVENT_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
+import type { Banner } from '@/services/banner/banners'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 
 const DB = "'NikkeDatabase'!A1:L"
@@ -53,7 +54,11 @@ function fakeApi() {
   } satisfies SheetsApi & { values: unknown }
 }
 
-beforeEach(() => setActivePinia(createPinia()))
+beforeEach(() => {
+  setActivePinia(createPinia())
+  // load() reads banners.json; no file here, and no request to a dev server that isn't running.
+  vi.stubGlobal('fetch', async () => ({ ok: false }))
+})
 
 describe('eventStore', () => {
   it('offers Pilgrim always and Abnormal only for a collaboration banner', async () => {
@@ -252,5 +257,107 @@ describe('eventStore discard', () => {
       store.setDate('0002-12-20')
       expect(store.entry.names).toEqual(['Anne'])
     })
+  })
+})
+
+// dbRow gives the resource id '12' to every row, so the banners tell the units apart by name.
+describe('eventStore banner lock', () => {
+  const nikkeRows = (api: ReturnType<typeof fakeApi>) => {
+    api.values[DB] = [
+      [...NIKKE_DATABASE_TAB.headers],
+      ...[
+        ['5001', 'Biscuit', 'TETRA', '1'],
+        ['5002', 'Modernia', 'Pilgrim', '2'],
+        ['5003', 'Asuka', 'ABNORMAL', '3'],
+      ].map(([code, name, corp, id]) => {
+        const row = dbRow(code, name, corp)
+        row[8] = id
+        return row
+      }),
+    ]
+    return api
+  }
+  const banner = (resourceId: string, start: string, end: string): Banner => ({
+    kind: 'nikke',
+    resourceId,
+    name: resourceId,
+    start,
+    end,
+  })
+  const BANNERS = [banner('1', '2026-11-01', '2026-11-10'), banner('2', '2026-11-05', '2026-11-20')]
+  async function loaded(banners = BANNERS) {
+    const store = useEventStore()
+    await store.load(nikkeRows(fakeApi()), async () => banners)
+    return store
+  }
+  const pool = (s: Awaited<ReturnType<typeof loaded>>) => s.pool.map((n) => n.name)
+
+  it('narrows the picker to the banners live on the date, and shows all on request', async () => {
+    const store = await loaded()
+    store.setDate('2026-11-07')
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    store.setDate('2026-11-15')
+    expect(pool(store)).toEqual(['Modernia'])
+    store.showAll = true
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+  })
+
+  it('shows everything when no banner is live or the file is missing', async () => {
+    const store = await loaded()
+    store.setDate('2026-12-25')
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    expect(store.locked).toBe(false)
+    const none = await loaded([])
+    expect(pool(none)).toEqual(['Biscuit', 'Modernia'])
+  })
+
+  it('fills in a lone live rate-up without making the form dirty, and follows the date', async () => {
+    const store = await loaded()
+    store.setDate('2026-11-15')
+    expect(store.entry.rateUpName).toBe('Modernia')
+    expect(store.isDirty).toBe(false)
+    store.setDate('2026-11-07') // two live: nothing to pick for the user
+    expect(store.entry.rateUpName).toBe('')
+    store.setDate('2026-11-02')
+    expect(store.entry.rateUpName).toBe('Biscuit')
+  })
+
+  it('never overwrites a hand-picked rate-up, and keeps it in the picker', async () => {
+    const store = await loaded()
+    store.setDate('2026-11-15')
+    store.setRateUpName('Biscuit')
+    store.setDate('2026-11-02')
+    expect(store.entry.rateUpName).toBe('Biscuit')
+    store.setDate('2026-11-15')
+    expect(store.entry.rateUpName).toBe('Biscuit')
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    expect(store.isDirty).toBe(true)
+  })
+
+  it('treats a pick of the filled-in unit as a hand pick', async () => {
+    const store = await loaded()
+    store.setDate('2026-11-15')
+    store.setRateUpName('Modernia')
+    expect(store.isDirty).toBe(true)
+    store.setDate('2026-11-02')
+    expect(store.entry.rateUpName).toBe('Modernia')
+  })
+
+  it('keeps the full picker when the only live banner is an Abnormal unit outside a collab', async () => {
+    const store = await loaded([banner('3', '2026-11-01', '2026-11-30')])
+    store.setDate('2026-11-15')
+    expect(store.locked).toBe(false)
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    store.setRateUpType('Collaboration Limited')
+    expect(store.locked).toBe(true)
+    expect(pool(store)).toEqual(['Asuka'])
+  })
+
+  it('leaves an Abnormal live banner to the collaboration type', async () => {
+    const store = await loaded([banner('3', '2026-11-01', '2026-11-30')])
+    store.setDate('2026-11-15')
+    expect(store.entry.rateUpName).toBe('')
+    store.setRateUpType('Collaboration Limited')
+    expect(store.entry.rateUpName).toBe('Asuka')
   })
 })

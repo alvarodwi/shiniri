@@ -48,6 +48,15 @@ onMounted(() => store.load())
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
         <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
+        <button
+          v-if="store.locked || store.showAll"
+          type="button"
+          class="btn-line self-start"
+          :aria-pressed="store.showAll"
+          @click="store.showAll = !store.showAll"
+        >
+          {{ store.showAll ? 'Show live banners only' : 'Banner live on this date · show all' }}
+        </button>
         <NikkePicker
           single
           :nikkes="store.pool"

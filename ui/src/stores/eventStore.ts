@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 
 import { OVERCORE_TAB, EVENT_TAB } from '@/config/sheets'
+import { liveOn, readBanners } from '@/services/banner/banners'
+import type { Banner } from '@/services/banner/banners'
 import { canDrop } from '@/services/event/eventPool'
 import { toRow } from '@/services/event/eventRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
@@ -29,6 +31,11 @@ export const useEventStore = defineStore('event', {
   state: () => ({
     entry: newEntry(),
     nikkes: [] as Nikke[],
+    banners: [] as Banner[],
+    // Show the whole pool, not only the rate-ups live on the date.
+    showAll: false,
+    // The rate-up filled in by the date, not by hand. It never counts as unsaved input.
+    autoName: '',
     status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
     error: null as string | null,
     lastSaved: null as string | null,
@@ -36,13 +43,29 @@ export const useEventStore = defineStore('event', {
   }),
 
   getters: {
-    isDirty: (state) => isEntryDirty(state.entry, newEntry()),
+    isDirty: (state) => isEntryDirty(state.entry, { ...newEntry(), rateUpName: state.autoName }),
     row: (state) => toRow(state.entry),
-    // The rate-up choices: any SSR, Abnormal only for a collaboration banner.
-    pool: (state) =>
-      ssrPool(state.nikkes, { overspec: true, limited: true }).filter(
-        (n) => state.entry.rateUpType === COLLAB_TYPE || !isAbnormal(n),
-      ),
+    // The NIKKEs whose banner runs on the entry date.
+    liveIds: (state) => new Set(liveOn(state.banners, state.entry.date).map((b) => b.resourceId)),
+    // Every SSR, Abnormal only for a collaboration banner.
+    eligible(): Nikke[] {
+      return ssrPool(this.nikkes, { overspec: true, limited: true }).filter(
+        (n) => this.entry.rateUpType === COLLAB_TYPE || !isAbnormal(n),
+      )
+    },
+    // A live banner narrows the picker, unless showAll or the live NIKKE can't be picked here (an
+    // Abnormal one outside a collaboration banner): an empty picker would be no help.
+    locked(): boolean {
+      return !this.showAll && this.eligible.some((n) => this.liveIds.has(n.resourceId))
+    },
+    // The rate-up choices. The one already picked stays, so a date change never wipes it.
+    pool(): Nikke[] {
+      return this.locked
+        ? this.eligible.filter(
+            (n) => this.liveIds.has(n.resourceId) || n.name === this.entry.rateUpName,
+          )
+        : this.eligible
+    },
     listPool: (state) =>
       ssrPool(state.nikkes, { overspec: true, limited: true }).filter((n) =>
         canDrop(n, state.entry),
@@ -60,14 +83,21 @@ export const useEventStore = defineStore('event', {
   actions: {
     discard() {
       this.entry = newEntry()
+      this.autoName = ''
+      this.showAll = false
     },
     // Runs on every visit to the page, so it must not undo a save in flight or a typed entry.
-    async load(api: SheetsApi = sheetsApi): Promise<boolean> {
+    async load(
+      api: SheetsApi = sheetsApi,
+      readBanner: () => Promise<Banner[]> = readBanners,
+    ): Promise<boolean> {
       if (this.status === 'saving') return false
       this.status = 'loading'
       this.error = null
       try {
         this.nikkes = await readNikkes(api)
+        this.banners = await readBanner() // never throws: no file is no lock
+        this.autofill()
         this.status = 'idle'
         return true
       } catch (e) {
@@ -87,6 +117,16 @@ export const useEventStore = defineStore('event', {
       })
     },
 
+    // With exactly one live banner the rate-up is filled in, unless a hand-picked one is there. A fill
+    // from an earlier date is replaced (or cleared) when the date moves.
+    autofill() {
+      const e = this.entry
+      if (e.rateUpName && e.rateUpName !== this.autoName) return
+      const live = this.pool.filter((n) => this.liveIds.has(n.resourceId))
+      this.autoName = this.liveIds.size === 1 && live.length === 1 ? live[0].name : ''
+      e.rateUpName = this.autoName
+    },
+
     // Leaving a collaboration banner also clears an Abnormal rate-up.
     setRateUpType(type: string) {
       this.entry.rateUpType = type
@@ -96,16 +136,19 @@ export const useEventStore = defineStore('event', {
       ) {
         this.entry.rateUpName = ''
       }
+      this.autofill()
       this.prune()
     },
 
     setRateUpName(name: string) {
+      this.autoName = '' // picked by hand, even if it is the one the date would fill in
       this.entry.rateUpName = name
       this.prune()
     },
 
     setDate(date: string) {
       this.entry.date = date
+      this.autofill()
       this.prune()
     },
 
@@ -144,6 +187,8 @@ export const useEventStore = defineStore('event', {
         this.remark = oc.remark
         // Clear the form before reloading, so a failed reload can't leave the row to be saved twice.
         this.entry = newEntry()
+        this.autoName = ''
+        this.showAll = false
         this.lastSaved = updatedRanges[0]
         this.status = 'idle' // the write is done; let load run
         if (await this.load(api)) this.status = 'saved'

@@ -87,7 +87,12 @@ Shared pieces:
   the sheet string; Purple has no Perfect. Yellow Mold is retired: not pickable, but it stays in
   `MOLD_TYPES` and the stats tables so old rows still read.
 - Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal (by `manufacturer`) only on a
-  collaboration banner. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
+  collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
+  (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
+  "show all" button (`showAll`, shown only while a live banner narrows the pool; a live Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
+  pool, and a date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
+  banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
+  and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
   non-limited SSRs, the chosen rate-up, and on `Winter Limited`, `Summer Limited` and
   `Summer Pilgrim Limited` banners the limited units of that season from earlier years, told by the
   `releaseDate` month (December, June to August) and `overspec`. Changing the rate-up, type or date

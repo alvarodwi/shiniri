@@ -41,6 +41,13 @@ both `.png` and `.webp`. `cli/tools/assets.py` keeps the CDN webp for `si`, and 
 | `tower/tower_list.json` | 2026-11-18 | tribe tower floors |
 | `spine/spine-layers.json` | no (spine scheme) | spine layer config |
 
+## Calendar (not CDN)
+
+`GET https://api.blablalink.com/api/ugc/direct/standalonesite/Dynamics/GetCalendarDetail` (2026-11-29, no
+login; the `fetch.py` headers). `data.character_gacha.items[]` (banners: `characters[]`, unix
+`start_time`/`end_time`) and `data.skin_gacha.items[]` (`BoxGachaEvent` is a costume rerun). It lists what is
+running or coming, never past banners. The `banners` command reads it. Not seen yet: a Pilgrim banner in it.
+
 ## Id templates (JSON)
 
 | path | checked | id comes from |
