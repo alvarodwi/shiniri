@@ -17,8 +17,12 @@ UI:
 - `SheetsApi` (`getValues`, `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
   `ui/src/stores/authStore.ts`.
-- Worker: `ui/src/worker.ts` + `ui/wrangler.jsonc`. Env: secret `SERVICE_ACCOUNT_KEY`, vars `TEAM_DOMAIN`, `POLICY_AUD` (empty = every token request refused, so fill before release), `DEV=1` in `.dev.vars` (skips Access on localhost only).
-- Sign-in: `ui/src/services/google/auth.ts` (fetches `/api/token` from `ui/src/worker.ts`, which mints a `spreadsheets` service account token behind Cloudflare Access; ADR 0009).
+- Token Worker: `ui/src/worker.ts` (`verifyAccessJwt`, `mintToken`, tested in `worker.test.ts`) serves
+  `GET /api/token`, configured by `ui/wrangler.jsonc`. It checks the Access JWT (RS256, `aud`, issuer,
+  `exp`) and answers 403 on any failure, then mints a `spreadsheets` token from the service account
+  key and answers 502 if that fails. Why: `docs/decisions/0009-service-account-behind-access.md`.
+- Sign-in: `ui/src/services/google/auth.ts` fetches `/api/token` (403 shows "Session expired,
+  reload.") and caches the token. Sign-out goes to `/cdn-cgi/access/logout`.
 - Mock: `createMockSheetsApi` in `ui/src/services/mock/mockSheetsApi.ts`, data in
   `ui/src/services/mock/fixtures.ts`.
 - Tab and spreadsheet config: `ui/src/config/sheets.ts` (`TabSpec`, `SPREADSHEETS`, `AUDIT_HEADERS`).
@@ -53,7 +57,11 @@ CLI:
 
 ## Owns
 
-- Env: `VITE_JOURNAL_SHEET_ID`, `VITE_GACHA_SHEET_ID` (`ui/.env.example`).
+- Env: `VITE_JOURNAL_SHEET_ID`, `VITE_GACHA_SHEET_ID` (`ui/.env.example`). Worker: secret
+  `SERVICE_ACCOUNT_KEY`, vars `TEAM_DOMAIN` and `POLICY_AUD` in `wrangler.jsonc` (empty refuses every
+  request), `DEV=1` in `.dev.vars` (skips Access on localhost only; `ui/.dev.vars.example`).
+- Local dev with the token flow: `yarn build` once, then `yarn dev:full` (wrangler on :8788 plus Vite,
+  which proxies `/api`).
 - The `AuditLog` tab of each spreadsheet and its headers (`AUDIT_HEADERS`, `AUDIT_HEADERS` in
   `sheets.py`).
 - Browser `sessionStorage` key `shiniri.token` (access token from `/api/token`, about 1h).
@@ -90,6 +98,8 @@ CLI:
 
 ## Known gaps
 
+- The Worker fetches the Access certs on every token request and checks no `nbf`/`iat`. It fails
+  closed. Cache the certs if latency matters (`ui/src/worker.ts`).
 - A write from another device between the empty check and the batch can overwrite rows (and one
   audit row). Accepted for one person. The code comments say to move to `values.append` if that
   changes (`tabWriter.ts`, `sheets.py`).
