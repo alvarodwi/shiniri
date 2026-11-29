@@ -8,16 +8,21 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Public surface
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
-  Groups are Journal (Anomaly, Gear, Level, Solo Raid), Gacha (Pulls, Spending, Costumes), Log
-  (no sub-row) and Stats (no sub-row).
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*`, `/gacha/*`, `/stats`, `/log`. Hash history.
+  Groups are Journal (Anomaly, Gear, Level, Solo Raid), Gacha (Pulls, Spending, Costumes), Info (News, Log)
+  and Stats (no sub-row).
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*`, `/gacha/*`, `/info/news`, `/info/log`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Stats page: `/stats`, `ui/src/pages/Stats.vue`. Its facts, store, loading, cache and range presets are in
   `ui-stats.md`.
-- Log page: `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): tabs per
+- News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
+  `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and
+  fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with
+  `DOMPurify`, both imported on demand. Months with no note are disabled; picking a kind or year that drops the
+  chosen year or month clears it. Notes are read-only and nothing is stored.
+- Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): tabs per
   spreadsheet, newest first, infinite scroll.
 
 ## Invariants and rules
@@ -62,5 +67,5 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Known gaps
 
 - Unknown hash paths render a blank page.
-- `Pulls.vue`, `Log.vue` and `App.vue` have no component tests (no test-utils in the repo). The
+- `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
   confirm dialog, the sub-row at phone width and the scroll observer were not checked in a browser.

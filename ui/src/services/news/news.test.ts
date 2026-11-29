@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+
+import { filterNews, monthsOf, sortNews, yearsOf } from './news'
+import type { NewsEntry } from './news'
+
+const e = (id: string, kind: 'patch' | 'dev', date: string, published = date): NewsEntry => ({
+  id,
+  title: id,
+  kind,
+  date,
+  published: `${published}T00:00:00+00:00`,
+})
+const all = [
+  e('a', 'patch', '2023-03-15', '2023-03-13'),
+  e('b', 'patch', '2023-03-15', '2023-03-14'),
+  e('c', 'dev', '2022-11-01'),
+  e('d', 'patch', '2022-12-08'),
+]
+
+describe('news', () => {
+  it('sorts by date, then publish time, newest first', () => {
+    expect(sortNews(all).map((x) => x.id)).toEqual(['b', 'a', 'd', 'c'])
+  })
+  it('filters by kind, year and month together', () => {
+    expect(filterNews(all, { kind: '', year: '', month: '' })).toHaveLength(4)
+    expect(filterNews(all, { kind: 'dev', year: '', month: '' }).map((x) => x.id)).toEqual(['c'])
+    expect(filterNews(all, { kind: '', year: '2022', month: '12' }).map((x) => x.id)).toEqual(['d'])
+    expect(filterNews(all, { kind: 'dev', year: '2023', month: '' })).toEqual([])
+  })
+  it('lists only the years and months that have entries of the kind', () => {
+    expect(yearsOf(all, '')).toEqual(['2023', '2022'])
+    expect(yearsOf(all, 'dev')).toEqual(['2022'])
+    expect(monthsOf(all, '', '2022')).toEqual(['11', '12'])
+    expect(monthsOf(all, 'patch', '2022')).toEqual(['12'])
+  })
+})

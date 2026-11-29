@@ -6,3 +6,4 @@ coverage
 # Tool-managed
 .claude/
 .impeccable/
+public/news/

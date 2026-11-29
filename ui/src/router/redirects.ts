@@ -13,5 +13,7 @@ export const REDIRECTS: Record<string, string> = {
   '/mold': '/gacha/pulls?form=mold',
   '/exchange': '/gacha/pulls?form=exchange',
   '/extra': '/gacha/pulls?form=extra',
+  '/log': '/info/log',
+  '/info': '/info/news',
   '/special': '/journal/anomaly',
 }

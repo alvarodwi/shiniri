@@ -75,6 +75,17 @@ def update_date(article: dict) -> date | None:
     return None
 
 
+def dev_note_month(article: dict) -> date | None:
+    """The first of the month a developer's note is for (its title's month, else its publish month); None for
+    anything else."""
+    title = _title(article).lower()
+    if not DEV_NOTE.search(title):
+        return None
+    if m := TITLE_MONTH.search(title):
+        return date(int(m[2]), MONTHS.index(m[1][:3]) + 1, 1)
+    return _published(article)
+
+
 def markdown_names(articles: list[dict]) -> dict[str, str]:
     """{content_id: file name}: "<update date> <title>.md" for a patch note, "Developer note - <Month Year>.md"
     for a developer's note, with " (2)" on a repeat in publish order. Others get none."""
@@ -82,11 +93,7 @@ def markdown_names(articles: list[dict]) -> dict[str, str]:
     for a in sorted(articles, key=lambda a: (int(a["pub_timestamp"]), a["content_id"])):
         if day := update_date(a):
             stem = f"{day} {_title(a)}"
-        elif DEV_NOTE.search(_title(a).lower()):
-            m = TITLE_MONTH.search(_title(a).lower())
-            month = (
-                date(int(m[2]), MONTHS.index(m[1][:3]) + 1, 1) if m else _published(a)
-            )
+        elif month := dev_note_month(a):
             stem = f"Developer note - {month:%B %Y}"
         else:
             continue

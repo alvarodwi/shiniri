@@ -1,5 +1,5 @@
 export type NavGroup = {
-  key: 'journal' | 'gacha' | 'stats' | 'log'
+  key: 'journal' | 'gacha' | 'info' | 'stats'
   label: string
   to: string
   icon: string
@@ -30,7 +30,16 @@ export const NAV: NavGroup[] = [
       { to: '/gacha/costumes', label: 'Costumes', icon: 'i-ph-t-shirt-duotone' },
     ],
   },
-  { key: 'log', label: 'Log', icon: 'i-ph-scroll-duotone', to: '/log', links: [] },
+  {
+    key: 'info',
+    label: 'Info',
+    icon: 'i-ph-info-duotone',
+    to: '/info/news',
+    links: [
+      { to: '/info/news', label: 'News', icon: 'i-ph-newspaper-duotone' },
+      { to: '/info/log', label: 'Log', icon: 'i-ph-scroll-duotone' },
+    ],
+  },
   { key: 'stats', label: 'Stats', icon: 'i-ph-chart-bar-duotone', to: '/stats', links: [] },
 ]
 

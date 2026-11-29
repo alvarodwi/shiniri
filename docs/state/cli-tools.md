@@ -38,11 +38,17 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   and never developer's notes. It runs `claude` in `--safe-mode` with no tools, in an empty directory,
   because a note is web text. An existing summary is skipped unless `--force`; a failed or non-Markdown
   answer writes nothing. `tests/test_summarize.py`.
+- `publish_news.py` (run after the shell's `news`): writes `ui/public/news/<contentId>.md` for each stored patch note
+  and developer note not there yet (`--force` rewrites) and always rebuilds `index.json`
+  (`{id, title, kind: patch|dev, date, published}`, newest first). `date` is `news.update_date` or
+  `news.dev_note_month`. Both notes of one update date are published. It never deletes, so a note the game
+  later pulls stays. Committed to git like the images; a note shows on the site after the next web release.
+  `tests/test_publish_news.py`.
 - `cdn.py` with no paths prints usage to stderr and exits 2. It makes no network call and checks no URL.
 
 ## Owns
 
-`cli/data/summaries/` (gitignored; the owner propagates them). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
+`cli/data/summaries/` (gitignored; the owner propagates them). News goes to `ui/public/news/` (committed). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
 
 ## Gotchas
 

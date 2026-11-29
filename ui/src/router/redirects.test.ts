@@ -12,6 +12,8 @@ const targets = [
   '/gacha/pulls',
   '/gacha/spending',
   '/gacha/costumes',
+  '/info/news',
+  '/info/log',
 ]
 const router = createRouter({
   history: createMemoryHistory(),
@@ -26,6 +28,10 @@ const land = async (from: string) => {
 }
 
 describe('REDIRECTS', () => {
+  it('keeps the old Log path and sends /info to News', async () => {
+    expect(await land('/log')).toBe('/info/log')
+    expect(await land('/info')).toBe('/info/news')
+  })
   it('sends the root to Anomaly', async () => {
     expect(await land('/')).toBe('/journal/anomaly')
   })

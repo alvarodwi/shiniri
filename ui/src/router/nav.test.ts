@@ -6,20 +6,21 @@ describe('groupOf', () => {
   it('finds the group from the path', () => {
     expect(groupOf('/journal/gear')?.key).toBe('journal')
     expect(groupOf('/gacha/costumes')?.key).toBe('gacha')
-    expect(groupOf('/log')?.key).toBe('log')
+    expect(groupOf('/info/log')?.key).toBe('info')
+    expect(groupOf('/info/news')?.key).toBe('info')
   })
   it('returns null for an unknown path', () => {
     expect(groupOf('/nowhere')).toBeNull()
   })
-  it('puts Log before Stats with no sub links', () => {
+  it('puts Info before Stats; Stats has no sub links', () => {
     const keys = NAV.map((g) => g.key)
-    expect(keys.indexOf('log')).toBe(keys.indexOf('stats') - 1)
+    expect(keys.indexOf('info')).toBe(keys.indexOf('stats') - 1)
     expect(NAV.find((g) => g.key === 'stats')?.links).toEqual([])
     expect(groupOf('/stats')?.key).toBe('stats')
   })
-  it('gives Log no sub links and the others the spec links', () => {
+  it('gives each group its sub links', () => {
     const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
-    expect(links('log')).toEqual([])
+    expect(links('info')).toEqual(['News', 'Log'])
     expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Level', 'Solo Raid'])
     expect(links('gacha')).toEqual(['Pulls', 'Spending', 'Costumes'])
   })
