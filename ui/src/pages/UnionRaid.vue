@@ -54,7 +54,7 @@ const toggle = (key: string) => (open.value = open.value === key ? null : key)
 
 // Hard level 4 is measured by damage dealt, every other level by HP left.
 function summary(s: SeasonRow) {
-  const parts = [s.mode && `${s.mode} level ${s.level ?? '?'}`]
+  const parts = [s.mode && `${s.mode[0].toUpperCase()}${s.mode.slice(1)} level ${s.level ?? '?'}`]
   if (s.bossesDown !== null) parts.push(`${s.bossesDown} bosses down`)
   if (s.damageDealt !== null) parts.push(`${formatLarge(s.damageDealt)} dealt`)
   else if (s.hpLeft !== null) parts.push(`${formatLarge(s.hpLeft)} HP left`)
@@ -77,22 +77,22 @@ const full = (n: number) => n.toLocaleString('en-US')
       <div class="flex items-center justify-between gap-2">
         <button
           type="button"
-          class="focus press rule size-11 border"
+          class="focus press rule grid size-11 place-items-center border disabled:opacity-45"
           aria-label="Previous season"
           :disabled="seasons.indexOf(season) === 0"
           @click="step(-1)"
         >
-          ‹
+          <span class="i-ph-caret-left-bold" aria-hidden="true" />
         </button>
-        <h2 class="page-title">Season {{ season }}</h2>
+        <h2 class="page-title" aria-live="polite">Season {{ season }}</h2>
         <button
           type="button"
-          class="focus press rule size-11 border"
+          class="focus press rule grid size-11 place-items-center border disabled:opacity-45"
           aria-label="Next season"
           :disabled="seasons.indexOf(season) === seasons.length - 1"
           @click="step(1)"
         >
-          ›
+          <span class="i-ph-caret-right-bold" aria-hidden="true" />
         </button>
       </div>
       <p v-if="progress" class="ink-soft text-sm">
@@ -100,8 +100,14 @@ const full = (n: number) => n.toLocaleString('en-US')
       </p>
 
       <div class="flex gap-2">
-        <TapGroup class="flex-1" label="Mode" :options="MODES" :selected="mode" @pick="setMode" />
-        <TapGroup class="flex-1" label="View" :options="VIEWS" :selected="view" @pick="setView" />
+        <div class="flex flex-1 flex-col gap-1">
+          <span class="field-label">Mode</span>
+          <TapGroup label="Mode" :options="MODES" :selected="mode" @pick="setMode" />
+        </div>
+        <div class="flex flex-1 flex-col gap-1">
+          <span class="field-label">Group by</span>
+          <TapGroup label="Group by" :options="VIEWS" :selected="view" @pick="setView" />
+        </div>
       </div>
 
       <p v-if="!members.length" class="ink-soft py-6">No {{ mode }} hits this season.</p>
@@ -111,12 +117,14 @@ const full = (n: number) => n.toLocaleString('en-US')
           <button
             type="button"
             class="focus press flex min-h-11 w-full items-baseline gap-2 py-2 text-left"
-            :class="m.mine ? 'font-bold' : ''"
             :aria-expanded="open === m.memberId"
             @click="toggle(m.memberId)"
           >
             <span class="ink-soft w-6 text-sm tabular-nums">{{ i + 1 }}</span>
-            <span class="min-w-0 flex-1 truncate">{{ m.nickname }}</span>
+            <span class="min-w-0 flex-1 truncate" :class="m.mine ? 'font-bold' : ''">
+              {{ m.nickname
+              }}<span v-if="m.mine" class="ink-soft ml-1 text-xs font-normal">you</span>
+            </span>
             <span class="ink-soft text-xs tabular-nums">
               {{ m.hits.length }} hits · best {{ formatLarge(m.best) }}
             </span>
@@ -126,7 +134,7 @@ const full = (n: number) => n.toLocaleString('en-US')
             <li v-for="(h, j) in m.hits" :key="j" class="flex flex-col gap-1">
               <span class="tabular-nums">
                 D{{ h.day }} · lv {{ h.level }} · {{ h.boss }} · {{ full(h.damage) }}
-                <b v-if="h.final">final</b>
+                <b v-if="h.final">final hit</b>
               </span>
               <SquadIcons :names="h.squad" :nikkes="store.nikkes" />
             </li>
@@ -156,7 +164,7 @@ const full = (n: number) => n.toLocaleString('en-US')
             <li v-for="(h, j) in b.hits" :key="j" class="flex flex-col gap-1">
               <span class="tabular-nums" :class="h.nickname === ME ? 'font-bold' : ''">
                 {{ h.nickname }} · D{{ h.day }} · {{ full(h.damage) }}
-                <b v-if="h.final">final</b>
+                <b v-if="h.final">final hit</b>
               </span>
               <SquadIcons :names="h.squad" :nikkes="store.nikkes" />
             </li>
