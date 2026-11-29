@@ -12,8 +12,9 @@ those rows before step 2. Commands run from `cli/` on the dev machine.
    `data/summaries/<update date> <title>.md`.
 3. `banners` in the shell (every patch, and at least every two weeks), then `uv run python tools/publish_banners.py`
    and commit `ui/public/banners.json`. The calendar never lists past banners, so a skipped run loses them.
-   A name it can't place is printed: add it to `cli/src/shiniri_cli/aliases.json` (name to its `resourceId`, as in the NikkeDatabase tab) and
-   run `banners` again.
+   A name it can't place is printed with its closest `NikkeDatabase` name: fix the name in the summary
+   (the sheet's spelling) and run `banners` again. A NIKKE new in this patch is only placed once its `NikkeDatabase` row exists (next section), so run it
+   again after that.
 
 ## 2. NikkeDatabase
 

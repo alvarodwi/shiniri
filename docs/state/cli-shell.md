@@ -63,15 +63,16 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   (`New Nikkes` rows with recruit type Special Recruit or Limited-Time Recruitment, and `Costumes` rows
   got by Costume Gacha). An entry is `{kind: nikke|costume, resourceId, name, costume?, start, end,
   source}` in game days, both ends included (the +4h of `gameDay`). The calendar gives game days from unix
-  times. A summary prints JST end dates, so its `end` is cut by one day. An entry counts as the same banner
-  as a stored one of the same unit and costume with an overlapping window, so a day of drift makes no
-  duplicate and a rerun (a later window) is its own entry. A stored entry is never rewritten. Names are
-  looked up in `nikke_list_en` and in `aliases.json` (`aliases.py`: a name as a patch note or NikkeDatabase
-  writes it, to a resource id, for names the game list shortens such as `Ada Wong` or spells twice such as
-  `Rei`; an alias wins, and one whose id isn't in the list is ignored; any NIKKE-name lookup can use it).
-  A name in neither is printed, never guessed: add a line to `aliases.json`. A failed fetch raises
-  and changes nothing. Run it at least every two weeks: the calendar lists upcoming banners but never
-  past ones. `test_banners.py`.
+  times. A summary prints JST end dates, so its `end` is cut by one day. Names and resource ids come from
+  the `NikkeDatabase` tab (read with the service account, `gacha_spreadsheet_id`): the stored name is the
+  owner's, and a summary name finds its unit by that name, case ignored. A note's manufacturer must fit the
+  sheet's (`Tetra Line` for `TETRA`), so a note's `Rei` (Abnormal) is not the free `Rei` (Tetra). A name used
+  twice in the sheet finds no unit. A name that finds none is printed with its closest sheet name, never
+  guessed: fix the name in the summary or the sheet and run again. An entry counts as the same banner as a
+  stored one of the same unit and costume with an overlapping window, so a day of drift makes no duplicate
+  and a rerun (a later window) is its own entry. A stored entry is never rewritten. A failed fetch or sheet
+  read raises and changes nothing. Run it at least every two weeks: the calendar lists upcoming banners but
+  never past ones. `test_banners.py`.
 - `news` keeps only patch notes (title starts `Update on <Month Day>`, or the 2022 `Notice on Server Update
   on November 10`) and developer's notes, picked by the list titles (`wanted`). It downloads the ones it
   doesn't have (`--force`: all), once across the three labels, 0.3 s apart. Any failed article means no

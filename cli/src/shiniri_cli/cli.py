@@ -506,15 +506,15 @@ class App:
         if cmd.args:
             raise QueryError("usage: " + COMMANDS["banners"][0])
 
-        async def run():
+        async def run(api):
             async with httpx.AsyncClient() as client:  # no game cookies: the calendar is public
-                return await banners.update(self.store, client)
+                return await banners.update(self.store, client, api)
 
-        with self.out.status("reading the calendar…"):
-            added, unresolved = asyncio.run(run())
+        with httpx.Client() as http, self.out.status("reading the calendar…"):
+            added, unresolved = asyncio.run(run(banners.gacha_sheet(self.store, http)))
         self.out.print(f"added {added} banners")
-        if unresolved:  # never guessed: rename by hand or leave out
-            self.out.print(f"[yellow]not in the NIKKE list: {', '.join(unresolved)}[/]")
+        if unresolved:  # never guessed: fix the note's name or NikkeDatabase
+            self.out.print(f"[yellow]not placed: {'; '.join(unresolved)}[/]")
 
 
 def fetch_colour(status: str) -> str:

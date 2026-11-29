@@ -48,9 +48,9 @@ between two sources makes no duplicate and a rerun (a later window) is its own e
   is game day 2026-12-02.
 - **Summary backfill:** read `New Nikkes` (recruit type `Special Recruit` or `Limited-Time Recruitment`) and
   the `Costumes` table. Summary dates are the JST dates the note prints, so `end` is one day later than the
-  game day: subtract one day from `end`, keep `start`. Resolve names to `resourceId` through the NikkeDatabase
-  reference file in `cli/data/raw/json/`. A name that doesn't resolve goes in a printed report, never
-  guessed. Costume names stay verbatim. Spot-check three old banners against known windows before trusting
+  game day: subtract one day from `end`, keep `start`. Resolve names to `resourceId` through the `NikkeDatabase` tab of the sheet (the owner's names, so no alias
+  file), and store the sheet's name. A note's manufacturer must fit the sheet's. A name that doesn't resolve is
+  printed with its closest sheet name, never guessed. Costume names stay verbatim. Spot-check three old banners against known windows before trusting
   the shift; Sky (summary 12-03, calendar 12-02) is the first.
 
 Real banners overlap: Marian: Queen 10-29 to 11-19, Scarlet: Goddeath 11-05 to 11-26 and Sky 11-19 to

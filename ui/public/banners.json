@@ -57,7 +57,7 @@
  },
  {
   "kind": "nikke",
-  "resourceId": "836",
+  "resourceId": "282",
   "name": "Sakura",
   "start": "2023-03-30",
   "end": "2023-04-12"
@@ -407,35 +407,6 @@
   "end": "2024-08-20"
  },
  {
-  "kind": "costume",
-  "resourceId": "830",
-  "name": "Asuka",
-  "costume": "Test Plugsuit",
-  "start": "2024-08-22",
-  "end": "2024-09-18"
- },
- {
-  "kind": "nikke",
-  "resourceId": "830",
-  "name": "Asuka",
-  "start": "2024-08-22",
-  "end": "2024-09-18"
- },
- {
-  "kind": "nikke",
-  "resourceId": "831",
-  "name": "Rei",
-  "start": "2024-08-29",
-  "end": "2024-09-18"
- },
- {
-  "kind": "nikke",
-  "resourceId": "832",
-  "name": "Mari",
-  "start": "2024-09-05",
-  "end": "2024-09-18"
- },
- {
   "kind": "nikke",
   "resourceId": "272",
   "name": "Rouge",
@@ -547,7 +518,7 @@
  {
   "kind": "nikke",
   "resourceId": "835",
-  "name": "Asuka Shikinami Langley: WILLE",
+  "name": "Asuka Shikinami Langley: Wille",
   "start": "2025-02-20",
   "end": "2025-03-12"
  },
@@ -626,14 +597,14 @@
  {
   "kind": "nikke",
   "resourceId": "850",
-  "name": "EVE",
+  "name": "Eve",
   "start": "2025-06-12",
   "end": "2025-07-02"
  },
  {
   "kind": "costume",
   "resourceId": "850",
-  "name": "EVE",
+  "name": "Eve",
   "costume": "Skin Suit",
   "start": "2025-06-19",
   "end": "2025-07-02"
@@ -941,7 +912,7 @@
  {
   "kind": "costume",
   "resourceId": "850",
-  "name": "EVE",
+  "name": "Eve",
   "costume": "Skin Suit",
   "start": "2026-05-21",
   "end": "2026-06-10"
