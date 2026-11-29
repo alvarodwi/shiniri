@@ -57,8 +57,8 @@ Without it, every save is refused: a missing tab shows `Sheets API 400: Unable t
    `wrangler.jsonc`.
 5. Zero Trust, Access: create an application on the site's hostname with an email allowlist.
 
-Local token flow (optional): copy `.dev.vars.example` to `.dev.vars`, run `yarn build && yarn wrangler dev`
-next to `yarn dev`; Vite proxies `/api` to it and the Access check is skipped.
+Local token flow (optional): copy `.dev.vars.example` to `.dev.vars`, run `yarn build` once (wrangler needs `dist/`), then `yarn dev:full`.
+It starts wrangler on :8788 and Vite together; Vite proxies `/api` to it and the Access check is skipped.
 
 ## Checks
 

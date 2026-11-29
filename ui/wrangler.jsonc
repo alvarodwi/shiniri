@@ -8,6 +8,9 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"],
   },
-  // Fill both in from Zero Trust > Access (team domain, application AUD tag). Empty = every token request is refused.
-  "vars": { "TEAM_DOMAIN": "", "POLICY_AUD": "" },
+  "dev": { "port": 8788 },
+  "vars": {
+    "TEAM_DOMAIN": "varoa.cloudflareaccess.com",
+    "POLICY_AUD": "edaa53bface8b8119c7dfedc37d442fddf25df013885cce84408053d162baee0",
+  },
 }

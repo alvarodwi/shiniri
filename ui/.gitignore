@@ -33,3 +33,5 @@ dist-ssr
 # env
 .env.local
 .dev.vars
+.wrangler
+/service-account.json
