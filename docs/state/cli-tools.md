@@ -44,11 +44,14 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   `news.dev_note_month`. Both notes of one update date are published. It never deletes, so a note the game
   later pulls stays. Committed to git like the images; a note shows on the site after the next web release.
   `tests/test_publish_news.py`.
+- `publish_banners.py` (run after the shell's `banners`): copies `data/banners.json` to
+  `ui/public/banners.json` without the `source` field, and fails when there is no data file. Committed to git;
+  the site has it after the next web release. `tests/test_publish_banners.py`.
 - `cdn.py` with no paths prints usage to stderr and exits 2. It makes no network call and checks no URL.
 
 ## Owns
 
-`cli/data/summaries/` (gitignored; the owner propagates them). News goes to `ui/public/news/` (committed). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
+`cli/data/summaries/` (gitignored; the owner propagates them). News goes to `ui/public/news/` and banners to `ui/public/banners.json` (committed). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
 
 ## Gotchas
 

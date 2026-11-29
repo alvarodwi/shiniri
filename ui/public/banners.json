@@ -1,0 +1,1070 @@
+[
+ {
+  "kind": "nikke",
+  "resourceId": "352",
+  "name": "Helm",
+  "start": "2022-11-10",
+  "end": "2022-11-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "100",
+  "name": "Laplace",
+  "start": "2022-11-24",
+  "end": "2022-12-07"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "260",
+  "name": "Modernia",
+  "start": "2023-01-01",
+  "end": "2023-01-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "111",
+  "name": "Jackal",
+  "start": "2023-01-12",
+  "end": "2023-01-24"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "112",
+  "name": "Viper",
+  "start": "2023-01-19",
+  "end": "2023-01-30"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "311",
+  "name": "Cocoa",
+  "start": "2023-02-01",
+  "end": "2023-02-14"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "312",
+  "name": "Soda",
+  "start": "2023-02-08",
+  "end": "2023-02-20"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "381",
+  "name": "Biscuit",
+  "start": "2023-03-15",
+  "end": "2023-03-29"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "836",
+  "name": "Sakura",
+  "start": "2023-03-30",
+  "end": "2023-04-12"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "40",
+  "name": "D",
+  "start": "2023-04-13",
+  "end": "2023-04-26"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "233",
+  "name": "Dorothy",
+  "start": "2023-04-27",
+  "end": "2023-05-17"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "270",
+  "name": "Blanc",
+  "start": "2023-05-18",
+  "end": "2023-05-31"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "271",
+  "name": "Noir",
+  "start": "2023-05-25",
+  "end": "2023-06-07"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "280",
+  "name": "Rosanna",
+  "start": "2023-06-01",
+  "end": "2023-06-14"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "132",
+  "name": "Mary: Bay Goddess",
+  "start": "2023-06-15",
+  "end": "2023-07-05"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "14",
+  "name": "Neon: Blue Ocean",
+  "start": "2023-06-22",
+  "end": "2023-07-12"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "101",
+  "name": "Drake",
+  "costume": "Villain Racer",
+  "start": "2023-07-06",
+  "end": "2023-07-19"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "380",
+  "name": "Nero",
+  "start": "2023-07-06",
+  "end": "2023-07-19"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "350",
+  "name": "Mast",
+  "start": "2023-07-20",
+  "end": "2023-08-02"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "15",
+  "name": "Anis: Sparkling Summer",
+  "start": "2023-08-03",
+  "end": "2023-08-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "353",
+  "name": "Helm: Aquamarine",
+  "start": "2023-08-10",
+  "end": "2023-08-30"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "810",
+  "name": "2B",
+  "start": "2023-09-01",
+  "end": "2023-09-27"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "811",
+  "name": "A2",
+  "start": "2023-09-08",
+  "end": "2023-09-27"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "321",
+  "name": "Marciana",
+  "start": "2023-09-21",
+  "end": "2023-10-04"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "450",
+  "name": "Naga",
+  "start": "2023-10-05",
+  "end": "2023-10-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "451",
+  "name": "Tia",
+  "start": "2023-10-12",
+  "end": "2023-10-25"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "33",
+  "name": "Quiry",
+  "start": "2023-10-19",
+  "end": "2023-10-31"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "233",
+  "name": "Dorothy",
+  "costume": "Nostalgia",
+  "start": "2023-11-02",
+  "end": "2023-11-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "470",
+  "name": "Red Hood",
+  "start": "2023-11-02",
+  "end": "2023-11-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "192",
+  "name": "Tove",
+  "start": "2023-11-23",
+  "end": "2023-12-06"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "194",
+  "name": "Ludmilla: Winter Owner",
+  "start": "2023-12-07",
+  "end": "2023-12-27"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "62",
+  "name": "Mica: Snow Buddy",
+  "start": "2023-12-14",
+  "end": "2023-12-30"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "430",
+  "name": "Noise",
+  "costume": "Classic Diva",
+  "start": "2024-01-01",
+  "end": "2024-01-17"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "225",
+  "name": "Scarlet: Black Shadow",
+  "start": "2024-01-01",
+  "end": "2024-01-17"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "382",
+  "name": "Leona",
+  "start": "2024-01-11",
+  "end": "2024-01-24"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "281",
+  "name": "Moran",
+  "start": "2024-01-25",
+  "end": "2024-02-07"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "313",
+  "name": "Privaty: Unkind Maid",
+  "start": "2024-02-05",
+  "end": "2024-02-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "310",
+  "name": "Ade",
+  "start": "2024-02-15",
+  "end": "2024-02-28"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "500",
+  "name": "Elegg",
+  "start": "2024-02-22",
+  "end": "2024-03-05"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "43",
+  "name": "D: Killer Wife",
+  "start": "2024-03-07",
+  "end": "2024-03-19"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "821",
+  "name": "Emilia",
+  "costume": "Clumsy Maid",
+  "start": "2024-03-21",
+  "end": "2024-04-10"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "821",
+  "name": "Emilia",
+  "start": "2024-03-21",
+  "end": "2024-04-10"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "820",
+  "name": "Rem",
+  "start": "2024-03-28",
+  "end": "2024-04-10"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "550",
+  "name": "Bay",
+  "start": "2024-04-11",
+  "end": "2024-04-23"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "260",
+  "name": "Modernia",
+  "costume": "Second Affection",
+  "start": "2024-04-25",
+  "end": "2024-05-15"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "330",
+  "name": "Crown",
+  "start": "2024-04-25",
+  "end": "2024-05-15"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "330",
+  "name": "Crown",
+  "costume": "Crown Costume",
+  "start": "2024-05-02",
+  "end": "2024-05-15"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "501",
+  "name": "Trony",
+  "start": "2024-05-16",
+  "end": "2024-05-29"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "314",
+  "name": "Soda: Twinkling Bunny",
+  "start": "2024-05-30",
+  "end": "2024-06-19"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "195",
+  "name": "Alice: Wonderland Bunny",
+  "start": "2024-06-06",
+  "end": "2024-06-26"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "551",
+  "name": "Clay",
+  "start": "2024-06-20",
+  "end": "2024-07-02"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "112",
+  "name": "Viper",
+  "costume": "Shine of Love",
+  "start": "2024-07-04",
+  "end": "2024-07-24"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "284",
+  "name": "Sakura: Bloom in Summer",
+  "start": "2024-07-04",
+  "end": "2024-07-24"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "283",
+  "name": "Rosanna: Chic Ocean",
+  "start": "2024-07-11",
+  "end": "2024-07-31"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "391",
+  "name": "Ein",
+  "start": "2024-07-25",
+  "end": "2024-08-07"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "321",
+  "name": "Marciana",
+  "costume": "School Days",
+  "start": "2024-08-08",
+  "end": "2024-08-20"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "390",
+  "name": "Zwei",
+  "start": "2024-08-08",
+  "end": "2024-08-20"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "830",
+  "name": "Asuka",
+  "costume": "Test Plugsuit",
+  "start": "2024-08-22",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "830",
+  "name": "Asuka",
+  "start": "2024-08-22",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "831",
+  "name": "Rei",
+  "start": "2024-08-29",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "832",
+  "name": "Mari",
+  "start": "2024-09-05",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "272",
+  "name": "Rouge",
+  "start": "2024-09-19",
+  "end": "2024-10-02"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "403",
+  "name": "Quency: Escape Queen",
+  "start": "2024-10-03",
+  "end": "2024-10-16"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "580",
+  "name": "Phantom",
+  "start": "2024-10-10",
+  "end": "2024-10-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "240",
+  "name": "Rumani",
+  "start": "2024-10-17",
+  "end": "2024-10-29"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "225",
+  "name": "Scarlet: Black Shadow",
+  "costume": "Longing Flower",
+  "start": "2024-10-31",
+  "end": "2024-11-20"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "511",
+  "name": "Cinderella",
+  "start": "2024-10-31",
+  "end": "2024-11-20"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "511",
+  "name": "Cinderella",
+  "costume": "Glass Princess",
+  "start": "2024-11-07",
+  "end": "2024-11-27"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "514",
+  "name": "Grave",
+  "start": "2024-11-07",
+  "end": "2024-11-27"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "411",
+  "name": "Flora",
+  "start": "2024-11-21",
+  "end": "2024-12-04"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "450",
+  "name": "Naga",
+  "costume": "Last Girlhood",
+  "start": "2025-01-01",
+  "end": "2025-01-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "16",
+  "name": "Rapi: Red Hood",
+  "start": "2025-01-01",
+  "end": "2025-01-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "290",
+  "name": "Mana",
+  "start": "2025-01-16",
+  "end": "2025-01-29"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "354",
+  "name": "Mast: Romantic Maid",
+  "start": "2025-01-30",
+  "end": "2025-02-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "355",
+  "name": "Anchor: Innocent Maid",
+  "start": "2025-02-06",
+  "end": "2025-02-26"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "352",
+  "name": "Helm",
+  "costume": "Post-Shower Moment",
+  "start": "2025-02-20",
+  "end": "2025-03-12"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "412",
+  "name": "Trina",
+  "start": "2025-03-13",
+  "end": "2025-03-26"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "520",
+  "name": "Bready",
+  "start": "2025-03-27",
+  "end": "2025-04-09"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "521",
+  "name": "Crust",
+  "start": "2025-04-10",
+  "end": "2025-04-22"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "513",
+  "name": "Little Mermaid",
+  "costume": "Abyss Flower",
+  "start": "2025-04-24",
+  "end": "2025-05-14"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "513",
+  "name": "Little Mermaid",
+  "start": "2025-04-24",
+  "end": "2025-05-14"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "162",
+  "name": "Mihara: Bonding Chain",
+  "costume": "Pain Eater",
+  "start": "2025-05-01",
+  "end": "2025-05-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "162",
+  "name": "Mihara: Bonding Chain",
+  "start": "2025-05-01",
+  "end": "2025-05-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "581",
+  "name": "Arcana",
+  "start": "2025-05-15",
+  "end": "2025-05-28"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "41",
+  "name": "K",
+  "start": "2025-05-29",
+  "end": "2025-06-10"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "850",
+  "name": "EVE",
+  "start": "2025-06-12",
+  "end": "2025-07-02"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "850",
+  "name": "EVE",
+  "costume": "Skin Suit",
+  "start": "2025-06-19",
+  "end": "2025-07-02"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "851",
+  "name": "Raven",
+  "start": "2025-06-19",
+  "end": "2025-07-09"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "810",
+  "name": "2B",
+  "costume": "YoRHa Uniform 1",
+  "start": "2025-07-03",
+  "end": "2025-07-30"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "532",
+  "name": "Sora",
+  "start": "2025-07-03",
+  "end": "2025-07-16"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "16",
+  "name": "Rapi: Red Hood",
+  "costume": "Red Flavor",
+  "start": "2025-07-17",
+  "end": "2025-08-06"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "234",
+  "name": "Dorothy: Serendipity",
+  "start": "2025-07-17",
+  "end": "2025-08-06"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "502",
+  "name": "Elegg: Boom and Shock",
+  "start": "2025-07-24",
+  "end": "2025-08-13"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "93",
+  "name": "Emma: Tactical Upgrade",
+  "start": "2025-08-07",
+  "end": "2025-09-03"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "95",
+  "name": "Eunhwa: Tactical Upgrade",
+  "start": "2025-08-14",
+  "end": "2025-09-03"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "94",
+  "name": "Vesti: Tactical Upgrade",
+  "start": "2025-08-21",
+  "end": "2025-09-10"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "272",
+  "name": "Rouge",
+  "costume": "Unlucky Rabbit",
+  "start": "2025-09-04",
+  "end": "2025-09-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "315",
+  "name": "Ade: Agent Bunny",
+  "start": "2025-09-04",
+  "end": "2025-09-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "143",
+  "name": "Milk: Blooming Bunny",
+  "start": "2025-09-11",
+  "end": "2025-10-01"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "43",
+  "name": "D: Killer Wife",
+  "costume": "Secret Police",
+  "start": "2025-09-24",
+  "end": "2025-10-20"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "23",
+  "name": "Delta: Ninja Thief",
+  "start": "2025-10-16",
+  "end": "2025-10-28"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "470",
+  "name": "Red Hood",
+  "costume": "Retro Days",
+  "start": "2025-10-30",
+  "end": "2025-11-19"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "223",
+  "name": "Nayuta",
+  "start": "2025-10-30",
+  "end": "2025-11-19"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "223",
+  "name": "Nayuta",
+  "costume": "Wu Wei",
+  "start": "2025-11-06",
+  "end": "2025-11-26"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "262",
+  "name": "Liberalio",
+  "start": "2025-11-06",
+  "end": "2025-11-26"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "74",
+  "name": "Soline: Frost Ticket",
+  "start": "2025-11-20",
+  "end": "2025-12-03"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "270",
+  "name": "Blanc",
+  "costume": "Fortune Express",
+  "start": "2025-12-04",
+  "end": "2025-12-29"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "75",
+  "name": "Diesel: Winter Sweets",
+  "start": "2025-12-04",
+  "end": "2025-12-24"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "73",
+  "name": "Brid: Silent Track",
+  "start": "2025-12-11",
+  "end": "2025-12-30"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "191",
+  "name": "Alice",
+  "costume": "Märchen Dream",
+  "start": "2026-01-01",
+  "end": "2026-01-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "471",
+  "name": "Snow White: Heavy Arms",
+  "start": "2026-01-01",
+  "end": "2026-01-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "582",
+  "name": "Label",
+  "start": "2026-01-15",
+  "end": "2026-01-28"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "316",
+  "name": "Velvet",
+  "start": "2026-01-29",
+  "end": "2026-02-10"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "350",
+  "name": "Mast",
+  "costume": "Mast: Romantic Maid - Tea Service",
+  "start": "2026-02-12",
+  "end": "2026-03-11"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "113",
+  "name": "E.H.",
+  "start": "2026-03-05",
+  "end": "2026-03-18"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "170",
+  "name": "Privaty",
+  "costume": "Sharp Lesson",
+  "start": "2026-03-19",
+  "end": "2026-04-08"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "583",
+  "name": "Arcana: Fortune Mate",
+  "start": "2026-03-19",
+  "end": "2026-04-08"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "101",
+  "name": "Drake",
+  "costume": "Villain Racer",
+  "start": "2026-04-09",
+  "end": "2026-04-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "620",
+  "name": "Snow Crane",
+  "start": "2026-04-09",
+  "end": "2026-04-21"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "262",
+  "name": "Liberalio",
+  "costume": "Dreaming Lake",
+  "start": "2026-04-23",
+  "end": "2026-05-13"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "17",
+  "name": "Anis: Star",
+  "start": "2026-04-23",
+  "end": "2026-05-13"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "18",
+  "name": "Neon: Vision Eye",
+  "start": "2026-04-30",
+  "end": "2026-05-20"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "222",
+  "name": "Scarlet",
+  "costume": "Racer's High",
+  "start": "2026-05-14",
+  "end": "2026-06-03"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "600",
+  "name": "Mint",
+  "start": "2026-05-14",
+  "end": "2026-06-03"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "850",
+  "name": "EVE",
+  "costume": "Skin Suit",
+  "start": "2026-05-21",
+  "end": "2026-06-10"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "601",
+  "name": "Prika",
+  "start": "2026-05-28",
+  "end": "2026-06-10"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "281",
+  "name": "Moran",
+  "costume": "King of Flowers",
+  "start": "2026-06-11",
+  "end": "2026-07-01"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "570",
+  "name": "Ark Ranger Black",
+  "start": "2026-06-11",
+  "end": "2026-07-01"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "513",
+  "name": "Little Mermaid",
+  "costume": "Shell Princess",
+  "start": "2026-07-02",
+  "end": "2026-07-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "515",
+  "name": "Cinderella: Crystal Wave",
+  "start": "2026-07-02",
+  "end": "2026-07-22"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "322",
+  "name": "Marciana: Marine Study",
+  "start": "2026-07-09",
+  "end": "2026-07-29"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "233",
+  "name": "Dorothy",
+  "costume": "Nostalgia",
+  "start": "2026-07-23",
+  "end": "2026-08-11"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "103",
+  "name": "Laplace: Ultimate Hero",
+  "start": "2026-07-23",
+  "end": "2026-08-11"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "105",
+  "name": "Maxwell: Ordinary Mechanic",
+  "start": "2026-07-30",
+  "end": "2026-08-19"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "580",
+  "name": "Phantom",
+  "costume": "Saint Thief",
+  "start": "2026-08-13",
+  "end": "2026-09-09"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "104",
+  "name": "Drake: Great Villain",
+  "start": "2026-09-03",
+  "end": "2026-09-16"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "140",
+  "name": "Sugar",
+  "costume": "Killer Rabbit",
+  "start": "2026-09-17",
+  "end": "2026-10-07"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "404",
+  "name": "Guilty: Mighty Bunny",
+  "start": "2026-09-17",
+  "end": "2026-10-07"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "405",
+  "name": "Sin: Swift Bunny",
+  "start": "2026-09-24",
+  "end": "2026-10-14"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "63",
+  "name": "Belorta: Pumpkin Witch",
+  "start": "2026-10-08",
+  "end": "2026-10-27"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "471",
+  "name": "Snow White: Heavy Arms",
+  "costume": "Lacrimosa",
+  "start": "2026-10-29",
+  "end": "2026-11-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "19",
+  "name": "Marian: Queen",
+  "start": "2026-10-29",
+  "end": "2026-11-18"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "19",
+  "name": "Marian: Queen",
+  "costume": "Last Affection",
+  "start": "2026-11-05",
+  "end": "2026-11-25"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "472",
+  "name": "Scarlet: Goddeath",
+  "start": "2026-11-05",
+  "end": "2026-11-25"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "260",
+  "name": "Modernia",
+  "costume": "Second Affection",
+  "start": "2026-11-19",
+  "end": "2026-12-02"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "330",
+  "name": "Crown",
+  "costume": "Naked King",
+  "start": "2026-11-19",
+  "end": "2026-12-02"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "530",
+  "name": "Sky",
+  "start": "2026-11-19",
+  "end": "2026-12-02"
+ }
+]

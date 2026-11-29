@@ -130,6 +130,10 @@ A game day with at least one gem session. Gems are normally kept for event pulls
 The NIKKE an event banner favours: 1% of pulls on a Pilgrim Limited or Summer Pilgrim Limited banner, whatever the NIKKE's manufacturer, and 2% on any other.
 _Avoid_: Target
 
+**Banner**:
+The window in which a NIKKE or a costume is on rate-up, from a start game day to an end game day, both included. Banners can overlap: a Pilgrim banner often runs into the next one.
+_Avoid_: Event
+
 **Spook**:
 An SSR from an event pull that is not the rate-up. A Pilgrim spook is usually welcome.
 

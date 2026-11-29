@@ -15,7 +15,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from . import news
+from . import banners, news
 from . import union_queries as uq
 from .fetch import AuthError, load_cookie, make_client, save_cookie, sync_reference
 from .roledata import fetch_roledata
@@ -34,6 +34,11 @@ COMMANDS: dict[str, tuple[str, str, list[str]]] = {
         "news [--force]",
         "archive patch and developer's notes, write costume release dates (--force re-downloads)",
         ["news", "news --force"],
+    ),
+    "banners": (
+        "banners",
+        "add the game calendar's banners (and the summaries') to data/banners.json",
+        ["banners"],
     ),
     "cookie": ("cookie", "paste your Cookie header", ["cookie"]),
     "help": (
@@ -496,6 +501,20 @@ class App:
             raise QueryError("no costume data yet — run sync first")
         path = news.write_release_csv(self.store)
         self.out.print(f"[dim]{path.relative_to(self.store.root)}[/]")
+
+    def do_banners(self, cmd: Command) -> None:
+        if cmd.args:
+            raise QueryError("usage: " + COMMANDS["banners"][0])
+
+        async def run():
+            async with httpx.AsyncClient() as client:  # no game cookies: the calendar is public
+                return await banners.update(self.store, client)
+
+        with self.out.status("reading the calendar…"):
+            added, unresolved = asyncio.run(run())
+        self.out.print(f"added {added} banners")
+        if unresolved:  # never guessed: rename by hand or leave out
+            self.out.print(f"[yellow]not in the NIKKE list: {', '.join(unresolved)}[/]")
 
 
 def fetch_colour(status: str) -> str:

@@ -10,6 +10,9 @@ those rows before step 2. Commands run from `cli/` on the dev machine.
 1. `uv run shiniri-cli`, then `sync` (reference files and roledata) and `news` (patch notes).
 2. `uv run python tools/summarize.py` (needs a signed-in Claude Code). The summary lands in
    `data/summaries/<update date> <title>.md`.
+3. `banners` in the shell (every patch, and at least every two weeks), then `uv run python tools/publish_banners.py`
+   and commit `ui/public/banners.json`. The calendar never lists past banners, so a skipped run loses them.
+   Names it can't place are printed; they are collab names (see `GLOSSARY.md`) and stay out.
 
 ## 2. NikkeDatabase
 
