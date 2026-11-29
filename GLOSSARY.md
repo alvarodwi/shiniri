@@ -346,3 +346,17 @@ A costume first offered through an event pass or mission pass. One not owned is 
 **List price**:
 What a costume costs by its source, in dollars, whatever was actually paid. A free costume is 0.
 _Avoid_: Price paid, spend
+
+## News
+
+**News**:
+The game's official announcements that the app keeps: patch notes and developer notes. Nothing else the site posts is kept.
+
+**Patch note**:
+The announcement of one game update, titled "Update on <Month Day>". It is filed under its update date, not its publish date.
+
+**Update date**:
+The day a patch note's update goes live. One update date can have two patch notes; the later published one is the current one.
+
+**Developer note**:
+A monthly message from the developers, filed under the month in its title.
