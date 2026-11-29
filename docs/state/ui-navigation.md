@@ -76,8 +76,5 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Unknown hash paths render a blank page.
 - `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
   confirm dialog, the sub-row at phone width and the scroll observer were not checked in a browser.
-
-## Known gaps
-
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by
   nickname (`ME`), not `memberId`. Own parser in `unionView.ts`, apart from `unionRaidFacts.ts`.
