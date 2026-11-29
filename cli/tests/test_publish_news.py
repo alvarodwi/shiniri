@@ -1,7 +1,20 @@
 import json
+from datetime import UTC, datetime
 
 import publish_news
-from test_summarize import seed
+
+
+def seed(store, id_, title, published):
+    ts = int(datetime.fromisoformat(published).replace(tzinfo=UTC).timestamp())
+    store.save_raw(
+        f"news/{id_}",
+        {
+            "content_id": id_,
+            "title": title,
+            "pub_timestamp": str(ts),
+            "content": f"<p>body {id_}</p>",
+        },
+    )
 
 
 def seed_all(store):

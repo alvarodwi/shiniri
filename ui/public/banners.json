@@ -407,6 +407,35 @@
   "end": "2024-08-20"
  },
  {
+  "kind": "costume",
+  "resourceId": "830",
+  "name": "Asuka Shikinami Langley",
+  "costume": "Test Plugsuit",
+  "start": "2024-08-22",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "830",
+  "name": "Asuka Shikinami Langley",
+  "start": "2024-08-22",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "831",
+  "name": "Rei Ayanami",
+  "start": "2024-08-29",
+  "end": "2024-09-18"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "832",
+  "name": "Mari",
+  "start": "2024-09-05",
+  "end": "2024-09-18"
+ },
+ {
   "kind": "nikke",
   "resourceId": "272",
   "name": "Rouge",

@@ -5,7 +5,6 @@ import httpx
 import pytest
 
 from shiniri_cli import banners
-from conftest import FakeSheets
 
 # 2026-11-19 03:00 UTC to 2026-12-02 19:59:59 UTC: the game day runs 20:00 to 19:59:59 UTC.
 START, END = "1795057200", "1796241599"
@@ -32,19 +31,6 @@ def skin(type_="BoxGachaEvent", rid="330", costume="Naked King", start=START, en
     }
 
 
-def database(*units):
-    """NikkeDatabase A:I: (name, manufacturer, resource id) per unit."""
-    return FakeSheets(
-        {
-            "'NikkeDatabase'!A:I": [["nameCode", "nikke", "", "manufacturer", "", "", "", "", "resourceId"]]
-            + [[i, n, "SSR", corp, "", "", "", "", rid] for i, (n, corp, rid) in enumerate(units)]
-        }
-    )
-
-
-SHEET = database(("Crown", "PILGRIM", 330), ("Anis", "TETRA", 50), ("Ada Wong", "ABNORMAL", 840), ("Rei", "TETRA", 392))
-
-
 def calendar(chars=(), skins=()):
     return {
         "character_gacha": {"items": list(chars)},
@@ -59,12 +45,12 @@ def test_game_day_follows_the_20_utc_reset():
     assert banners.game_day("1796241600") == "2026-12-03"  # 20:00:00 UTC, the next game day starts
 
 
-def test_calendar_keeps_banners_and_costume_reruns_only():
+def test_calendar_keeps_banners_and_costume_reruns_only(store):
     cal = calendar(
         chars=[gacha(("Crown", "330"), ("Anis", "50"))],
         skins=[skin(), skin(type_="SeasonPass", costume="Dear Grace", rid="17")],
     )
-    assert banners.from_calendar(cal, banners.read_units(SHEET)[1]) == [
+    assert banners.from_calendar(cal, banners.names_by_id(store)) == [
         {"kind": "nikke", "resourceId": "330", "name": "Crown", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
         {"kind": "nikke", "resourceId": "50", "name": "Anis", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
         {"kind": "costume", "resourceId": "330", "name": "Crown", "costume": "Naked King", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
@@ -103,57 +89,6 @@ def test_merge_costume_and_nikke_banners_do_not_collide():
     assert added == 1 and len(merged) == 2
 
 
-SUMMARY = """# Update on November 19 (2026-11-19)
-
-## New Nikkes
-| name | rarity | manufacturer | code | weapon | recruit type | start | end |
-|---|---|---|---|---|---|---|---|
-| Crown | SSR | Pilgrim | Iron | MG | Special Recruit | 2026-11-19 | 2026-12-03 |
-| Anis | SSR | Elysion | Iron | AR | Free | 2026-11-19 | - |
-| Ada wong | SSR | Abnormal | Fire | AR | Limited-Time Recruitment | 2026-11-19 | 2026-12-03 |
-| Rei | SSR | Abnormal | Fire | MG | Limited-Time Recruitment | 2026-11-19 | 2026-12-03 |
-| Crwon | SSR | Pilgrim | Iron | MG | Special Recruit | 2026-11-19 | 2026-12-03 |
-
-## Costumes
-| nikke | costume | new/rerun | how to get | start | end |
-|---|---|---|---|---|---|
-| Crown | Naked King | rerun | Costume Gacha | 2026-11-19 | 2026-12-03 |
-| Anis | Santa | new | December Mission Pass | 2026-12-01 | 2026-12-31 |
-
-## Events
-none
-"""
-
-
-def write_summary(store):
-    folder = store.root / "data" / "summaries"
-    folder.mkdir(parents=True)
-    (folder / "2026-11-19 Update on November 19.md").write_text(SUMMARY, encoding="utf-8")
-
-
-def test_summaries_give_banners_by_the_database_name_with_the_end_one_day_earlier(store):
-    write_summary(store)
-    units, names = banners.read_units(SHEET)
-    found, unresolved = banners.from_summaries(store, units, names)
-    assert [(e["kind"], e["resourceId"], e["name"], e["start"], e["end"]) for e in found] == [
-        ("nikke", "330", "Crown", "2026-11-19", "2026-12-02"),
-        ("nikke", "840", "Ada Wong", "2026-11-19", "2026-12-02"),  # the case differs, the unit is the same
-        ("costume", "330", "Crown", "2026-11-19", "2026-12-02"),
-    ]
-    assert found[2]["costume"] == "Naked King" and found[0]["source"] == "summary"
-    # `Rei` in the note is Abnormal, the free `Rei` in the sheet is Tetra: a different unit
-    assert unresolved == ["Crwon (closest: Crown)", "Rei (NikkeDatabase has a TETRA unit of that name)"]
-
-
-def test_a_name_used_twice_in_the_database_finds_no_unit():
-    units, names = banners.read_units(database(("Twin", "TETRA", 1), ("twin", "TETRA", 2), ("Solo", "TETRA", 3)))
-    assert list(units) == ["solo"] and names["1"] == "Twin"
-
-
-def test_no_summaries_folder_is_no_banners(store):
-    assert banners.from_summaries(store, {}, {}) == ([], [])
-
-
 def fake_client(payload, status=200):
     def handler(request):
         assert request.url.path.endswith("/Dynamics/GetCalendarDetail")
@@ -164,13 +99,13 @@ def fake_client(payload, status=200):
 
 async def run_update(store, payload, status=200):
     async with fake_client(payload, status) as client:
-        return await banners.update(store, client, SHEET)
+        return await banners.update(store, client)
 
 
 def test_update_stores_and_a_second_run_adds_nothing(store):
     payload = {"code": 0, "data": calendar(chars=[gacha(("Crown", "330"))])}
-    assert asyncio.run(run_update(store, payload)) == (1, [])
-    assert asyncio.run(run_update(store, payload)) == (0, [])
+    assert asyncio.run(run_update(store, payload)) == 1
+    assert asyncio.run(run_update(store, payload)) == 0
     saved = json.loads((store.root / "data" / "banners.json").read_text(encoding="utf-8"))
     assert [e["name"] for e in saved] == ["Crown"]
 

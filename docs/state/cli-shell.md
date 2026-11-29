@@ -58,21 +58,15 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   quick-cleared stage has no lineup to fetch. Code `300001` (`AUTH_CODE`) is an auth stop, never
   "uncleared".
 - Store files are written through `atomic_write`.
-- `banners` (`banners.py`) adds banners to `data/banners.json`: the game's calendar (a public GET, no cookie,
-  its own HTTP client; running and upcoming banners only) and the patch note summaries in `data/summaries/`
-  (`New Nikkes` rows with recruit type Special Recruit or Limited-Time Recruitment, and `Costumes` rows
-  got by Costume Gacha). An entry is `{kind: nikke|costume, resourceId, name, costume?, start, end,
-  source}` in game days, both ends included (the +4h of `gameDay`). The calendar gives game days from unix
-  times. A summary prints JST end dates, so its `end` is cut by one day. Names and resource ids come from
-  the `NikkeDatabase` tab (read with the service account, `gacha_spreadsheet_id`): the stored name is the
-  owner's, and a summary name finds its unit by that name, case ignored. A note's manufacturer must fit the
-  sheet's (`Tetra Line` for `TETRA`), so a note's `Rei` (Abnormal) is not the free `Rei` (Tetra). A name used
-  twice in the sheet finds no unit. A name that finds none is printed with its closest sheet name, never
-  guessed: fix the name in the summary or the sheet and run again. An entry counts as the same banner as a
-  stored one of the same unit and costume with an overlapping window, so a day of drift makes no duplicate
-  and a rerun (a later window) is its own entry. A stored entry is never rewritten. A failed fetch or sheet
-  read raises and changes nothing. Run it at least every two weeks: the calendar lists upcoming banners but
-  never past ones. `test_banners.py`.
+- `banners` (`banners.py`) adds the game calendar's new banners to `data/banners.json` (a public GET, no
+  cookie, its own HTTP client; running and upcoming banners only, never past ones). An entry is `{kind:
+  nikke|costume, resourceId, name, costume?, start, end, source}` in game days, both ends included (the +4h
+  of `gameDay`, from the calendar's unix times). Only `character_gacha` items and `BoxGachaEvent` items of
+  `skin_gacha` are kept. A costume's NIKKE is named from `nikke_list_en`; a banner's from the calendar. An
+  entry counts as the same banner as a stored one of the same unit and costume with an overlapping window, and
+  a rerun (a later window) is its own entry. A stored entry is never rewritten. A failed fetch raises and
+  changes nothing. Run it at least every two weeks. The file also holds the old banners backfilled once from
+  patch note summaries (`source: summary`, see `docs/decisions/0010-no-patch-note-summaries.md`). `test_banners.py`.
 - `news` keeps only patch notes (title starts `Update on <Month Day>`, or the 2022 `Notice on Server Update
   on November 10`) and developer's notes, picked by the list titles (`wanted`). It downloads the ones it
   doesn't have (`--force`: all), once across the three labels, 0.3 s apart. Any failed article means no

@@ -1,5 +1,9 @@
 # Banner lock: rate-up picker follows the banner calendar
 
+**Update:** the summary backfill described below was run once and then removed with the summarizer
+(`docs/decisions/0010-no-patch-note-summaries.md`). `banners` now reads the calendar only, with names from the
+game list; the backfilled entries stay in `banners.json` as `source: summary`.
+
 Decided in a grilling session on 2026-11-29. Term **Banner** is in `GLOSSARY.md`. No sheet contract change,
 so no manual sheet step.
 
