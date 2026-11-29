@@ -16,7 +16,7 @@ export const NAV: NavGroup[] = [
       { to: '/journal/anomaly', label: 'Anomaly', icon: 'i-ph-warning-diamond-duotone' },
       { to: '/journal/gear', label: 'Gear', icon: 'i-ph-sword-duotone' },
       { to: '/journal/level', label: 'Level', icon: 'i-ph-chart-line-up-duotone' },
-      { to: '/journal/solo-raid', label: 'Solo Raid', icon: 'i-ph-crosshair-duotone' },
+      { to: '/journal/raid', label: 'Raid', icon: 'i-ph-crosshair-duotone' },
     ],
   },
   {

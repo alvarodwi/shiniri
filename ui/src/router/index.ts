@@ -9,7 +9,7 @@ import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
 import News from '@/pages/News.vue'
 import Pulls from '@/pages/Pulls.vue'
-import SoloRaid from '@/pages/SoloRaid.vue'
+import Raid from '@/pages/Raid.vue'
 import SpendingPage from '@/pages/Spending.vue'
 import Stats from '@/pages/Stats.vue'
 
@@ -20,7 +20,7 @@ export const router = createRouter({
     { path: '/journal/anomaly', component: Anomaly },
     { path: '/journal/gear', component: Gear },
     { path: '/journal/level', component: Level },
-    { path: '/journal/solo-raid', component: SoloRaid },
+    { path: '/journal/raid', component: Raid },
     { path: '/gacha/pulls', component: Pulls },
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },

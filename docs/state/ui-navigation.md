@@ -8,13 +8,20 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Public surface
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
-  Groups are Journal (Anomaly, Gear, Level, Solo Raid), Gacha (Pulls, Spending, Costumes), Info (News, Log)
+  Groups are Journal (Anomaly, Gear, Level, Raid), Gacha (Pulls, Spending, Costumes), Info (News, Log)
   and Stats (no sub-row).
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*`, `/gacha/*`, `/info/news`, `/info/log`, `/stats`. Hash history.
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
+- Raid page: `ui/src/pages/Raid.vue`, a Solo | Union `TapGroup` (`services/unionRaid/raidView.ts`, remembered in
+  `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
+  calls `discard()`. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
+  the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
+  NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
+  `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
 - Stats page: `/stats`, `ui/src/pages/Stats.vue`. Its facts, store, loading, cache and range presets are in
   `ui-stats.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches

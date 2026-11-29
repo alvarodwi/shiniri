@@ -46,6 +46,9 @@ _Avoid_: Element
 **Frame**:
 The reward for a season, decided by rank: tier 3 for top 3% or better, tier 2 for top 10% or better, tier 1 otherwise. Not playing a season gives none.
 
+**Member**:
+A player in a union, known by a member id and shown by nickname.
+
 **Hit**:
 One Union Raid attack on a boss. A member has three per game day.
 _Avoid_: Run, attempt

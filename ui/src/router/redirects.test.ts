@@ -8,7 +8,7 @@ const targets = [
   '/journal/anomaly',
   '/journal/gear',
   '/journal/level',
-  '/journal/solo-raid',
+  '/journal/raid',
   '/gacha/pulls',
   '/gacha/spending',
   '/gacha/costumes',
@@ -39,7 +39,8 @@ describe('REDIRECTS', () => {
     expect(await land('/anomaly')).toBe('/journal/anomaly')
     expect(await land('/gear')).toBe('/journal/gear')
     expect(await land('/level')).toBe('/journal/level')
-    expect(await land('/solo-raid')).toBe('/journal/solo-raid')
+    expect(await land('/solo-raid')).toBe('/journal/raid?view=solo')
+    expect(await land('/journal/solo-raid')).toBe('/journal/raid?view=solo')
     expect(await land('/spending')).toBe('/gacha/spending')
     expect(await land('/costumes')).toBe('/gacha/costumes')
   })

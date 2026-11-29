@@ -6,6 +6,7 @@ import { readColumnA, writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { nextSeason, pastBosses, toRow } from '@/services/soloRaid/soloRaidRows'
 import { sheetsApi } from '@/stores/authStore'
 import type { RaidEntry, RankMode, Weakness } from '@/types/soloRaid'
+import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (season: number | null): RaidEntry => ({
@@ -33,6 +34,8 @@ export const useSoloRaidStore = defineStore('soloRaid', {
 
   getters: {
     row: (state) => toRow(state.entry),
+    // The season is loaded from the sheet, so it is the baseline, not input.
+    isDirty: (state) => isEntryDirty(state.entry, newEntry(state.entry.season)),
     canSave(): boolean {
       return this.row !== null && this.status !== 'loading' && this.status !== 'saving'
     },
@@ -62,6 +65,10 @@ export const useSoloRaidStore = defineStore('soloRaid', {
         this.error = (e as Error).message
         return false
       }
+    },
+
+    discard() {
+      this.entry = newEntry(this.entry.season)
     },
 
     setWeakness(w: Weakness) {

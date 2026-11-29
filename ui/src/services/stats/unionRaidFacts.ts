@@ -16,12 +16,12 @@ import type { Weakness } from '@/types/soloRaid'
 
 const RAID = UNION_RAID_TAB.tab
 const SEASON = UNION_SEASON_TAB.tab
-const ME = 'VAROA'
+export const ME = 'VAROA'
 const HITS_PER_DAY = 3
 const ANY_SEASON = 'any season'
 
 // bossElement -> the element it is weak to; the API's "Electronic" shows as "Electric".
-const WEAK_TO: Record<string, Weakness> = {
+export const WEAK_TO: Record<string, Weakness> = {
   Fire: 'Water',
   Water: 'Electric',
   Electronic: 'Iron',
