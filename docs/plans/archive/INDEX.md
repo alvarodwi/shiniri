@@ -1,5 +1,6 @@
 | file | module | status | superseded-by |
 | --- | --- | --- | --- |
+| 2026-11-29-union-raid-viewer.md | ui-navigation | implemented | |
 | 2026-11-23-cloudflare-pages.md | sheet-writer (deploy) | implemented | |
 | 2026-11-22-sheet-name-normalization.md | sheet-writer | implemented | |
 | 2026-11-21-monorepo.md | sheet-writer (repo layout) | implemented | |

@@ -16,7 +16,7 @@ test next to each store and rows file. Tabs and headers are in `config/sheets.ts
 | Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops | Journal |
 | Gear (`gearStore`) | `Gear`, plus `Furnace` | Journal |
 | Level (`levelStore`) | `LevelLog` | Journal |
-| Solo Raid (`soloRaidStore`) | `SoloRaid` | Journal |
+| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid` | Journal |
 | Event, Ordinary, Molds, Social, Other, Spare Body | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` | Gacha (Pulls page) |
 | Spending (`spendingStore`) | `Spending` | Gacha |
 | Costumes (`costumeStore`) | none, read-only | Gacha |
