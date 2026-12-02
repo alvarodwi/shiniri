@@ -10,6 +10,7 @@ export const useEquipStore = defineStore('equip', {
     rows: [] as EquipRow[],
     status: 'idle' as 'idle' | 'loading',
     error: null as string | null,
+    loaded: false,
   }),
 
   actions: {
@@ -23,6 +24,7 @@ export const useEquipStore = defineStore('equip', {
       } catch (e) {
         this.error = (e as Error).message
       } finally {
+        this.loaded = true
         this.status = 'idle'
       }
     },

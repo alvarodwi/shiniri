@@ -18,8 +18,8 @@ onMounted(() => store.load())
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
     <p v-else-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <p v-else-if="!store.rows.length" class="ink-soft py-8">Nothing logged yet.</p>
-    <table v-else class="w-full text-left text-sm">
+    <p v-else-if="store.loaded && !store.rows.length" class="ink-soft py-8">Nothing logged yet.</p>
+    <table v-else-if="store.rows.length" class="w-full text-left text-sm">
       <thead>
         <tr class="field-label">
           <th scope="col">Gear</th>
