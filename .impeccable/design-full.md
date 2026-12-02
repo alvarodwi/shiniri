@@ -184,6 +184,7 @@ A Phosphor duotone icon in a gold-ringed coin before a label. `hideText` hides t
 
 ### Tap groups and grid cells
 - **TapGroup:** one shared component for every picker row, in `icon`, `chip` (44px square, 20px icon) or `text` variants. Selected fills brass; game glyphs invert with the theme.
+- **NikkePicker:** a full-row Pick button over a grid of picked portraits (at least 72px), each framed in brass with a 3px bottom edge, the name below and a small square remove button in the corner. The `pinned` one-tap button shows the same framed portrait flush at its left.
 - **Cells:** empty is outlined; picked is salmon with graphite text.
 
 ### Sign-in screen

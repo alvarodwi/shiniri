@@ -98,7 +98,7 @@ Shared pieces:
 - Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal (by `manufacturer`) only on a
   collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
   (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
-  "show all" button (`showAll`, shown only while a live banner narrows the pool; a live Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
+  Live banner / All Nikke `TapGroup` (`showAll`, shown only while a live banner narrows the pool; a live Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
   pool. A date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
   banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
   and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
@@ -130,7 +130,9 @@ Shared pieces:
   `costumeImage` accepts only `character/mi/<name>.webp`. Cards render 24 at a time.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids
   are distinct. `vite.config.ts` pins test env ids so tests never read `.env.local`.
-- `NikkePicker`: a trigger button plus picked chips; the pick happens in `NikkeSheet`, a bottom sheet with
+- `NikkePicker`: a full-row Pick button (beside it, a `pinned` button with that Nikke's portrait) over
+  a grid of picked portrait tiles framed in `--pick` brass, each with its own remove button; the pick
+  happens in `NikkeSheet`, a bottom sheet with
   a portrait grid, name search and attribute filters (OR within one attribute, AND across; options come
   from the data). The same name can be picked again (badge counts repeats, the tray removes one),
   Enter picks the last hit, `single` picks and closes, and `pinned` is ignored in `single` mode.
