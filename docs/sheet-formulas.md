@@ -209,9 +209,9 @@ lower, or an empty slot, reads `low`.
   last, LAMBDA(col, MAP(nikkes, LAMBDA(n, XLOOKUP(n, c, col, , 0, -1)))),
   manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!D2:D, "")))),
   cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!E2:E, ""))),
-  pc, LAMBDA(t, k, s, MAP(last(t), last(k), manu, cls, LAMBDA(t1, k1, m, cl,
-    IF(t1=10, m&"-"&cl&"-"&s,
-      IF(t1=9, IF(k1=0, "none", XLOOKUP(k1, {1,2,3,4,7}, {"Elysion","Missilis","Tetra","Pilgrim","Abnormal"}))&"-"&cl&"-"&s,
+  pc, LAMBDA(t, k, s, MAP(last(t), last(k), manu, cls, LAMBDA(tier, corp, m, cl,
+    IF(tier=10, m&"-"&cl&"-"&s,
+      IF(tier=9, IF(corp=0, "none", XLOOKUP(corp, {1,2,3,4,7}, {"Elysion","Missilis","Tetra","Pilgrim","Abnormal"}))&"-"&cl&"-"&s,
         "low"))))),
   VSTACK({"nameCode","nikke","helmet","gloves","torso","boots"},
     HSTACK(nikkes, last(EquipLog!C2:C),
@@ -244,6 +244,6 @@ The page reads this tab as a `TabSpec`.
     HSTACK(mm, cc, ss, got, eq, MAP(got, eq, LAMBDA(a, b, a-b)))))
 ```
 
-Not yet checked on the sheet copy. Expected from the live data on 2026-12-02: 172 NIKKEs in
+Checked on the sheet copy against the live data on 2026-12-02: 172 NIKKEs in
 `EquipState` (28 `low`, 19 `none` pieces), `EquipCompare` haul total 905, equipped total 641, and
 `Elysion Attacker Gloves` 21 / 21 / 0.
