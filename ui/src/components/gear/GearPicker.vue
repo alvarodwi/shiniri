@@ -29,7 +29,7 @@ const SLOT_OPTIONS = SLOTS.map((v) => ({ value: v, label: v }))
 
 <template>
   <div class="grid grid-cols-[5.75rem_1fr] items-start gap-x-3 gap-y-1">
-    <GearPreview :class-type="classType" :slot-type="slotType" />
+    <GearPreview :manufacturer="manufacturer" :class-type="classType" :slot-type="slotType" />
     <div class="flex flex-col gap-1">
       <div
         v-if="lockManufacturer"
@@ -63,16 +63,5 @@ const SLOT_OPTIONS = SLOTS.map((v) => ({ value: v, label: v }))
       :selected="slotType"
       @pick="emit('pick', { slot: $event as Slot })"
     />
-    <p
-      class="col-span-2 mt-1 text-sm"
-      role="status"
-      :class="manufacturer && classType && slotType ? '' : 'ink-soft'"
-    >
-      {{
-        manufacturer && classType && slotType
-          ? `${manufacturer} ${classType} ${slotType}`
-          : (slotType ?? 'Pick a manufacturer, class and slot')
-      }}
-    </p>
   </div>
 </template>
