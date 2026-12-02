@@ -18,6 +18,8 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
   `config/overcoreLines.ts`.
 - Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
+- Side-effect previews: `components/SideEffectPreview.vue`, fed by `readMileages` in
+  `services/mileage/mileage.ts` and `hqShardsOf` in `services/molds/moldRows.ts`.
 
 ## Invariants and rules
 
@@ -62,6 +64,22 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
   A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
   their `TapGroup` options set `color`.
+- Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
+  silver (1 per pull), Spare Body the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
+  Molds the HQ Perfect shards when HQ Mold is picked (+12 per bust, `amount − names`). Each shows
+  before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
+  a warning instead of a bar.
+- Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of
+  Event (gold) or Ordinary (silver) rows dated after its game day, minus 200 per `Exchange` row of
+  that source dated after it. Same-day rows are skipped (no time to order them), so the balance can
+  trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
+  No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
+  load of Event, Ordinary and Spare Body (`readMileages`), with no cache.
+- HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
+  bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
+  load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
+  modulo 50, so whole-mold gifts don't explain it either. When the preview drifts from the game,
+  read the game and edit `HQ_SHARDS_AT` (a release). Yellow Mold busts give none.
 - Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank. It is laid out
   like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpPool`, `showAll`,
   `autoName` in `otherStore`; every SSR but Abnormal, since there is no banner type), a fixed
@@ -93,8 +111,14 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   molds 2 to 5, Exchange 6 or 7.
 - `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
   where the sheet formula would place it. The Spare Body preview shares it.
+- The side-effect previews always add the entry being typed, even a backdated one the Profile
+  snapshot already counts.
 
 ## Known gaps
 
+- Mileage previews skip rows dated on the Profile snapshot's own game day, so the balance can trail by
+  that day's logs until the next snapshot.
+- `HQ_SHARDS_AT` is a game reading kept in code; it needs a manual recalibration and a release
+  whenever the preview drifts.
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
   sheet; whether that was done on the real sheet is unconfirmed (a test fixture still has one).

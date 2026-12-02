@@ -2,9 +2,10 @@ import { defineStore } from 'pinia'
 
 import { OVERCORE_TAB, MOLD_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { moldPool, toRow } from '@/services/molds/moldRows'
+import { hqShards, hqShardsOf, moldPool, toRow } from '@/services/molds/moldRows'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
+import { readTab } from '@/services/overcore/overcore'
 import { checkOvercores } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
@@ -28,12 +29,21 @@ export const useMoldsStore = defineStore('molds', {
     error: null as string | null,
     lastSaved: null as string | null,
     remark: null as string | null,
+    // HQ Perfect shards held before this entry; null when unread or the read failed.
+    shards: null as number | null,
   }),
 
   getters: {
     isDirty: (state) => isEntryDirty(state.entry, newEntry()),
     row: (state) => toRow(state.entry),
     pool: (state) => (state.entry.moldType ? moldPool(state.nikkes, state.entry.moldType) : []),
+    // Shards after this entry: each HQ Mold bust adds 12. Null unless HQ Mold with a valid amount.
+    shardsAfter(state): number | null {
+      const amount = state.entry.amount.trim()
+      if (state.shards === null || state.entry.moldType !== 'HQ Mold' || !/^\d+$/.test(amount))
+        return null
+      return state.shards + hqShards(Math.max(Number(amount) - state.entry.names.length, 0), 0)
+    },
     canSave(): boolean {
       return (
         this.row !== null &&
@@ -55,6 +65,8 @@ export const useMoldsStore = defineStore('molds', {
       this.error = null
       try {
         this.nikkes = await readNikkes(api)
+        // The preview is a nicety: a failed read hides it and never blocks Save.
+        this.shards = await readTab(api, MOLD_TAB).then(hqShardsOf, () => null)
         this.status = 'idle'
         return true
       } catch (e) {

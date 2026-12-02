@@ -6,10 +6,12 @@ import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   MOLD_MAKERS,
   MOLD_OTHERS,
+  SHARDS_PER_PERFECT,
   isPerfect,
   moldFamily,
   moldType,
@@ -125,6 +127,16 @@ onMounted(() => store.load())
           Perfect molds always give an SSR: pick one per mold.
         </p>
       </section>
+
+      <SideEffectPreview
+        v-if="store.shards !== null && store.shardsAfter !== null"
+        label="HQ Perfect shards"
+        :before="store.shards"
+        :after="store.shardsAfter"
+        :step="SHARDS_PER_PERFECT"
+        ready="{n} HQ Perfect ready"
+        short="More HQ Perfect Molds opened than busts paid for: check the Mold tab."
+      />
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>

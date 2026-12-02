@@ -1,4 +1,5 @@
 import { MOLD_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
+import { SHARDS_PER_PERFECT, hqShards } from '@/services/molds/moldRows'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
@@ -56,8 +57,6 @@ const MOLDS: Record<string, (type: string) => boolean> = {
   Perfect: isPerfect,
   [ANY_MOLD]: () => true,
 }
-const SHARDS_PER_BUST = 12
-const SHARDS_PER_PERFECT = 50
 const SWEEP_OPENS = 3
 
 // Every dated row with something opened, by game day then row. An undeclared column reads as blank.
@@ -316,13 +315,13 @@ export const MOLD_FACTS: Fact[] = [
     title: 'HQ pity',
     question: 'How many HQ Perfect Molds have my HQ busts earned?',
     reads: typedReads,
-    // HQ Mold rows only: a Yellow bust gave no shards.
+    // HQ Mold rows only: a Yellow bust gave no shards. What's held now is HQ_SHARDS_AT's job: the
+    // log can't reproduce it.
     compute: (c) => {
       const list = moldSessions(c).filter((s) => s.type === 'HQ Mold')
       if (!list.length) return null
-      const shards = (opened(list) - ssrs(list)) * SHARDS_PER_BUST
-      const toward = shards % SHARDS_PER_PERFECT
-      return `${formatCount(Math.floor(shards / SHARDS_PER_PERFECT))} (${toward} of ${SHARDS_PER_PERFECT} shards toward the next)`
+      const shards = hqShards(opened(list) - ssrs(list), 0)
+      return `${formatCount(Math.floor(shards / SHARDS_PER_PERFECT))} (${shards % SHARDS_PER_PERFECT} of ${SHARDS_PER_PERFECT} shards toward the next)`
     },
   },
   {

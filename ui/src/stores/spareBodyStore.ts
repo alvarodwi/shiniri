@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 
 import { OVERCORE_TAB, EXCHANGE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { SPARK, readMileages } from '@/services/mileage/mileage'
+import type { Mileage, MileageKind } from '@/services/mileage/mileage'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { checkOvercores, findOvercores, readCopyStarts } from '@/services/overcore/overcore'
@@ -31,6 +33,8 @@ export const useSpareBodyStore = defineStore('spareBody', {
     remark: null as string | null,
     // Roster copy counts for the outcome preview; null when unread or the read failed.
     starts: null as Awaited<ReturnType<typeof readCopyStarts>> | null,
+    // Mileage balances for the spend preview; null when unread or the read failed.
+    mileages: null as Record<MileageKind, Mileage | null> | null,
   }),
 
   getters: {
@@ -45,6 +49,18 @@ export const useSpareBodyStore = defineStore('spareBody', {
       const from = state.starts.start(target)
       const names = Array<string>(n).fill(target)
       return { from, to: from + n, overcores: findOvercores(names, state.entry.date, state.starts) }
+    },
+    // The picked mileage before and after this exchange; null for Union Chip or an unknown balance.
+    spend(state): { kind: MileageKind; before: Mileage; after: number } | null {
+      const s = state.entry.source
+      const kind = s === 'Gold Mileage' ? 'gold' : s === 'Silver Mileage' ? 'silver' : null
+      const before = kind && state.mileages?.[kind]
+      if (!kind || !before) return null
+      return {
+        kind,
+        before,
+        after: before.balance - SPARK * (parseCopies(state.entry.copies) ?? 0),
+      }
     },
     canSave(): boolean {
       return (
@@ -69,6 +85,7 @@ export const useSpareBodyStore = defineStore('spareBody', {
         this.nikkes = await readNikkes(api)
         // The preview is a nicety: a failed read hides it, and Save re-reads these tabs anyway.
         this.starts = await readCopyStarts(api).catch(() => null)
+        this.mileages = await readMileages(api).catch(() => null)
         this.status = 'idle'
         return true
       } catch (e) {

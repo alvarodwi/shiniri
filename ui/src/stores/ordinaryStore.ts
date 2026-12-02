@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 
 import { OVERCORE_TAB, ORDINARY_TAB } from '@/config/sheets'
+import { pulls } from '@/services/gacha/pulls'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readMileages } from '@/services/mileage/mileage'
+import type { Mileage } from '@/services/mileage/mileage'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
@@ -29,12 +32,18 @@ export const useOrdinaryStore = defineStore('ordinary', {
     error: null as string | null,
     lastSaved: null as string | null,
     remark: null as string | null,
+    // The silver mileage balance before this entry; null when unknown.
+    mileage: null as Mileage | null,
   }),
 
   getters: {
     isDirty: (state) => isEntryDirty(state.entry, newEntry()),
     row: (state) => toRow(state.entry),
     pool: (state) => ssrPool(state.nikkes, { overspec: true, limited: false }),
+    // Each pull earns 1 mileage.
+    mileageAfter: (state) =>
+      state.mileage &&
+      state.mileage.balance + (pulls({ gems: state.entry.gems, tix: state.entry.tix })?.times ?? 0),
     canSave(): boolean {
       return (
         this.row !== null &&
@@ -56,6 +65,8 @@ export const useOrdinaryStore = defineStore('ordinary', {
       this.error = null
       try {
         this.nikkes = await readNikkes(api)
+        // The preview is a nicety: a failed read hides it and never blocks Save.
+        this.mileage = (await readMileages(api).catch(() => null))?.silver ?? null
         this.status = 'idle'
         return true
       } catch (e) {

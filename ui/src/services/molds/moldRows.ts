@@ -1,4 +1,4 @@
-import { asText } from '@/services/anomaly/anomalyRows'
+import { asText, cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
 import { MOLD_TYPES } from '@/types/molds'
@@ -8,6 +8,31 @@ import type { Cell } from '@/types/sheet'
 const MAKERS = ['missilis', 'elysion', 'tetra']
 
 export const isPerfect = (t: MoldType): boolean => t.includes('Perfect')
+
+// Every HQ Mold bust gives 12 HQ Perfect shards; one HQ Perfect Mold costs 50.
+export const SHARDS_PER_BUST = 12
+export const SHARDS_PER_PERFECT = 50
+export const hqShards = (busts: number, perfectsOpened: number): number =>
+  busts * SHARDS_PER_BUST - perfectsOpened * SHARDS_PER_PERFECT
+
+// The shard count read in game. The Mold log alone can't reproduce it (it ends 22 shards off even
+// allowing whole-mold gifts), so the balance starts here. Rows dated on or after `date` count: none
+// were logged that day before the reading. Recalibrate by reading the game again and editing this.
+export const HQ_SHARDS_AT = { date: '2026-12-02', shards: 2 }
+
+// Shards held: the calibration plus HQ busts in and HQ Perfect opens out since it. Header row included.
+export function hqShardsOf(rows: unknown[][]): number {
+  let busts = 0
+  let perfects = 0
+  for (const r of rows.slice(1)) {
+    if (cellToIsoDate(String(r[0] ?? '')) < HQ_SHARDS_AT.date) continue
+    const type = String(r[1] ?? '').trim()
+    const opens = Number(r[2]) || 0
+    if (type === 'HQ Mold') busts += opens - (Number(r[3]) || 0)
+    else if (type === 'HQ Perfect Mold') perfects += opens
+  }
+  return HQ_SHARDS_AT.shards + hqShards(busts, perfects)
+}
 
 // What the picker offers. Yellow Mold is retired: it stays in MOLD_TYPES for old rows and stats, but
 // is no longer pickable.

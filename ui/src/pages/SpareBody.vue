@@ -6,8 +6,10 @@ import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
+import { SPARK } from '@/services/mileage/mileage'
 import { stageOf } from '@/services/overcore/overcore'
 import { parseCopies } from '@/services/spareBody/spareBodyRows'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
@@ -108,6 +110,18 @@ onMounted(() => store.load())
           {{ store.outcome.overcores.length === 1 ? 'is' : 'are' }} logged as Overcore.
         </span>
       </p>
+
+      <SideEffectPreview
+        v-if="store.spend"
+        :label="store.entry.source"
+        :currency="store.spend.kind === 'gold' ? 'gold_mileage' : 'silver_mileage'"
+        :before="store.spend.before.balance"
+        :after="store.spend.after"
+        :step="SPARK"
+        ready="{n} sparks left"
+        :since="store.spend.before.since"
+        short="Not enough mileage for this, as far as the sheet knows. Save still works."
+      />
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>

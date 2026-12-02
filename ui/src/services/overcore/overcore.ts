@@ -4,7 +4,7 @@ import type { TabSpec } from '@/config/sheets'
 import { asText, cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { checkHeaders } from '@/services/sheets/tabWriter'
+import { checkHeaders, columnLetter } from '@/services/sheets/tabWriter'
 import type { Cell } from '@/types/sheet'
 
 export type OvercoreSource = 'Social' | 'Event' | 'Ordinary' | 'Mold' | 'Exchange' | 'Extra'
@@ -127,8 +127,9 @@ export function remark(
   return overspec ? `${line} ${OVERSPEC_LINE}` : line
 }
 
-async function readTab(api: SheetsApi, spec: TabSpec): Promise<string[][]> {
-  const last = String.fromCharCode(64 + spec.headers.length)
+// The whole tab from row 1, after checking its headers.
+export async function readTab(api: SheetsApi, spec: TabSpec): Promise<string[][]> {
+  const last = columnLetter(spec.headers.length)
   const rows = await api.getValues(
     spec.spreadsheetId,
     `'${spec.tab.replace(/'/g, "''")}'!A1:${last}`,
