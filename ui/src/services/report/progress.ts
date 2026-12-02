@@ -1,4 +1,23 @@
-import type { GroupDef } from '@/services/report/types'
+import { LEVEL_TAB } from '@/config/sheets'
+import type { GroupDef, Line } from '@/services/report/types'
+import { milestones } from '@/services/stats/levelFacts'
+import { dateFields } from '@/services/stats/ranges'
+
+// From the last level before the period (else its first milestone) to the last one inside it.
+const accountLevel: Line = {
+  label: 'Account level',
+  run: {
+    reads: [{ tab: LEVEL_TAB, columns: ['synchroLevel', 'date'] }],
+    compute: (c, range, today) => {
+      const [from, to] = dateFields(range, today)
+      const list = milestones(c)
+      const inside = list.filter((m) => m.day >= from && m.day <= to)
+      if (!inside.length) return null
+      const start = list.filter((m) => m.day < from).at(-1) ?? inside[0]
+      return `${start.level} → ${inside.at(-1)!.level}`
+    },
+  },
+}
 
 const RESOURCES = [
   'total gems',
@@ -17,6 +36,7 @@ export const PROGRESS: GroupDef = {
     {
       title: 'Account',
       lines: [
+        accountLevel,
         { label: 'Level jumps', fact: 'levellog-jumps' },
         { label: 'Level-up pace', fact: 'levellog-pace' },
         { label: 'Slowest 5 levels', fact: 'levellog-slowest' },

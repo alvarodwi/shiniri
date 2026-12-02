@@ -19,11 +19,15 @@ export const ANOMALY: GroupDef = {
     {
       lines: [
         { label: 'Anomaly runs', fact: 'anomaly-runs', values: any },
-        { label: 'Module drop runs', fact: 'anomaly-module-runs', values: { ...any, size: 'any' } },
+        {
+          label: 'Module drop runs',
+          fact: 'anomaly-module-runs',
+          values: { ...any, size: 'any size' },
+        },
         { label: 'Gear drop rate', fact: 'anomaly-gear-rate', values: any },
         { label: 'Modules per run', fact: 'anomaly-modules-per-run', values: any },
         { label: 'Best module day', fact: 'anomaly-best-day', values: any },
-        { label: 'Zero module days', fact: 'anomaly-zero-days', values: any },
+        { label: 'Zero module days', fact: 'anomaly-zero-days' },
       ],
     },
   ],

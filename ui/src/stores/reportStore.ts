@@ -15,13 +15,15 @@ export type GroupState =
   | { status: 'empty' }
   | { status: 'error'; error: string }
 
+const currentYear = () => gameDay(new Date()).slice(0, 4)
+
 const DEFS: GroupDef[] = [HERO, ...GROUPS]
 
 // The Stats report. A group loads when the page asks for it (it nears the viewport), stays loaded,
 // and is recomputed from the cached columns when the period changes. Not kept between visits.
 export const useReportStore = defineStore('report', () => {
   const stats = useStatsStore()
-  const period = ref(String(gameDay(new Date()).slice(0, 4)))
+  const period = ref(currentYear())
   const groups = ref<Record<string, GroupState>>({})
 
   // Reruns if the period changed while it was reading, so a slow read never shows a stale period.
@@ -67,7 +69,7 @@ export const useReportStore = defineStore('report', () => {
 
   function reset() {
     groups.value = {}
-    period.value = String(gameDay(new Date()).slice(0, 4))
+    period.value = currentYear()
   }
 
   return { period, groups, show, setPeriod, reset }

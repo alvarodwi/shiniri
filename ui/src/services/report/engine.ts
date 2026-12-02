@@ -6,7 +6,7 @@ import type { createLoader } from '@/services/stats/loader'
 import { ANY_PERIOD } from '@/services/stats/ranges'
 
 export const ALL_TIME = 'All time'
-export const FIRST_YEAR = 2022
+const FIRST_YEAR = 2022
 
 export const periodOptions = (today: string) => {
   const last = Number(today.slice(0, 4))
@@ -28,9 +28,11 @@ const factOf = (id: string) => {
   return fact
 }
 
+const rangeOf = (year: string | undefined) => (year ? `in ${year}` : ANY_PERIOD)
+
 // Period value: `in <year>` through `range`, or the season filter's own word for it.
 function periodValues(fact: Fact, year: string | undefined): Record<string, string> {
-  if (filterOf(fact, 'range')) return { range: year ? `in ${year}` : ANY_PERIOD }
+  if (filterOf(fact, 'range')) return { range: rangeOf(year) }
   if (filterOf(fact, 'season')) return { season: year ? `seasons in ${year}` : 'any season' }
   return {}
 }
@@ -43,7 +45,7 @@ function ask(
   today: string,
 ) {
   if (line.run)
-    return { value: line.run.compute(cols, year ? `in ${year}` : ANY_PERIOD, today), dated: true }
+    return { value: line.run.compute(cols, rangeOf(year), today), dated: !line.run.undated }
   const fact = factOf(line.fact!)
   const period = periodValues(fact, year)
   return {
@@ -63,8 +65,19 @@ function row(
   const pick = ask(line, cols, extra, year, today)
   const out: Row = { label, value: pick.value }
   if (!pick.dated) out.undated = true
+  else if (year && line.run?.note) out.sub = line.run.note(cols, rangeOf(year), today) ?? undefined
   else if (year) out.all = ask(line, cols, extra, undefined, today).value
   return out
+}
+
+// A multi-row run: each row gets its all-time value under a year, matched by label.
+function runRows(line: Line, cols: Columns, year: string | undefined, today: string): Row[] {
+  const { rows } = line.runRows!
+  const all = year ? new Map(rows(cols, ANY_PERIOD, today).map((r) => [r.label, r.value])) : null
+  return rows(cols, rangeOf(year), today).map((r) => ({
+    ...r,
+    ...(all ? { all: all.get(r.label) ?? '0' } : {}),
+  }))
 }
 
 function expand(line: Line, cols: Columns, year: string | undefined, today: string): Row[] {
@@ -87,9 +100,11 @@ function build(
   today: string,
 ): BlockResult {
   const rows = block.lines.flatMap((line) =>
-    line.each
-      ? expand(line, load(line), year, today)
-      : [row(line, line.label, load(line), {}, year, today)],
+    line.runRows
+      ? runRows(line, load(line), year, today)
+      : line.each
+        ? expand(line, load(line), year, today)
+        : [row(line, line.label, load(line), {}, year, today)],
   )
   const out: BlockResult = { title: block.title, bar: !!block.bar, rows }
   if (!block.bar) return out
@@ -117,7 +132,7 @@ export async function computeGroup(
   for (const line of all) {
     cache.set(
       line,
-      await load(api, { reads: line.run ? line.run.reads : factOf(line.fact!).reads }),
+      await load(api, { reads: (line.run ?? line.runRows)?.reads ?? factOf(line.fact!).reads }),
     )
   }
   return group.blocks

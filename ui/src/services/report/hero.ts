@@ -1,15 +1,14 @@
-import { EVENT_TAB, MOLD_TAB, ORDINARY_TAB, SOCIAL_TAB } from '@/config/sheets'
-import { tabTotal } from '@/services/report/pulls'
+import { PULL_TABS, tabTotal } from '@/services/report/pullTabs'
 import type { GroupDef } from '@/services/report/types'
+import type { Columns } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { inRange } from '@/services/stats/ranges'
 import { cellGameDay } from '@/services/stats/rules'
 
-const TABS = [SOCIAL_TAB, EVENT_TAB, ORDINARY_TAB, MOLD_TAB]
+const TABS = PULL_TABS
 const reads = TABS.map((tab) => ({ tab, columns: ['date', 'pulls', 'totalSsr'] }))
-type Cols = Record<string, Record<string, unknown[]>>
-const total = (c: Cols, range: string, today: string, column: 'pulls' | 'totalSsr') =>
-  TABS.reduce((n, tab) => n + tabTotal(tab, column)(c, range, today), 0)
+const total = (c: Columns, range: string, today: string, column: 'pulls' | 'totalSsr') =>
+  TABS.reduce((n, tab) => n + tabTotal(tab, column, c, range, today), 0)
 
 // The strip above the groups: reads the pull tabs only.
 export const HERO: GroupDef = {

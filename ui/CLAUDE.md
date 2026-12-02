@@ -44,7 +44,7 @@ dashboard), label every input, and hide sheet links on small screens.
 
 - `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`, run from `ui/`.
   `yarn check` is Prettier only; `yarn typecheck` is the fast type check (`vue-tsc -b`, the first half of `build`).
-- Stats: see `docs/state/ui-stats.md`, `docs/state/ui-stats-facts.md` and ADR 0008.
+- Facts (`/facts`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013.
 - A pre-commit hook (`.githooks/pre-commit`) runs `check`, `lint` (warnings fail), `typecheck` and `test`
   when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in

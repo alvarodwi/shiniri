@@ -24,7 +24,7 @@ const STAGES = ['MLB', 'core 7']
 
 const text = (cell: unknown) => String(cell ?? '').trim()
 
-const ssrs = (cols: Columns) => {
+export const ssrs = (cols: Columns) => {
   const db = cols[DB]
   return db.nameCode.flatMap((cell, i) => {
     const code = text(cell)
@@ -37,7 +37,7 @@ const ssrs = (cols: Columns) => {
 
 // Every logged row, oldest first, with the copies it replaced (0 for a first row) and the day the
 // NIKKE reached its copies.
-function changes(cols: Columns) {
+export function changes(cols: Columns) {
   const last = new Map<string, { copies: number; since: string }>()
   return dated(cols, LOG, 'date').flatMap(({ day, get }) => {
     const code = get('nameCode')

@@ -7,7 +7,7 @@ import { addDays, cellGameDay, daysBetween, firstMax, groupByGameDay } from '@/s
 
 const { tab } = LEVEL_TAB
 // The dated milestones, oldest first; a day keeps its row order. Approximated rows count too.
-const milestones = (cols: Columns) =>
+export const milestones = (cols: Columns) =>
   cols[tab].date
     .flatMap((date, i) => {
       const day = cellGameDay(date)

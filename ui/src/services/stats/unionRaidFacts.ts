@@ -134,7 +134,7 @@ function select(cols: Columns, { season }: Values, mode?: string): Hit[] {
     (h) => (!seasons || seasons.has(h.season)) && (!mode || h.mode === mode.toLowerCase()),
   )
 }
-const hard = (cols: Columns, values: Values) => select(cols, values, 'hard')
+export const hard = (cols: Columns, values: Values) => select(cols, values, 'hard')
 const against = (list: Hit[], weakness: string) => list.filter((h) => h.weakness === weakness)
 
 // A game day of one season, from every member's rows: a day is one mode.

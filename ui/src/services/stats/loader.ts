@@ -36,7 +36,7 @@ export function createLoader() {
         )
         cols[name] = values.slice(1).map((r) => r[0] ?? '')
       }
-      out[tab.tab] = cols
+      out[tab.tab] = { ...out[tab.tab], ...cols } // two reads of one tab merge their columns
     }
     return out
   }

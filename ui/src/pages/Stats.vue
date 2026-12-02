@@ -14,7 +14,12 @@ let observer: IntersectionObserver | undefined
 
 const show = (value: string | null) => value ?? '—'
 // "Nothing logged" and the dash only differ by what the reader should conclude: no rows vs no answer.
-const sub = (row: Row) => (row.all !== undefined ? `all time ${show(row.all)}` : '')
+const sub = (row: Row) => row.sub ?? (row.all !== undefined ? `all time ${show(row.all)}` : '')
+// Rupiah first, the USD figure the fact appends goes small.
+const money = (value: string | null) => {
+  const m = value?.match(/^(.*?)( \(\$[\d,.]+\))$/)
+  return m ? { main: m[1], usd: m[2] } : null
+}
 
 // A group reads when it is about one screen from the viewport, and only once.
 onMounted(() => {
@@ -90,7 +95,12 @@ onBeforeUnmount(() => observer?.disconnect())
           >
             <div class="flex items-baseline justify-between gap-3">
               <span>{{ r.label }}</span>
-              <span class="text-right font-semibold tabular-nums">{{ show(r.value) }}</span>
+              <span class="text-right font-semibold tabular-nums"
+                >{{ money(r.value)?.main ?? show(r.value)
+                }}<small v-if="money(r.value)" class="ink-soft font-normal">{{
+                  money(r.value)!.usd
+                }}</small></span
+              >
             </div>
             <div
               v-if="r.share !== undefined"
@@ -104,7 +114,12 @@ onBeforeUnmount(() => observer?.disconnect())
           </div>
           <div v-if="b.total" class="flex items-baseline justify-between gap-3 pt-1.5 font-bold">
             <span>{{ b.total.label }}</span>
-            <span class="tabular-nums">{{ show(b.total.value) }}</span>
+            <span class="tabular-nums"
+              >{{ money(b.total.value)?.main ?? show(b.total.value)
+              }}<small v-if="money(b.total.value)" class="ink-soft font-normal">{{
+                money(b.total.value)!.usd
+              }}</small></span
+            >
           </div>
         </div>
       </template>
