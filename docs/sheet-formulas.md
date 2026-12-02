@@ -185,3 +185,62 @@ and text. Typing a value below `I2` breaks the whole column: change `source` or 
 ```
 =ARRAYFORMULA(IF(A2:A="", "", IF(E2:E="Costume Gacha", 59.94, IF(E2:E="Cash Shop", 14.99, IF((E2:E="Mission Pass")+(E2:E="Event Pass"), 19.99, "Free")))))
 ```
+
+## EquipState and EquipCompare
+
+Gacha sheet, formula only. `EquipLog` is written by `watch` (raw tiers and `corp` numbers, ADR 0011).
+`<JOURNAL_ID>` is the journal spreadsheet id; the first use needs "Allow access" for `IMPORTRANGE`.
+Slot names: API head, arm, torso, leg are sheet `Helmet`, `Gloves`, `Torso`, `Boots`.
+`NikkeDatabase` spells manufacturers in capitals; `PROPER` and the case-insensitive `=` cover that.
+
+### EquipState `A1`
+
+One row per NIKKE, from its last `EquipLog` row. Each piece reads `<manufacturer>-<class>-<slot>`:
+T10 takes the wearer's manufacturer and class; T9 takes the manufacturer from `corp` (1 Elysion,
+2 Missilis, 3 Tetra, 4 Pilgrim, 7 Abnormal), and `none-<class>-<slot>` when `corp` is 0; tier 8 or
+lower, or an empty slot, reads `low`.
+
+```
+=LET(
+  c, EquipLog!B2:B, nikkes, UNIQUE(FILTER(c, c<>"")),
+  last, LAMBDA(col, MAP(nikkes, LAMBDA(n, XLOOKUP(n, c, col, , 0, -1)))),
+  manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!D2:D, "")))),
+  cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!E2:E, ""))),
+  pc, LAMBDA(t, k, s, MAP(last(t), last(k), manu, cls, LAMBDA(t1, k1, m, cl,
+    IF(t1=10, m&"-"&cl&"-"&s,
+      IF(t1=9, IF(k1=0, "none", XLOOKUP(k1, {1,2,3,4,7}, {"Elysion","Missilis","Tetra","Pilgrim","Abnormal"}))&"-"&cl&"-"&s,
+        "low"))))),
+  VSTACK({"nameCode","nikke","helmet","gloves","torso","boots"},
+    HSTACK(nikkes, last(EquipLog!C2:C),
+      pc(EquipLog!D2:D, EquipLog!E2:E, "Helmet"), pc(EquipLog!F2:F, EquipLog!G2:G, "Gloves"),
+      pc(EquipLog!H2:H, EquipLog!I2:I, "Torso"), pc(EquipLog!J2:J, EquipLog!K2:K, "Boots"))))
+```
+
+### EquipCompare `A1`
+
+60 rows, one per `manufacturer`, `class`, `slot`: `haul` is the `Gear` rows with that triple minus the
+`Furnace` sacrifices with it (two per row; a Furnace result is already a `Gear` row), `equipped` is the
+pieces in `EquipState` with it, `unused` is `haul` − `equipped`. Negative means equipped but never
+logged (for example a piece got before `Gear` logging started). `none` and `low` pieces count nowhere.
+The page reads this tab as a `TabSpec`.
+
+```
+=LET(
+  gear, IMPORTRANGE("<JOURNAL_ID>", "Gear!C2:E"),
+  fur, IMPORTRANGE("<JOURNAL_ID>", "Furnace!C2:H"),
+  idx, SEQUENCE(60, 1, 0),
+  mm, MAP(idx, LAMBDA(i, INDEX({"Elysion";"Missilis";"Tetra";"Pilgrim";"Abnormal"}, INT(i/12)+1))),
+  cc, MAP(idx, LAMBDA(i, INDEX({"Attacker";"Defender";"Supporter"}, MOD(INT(i/4),3)+1))),
+  ss, MAP(idx, LAMBDA(i, INDEX({"Helmet";"Gloves";"Torso";"Boots"}, MOD(i,4)+1))),
+  got, MAP(mm, cc, ss, LAMBDA(m, cl, s,
+    SUMPRODUCT((INDEX(gear,,2)=m)*(INDEX(gear,,1)=cl)*(INDEX(gear,,3)=s))
+    - SUMPRODUCT((INDEX(fur,,2)=m)*(INDEX(fur,,1)=cl)*(INDEX(fur,,3)=s))
+    - SUMPRODUCT((INDEX(fur,,5)=m)*(INDEX(fur,,4)=cl)*(INDEX(fur,,6)=s)))),
+  eq, MAP(mm, cc, ss, LAMBDA(m, cl, s, COUNTIF(EquipState!C2:F, m&"-"&cl&"-"&s))),
+  VSTACK({"manufacturer","class","slot","haul","equipped","unused"},
+    HSTACK(mm, cc, ss, got, eq, MAP(got, eq, LAMBDA(a, b, a-b)))))
+```
+
+Not yet checked on the sheet copy. Expected from the live data on 2026-12-02: 172 NIKKEs in
+`EquipState` (28 `low`, 19 `none` pieces), `EquipCompare` haul total 905, equipped total 641, and
+`Elysion Attacker Gloves` 21 / 21 / 0.
