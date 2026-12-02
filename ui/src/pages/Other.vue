@@ -65,7 +65,7 @@ onMounted(() => store.load())
         </section>
 
         <template v-if="store.entry.sourceType === GUARANTEED">
-          <div class="flex flex-wrap gap-3 text-sm">
+          <div class="grid grid-cols-2 gap-3 text-sm">
             <div class="flex flex-col gap-1">
               <label for="other-gems" class="field-label">Gems</label>
               <input
@@ -75,7 +75,7 @@ onMounted(() => store.load())
                 inputmode="numeric"
                 autocomplete="off"
                 placeholder="Optional"
-                class="input-line w-28"
+                class="input-line"
               />
             </div>
             <div class="flex flex-col gap-1">
@@ -86,7 +86,7 @@ onMounted(() => store.load())
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
-                class="input-line w-28"
+                class="input-line"
               />
             </div>
           </div>
@@ -121,7 +121,7 @@ onMounted(() => store.load())
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="input-line w-28"
+              class="input-line"
             />
             <p id="other-copies-hint" class="ink-soft">
               1 to {{ MAX_COPIES }} copies, one row each.

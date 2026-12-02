@@ -41,14 +41,14 @@ function setCountFrom(input: HTMLInputElement) {
       <h2 class="page-title">Gear</h2>
       <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
     </div>
-    <label class="flex min-h-11 items-center gap-2 py-4 text-sm">
+    <label class="flex flex-col gap-1 py-4 text-sm">
       <span class="field-label">Items</span>
       <input
         :value="store.count"
         type="number"
         min="1"
         :max="GEAR_MAX_ITEMS"
-        class="input-line w-16 text-center"
+        class="input-line"
         @change="setCountFrom($event.target as HTMLInputElement)"
       />
     </label>

@@ -28,11 +28,11 @@ function push(t: string, x: string) {
 }
 const allTix = () => push(times.value, tix.value === times.value ? '0' : times.value)
 const spend = computed(() => pulls({ gems: gems.value, tix: tix.value }))
-const field = 'input-line w-28 tabular-nums'
+const field = 'input-line w-full min-w-0 tabular-nums'
 </script>
 
 <template>
-  <div class="flex flex-wrap items-end gap-3">
+  <div class="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
     <div class="flex flex-col gap-1 text-sm">
       <label :for="`${props.id}-pulls`" class="field-label flex min-h-7 items-center">Pulls</label>
       <input

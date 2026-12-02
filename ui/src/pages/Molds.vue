@@ -96,7 +96,7 @@ onMounted(() => store.load())
         />
       </div>
 
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1 text-sm">
           <label for="molds-amount" class="field-label">Opens</label>
           <input
@@ -105,7 +105,7 @@ onMounted(() => store.load())
             type="text"
             inputmode="numeric"
             autocomplete="off"
-            class="input-line w-28"
+            class="input-line"
           />
         </div>
       </div>

@@ -70,7 +70,7 @@ onMounted(() => store.load())
           type="text"
           inputmode="numeric"
           autocomplete="off"
-          class="input-line w-28"
+          class="input-line"
         />
         <p id="sparebody-copies-hint" class="ink-soft">
           1 to {{ MAX_COPIES }} copies, one row each.
