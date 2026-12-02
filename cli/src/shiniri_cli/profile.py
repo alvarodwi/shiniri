@@ -377,6 +377,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
                     return await equip_sheet.sync_equip_log(
                         client,
                         cookies["game_openid"],
+                        sheets,
                         gacha,
                         day=game_day(now),
                         timestamp=wib_timestamp(now),

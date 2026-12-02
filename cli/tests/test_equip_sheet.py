@@ -16,7 +16,7 @@ AUDIT = {
     "'AuditLog'!A1:D1": [["savedAt", "form", "ranges", "rows"]],
     "'AuditLog'!A:A": [["savedAt"]],
 }
-DB = {"'NikkeDatabase'!A:B": [["nameCode", "nikke"], [5011, "Rapi"], [5075, "Noah"]]}
+DB = {"'NikkeDatabase'!A:B": [["nameCode", "nikke"], [5011, "Rapi"], [5075, "Noah"]]}  # gacha sheet
 HEAD = {
     "'EquipLog'!A1:K1": [list(HEADERS)],
     "'EquipLog'!A:A": [["date"]],
@@ -115,10 +115,14 @@ CHARS = _chars((5011, 200), (5075, 200), (1023, 1))
 
 
 def _sync(answers, values, seen=None):
-    api = FakeSheets({**AUDIT, **DB, **values})
+    api = FakeSheets({**AUDIT, **values})  # the journal sheet
+    database = FakeSheets(DB)  # the gacha sheet
     line = asyncio.run(
-        sync_equip_log(_client(*answers, seen=seen), "me", api, day="2026-12-02", timestamp="ts")
+        sync_equip_log(
+            _client(*answers, seen=seen), "me", api, database, day="2026-12-02", timestamp="ts"
+        )
     )
+    assert database.batches == []  # names are only read there
     return line, api
 
 

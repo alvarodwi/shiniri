@@ -56,7 +56,7 @@ edits rows (see `../../CLAUDE.md`).
 - Held rows: `Campaign`, `Tower` and `UnionRaid` hold new rows with an unknown NIKKE or stage
   rather than write a fallback name. The log shows `+N (held M)`.
 - `RosterLog` appends only when a NIKKE's copy count differs from its last logged row.
-- `EquipLog` appends a raw row (`headTier, headCorp, armTier, armCorp, torsoTier, torsoCorp, legTier, legCorp`) when a NIKKE's equipped set differs from its last row. It reuses `GetUserCharacters` for the `lv` > 1 list and sends one `GetUserCharacterDetails` call for all of them (172 codes work in one call, no batching). The sheet formulas resolve manufacturers; `corp` is a raw number (`ADR 0011`).
+- `EquipLog` (journal sheet, next to `Gear`; names are read from the gacha `NikkeDatabase`) appends a raw row (`headTier, headCorp, armTier, armCorp, torsoTier, torsoCorp, legTier, legCorp`) when a NIKKE's equipped set differs from its last row. It reuses `GetUserCharacters` for the `lv` > 1 list and sends one `GetUserCharacterDetails` call for all of them (172 codes work in one call, no batching). The sheet formulas resolve manufacturers; `corp` is a raw number (`ADR 0011`).
   `CostumeDatabase` writes nothing when the roster call fails, because `owned` can never be
   corrected afterwards.
 - The news archive is updated only when there is a costume to append (an empty archive means the full

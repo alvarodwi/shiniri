@@ -188,10 +188,10 @@ and text. Typing a value below `I2` breaks the whole column: change `source` or 
 
 ## EquipState and EquipCompare
 
-Gacha sheet, formula only. `EquipLog` is written by `watch` (raw tiers and `corp` numbers, ADR 0011).
-`<JOURNAL_ID>` is the journal spreadsheet id; the first use needs "Allow access" for `IMPORTRANGE`.
+Journal sheet, formula only. `EquipLog` is written by `watch` (raw tiers and `corp` numbers, ADR 0011).
+`<GACHA_ID>` is the gacha spreadsheet id; the first use needs "Allow access" for `IMPORTRANGE`.
 Slot names: API head, arm, torso, leg are sheet `Helmet`, `Gloves`, `Torso`, `Boots`.
-`NikkeDatabase` spells manufacturers in capitals; `PROPER` and the case-insensitive `=` cover that.
+`NikkeDatabase` (gacha sheet, imported) spells manufacturers in capitals; `PROPER` and the case-insensitive `=` cover that.
 
 ### EquipState `A1`
 
@@ -204,8 +204,9 @@ lower, or an empty slot, reads `low`.
 =LET(
   c, EquipLog!B2:B, nikkes, UNIQUE(FILTER(c, c<>"")),
   last, LAMBDA(col, MAP(nikkes, LAMBDA(n, XLOOKUP(n, c, col, , 0, -1)))),
-  manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!D2:D, "")))),
-  cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!E2:E, ""))),
+  db, IMPORTRANGE("<GACHA_ID>", "NikkeDatabase!A2:E"),
+  manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, INDEX(db,,1), INDEX(db,,4), "")))),
+  cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, INDEX(db,,1), INDEX(db,,5), ""))),
   pc, LAMBDA(t, k, s, MAP(last(t), last(k), manu, cls, LAMBDA(t1, k1, m, cl,
     IF(t1=10, m&"-"&cl&"-"&s,
       IF(t1=9, IF(k1=0, "none", XLOOKUP(k1, {1,2,3,4,7}, {"Elysion","Missilis","Tetra","Pilgrim","Abnormal"}))&"-"&cl&"-"&s,
@@ -226,8 +227,8 @@ The page reads this tab as a `TabSpec`.
 
 ```
 =LET(
-  gear, IMPORTRANGE("<JOURNAL_ID>", "Gear!C2:E"),
-  fur, IMPORTRANGE("<JOURNAL_ID>", "Furnace!C2:H"),
+  gear, Gear!C2:E,
+  fur, Furnace!C2:H,
   idx, SEQUENCE(60, 1, 0),
   mm, MAP(idx, LAMBDA(i, INDEX({"Elysion";"Missilis";"Tetra";"Pilgrim";"Abnormal"}, INT(i/12)+1))),
   cc, MAP(idx, LAMBDA(i, INDEX({"Attacker";"Defender";"Supporter"}, MOD(INT(i/4),3)+1))),

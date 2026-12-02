@@ -8,13 +8,16 @@ is the wearer's. A T9 piece can be any manufacturer's, or not manufacturer gear 
 `ItemEquipTable` has no manufacturer field; its `tid` only encodes slot, class and tier.
 
 ## Decision
-- `watch` appends raw numbers to `EquipLog` (gacha sheet): per slot, `tier` and `corp`. A row is
+- `watch` appends raw numbers to `EquipLog` (journal sheet, next to `Gear`): per slot, `tier` and `corp`. A row is
   written when a NIKKE's set differs from its last logged row, like `RosterLog`.
 - The current state is each NIKKE's last `EquipLog` row. `EquipState` is a sheet formula that resolves
   every piece to `<manufacturer>-<class>-<slot>` (T10: the wearer's manufacturer and class from
   `NikkeDatabase`; T9: `corp` through a lookup, wearer's class) and compares it with the `Gear` haul.
-- The `Gear` haul lives in the journal sheet, so `EquipCompare` reads it, minus the `Furnace` sacrifices, with `IMPORTRANGE`. The owner
-  allows that access once, by hand, on the real sheet.
+- `EquipLog`, `EquipState` and `EquipCompare` are all journal-sheet tabs, because `Gear` and `Furnace`
+  (the haul) and the Gear page live there, so `EquipCompare` reads them directly. `EquipState` needs
+  the wearer's manufacturer and class, which are only in `NikkeDatabase` (gacha sheet), so it reads
+  that with one `IMPORTRANGE`. The owner allows that access once, by hand, on the real sheet. The CLI
+  writes the journal sheet and reads names from `NikkeDatabase` in the gacha sheet.
 - The UI only reads `EquipCompare`, as a `TabSpec`. Nothing in code resolves manufacturers.
 
 ## Rejected
@@ -24,5 +27,6 @@ is the wearer's. A T9 piece can be any manufacturer's, or not manufacturer gear 
   logged; raw rows let a wrong lookup be fixed in the sheet.
 - Logging `tid`: class and slot are already known from the wearer and the column.
 - Computing the state in TypeScript: same reason as `0005-gacha-tabs-formulas-on-sheet.md`.
-- Putting `EquipLog` in the journal sheet: the CLI's roster tabs and `NikkeDatabase` are in the gacha
-  sheet, and one `IMPORTRANGE` there is cheaper than several here.
+- Putting `EquipLog` in the gacha sheet next to `RosterLog` and `NikkeDatabase`: the first draft did.
+  It would need `IMPORTRANGE` for both `Gear` and `Furnace` (two imports instead of one) and splits
+  the equip feature across two spreadsheets.

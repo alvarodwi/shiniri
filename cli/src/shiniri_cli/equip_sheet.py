@@ -1,4 +1,4 @@
-"""EquipLog tab of the gacha sheet: a row whenever a Nikke's equipped gear (tier and corporation type of the
+"""EquipLog tab of the journal sheet (next to Gear): a row whenever a Nikke's equipped gear (tier and corporation type of the
 four slots, raw) differs from its last logged row. The current state is the last row per nameCode; the
 sheet resolves it to manufacturer-class-slot (docs/decisions/0011-equip-log-raw-state-in-sheet.md)."""
 
@@ -89,7 +89,13 @@ async def fetch_details(client: httpx.AsyncClient, openid: str, codes: list[int]
 
 
 async def sync_equip_log(
-    client: httpx.AsyncClient, openid: str, api: SheetsApi, *, day: str, timestamp: str
+    client: httpx.AsyncClient,
+    openid: str,
+    api: SheetsApi,
+    database: SheetsApi,
+    *,
+    day: str,
+    timestamp: str,
 ) -> str:
     """Append the Nikkes whose equipped gear changed in one block; the log line. Never raises."""
     try:
@@ -106,7 +112,7 @@ async def sync_equip_log(
         _checked(
             api, TAB, HEADERS
         )  # a renamed header shows up even on a run that writes nothing
-        names = database_names(api.get_values("'NikkeDatabase'!A:B", unformatted=True))
+        names = database_names(database.get_values("'NikkeDatabase'!A:B", unformatted=True))
         logged = logged_sets(api.get_values(f"'{TAB}'!A:K", unformatted=True))
         rows, notes = equip_rows(details, names, logged, day)
         if rows:

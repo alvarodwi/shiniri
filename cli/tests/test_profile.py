@@ -413,7 +413,7 @@ def _check_with_gacha(
     fake_nikke,
     fake_roster,
     fake_costume=lambda api: "CostumeDatabase +0",
-    fake_equip=lambda api, day: "EquipLog +0",
+    fake_equip=lambda api, database, day: "EquipLog +0",
 ):
     from shiniri_cli import (
         clear_sheet,
@@ -464,8 +464,8 @@ def _check_with_gacha(
 
     monkeypatch.setattr(roster_sheet, "sync_roster_log", roster)
 
-    async def equip(client, openid, api, *, day, timestamp):
-        return fake_equip(api, day)
+    async def equip(client, openid, api, database, *, day, timestamp):
+        return fake_equip(api, database, day)
 
     monkeypatch.setattr(equip_sheet, "sync_equip_log", equip)
 
@@ -641,19 +641,19 @@ def test_roster_exception_is_a_line_not_a_crash(store, monkeypatch):
 def test_check_logs_equip_after_roster_and_before_costumes(store, monkeypatch):
     seen = []
 
-    def fake_equip(api, day):
-        seen.append((api, day))
+    def fake_equip(api, database, day):
+        seen.append((api, database, day))
         return "EquipLog +3"
 
     _, lines, _ = _check_with_gacha(
         store, monkeypatch, lambda api: "n", lambda *a: "RosterLog +2", fake_equip=fake_equip
     )
-    assert seen == [("sheets:g", "2026-11-20")]
+    assert seen == [("sheets:x", "sheets:g", "2026-11-20")]  # writes journal, names from gacha
     assert lines[-3:] == ["RosterLog +2", "EquipLog +3", "CostumeDatabase +0"]
 
 
 def test_equip_failure_leaves_the_rest(store, monkeypatch):
-    def boom(api, day):
+    def boom(api, database, day):
         raise RuntimeError("client died")
 
     _, lines, _ = _check_with_gacha(
