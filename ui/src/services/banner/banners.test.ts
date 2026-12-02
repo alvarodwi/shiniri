@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { bannerTag, comingUp, liveOn, readBanners } from './banners'
+import { bannerImage, bannerTag, comingUp, liveOn, readBanners } from './banners'
 import type { Banner } from './banners'
+
+import type { Costume } from '@/services/costume/costumeDatabase'
 
 const b = (
   resourceId: string,
@@ -72,5 +74,26 @@ describe('readBanners', () => {
         throw new Error('offline')
       }) as typeof fetch),
     ).toEqual([])
+  })
+})
+
+describe('bannerImage', () => {
+  const costume = {
+    nikke: 'Crown',
+    costumeName: 'Naked King',
+    image: 'character/mi/mi_c330_01_s.webp',
+  }
+  const cs = [costume as Costume]
+  const cb = {
+    ...b('330', '2026-11-19', '2026-12-02', 'costume'),
+    name: 'Crown',
+    costume: 'naked king',
+  }
+  it('uses the costume image when the sheet has the costume', () => {
+    expect(bannerImage(cb, cs)).toContain('img/nikke/mi/mi_c330_01_s.webp')
+  })
+  it('falls back to the NIKKE icon for an unlisted costume and for a character banner', () => {
+    expect(bannerImage({ ...cb, costume: 'Dear Grace' }, cs)).toContain('img/nikke/si/c330.webp')
+    expect(bannerImage(b('19', '2026-10-29', '2026-11-18'), cs)).toContain('img/nikke/si/c019.webp')
   })
 })

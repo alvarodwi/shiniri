@@ -1,3 +1,6 @@
+import { costumeImage } from '@/services/costume/costumeDatabase'
+import type { Costume } from '@/services/costume/costumeDatabase'
+import { nikkeIcon } from '@/services/nikke/nikkeDatabase'
 import { daysBetween } from '@/services/stats/rules'
 
 export type Banner = {
@@ -23,6 +26,17 @@ export const comingUp = (banners: Banner[], today: string): Banner[] =>
         a.start.localeCompare(b.start) ||
         a.name.localeCompare(b.name),
     )
+
+// The art for a banner card: a costume banner uses the costume's own image when the sheet already has
+// that costume (matched on NIKKE and costume name), else the NIKKE's icon, as a character banner does.
+export function bannerImage(b: Banner, costumes: Costume[]): string | null {
+  const same = (x: string, y?: string) => x.trim().toLowerCase() === (y ?? '').trim().toLowerCase()
+  const costume =
+    b.kind === 'costume'
+      ? costumes.find((c) => same(c.nikke, b.name) && same(c.costumeName, b.costume))
+      : undefined
+  return (costume && costumeImage(costume.image)) || nikkeIcon(b.resourceId)
+}
 
 // "live", or how long until the banner starts.
 export function bannerTag(b: Banner, today: string): string {
