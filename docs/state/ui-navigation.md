@@ -48,7 +48,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Log reads one audit tab per `open(name)`, chunks of 20 from the bottom. `oldest` is the cursor;
   row 1 is the header and is never read. `busy` blocks overlapping reads. A failed `more` keeps the
   loaded entries. Tested in `logStore.test.ts`.
-- Log filters by form: one `TapGroup` per sheet (`picked`, '' is all). `FORMS` in
+- Log filters by form: one `<select>` per sheet (`picked`, '' is all), with app forms and `cli-*`
+  actions in separate optgroups. `FORMS` in
   `ui/src/services/log/entries.ts` lists each sheet's forms in order; `formsOf` adds any other form seen
   in the loaded entries. The filter works on loaded entries only, so a form further down shows after
   more scrolling (`entries.test.ts`).
