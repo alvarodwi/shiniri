@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import GlossText from '@/components/GlossText.vue'
 import GroupBody from '@/components/report/GroupBody.vue'
 import PeriodPicker from '@/components/report/PeriodPicker.vue'
 import { GROUPS, HERO } from '@/services/report'
@@ -26,7 +27,7 @@ onMounted(() => store.show(HERO.id))
         :to="`/stats/${g.id}`"
         class="border-b border-dotted py-3 text-lg font-semibold"
       >
-        {{ g.title }}
+        <GlossText :text="g.title" hover />
       </RouterLink>
     </nav>
   </main>

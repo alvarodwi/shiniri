@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import GlossText from '@/components/GlossText.vue'
 import GroupBody from '@/components/report/GroupBody.vue'
 import PeriodPicker from '@/components/report/PeriodPicker.vue'
 import { GROUPS } from '@/services/report'
@@ -19,7 +20,7 @@ watch(group, (g) => g && store.show(g.id), { immediate: true })
     <RouterLink to="/stats" class="ink-soft pt-4 text-sm">← Stats</RouterLink>
     <template v-if="group">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="page-title">{{ group.title }}</h2>
+        <h2 class="page-title"><GlossText :text="group.title" /></h2>
         <PeriodPicker />
       </div>
       <GroupBody :id="group.id" />

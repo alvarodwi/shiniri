@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import GlossText from '@/components/GlossText.vue'
 import type { Row } from '@/services/report/types'
 import { useReportStore } from '@/stores/reportStore'
 
@@ -30,7 +31,9 @@ const money = (value: string | null) => {
       :key="bi"
       :class="grid ? 'grid grid-cols-2 gap-3' : 'flex flex-col'"
     >
-      <p v-if="b.title" class="ink-soft pt-2 text-sm font-semibold">{{ b.title }}</p>
+      <p v-if="b.title" class="ink-soft pt-2 text-sm font-semibold">
+        <GlossText :text="b.title" />
+      </p>
       <p v-if="b.bar && !b.rows.length" class="ink-soft">Nothing logged</p>
       <div
         v-for="r in b.rows"
@@ -39,7 +42,7 @@ const money = (value: string | null) => {
         :class="grid && 'flex flex-col'"
       >
         <div class="flex items-baseline justify-between gap-3">
-          <span>{{ r.label }}</span>
+          <GlossText :text="r.label" />
           <span class="text-right font-semibold tabular-nums">
             {{ money(r.value)?.main ?? show(r.value)
             }}<small v-if="money(r.value)" class="ink-soft font-normal">{{
@@ -58,7 +61,7 @@ const money = (value: string | null) => {
         </span>
       </div>
       <div v-if="b.total" class="flex items-baseline justify-between gap-3 pt-1.5 font-bold">
-        <span>{{ b.total.label }}</span>
+        <GlossText :text="b.total.label" />
         <span class="tabular-nums">
           {{ money(b.total.value)?.main ?? show(b.total.value)
           }}<small v-if="money(b.total.value)" class="ink-soft font-normal">{{
