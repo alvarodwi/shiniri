@@ -136,6 +136,25 @@ describe('spareBodyStore', () => {
     expect(store.status).toBe('saved')
   })
 
+  it('previews the outcome against the roster and flags the copies past C7', async () => {
+    const store = useSpareBodyStore()
+    const api = fakeApi()
+    api.values["'RosterLog'!A1:D"].push(baseline('Asuka', '10'))
+    await store.load(api)
+    store.entry.date = '2026-11-21'
+    store.setSource('Gold Mileage')
+    store.entry.target = 'Asuka'
+    store.entry.copies = '3'
+    expect(store.outcome).toEqual({
+      from: 10,
+      to: 13,
+      overcores: [
+        { name: 'Asuka', copy: 12 },
+        { name: 'Asuka', copy: 13 },
+      ],
+    })
+  })
+
   it('a failed AllPulls read writes nothing and keeps the entry', async () => {
     const store = useSpareBodyStore()
     const api = fakeApi()

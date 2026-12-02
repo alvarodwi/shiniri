@@ -113,7 +113,10 @@ Shared pieces:
   must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when names exceed the
   amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
 - Spare Body writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
-  Other. Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank; Guaranteed SSR
+  Other. Before save it previews the target's stage now and after (`outcome` in `spareBodyStore`,
+  `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
+  A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
+  their `TapGroup` options set `color`. Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank; Guaranteed SSR
   needs `sourceDetail`, and its `pulls` is typed, never derived from gems.
 - Gear: `GEAR_MAX_ITEMS` per save; lowering the count discards the dropped cards, so raising it again does
   not restore them. A Furnace result's manufacturer is forced to the target, and the card is complete
@@ -154,7 +157,7 @@ Nothing persistent. Entry state is in-memory Pinia state. The sheet is the only 
 - Overcore pain levels are fixed by source (`painLevel`): Social/Extra 1, Ordinary 2, Event 3,
   molds 2 to 5, Exchange 6 or 7.
 - `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
-  where the sheet formula would place it.
+  where the sheet formula would place it. The Spare Body preview shares it.
 - New forms follow the steps in `../../ui/CLAUDE.md` ("Adding a form"); `services/google` and
   `services/sheets` should not change.
 
