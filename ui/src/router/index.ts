@@ -3,6 +3,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import { REDIRECTS } from './redirects'
 
 import Anomaly from '@/pages/Anomaly.vue'
+import Banners from '@/pages/Banners.vue'
 import Costumes from '@/pages/Costumes.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
@@ -24,6 +25,7 @@ export const router = createRouter({
     { path: '/gacha/pulls', component: Pulls },
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },
+    { path: '/gacha/banners', component: Banners },
     { path: '/stats', component: Stats },
     { path: '/info/news', component: News },
     { path: '/info/log', component: Log },

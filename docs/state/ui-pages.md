@@ -20,6 +20,7 @@ test next to each store and rows file. Tabs and headers are in `config/sheets.ts
 | Event, Ordinary, Molds, Social, Other, Spare Body | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` | Gacha (Pulls page) |
 | Spending (`spendingStore`) | `Spending` | Gacha |
 | Costumes (`costumeStore`) | none, read-only | Gacha |
+| Banners (`bannersStore`) | none, read-only | Gacha |
 
 Shared pieces:
 
@@ -90,7 +91,7 @@ Shared pieces:
   collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
   (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
   "show all" button (`showAll`, shown only while a live banner narrows the pool; a live Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
-  pool, and a date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
+  pool. A date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
   banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
   and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
   non-limited SSRs, the chosen rate-up, and on `Winter Limited`, `Summer Limited` and
@@ -116,6 +117,7 @@ Shared pieces:
   `OVERSPEC_LINE` and does not raise the level. Header errors from the reads name the tab.
 - Anomaly: turning Double day off drops the edits made to runs 6 to 10. The sheet link and the
   "fix in the sheet" line are hidden below `sm` on purpose.
+- Banners (`pages/Banners.vue`, `/gacha/banners`): two sections, character then costume banners, each the `comingUp` list for its kind (`services/banner/banners.ts`: banners whose `end` is not before today's game day, running first, then by start), as cards with an image, name, dates and `bannerTag` ("live", "starts tomorrow", "starts in N days"). Images: `bannerImage` takes the CostumeDatabase row matching NIKKE name and costume name for a costume banner, else `nikkeIcon(resourceId)`. `bannersStore` loads `banners.json` and the costumes; it never touches the Event lock, and a missing `banners.json` shows the empty line in both sections.
 - Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free chip, blank or text shows none); `releaseDate` is column H, a date serial or typed text.
   `costumeImage` accepts only `character/mi/<name>.webp`. Cards render 24 at a time.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids

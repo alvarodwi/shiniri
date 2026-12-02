@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { liveOn, readBanners } from './banners'
+import { bannerImage, bannerTag, comingUp, liveOn, readBanners } from './banners'
 import type { Banner } from './banners'
+
+import type { Costume } from '@/services/costume/costumeDatabase'
 
 const b = (
   resourceId: string,
@@ -35,6 +37,29 @@ describe('liveOn', () => {
   })
 })
 
+describe('comingUp', () => {
+  const later = [...all, b('600', '2026-12-03', '2026-12-16'), b('601', '2026-12-10', '2026-12-23')]
+  it('drops past banners, puts running ones first, then by start', () => {
+    expect(comingUp(later, '2026-12-02').map((x) => x.resourceId)).toEqual([
+      '330',
+      '530',
+      '600',
+      '601',
+    ])
+  })
+  it('is empty when nothing is running or announced', () => {
+    expect(comingUp(all, '2026-12-03')).toEqual([])
+  })
+})
+
+describe('bannerTag', () => {
+  it('says live, tomorrow or the days left', () => {
+    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-02')).toBe('live')
+    expect(bannerTag(b('1', '2026-12-03', '2026-12-09'), '2026-12-02')).toBe('starts tomorrow')
+    expect(bannerTag(b('1', '2026-12-10', '2026-12-16'), '2026-12-02')).toBe('starts in 8 days')
+  })
+})
+
 describe('readBanners', () => {
   const answer = (init: Partial<Response> & { json?: () => Promise<unknown> }) =>
     (async () => init as Response) as typeof fetch
@@ -49,5 +74,26 @@ describe('readBanners', () => {
         throw new Error('offline')
       }) as typeof fetch),
     ).toEqual([])
+  })
+})
+
+describe('bannerImage', () => {
+  const costume = {
+    nikke: 'Crown',
+    costumeName: 'Naked King',
+    image: 'character/mi/mi_c330_01_s.webp',
+  }
+  const cs = [costume as Costume]
+  const cb = {
+    ...b('330', '2026-11-19', '2026-12-02', 'costume'),
+    name: 'Crown',
+    costume: 'naked king',
+  }
+  it('uses the costume image when the sheet has the costume', () => {
+    expect(bannerImage(cb, cs)).toContain('img/nikke/mi/mi_c330_01_s.webp')
+  })
+  it('falls back to the NIKKE icon for an unlisted costume and for a character banner', () => {
+    expect(bannerImage({ ...cb, costume: 'Dear Grace' }, cs)).toContain('img/nikke/si/c330.webp')
+    expect(bannerImage(b('19', '2026-10-29', '2026-11-18'), cs)).toContain('img/nikke/si/c019.webp')
   })
 })
