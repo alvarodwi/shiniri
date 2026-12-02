@@ -192,3 +192,16 @@ html {
       linear-gradient(rgb(8 14 28 / 0.62), rgb(8 14 28 / 0.62)), url('/img/main-bg.webp');
   }
 }
+
+/* A <details> whose summary shows the values set once and carried forward; open it to change them.
+   `.set-once-closed` / `.set-once-open` show inside the summary in one state only. */
+.set-once > summary {
+  list-style: none;
+}
+.set-once > summary::-webkit-details-marker {
+  display: none;
+}
+.set-once[open] .set-once-closed,
+.set-once:not([open]) .set-once-open {
+  display: none;
+}

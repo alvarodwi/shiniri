@@ -5,6 +5,7 @@ import GearGrid from './GearGrid.vue'
 import ModuleTaps from './ModuleTaps.vue'
 
 import { bossArt } from '@/components/gear/art'
+import TapGroup from '@/components/TapGroup.vue'
 import { needsGear } from '@/services/anomaly/anomalyRows'
 import { BOSSES, DROP_TYPE } from '@/types/anomaly'
 import type { AnomalyRun, RunDefaults } from '@/types/anomaly'
@@ -17,52 +18,60 @@ const emit = defineEmits<{
 }>()
 
 const noteOpen = ref(props.run.note !== '')
+// Short names fit five across on a phone; the summary row shows the full one.
+const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
 </script>
 
 <template>
   <section class="rule flex flex-col gap-4 border-b py-5" :aria-label="`Run ${index + 1}`">
-    <span class="font-shop text-xl">#{{ index + 1 }}</span>
-
-    <div role="group" aria-label="Boss" class="grid grid-cols-5 gap-2">
-      <button
-        v-for="b in BOSSES"
-        :key="b"
-        type="button"
-        :aria-label="b"
-        :aria-pressed="run.boss === b"
-        class="focus press flex flex-col items-center gap-1 text-[11px]"
-        :class="run.boss === b ? 'font-bold' : 'opacity-60'"
-        @click="emit('defaults', { boss: b })"
-      >
-        <img
-          :src="bossArt(b)"
-          alt=""
-          class="aspect-square w-full border-2 object-cover"
-          :class="run.boss === b ? 'border-[var(--pick)]' : 'border-transparent'"
-        />
-        <span class="h-3 leading-3">{{ run.boss === b ? b.split(' ')[0] : '' }}</span>
-      </button>
-    </div>
-
-    <div class="flex flex-col gap-2">
-      <label :for="`stage-${index}`" class="field-label">
-        Stage <span class="tabular-nums">{{ run.stage }}</span>
-      </label>
-      <div class="flex items-center gap-3 text-sm tabular-nums">
-        1
-        <input
-          :id="`stage-${index}`"
-          type="range"
-          min="1"
-          max="9"
-          step="1"
-          :value="run.stage"
-          class="focus h-11 flex-1 accent-[var(--pick)]"
-          @input="emit('defaults', { stage: Number(($event.target as HTMLInputElement).value) })"
-        />
-        9
+    <!-- Boss and stage carry forward to later runs, so they sit closed behind a summary. -->
+    <details class="set-once">
+      <summary class="focus flex min-h-14 cursor-pointer items-center gap-3">
+        <span class="font-shop w-8 text-xl tabular-nums">#{{ index + 1 }}</span>
+        <img :src="bossArt(run.boss)" alt="" class="rule size-10 border object-cover" />
+        <span class="flex min-w-0 flex-1 flex-col leading-tight">
+          <span class="font-semibold">{{ run.boss }}</span>
+          <span class="ink-soft text-sm tabular-nums">
+            Stage {{ run.stage }} · {{ DROP_TYPE[run.boss] }}
+          </span>
+        </span>
+        <span class="set-once-closed ink-soft text-sm underline">Change</span>
+        <span class="set-once-open ink-soft text-sm underline">Done</span>
+      </summary>
+      <div class="flex flex-col gap-4 pt-3">
+        <div class="flex flex-col gap-2">
+          <span class="field-label">Boss</span>
+          <TapGroup
+            label="Boss"
+            :options="BOSS_OPTIONS"
+            :selected="run.boss"
+            @pick="emit('defaults', { boss: $event as RunDefaults['boss'] })"
+          />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label :for="`stage-${index}`" class="field-label">
+            Stage <span class="tabular-nums">{{ run.stage }}</span>
+          </label>
+          <div class="flex items-center gap-3 text-sm tabular-nums">
+            1
+            <input
+              :id="`stage-${index}`"
+              type="range"
+              min="1"
+              max="9"
+              step="1"
+              :value="run.stage"
+              class="focus h-11 flex-1 accent-[var(--pick)]"
+              @input="
+                emit('defaults', { stage: Number(($event.target as HTMLInputElement).value) })
+              "
+            />
+            9
+          </div>
+        </div>
       </div>
-    </div>
+    </details>
+
     <label v-if="run.stage !== 9" class="flex min-h-11 items-center gap-2 text-sm">
       <input
         type="checkbox"
