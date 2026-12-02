@@ -4,12 +4,14 @@ import Glyph from './Glyph.vue'
 
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 
-// The picked piece as an inventory tile: the art, with manufacturer and class as two badges down
-// its left edge. Each badge shows as soon as its half is picked; the full name is screen-reader text.
+// The piece as an inventory tile: the art, with manufacturer and class as two badges down its left
+// edge. In the picker each badge shows as soon as its half is picked; with `count` it is a stack in
+// the Equip inventory, so the brass "picked" edge would mislabel it.
 const props = defineProps<{
   manufacturer: Manufacturer | null
   classType: ClassType | null
   slotType: Slot | null
+  count?: number
 }>()
 
 const name = () =>
@@ -21,7 +23,13 @@ const name = () =>
 <template>
   <div
     class="relative grid aspect-square place-items-center border-2"
-    :class="slotType && classType ? 'border-[var(--pick)] bg-[var(--well)]' : 'rule border-dashed'"
+    :class="
+      !(slotType && classType)
+        ? 'rule border-dashed'
+        : count === undefined
+          ? 'border-[var(--pick)] bg-[var(--well)]'
+          : 'rule bg-[var(--well)]'
+    "
   >
     <img
       v-if="classType && slotType"
@@ -33,6 +41,13 @@ const name = () =>
       <Glyph v-if="manufacturer" :src="corpArt(manufacturer)" :title="manufacturer" />
       <Glyph v-if="classType" :src="classArt(classType)" :title="classType" />
     </div>
-    <span class="sr-only" role="status">{{ name() }}</span>
+    <span
+      v-if="count !== undefined"
+      class="bg-fascia absolute right-0 bottom-0 px-1.5 text-sm font-bold text-white tabular-nums"
+      aria-hidden="true"
+      >×{{ count }}</span
+    >
+    <span v-if="count === undefined" class="sr-only" role="status">{{ name() }}</span>
+    <span v-else class="sr-only">{{ name() }}, {{ count }} unused</span>
   </div>
 </template>
