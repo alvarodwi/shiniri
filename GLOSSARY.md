@@ -1,6 +1,6 @@
 # shiniri
 
-NIKKE progress logged into Google Sheets, plus a stats page that turns the logged data into one-line facts.
+NIKKE progress logged into Google Sheets, plus a facts page that turns the logged data into one-line facts and a stats report that sums a year of it up.
 
 ## Campaign
 
@@ -230,7 +230,7 @@ A game day on which fewer than ten pulls from one source (social, event or ordin
 **Trait**:
 A NIKKE's manufacturer, class, burst, element or weapon.
 
-## Stats
+## Facts
 
 **Fact**:
 One statistic the app can state, defined in code: its question, its filters, the tabs it reads and how it computes. A fact belongs to a single spreadsheet and may read several of its tabs.
@@ -280,6 +280,20 @@ _Avoid_: Random fact, re-roll
 
 **Shuffle**:
 The button that rolls a new card.
+
+## Report
+
+**Report**:
+The stats page: a curated, fixed list of lines about one report period, grouped by category and read top to bottom like a bill of materials. It is not browsed or filtered further.
+_Avoid_: Dashboard, wrap, recap
+
+**Line**:
+One row of the report: a label with a quantity, and where it makes sense its share of the total of the lines it belongs with. Unlike a fact's answer it carries numbers, not one sentence.
+_Avoid_: Stat, entry, item
+
+**Report period**:
+The report's only filter: one calendar year of game days, or all time. It is not a fact's Date range, which offers more.
+_Avoid_: Year filter, date range
 
 ## Progress
 
