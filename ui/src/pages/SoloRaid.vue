@@ -58,7 +58,7 @@ function setSeason(input: HTMLInputElement) {
           type="number"
           inputmode="numeric"
           min="1"
-          class="input-line w-24"
+          class="input-line"
           @input="setSeason($event.target as HTMLInputElement)"
         />
       </label>

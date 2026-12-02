@@ -7,6 +7,7 @@ import {
   overcoreRows,
   painLevel,
   remark,
+  stageOf,
 } from './overcore'
 
 import { OVERCORE_LINES, OVERSPEC_LINE } from '@/config/overcoreLines'
@@ -175,5 +176,17 @@ describe('overcore', () => {
     const r = await checkOvercores(api, input, () => 0)
     expect(r.rows).toEqual([['2026-11-26', 'Event', "'Rapi", 'Elysion', '']])
     expect(r.remark).toBe(OVERCORE_LINES[3][0].replace('{who}', 'Rapi C8'))
+  })
+})
+
+describe('stageOf', () => {
+  it.each([
+    [0, 'Not owned'],
+    [1, 'Base'],
+    [4, '3★'],
+    [5, 'C1'],
+    [12, 'C8'],
+  ])('copy %i is %s', (copy, stage) => {
+    expect(stageOf(copy)).toBe(stage)
   })
 })

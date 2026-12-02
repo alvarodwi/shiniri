@@ -30,7 +30,7 @@ const points = computed(() => {
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-col gap-3">
         <div class="flex flex-col gap-1 text-sm">
           <label for="social-times" class="field-label">Pulls</label>
           <input
@@ -40,7 +40,7 @@ const points = computed(() => {
             inputmode="numeric"
             autocomplete="off"
             aria-describedby="social-times-hint"
-            class="input-line w-24"
+            class="input-line"
           />
           <span id="social-times-hint" class="ink-soft" aria-live="polite"
             >{{ points === null ? '1 pull' : `${store.row?.[1]} pulls` }} = {{ points ?? 10 }}

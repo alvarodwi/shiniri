@@ -146,6 +146,9 @@ Two grounds and one seal. Glass and graphite swap with the theme, header include
 
 Single column, `max-w-xl` centered, 16px side padding, spacing steps 8, 12 and 16px. From 768px up the column is a glass or graphite panel with side rules, over a fixed street backdrop (`main-bg.webp`, dimmed and cooled in dark mode); phones get plain paper and no image. The header spans the column, holding: wordmark, 新入り, theme button, a group nav row and a section nav row. The header is on paper with a 2px brass bottom rule. The Yan portrait sits at the top left (hidden on Stats, which carries its own art). Section blocks separate with hairline rules, not cards. The Save bar is fixed to the bottom of the column with a brass top rule. On phones the version number is hidden to leave the theme button clear of Yan.
 
+### Named Rules
+**The Full Row Rule.** Every input, select and picker button fills its row, however short its value: no fixed widths like `w-24`. A related pair (Gems and Pulls, IDR and USD) splits the row evenly with `grid grid-cols-2`, and an input sharing a row with a `TapGroup` takes the rest of it (`flex-1`). The date beside the page title is page context, not a field, and is exempt.
+
 ## Elevation & Depth
 
 Flat. Depth is borders and rules, not shadows. The seal is the one thing with weight: a 5px bottom border that flattens to 2px and nudges down 3px on press. Yan's portrait fades out at its cropped bottom edge with a mask.
@@ -181,6 +184,7 @@ A Phosphor duotone icon in a gold-ringed coin before a label. `hideText` hides t
 
 ### Tap groups and grid cells
 - **TapGroup:** one shared component for every picker row, in `icon`, `chip` (44px square, 20px icon) or `text` variants. Selected fills brass; game glyphs invert with the theme.
+- **NikkePicker:** a full-row Pick button over a grid of picked portraits (at least 72px), each framed in brass with a 3px bottom edge, the name below and a small square remove button in the corner. The `pinned` one-tap button shows the same framed portrait flush at its left.
 - **Cells:** empty is outlined; picked is salmon with graphite text.
 
 ### Sign-in screen

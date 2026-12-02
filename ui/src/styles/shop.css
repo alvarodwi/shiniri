@@ -171,6 +171,17 @@ html {
     animation: stamp-in 380ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
+/* Facts idle: the dialogue box's "more to come" caret. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue-cue {
+    animation: dialogue-cue 1.2s ease-in-out infinite;
+  }
+}
+@keyframes dialogue-cue {
+  50% {
+    translate: 0 3px;
+  }
+}
 @keyframes stamp-in {
   from {
     transform: scale(1.6) rotate(-8deg);
@@ -191,4 +202,22 @@ html {
     background-image:
       linear-gradient(rgb(8 14 28 / 0.62), rgb(8 14 28 / 0.62)), url('/img/main-bg.webp');
   }
+}
+
+/* A <details> whose summary shows the values set once and carried forward; open it to change them.
+   `.set-once-closed` / `.set-once-open` show inside the summary in one state only. */
+.set-once > summary {
+  list-style: none;
+}
+.set-once > summary::-webkit-details-marker {
+  display: none;
+}
+.set-once[open] .set-once-closed,
+.set-once:not([open]) .set-once-open {
+  display: none;
+}
+
+/* Seal red is too dim on the graphite fascia; focus rings there are brass in both themes. */
+.fascia :focus-visible {
+  outline-color: #e3b347;
 }

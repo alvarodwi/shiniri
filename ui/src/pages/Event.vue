@@ -11,6 +11,11 @@ import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
 
 const RATE_UP_OPTIONS = RATE_UP_TYPES.map((t) => ({ value: t, label: t }))
+// Shown only while a banner is live on the date: its rate-up, or every Nikke.
+const POOL_OPTIONS = [
+  { value: 'live', label: 'Live banner' },
+  { value: 'all', label: 'All Nikke' },
+]
 
 const store = useEventStore()
 
@@ -48,15 +53,13 @@ onMounted(() => store.load())
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
         <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
-        <button
+        <TapGroup
           v-if="store.locked || store.showAll"
-          type="button"
-          class="btn-line self-start"
-          :aria-pressed="store.showAll"
-          @click="store.showAll = !store.showAll"
-        >
-          {{ store.showAll ? 'Show live banners only' : 'Banner live on this date · show all' }}
-        </button>
+          label="Rate-up pool"
+          :options="POOL_OPTIONS"
+          :selected="store.showAll ? 'all' : 'live'"
+          @pick="store.showAll = $event === 'all'"
+        />
         <NikkePicker
           single
           :nikkes="store.pool"

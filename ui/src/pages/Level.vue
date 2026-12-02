@@ -54,7 +54,7 @@ function setTarget(input: HTMLInputElement) {
           inputmode="numeric"
           :step="LEVEL_STEP"
           :min="LEVEL_STEP"
-          class="input-line w-32"
+          class="input-line"
           @input="setTarget($event.target as HTMLInputElement)"
         />
       </label>

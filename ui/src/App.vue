@@ -23,10 +23,11 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'facts')
 <template>
   <div class="paper ink rule mx-auto flex min-h-dvh max-w-xl flex-col md:border-x">
     <header class="paper ink border-gold border-b-2">
-      <div class="mx-auto max-w-xl px-4">
+      <!-- The fascia stays graphite in both themes, so its colours are fixed, not the theme's. -->
+      <div class="fascia bg-fascia text-glass">
         <div
-          class="mb-1 flex items-center gap-5 overflow-hidden"
-          :class="showYan ? 'h-24' : 'h-14'"
+          class="mx-auto flex max-w-xl items-center gap-4 overflow-hidden px-4"
+          :class="showYan ? 'h-24' : 'h-16'"
         >
           <div v-if="showYan" class="relative -ml-4 h-full w-28 shrink-0" aria-hidden="true">
             <img
@@ -37,14 +38,13 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'facts')
               class="pointer-events-none absolute top-0 left-[-7rem] h-52 w-auto max-w-none select-none"
             />
           </div>
-          <div
-            class="flex min-w-0 items-baseline gap-2"
-            :class="showYan ? 'flex-col !items-start gap-1' : ''"
-          >
-            <h1 class="shop-title text-3xl leading-none">Shiniri</h1>
-            <span class="text-gold text-sm whitespace-nowrap" lang="ja">新入り</span>
+          <div class="flex min-w-0 flex-col gap-1">
+            <h1 class="shop-title text-[2rem] leading-none">Shiniri</h1>
+            <span class="text-sm whitespace-nowrap text-[#e3b347]"
+              ><span lang="ja">新入り</span>
+              <span class="text-glass/60 text-xs">v{{ version }}</span></span
+            >
           </div>
-          <span class="ink-soft hidden text-xs sm:inline">v{{ version }}</span>
           <div class="ml-auto flex items-center">
             <button
               type="button"
@@ -71,7 +71,7 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'facts')
         <nav
           v-if="auth.signedIn"
           aria-label="Main"
-          class="grid gap-1 pb-1"
+          class="mx-auto grid max-w-xl px-2"
           :style="{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }"
         >
           <RouterLink
@@ -79,32 +79,36 @@ const showYan = computed(() => auth.signedIn && group.value?.key !== 'facts')
             :key="g.key"
             :to="g.to"
             :aria-current="group?.key === g.key ? 'true' : undefined"
-            class="focus press rule flex min-h-11 items-center justify-center gap-1.5 border text-sm whitespace-nowrap"
-            :class="group?.key === g.key ? 'tap-pick font-semibold' : ''"
+            class="focus press flex min-h-11 items-center justify-center gap-1.5 border-b-3 text-sm whitespace-nowrap"
+            :class="
+              group?.key === g.key
+                ? 'border-[#e3b347] font-semibold text-[#e3b347]'
+                : 'text-glass/80 hover:text-glass border-transparent'
+            "
           >
             <span :class="g.icon" aria-hidden="true" />
             {{ g.label }}
           </RouterLink>
         </nav>
-        <nav
-          v-if="auth.signedIn && group?.links.length"
-          aria-label="Section"
-          class="flex flex-wrap gap-x-4"
-        >
-          <RouterLink
-            v-for="link in group.links"
-            :key="link.to"
-            :to="link.to"
-            class="focus flex min-h-11 items-center gap-1.5 border-b-2 text-sm whitespace-nowrap"
-            :class="
-              route.path === link.to ? 'border-gold font-semibold' : 'ink-soft border-transparent'
-            "
-          >
-            <span :class="link.icon" aria-hidden="true" />
-            {{ link.label }}
-          </RouterLink>
-        </nav>
       </div>
+      <nav
+        v-if="auth.signedIn && group?.links.length"
+        aria-label="Section"
+        class="mx-auto flex max-w-xl flex-wrap gap-x-4 px-4"
+      >
+        <RouterLink
+          v-for="link in group.links"
+          :key="link.to"
+          :to="link.to"
+          class="focus flex min-h-11 items-center gap-1.5 border-b-2 text-sm whitespace-nowrap"
+          :class="
+            route.path === link.to ? 'border-gold font-semibold' : 'ink-soft border-transparent'
+          "
+        >
+          <span :class="link.icon" aria-hidden="true" />
+          {{ link.label }}
+        </RouterLink>
+      </nav>
     </header>
     <component :is="MockBanner" v-if="MockBanner" />
 

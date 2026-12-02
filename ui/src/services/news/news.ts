@@ -49,3 +49,25 @@ export const monthsOf = (
   year: string,
 ): string[] =>
   [...new Set(filterNews(entries, { kind, year, month: '' }).map((e) => e.date.slice(5, 7)))].sort()
+
+// The game's site spaces some notes with &nbsp; (unbreakable lines) and pads them with blank lines, writes fine print as "\* " lines, and
+// marks sections as plain "1. Name" / "1.1 Name" lines (patch notes) or a bold line (developer
+// notes). Drop the padding and the leading title (the page shows it), make the fine print a list,
+// and make short section lines headings; long or punctuated ones are real list items and stay.
+export const tidyNote = (md: string, kind: NewsKind): string => {
+  const out = md
+    .replace(/^\s*# .*\n?/, '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/^[ \t]+$/gm, '')
+    .replace(/^\\\* /gm, '- ')
+  if (kind === 'dev')
+    return out.replace(
+      /^\*\*(.{1,80}?)\*\*[ \t]*$/gm,
+      (_, t: string) => `#### ${t.replace(/\*\*/g, '')}`,
+    )
+  const head = (level: string) => (line: string, n: string, t: string) =>
+    /[.:]$/.test(t) ? line : `${level} ${n} ${t}`
+  return out
+    .replace(/^(\d+\.\d+) (.{1,60}?)[ \t]*$/gm, head('#####'))
+    .replace(/^(\d+\.) (.{1,60}?)[ \t]*$/gm, head('####'))
+}

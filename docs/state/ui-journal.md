@@ -1,0 +1,65 @@
+# UI forms: Journal
+
+## Purpose
+
+The Journal-group forms: Anomaly, Gear, Level, Equip and Solo Raid. Shared store shape, save rules
+and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
+
+## Public surface
+
+| Form | Tab(s) written |
+| --- | --- |
+| Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops |
+| Gear (`gearStore`) | `Gear`, plus `Furnace` |
+| Level (`levelStore`) | `LevelLog` |
+| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer in a `<details>` block (class × slot grid inside, red where worn exceeds haul); no exceptions list yet |
+| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid` |
+
+- Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) puts
+  `GearPreview.vue` beside manufacturer and class rows, with a slot row above unless the boss fixes it;
+  Furnace results lock the manufacturer to the target. `GearPreview` is the inventory tile: the art,
+  manufacturer and class `Glyph` badges down its left edge, and with `count` a stack chip (Equip). It
+  carries the piece's name as screen-reader text; there is no caption under it.
+- Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
+  Selection Box, Arms Furnace) under a "Manufacturer source" label; the row still writes the full
+  `GEAR_SOURCES` string.
+- Level chart: `components/level/LevelChart.vue`.
+
+## Invariants and rules
+
+- Duplicate guards re-read the sheet at save time, because another device may have logged:
+  - Anomaly: any row for the game date locks the day (`loggedRows`, `locked`). Rows are always the
+    full daily limit (5, or 10 on a double day).
+  - Solo Raid: refuses a season already in column A (`isLogged`).
+  - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
+    Rejects a date before the last logged date.
+  - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.
+- Anomaly gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
+  9 always drops). `toRow` blanks gear otherwise.
+- Anomaly: turning Double day off drops the edits made to runs 6 to 10. The sheet link and the
+  "fix in the sheet" line are hidden below `sm` on purpose. Boss and stage are carried forward in
+  `components/anomaly/RunCard.vue` (`.set-once`, short boss names in a `TapGroup`).
+- Level keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
+  level, unreadable rows skipped), read with the last level from columns A:B and drawn by
+  `LevelChart` when there are two points or more.
+- Level writes one row per `LEVEL_STEP` (5) level, never more than `LEVEL_MAX_JUMP` (20) per save.
+  Column C carries a per-row formula (`daysElapsed` in `levelRows.ts`), so these rows hold a formula
+  the app writes. The note goes on the last step row only.
+- Level: `lastLevel` throws when the last cell of column A is not a number, so the page refuses to
+  load. A function cell in column A is refused by the writer.
+- Gear: `GEAR_MAX_ITEMS` per save; lowering the count discards the dropped cards, so raising it again does
+  not restore them. A Furnace result's manufacturer is forced to the target, and the card is complete
+  only if they match, so `Furnace` has no `resultManufacturer` column.
+- Solo Raid damage is typed with locale separators; `parseDamage` accepts only whole groups of
+  three, and `rankText` keeps two decimals at most, comma or dot.
+
+## Gotchas
+
+- `Anomaly` has a headerless column I (the note); its header list ends with `''`.
+
+## Known gaps
+
+- Equip shows only rows whose manufacturer, class and slot match the lists in `types/gear.ts`; any
+  other row in `EquipCompare` is read but never drawn.
+- Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
+  spec and was dropped. (unconfirmed whether still wanted)

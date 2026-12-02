@@ -22,14 +22,21 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
   `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, store, loading, cache and range presets are in
-  `ui-stats.md`.
+- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
+  `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
   `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and
   fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with
   `DOMPurify`, both imported on demand. Months with no note are disabled; picking a kind or year that drops the
   chosen year or month clears it. Notes are read-only and nothing is stored.
+  Before rendering, `tidyNote` (`news.ts`) cleans the game's markdown: drops the leading `#` title (the page
+  shows `title` from the index), turns `&nbsp;` into spaces (some notes used them between every word, so lines
+  could not wrap), turns `\* ` fine print into list items, and makes section lines `h4`/`h5` (patch notes:
+  short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes: whole-line bold). An open note
+  shows an "In this note" jump list of its `h4`s (only with 3+), Newer/Older buttons over the whole sorted
+  list (not the filter), and `BackToTop`. Opening a note scrolls to the top; closing it restores the list's
+  scroll position.
 - Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): tabs per
   spreadsheet, newest first, infinite scroll.
 
@@ -48,7 +55,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Log reads one audit tab per `open(name)`, chunks of 20 from the bottom. `oldest` is the cursor;
   row 1 is the header and is never read. `busy` blocks overlapping reads. A failed `more` keeps the
   loaded entries. Tested in `logStore.test.ts`.
-- Log filters by form: one `TapGroup` per sheet (`picked`, '' is all). `FORMS` in
+- Log filters by form: one `<select>` per sheet (`picked`, '' is all), with app forms and `cli-*`
+  actions in separate optgroups. `FORMS` in
   `ui/src/services/log/entries.ts` lists each sheet's forms in order; `formsOf` adds any other form seen
   in the loaded entries. The filter works on loaded entries only, so a form further down shows after
   more scrolling (`entries.test.ts`).

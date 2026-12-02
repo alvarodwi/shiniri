@@ -8,11 +8,14 @@ import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
+import { stageOf } from '@/services/overcore/overcore'
+import { parseCopies } from '@/services/spareBody/spareBodyRows'
 import { useSpareBodyStore } from '@/stores/spareBodyStore'
 import { SPARE_SOURCES } from '@/types/spareBody'
 import type { SpareSource } from '@/types/spareBody'
 
-const SOURCE_OPTIONS = SPARE_SOURCES.map((s) => ({ value: s, label: s }))
+// The currency icons are already coloured, so they must never invert.
+const SOURCE_OPTIONS = SPARE_SOURCES.map((s) => ({ value: s, label: s, color: true }))
 const SOURCE_ICON = {
   'Gold Mileage': 'gold_mileage',
   'Silver Mileage': 'silver_mileage',
@@ -70,12 +73,41 @@ onMounted(() => store.load())
           type="text"
           inputmode="numeric"
           autocomplete="off"
-          class="input-line w-28"
+          class="input-line"
         />
         <p id="sparebody-copies-hint" class="ink-soft">
           1 to {{ MAX_COPIES }} copies, one row each.
         </p>
+        <p
+          v-if="store.outcome"
+          class="flex flex-wrap items-baseline gap-x-2 pt-1 tabular-nums"
+          aria-live="polite"
+        >
+          <span class="ink-soft">{{ store.entry.target }}</span>
+          <span class="font-semibold">{{ stageOf(store.outcome.from) }}</span>
+          <span class="i-ph-arrow-right ink-soft self-center" aria-hidden="true" />
+          <span class="sr-only">to</span>
+          <span class="font-semibold" :class="store.outcome.overcores.length ? 'text-gold' : ''">{{
+            stageOf(store.outcome.to)
+          }}</span>
+        </p>
       </div>
+
+      <p
+        v-if="store.outcome?.overcores.length"
+        role="status"
+        class="border-gold flex items-start gap-2 border-2 px-3 py-2 text-sm"
+      >
+        <span
+          class="i-ph-warning-diamond-duotone text-gold mt-0.5 shrink-0 text-lg"
+          aria-hidden="true"
+        />
+        <span>
+          <b>{{ store.outcome.overcores.length }} of {{ parseCopies(store.entry.copies) }}</b>
+          {{ store.outcome.overcores.length === 1 ? 'copy goes' : 'copies go' }} past C7 and
+          {{ store.outcome.overcores.length === 1 ? 'is' : 'are' }} logged as Overcore.
+        </span>
+      </p>
 
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>

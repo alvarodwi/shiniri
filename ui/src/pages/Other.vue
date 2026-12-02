@@ -11,6 +11,11 @@ import { useOtherStore } from '@/stores/otherStore'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 
 const TYPE_OPTIONS = OTHER_TYPES.map((t) => ({ value: t, label: t }))
+// Free Pulls, as on Event: shown only while a banner is live on the date.
+const POOL_OPTIONS = [
+  { value: 'live', label: 'Live banner' },
+  { value: 'all', label: 'All Nikke' },
+]
 
 const store = useOtherStore()
 
@@ -21,7 +26,13 @@ onMounted(() => store.load())
   <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
     <div class="flex flex-wrap items-center gap-3 pt-4">
       <h2 class="page-title">Extra</h2>
-      <input v-model="store.entry.date" type="date" aria-label="Date" class="input-line" />
+      <input
+        :value="store.entry.date"
+        type="date"
+        aria-label="Date"
+        class="input-line"
+        @input="store.setDate(($event.target as HTMLInputElement).value)"
+      />
     </div>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -53,19 +64,31 @@ onMounted(() => store.load())
         <section
           v-if="store.entry.sourceType === FREE_PULLS"
           class="flex flex-col gap-1 text-sm"
-          aria-label="Rate-up"
+          aria-label="Rate-up Nikke"
         >
           <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
+          <TapGroup
+            v-if="store.locked || store.showAll"
+            label="Rate-up pool"
+            :options="POOL_OPTIONS"
+            :selected="store.showAll ? 'all' : 'live'"
+            @pick="store.showAll = $event === 'all'"
+          />
           <NikkePicker
             single
-            :nikkes="store.pool"
+            :nikkes="store.rateUpPool"
             :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
-            @update:model-value="store.entry.rateUpName = $event[0] ?? ''"
+            @update:model-value="store.setRateUpName($event[0] ?? '')"
           />
         </section>
 
+        <!-- Where Event takes gems and tix: a free pull is always one pull, so it costs nothing. -->
+        <p v-if="store.entry.sourceType === FREE_PULLS" class="ink-soft text-sm tabular-nums">
+          1 pull, free.
+        </p>
+
         <template v-if="store.entry.sourceType === GUARANTEED">
-          <div class="flex flex-wrap gap-3 text-sm">
+          <div class="grid grid-cols-2 gap-3 text-sm">
             <div class="flex flex-col gap-1">
               <label for="other-gems" class="field-label">Gems</label>
               <input
@@ -75,7 +98,7 @@ onMounted(() => store.load())
                 inputmode="numeric"
                 autocomplete="off"
                 placeholder="Optional"
-                class="input-line w-28"
+                class="input-line"
               />
             </div>
             <div class="flex flex-col gap-1">
@@ -86,7 +109,7 @@ onMounted(() => store.load())
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
-                class="input-line w-28"
+                class="input-line"
               />
             </div>
           </div>
@@ -102,6 +125,20 @@ onMounted(() => store.load())
             </p>
           </section>
         </template>
+        <section
+          v-else-if="store.entry.sourceType === FREE_PULLS"
+          class="flex flex-col gap-1 text-sm"
+          aria-label="SSR pulled"
+        >
+          <h3 class="field-label">SSR pulled</h3>
+          <NikkePicker
+            single
+            :nikkes="store.hitPool"
+            :model-value="store.entry.names"
+            :pinned="store.entry.rateUpName"
+            @update:model-value="store.entry.names = $event"
+          />
+        </section>
         <template v-else>
           <section class="flex flex-col gap-1 text-sm" aria-label="Nikke">
             <h3 class="field-label">NIKKE</h3>
@@ -112,7 +149,7 @@ onMounted(() => store.load())
               @update:model-value="store.entry.names = $event"
             />
           </section>
-          <div v-if="store.entry.sourceType !== FREE_PULLS" class="flex flex-col gap-1 text-sm">
+          <div class="flex flex-col gap-1 text-sm">
             <label for="other-copies" class="field-label">Copies</label>
             <input
               id="other-copies"
@@ -121,7 +158,7 @@ onMounted(() => store.load())
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              class="input-line w-28"
+              class="input-line"
             />
             <p id="other-copies-hint" class="ink-soft">
               1 to {{ MAX_COPIES }} copies, one row each.

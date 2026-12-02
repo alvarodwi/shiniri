@@ -1,0 +1,100 @@
+# UI forms: Gacha
+
+## Purpose
+
+The Gacha-group forms: the six pull forms on the Pulls page, Overcore, Spending, Costumes and
+Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
+`ui-navigation.md`. All paths are under `ui/src/`.
+
+## Public surface
+
+| Form | Tab(s) written |
+| --- | --- |
+| Event, Ordinary, Molds, Social, Other, Spare Body | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` |
+| Spending (`spendingStore`) | `Spending` |
+| Costumes (`costumeStore`) | none, read-only |
+| Banners (`bannersStore`) | none, read-only |
+
+- Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
+  `config/overcoreLines.ts`.
+- Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
+
+## Invariants and rules
+
+- Pull forms and Spending have no duplicate guard: several entries per day are normal.
+- Pull stores expose `isDirty` and `discard()` (see `ui-navigation.md`).
+- Overcore: from copy 12 (past C7) each copy gets an `Overcore` row. The start copy comes from the sheet's
+  `AllPulls` (`copy`) and `RosterLog` tabs, both read-only here. An error cell in `AllPulls`
+  (`copy`) throws and aborts the save, so no row is skipped silently. `overcore.test.ts`.
+- Overcore: `findOvercores` returns nothing when RosterLog has no baseline, or the date is on or before
+  it. One remark is built from the worst level and names all the overcores in a save. An overspec adds
+  `OVERSPEC_LINE` and does not raise the level. Header errors from the reads name the tab.
+- Pools by source (`ssrPool`, from the `overspec` and `limited` columns): Ordinary, Other (Extra) and
+  Spare Body Silver Mileage allow overspec, not limited; Social allows neither; Spare Body Gold Mileage
+  and Spending allow both. The Pilgrim molds give every non-limited overspec SSR, the other molds none.
+  A Union Chip gives only `LIBERATION_UNITS` (`Sin`, `Quency`, `Guilty`, `Nihilister`), by exact name
+  (`types/spareBody.ts`). Changing the mold type or source prunes picks outside the new pool
+  (`setMoldType`, `setSource`).
+- The Mold page picks a family (`MOLD_FAMILIES`) and Normal or Perfect, and `moldType` turns the pair into
+  the sheet string; Purple has no Perfect. Yellow Mold is retired: not pickable, but it stays in
+  `MOLD_TYPES` and the stats tables so old rows still read.
+- Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal (by `manufacturer`) only on a
+  collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
+  (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
+  Live banner / All Nikke `TapGroup` (`showAll`, shown only while a live banner narrows the pool; a live
+  Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
+  pool. A date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
+  banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
+  and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`,
+  `canDrop` in `services/event/eventPool.ts`) is the non-limited SSRs, the chosen rate-up, and on
+  `Winter Limited`, `Summer Limited` and `Summer Pilgrim Limited` banners the limited units of that
+  season from earlier years, told by the `releaseDate` month (December, June to August) and
+  `overspec`. Changing the rate-up, type or date prunes picks, by the unit's own flags, so an unloaded
+  database wipes nothing.
+- `PullSpend` turns pulls and tix into the gems/tix strings the stores already hold via `splitPulls`:
+  tix first, capped at the total, gems pay the rest, so the written rows are unchanged. "All tix" sets
+  tix to the whole count.
+- `pulls()` (`services/gacha/pulls.ts`, shared by Event, Ordinary and Other): a blank currency is 0, gems
+  must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when
+  names exceed the amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
+- Spare Body writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
+  Other. Before save it previews the target's stage now and after (`outcome` in `spareBodyStore`,
+  `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
+  A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
+  their `TapGroup` options set `color`.
+- Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank. It is laid out
+  like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpPool`, `showAll`,
+  `autoName` in `otherStore`; every SSR but Abnormal, since there is no banner type), a fixed
+  "1 pull, free." line stands where Event has `PullSpend`, and "SSR pulled" is a single picker
+  (`hitPool`: non-limited SSRs plus the rate-up) with the rate-up as its `pinned` chip. A hit is
+  required (exactly one name; misses are not logged). `prune` drops a limited name that is no longer
+  the rate-up, for every type. Guaranteed SSR
+  needs `sourceDetail`, and its `pulls` is typed, never derived from gems.
+- Spending: a purchase belongs to its WIB calendar day, not the game day. Prices are validated as
+  whole rupiah and dollars with up to two decimals (`validIdr`, `validUsd`); separators are rejected so
+  `79.000` never lands as 79. The store checks the `Spending` headers when it reads history.
+- Spending: choosing a type prefills both prices from the last purchase of that type (`lastPrices`), and
+  the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
+  read.
+- Banners (`pages/Banners.vue`, `/gacha/banners`): two sections, character then costume banners, each
+  the `comingUp` list for its kind (`services/banner/banners.ts`: banners whose `end` is not before
+  today's game day, running first, then by start), as cards with an image, name, dates and `bannerTag`
+  ("live", "starts tomorrow", "starts in N days"). Images: `bannerImage` takes the CostumeDatabase row
+  matching NIKKE name and costume name for a costume banner, else `nikkeIcon(resourceId)`.
+  `bannersStore` loads `banners.json` and the costumes; it never touches the Event lock, and a missing
+  `banners.json` shows the empty line in both sections.
+- Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free chip, blank or text
+  shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
+  `character/mi/<name>.webp`. Cards render 24 at a time.
+
+## Gotchas
+
+- Overcore pain levels are fixed by source (`painLevel`): Social/Extra 1, Ordinary 2, Event 3,
+  molds 2 to 5, Exchange 6 or 7.
+- `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
+  where the sheet formula would place it. The Spare Body preview shares it.
+
+## Known gaps
+
+- The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
+  sheet; whether that was done on the real sheet is unconfirmed (a test fixture still has one).

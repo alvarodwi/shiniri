@@ -4,7 +4,8 @@ import { OVERCORE_TAB, EXCHANGE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { checkOvercores } from '@/services/overcore/overcore'
+import { checkOvercores, findOvercores, readCopyStarts } from '@/services/overcore/overcore'
+import type { Overcore } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { parseCopies, spareBodyPool, toRows } from '@/services/spareBody/spareBodyRows'
 import { sheetsApi } from '@/stores/authStore'
@@ -28,12 +29,23 @@ export const useSpareBodyStore = defineStore('spareBody', {
     error: null as string | null,
     lastSaved: null as string | null,
     remark: null as string | null,
+    // Roster copy counts for the outcome preview; null when unread or the read failed.
+    starts: null as Awaited<ReturnType<typeof readCopyStarts>> | null,
   }),
 
   getters: {
     isDirty: (state) => isEntryDirty(state.entry, newEntry()),
     rows: (state) => toRows(state.entry),
     pool: (state) => spareBodyPool(state.nikkes, state.entry.source),
+    // Where the target stands now and after this exchange, against the roster read on load.
+    outcome(state): { from: number; to: number; overcores: Overcore[] } | null {
+      const n = parseCopies(state.entry.copies)
+      const target = state.entry.target.trim()
+      if (!state.starts || !target || !n) return null
+      const from = state.starts.start(target)
+      const names = Array<string>(n).fill(target)
+      return { from, to: from + n, overcores: findOvercores(names, state.entry.date, state.starts) }
+    },
     canSave(): boolean {
       return (
         this.rows !== null &&
@@ -55,6 +67,8 @@ export const useSpareBodyStore = defineStore('spareBody', {
       this.error = null
       try {
         this.nikkes = await readNikkes(api)
+        // The preview is a nicety: a failed read hides it, and Save re-reads these tabs anyway.
+        this.starts = await readCopyStarts(api).catch(() => null)
         this.status = 'idle'
         return true
       } catch (e) {

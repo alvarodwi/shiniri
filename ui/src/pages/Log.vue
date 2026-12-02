@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import TapGroup from '@/components/TapGroup.vue'
 import { formsOf } from '@/services/log/entries'
 import { hasMore, useLogStore } from '@/stores/logStore'
 
@@ -12,11 +11,13 @@ const active = computed(() => store.sections.find((s) => s.name === activeName.v
 const picked = ref<Record<string, string>>({})
 const form = computed(() => picked.value[activeName.value] ?? '')
 const forms = computed(() => formsOf(activeName.value, active.value.entries))
-const formOptions = computed(() => forms.value.map((f) => ({ value: f, label: f })))
+// CLI actions only appear once a chunk carrying them loads, so they get their own group.
+const appForms = computed(() => forms.value.filter((f) => !f.startsWith('cli-')))
+const cliForms = computed(() => forms.value.filter((f) => f.startsWith('cli-')))
 const shown = computed(() =>
   form.value ? active.value.entries.filter((e) => e.form === form.value) : active.value.entries,
 )
-const pick = (f: string) => (picked.value[activeName.value] = form.value === f ? '' : f)
+const pick = (f: string) => (picked.value[activeName.value] = f)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
 
@@ -95,14 +96,22 @@ onBeforeUnmount(() => observer?.disconnect())
     </p>
 
     <section id="log-panel" role="tabpanel" :aria-labelledby="`log-tab-${activeName}`" class="py-2">
-      <TapGroup
-        class="py-2"
-        label="Filter by form"
-        :options="formOptions"
-        :selected="form"
-        :cols="4"
-        @pick="pick"
-      />
+      <label class="flex flex-col gap-1 py-2 text-sm">
+        <span class="field-label">Form</span>
+        <select
+          class="input-line"
+          :value="form"
+          @change="pick(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">All forms</option>
+          <optgroup v-if="appForms.length" label="App">
+            <option v-for="f in appForms" :key="f" :value="f">{{ f }}</option>
+          </optgroup>
+          <optgroup v-if="cliForms.length" label="CLI">
+            <option v-for="f in cliForms" :key="f" :value="f">{{ f }}</option>
+          </optgroup>
+        </select>
+      </label>
       <p v-if="active.busy && !active.loaded" class="ink-soft py-8">Reading the audit log…</p>
       <p v-if="active.error" role="alert" class="text-accent-ink py-2">
         {{ active.error }}

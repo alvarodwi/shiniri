@@ -95,6 +95,7 @@ Rules:
 - The Signboard Rule. Zen Maru Gothic names things (the app, a page).
 - The Tabular Rule. Numeric inputs use tabular figures so columns of counts line up.
 - The Chop Rule. Weight comes from a thicker border edge, never from a drop shadow.
+- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits the row evenly.
 Don't:
 - Don't use Zen Maru Gothic for labels, inputs or running text.
 - Don't add drop shadows, blur or gradients for depth; use a border edge.

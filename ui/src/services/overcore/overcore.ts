@@ -143,17 +143,28 @@ async function readTab(api: SheetsApi, spec: TabSpec): Promise<string[][]> {
   return rows
 }
 
+// What a roster stage is called once `copy` copies are owned: Base, 1★ to 3★, then C1 up (C8+ is Overcore).
+export function stageOf(copy: number): string {
+  if (copy <= 0) return 'Not owned'
+  if (copy === 1) return 'Base'
+  return copy <= 4 ? `${copy - 1}★` : `C${copy - 4}`
+}
+
+export async function readCopyStarts(api: SheetsApi): Promise<ReturnType<typeof copyStarts>> {
+  const [allPulls, rosterLog] = await Promise.all([
+    readTab(api, ALL_PULLS_TAB),
+    readTab(api, ROSTER_LOG_TAB),
+  ])
+  return copyStarts(allPulls, rosterLog)
+}
+
 export async function checkOvercores(
   api: SheetsApi,
   s: { from: OvercoreSource; detail: string; date: string; names: string[]; nikkes: Nikke[] },
   rand?: () => number,
 ): Promise<{ rows: Cell[][]; remark: string | null }> {
   const names = [...s.names]
-  const [allPulls, rosterLog] = await Promise.all([
-    readTab(api, ALL_PULLS_TAB),
-    readTab(api, ROSTER_LOG_TAB),
-  ])
-  const found = findOvercores(names, s.date, copyStarts(allPulls, rosterLog))
+  const found = findOvercores(names, s.date, await readCopyStarts(api))
   return {
     rows: overcoreRows(found, s.from, s.date, s.nikkes),
     remark: remark(found, s.from, s.detail, s.nikkes, rand),

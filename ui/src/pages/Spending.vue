@@ -57,7 +57,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           />
         </section>
 
-        <label v-if="byMonth" class="flex flex-col gap-1 self-start text-sm">
+        <label v-if="byMonth" class="flex flex-col gap-1 text-sm">
           <span class="field-label">Month</span>
           <select v-model="store.entry.month" class="input-line">
             <option value="">From date: {{ monthOf(store.entry.date) || 'none' }}</option>
@@ -80,7 +80,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           </datalist>
         </div>
 
-        <div class="flex flex-wrap gap-3 text-sm">
+        <div class="grid grid-cols-2 gap-3 text-sm">
           <div class="flex flex-col gap-1">
             <label for="spending-idr" class="field-label">IDR price</label>
             <input
@@ -92,7 +92,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               placeholder="79000"
               :aria-invalid="badIdr"
               aria-describedby="spending-idr-hint"
-              class="input-line w-32"
+              class="input-line"
             />
             <span v-if="badIdr" id="spending-idr-hint" class="text-accent-ink text-xs">
               Whole rupiah, no dots or commas
@@ -109,7 +109,7 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               placeholder="4.99"
               :aria-invalid="badUsd"
               aria-describedby="spending-usd-hint"
-              class="input-line w-28"
+              class="input-line"
             />
             <span v-if="badUsd" id="spending-usd-hint" class="text-accent-ink text-xs">
               Like 4.99, dot for cents

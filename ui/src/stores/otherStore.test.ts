@@ -5,10 +5,11 @@ import { useOtherStore } from './otherStore'
 import { baseline, overcoreValues } from './overcoreTestData'
 
 import { NIKKE_DATABASE_TAB, EXTRA_TAB } from '@/config/sheets'
+import type { Banner } from '@/services/banner/banners'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 
 const DB = "'NikkeDatabase'!A1:L"
-const dbRow = (code: string, name: string, manufacturer: string) => [
+const dbRow = (code: string, name: string, manufacturer: string, id = '12', limited = false) => [
   code,
   name,
   'SSR',
@@ -17,9 +18,9 @@ const dbRow = (code: string, name: string, manufacturer: string) => [
   'Step3',
   'Fire',
   'AR',
-  '12',
+  id,
   '',
-  '',
+  limited ? 'TRUE' : 'FALSE',
   manufacturer === 'Pilgrim' ? 'TRUE' : 'FALSE',
 ]
 
@@ -47,7 +48,11 @@ function fakeApi() {
   } satisfies SheetsApi & { values: unknown }
 }
 
-beforeEach(() => setActivePinia(createPinia()))
+beforeEach(() => {
+  setActivePinia(createPinia())
+  // load() reads banners.json; no file here, and no request to a dev server that isn't running.
+  vi.stubGlobal('fetch', async () => ({ ok: false }))
+})
 
 describe('otherStore', () => {
   it('prunes Guaranteed SSR fields when switching to Welfare Unit', async () => {
@@ -163,5 +168,78 @@ describe('otherStore discard', () => {
     store.discard()
     expect(store.entry.notes).toBe('')
     expect(store.isDirty).toBe(false)
+  })
+})
+
+// Free Pulls take the rate-up from the live banner, as Event does. The banners tell units apart by id.
+describe('otherStore Free Pulls', () => {
+  const banner = (resourceId: string, start: string, end: string): Banner => ({
+    kind: 'nikke',
+    resourceId,
+    name: resourceId,
+    start,
+    end,
+  })
+  async function loaded(banners = [banner('4', '2026-11-01', '2026-11-10')]) {
+    const api = fakeApi()
+    api.values[DB] = [
+      [...NIKKE_DATABASE_TAB.headers],
+      dbRow('5001', 'Modernia', 'Pilgrim', '1'),
+      dbRow('5002', 'Asuka', 'ABNORMAL', '2', true),
+      dbRow('5003', 'Biscuit', 'TETRA', '3'),
+      dbRow('5004', 'Anne', 'MISSILIS', '4', true),
+    ]
+    const store = useOtherStore()
+    await store.load(api, async () => banners)
+    store.setDate('2026-11-05')
+    store.setSourceType('Free Pulls')
+    return { store, api }
+  }
+
+  it('fills in the lone live rate-up, from a pool with limited but no Abnormal', async () => {
+    const { store } = await loaded()
+    expect(store.entry.rateUpName).toBe('Anne')
+    expect(store.locked).toBe(true)
+    expect(store.rateUpPool.map((n) => n.name)).toEqual(['Anne'])
+    store.showAll = true
+    // Limited is allowed, Abnormal never.
+    expect(store.rateUpPool.map((n) => n.name)).toEqual(['Modernia', 'Biscuit', 'Anne'])
+    store.setDate('2026-11-20')
+    expect(store.entry.rateUpName).toBe('')
+  })
+
+  it('never fills in for other types', async () => {
+    const { store } = await loaded()
+    store.setSourceType('Welfare Unit')
+    store.setDate('2026-11-06')
+    expect(store.entry.rateUpName).toBe('')
+  })
+
+  it('keeps a hand-picked rate-up when the date moves', async () => {
+    const { store } = await loaded()
+    store.setRateUpName('Biscuit')
+    store.setDate('2026-11-02')
+    expect(store.entry.rateUpName).toBe('Biscuit')
+  })
+
+  it('offers a limited hit only while it is the rate-up, and drops it after', async () => {
+    const { store } = await loaded()
+    expect(store.hitPool.map((n) => n.name)).toEqual(['Modernia', 'Biscuit', 'Anne'])
+    store.entry.names = ['Anne']
+    store.setRateUpName('Biscuit')
+    expect(store.entry.names).toEqual([])
+    store.setRateUpName('Anne')
+    store.entry.names = ['Anne']
+    store.setSourceType('Welfare Unit')
+    expect(store.entry.names).toEqual([])
+  })
+
+  it('writes one row with the hit', async () => {
+    const { store, api } = await loaded()
+    store.entry.names = ['Anne']
+    await store.save(api)
+    const [, data] = api.batchUpdateValues.mock.calls[0]
+    expect(data[0].rows).toEqual([['2026-11-05', 'Free Pulls', '', "'Anne", '', 1, 1, "'Anne", '']])
+    expect(store.autoName).toBe('')
   })
 })
