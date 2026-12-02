@@ -22,8 +22,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
   `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, store, loading, cache and range presets are in
-  `ui-stats.md`.
+- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
+  `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
   `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and

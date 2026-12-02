@@ -20,7 +20,7 @@ clear row and the computes both use; `clearRows.fixture.ts` is their test data. 
 `specialFacts.ts`, `gear-special-*` in `gearFacts.ts`, the combined Campaign facts in
 `towerFacts.ts`).
 
-Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.md`.
+Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.md`; the card UI (states, pick sheet, filter panels) is in `ui-stats-card.md`.
 
 ## Public surface
 
@@ -35,16 +35,7 @@ Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.
   `ANY_PERIOD`, `inRange`, `dateFields` and `chipText`.
 - `ui/src/services/stats/loader.ts`: `createLoader()`, the header-and-column reads (batched per spreadsheet when the API has `batchGetValues`) and the cache. Two reads of one tab merge their columns.
   `roll.ts`: `rollValues`, the random pick of every filter. Both have tests beside them.
-- `ui/src/stores/statsStore.ts`: `useStatsStore`, the card (`show`, `retry`, `setFilter`, `roll`,
-  `reset`). `ui/src/stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
-  The picker imports the card store, never the other way round.
-- `ui/src/pages/Facts.vue` renders the card on a pale-brass stage with Yan (`yan-burst.webp`) pinned at the bottom in every state; the card's footer names the sheet tab(s) the fact reads and its category. `ui/src/components/stats/PickSheet.vue` is the bottom
-  sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
-  `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
-  look. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
-  `FilterSheet` if the NikkeDatabase read fails. `SearchList` draws icon tiles for options that
-  `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold) and pins
-  any option `isAny` reads (`/^any\b/`) as one wide tile on top. The route is `/facts` (see `ui-navigation.md`).
+- The card, its stores, the page and its sheets are in `ui-stats-card.md`.
 
 ## How a fact is defined
 
@@ -95,41 +86,6 @@ A new tab or header is a sheet change the owner makes by hand. Say so when a fac
   promise. It lives in memory for the session, so concurrent asks share one read. A failed read is
   evicted so Retry refetches. Nothing is stored in `localStorage` or IndexedDB.
 - `setFilter` re-runs `show` against the cache, so changing a filter makes no new read.
-
-## Card states
-
-`card` is one of `idle`, `loading`, `pending`, `ready`, `empty`, `error`.
-
-- `pending`: the tab is loaded but not every filter is chosen. The card shows its filter chips
-  (`Label: …` for an unchosen one) and no answer. Chips show only on cards that carry `options` (`pending`, `ready`, `empty`), not on
-  `loading` or `error`.
-- `ready` carries the `answer`. `empty` is a `null` answer ("No answer."). `0` is `ready`.
-- `error` carries a message. `show` catches any throw: a failed read, a missing header
-  (`Tab X has no header "y".`), an unknown range preset. The error stays on that card only. The
-  card offers Retry (`retry`), which calls `show` again with the same values and the same pick
-  function, so a failed random roll picks its filters again.
-- The page's one Shuffle calls `picker.roll()` (all categories). The card's Randomize calls `picker.rollFilters()`: the same fact, every filter drawn again from its real options (the way to randomize a NIKKE filter, whose portrait sheet has no Random). The sheets' dice only pick a random category, fact or filter value.
-- Random (`roll`) picks a fact, then picks every filter from its real options, ignoring the
-  category. It never re-rolls on a `0` or an empty card. A filter with no options is left unchosen.
-- The pick sheet is a store-held `sheet.step`: `category`, then `fact`. Each step has a Random
-  option. A category only limits the fact step. Choosing a fact loads its tab, so derived options
-  exist for the filters, then the sheet closes, also when the load failed. A double tap on a fact
-  while loading is ignored. The sheet focuses its dialog on open and on each step so Esc closes it,
-  and returns focus to the opener on close unless a filter
-  panel has taken it. There is no focus trap.
-- Filters are edited on the card. `openFilter` is the filter whose panel shows: by itself the first
-  unchosen one, else the chip the viewer tapped, or none after Close. A first choice moves on to the
-  next unchosen filter, a change closes the panel, and every choice applies at once. The panel is a bottom
-  sheet over the card, with Random and Close; Esc closes it. `picker.roll()` is
-  the page's Shuffle: it forgets the panel state, then calls `stats.roll()`.
-- A list over 12 options (a filter's, or a category's fact titles) gets a search box above a
-  two-column scrolling grid (`SearchList`). Esc in a non-empty search box only clears it.
-- A Date range panel shows `any period`, Quick, Years and Custom. The From and To fields show the
-  current choice (`dateFields`), To never past today; `Use these dates` needs both, with From no later than To
-  or today. A custom value's
-  chip text comes from `chipText`.
-- `Stats.vue` calls `reset()` (card back to `idle`) and `picker.reset()` on unmount, so nothing carries
-  between visits.
 
 ## Filter text and the Date range
 
