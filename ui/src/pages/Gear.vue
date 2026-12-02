@@ -9,7 +9,11 @@ import { useGearStore } from '@/stores/gearStore'
 import { GEAR_SOURCES } from '@/types/gear'
 import type { GearSource } from '@/types/gear'
 
-const SOURCE_OPTIONS = Object.entries(GEAR_SOURCES).map(([value, label]) => ({ value, label }))
+// Every source starts with "Manufacturer"; the row drops it so each label fits one line on a phone.
+const SOURCE_OPTIONS = Object.entries(GEAR_SOURCES).map(([value, label]) => ({
+  value,
+  label: label.replace('Manufacturer ', ''),
+}))
 
 const store = useGearStore()
 
@@ -53,12 +57,15 @@ function setCountFrom(input: HTMLInputElement) {
       />
     </label>
 
-    <TapGroup
-      label="Source"
-      :options="SOURCE_OPTIONS"
-      :selected="store.source"
-      @pick="store.setSource($event as GearSource)"
-    />
+    <div class="flex flex-col gap-1 text-sm">
+      <span class="field-label">Manufacturer source</span>
+      <TapGroup
+        label="Manufacturer source"
+        :options="SOURCE_OPTIONS"
+        :selected="store.source"
+        @pick="store.setSource($event as GearSource)"
+      />
+    </div>
 
     <p class="ink-soft pt-3 text-sm">{{ HINTS[store.source] }}</p>
 
