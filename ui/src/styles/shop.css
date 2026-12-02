@@ -171,6 +171,17 @@ html {
     animation: stamp-in 380ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 }
+/* Facts idle: the dialogue box's "more to come" caret. */
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue-cue {
+    animation: dialogue-cue 1.2s ease-in-out infinite;
+  }
+}
+@keyframes dialogue-cue {
+  50% {
+    translate: 0 3px;
+  }
+}
 @keyframes stamp-in {
   from {
     transform: scale(1.6) rotate(-8deg);

@@ -112,24 +112,39 @@ function closeNikke() {
       </button>
     </div>
 
-    <!-- Yan stays on stage for every state, so the card reads as her answer. -->
+    <!-- Yan sits at her desk in every state: idle, she speaks a dialogue line; then she hands the card across. -->
     <div
-      class="-mx-4 flex flex-1 flex-col gap-4 overflow-x-clip px-4 pt-4"
-      style="background: var(--stage); color: var(--stage-ink)"
+      class="-mx-4 flex flex-1 flex-col overflow-x-clip px-4 pt-4"
+      style="background: color-mix(in oklab, var(--stage) 40%, transparent)"
     >
+      <img
+        :src="`${base}img/yan-burst.webp`"
+        alt=""
+        width="1200"
+        height="614"
+        class="border-gold relative w-full max-w-none self-center border-b-3"
+      />
       <p
         v-if="store.card.status === 'idle'"
-        class="font-shop text-[clamp(3.25rem,17vw,5.5rem)] leading-[0.95] tracking-tight"
+        class="paper rule-ink !border-b-gold relative z-1 -mt-5 border border-b-3 px-4 pt-5 pb-7 text-[1.0625rem] leading-relaxed"
       >
-        What do you want to<span class="block" style="color: var(--stage-accent)">know?</span>
+        <span
+          class="font-shop tap-pick absolute top-0 left-3 -translate-y-[55%] px-3 py-0.5 tracking-wide"
+          >Yan</span
+        >
+        What do you want to <span class="text-gold">know?</span>
+        <span
+          class="dialogue-cue i-ph-caret-down-fill text-gold absolute right-3 bottom-2 inline-block"
+          aria-hidden="true"
+        />
       </p>
       <section
         v-if="store.card.status !== 'idle'"
         aria-live="polite"
-        class="paper border-gold relative flex flex-col gap-3 border-2 border-b-8 p-4"
+        class="paper rule-ink !border-b-gold relative z-1 mx-2 -mt-7 flex flex-col gap-3 border border-b-3 p-4"
       >
         <div>
-          <h3 class="text-xl leading-tight font-bold text-balance">
+          <h3 class="text-xl leading-tight font-semibold text-balance">
             <GlossText :text="store.card.fact.title" />
           </h3>
           <p class="ink-soft mt-1 text-base leading-snug text-pretty">
@@ -172,13 +187,13 @@ function closeNikke() {
         <p v-if="store.card.status === 'loading'" class="ink-soft py-2">Reading…</p>
         <p
           v-else-if="store.card.status === 'ready'"
-          class="border-gold border-t-2 pt-3 text-4xl leading-tight font-bold text-balance break-words tabular-nums"
+          class="rule border-t pt-3 text-3xl leading-tight font-semibold text-balance break-words tabular-nums"
         >
           {{ store.card.answer }}
         </p>
         <p
           v-else-if="store.card.status === 'empty'"
-          class="border-gold border-t-2 pt-3 text-3xl leading-tight font-bold"
+          class="rule border-t pt-3 text-2xl leading-tight font-semibold"
         >
           No answer<span class="text-gold">.</span>
           <span class="ink-soft block pt-1 text-sm font-normal">
@@ -201,13 +216,6 @@ function closeNikke() {
           <span v-if="showCategory(store.card.fact)">{{ store.card.fact.category }}</span>
         </p>
       </section>
-      <img
-        :src="`${base}img/yan-burst.webp`"
-        alt=""
-        width="1200"
-        height="614"
-        class="mt-auto -mb-px w-[150%] max-w-none self-center"
-      />
     </div>
 
     <PickSheet />
