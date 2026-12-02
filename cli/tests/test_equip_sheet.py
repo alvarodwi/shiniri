@@ -16,7 +16,7 @@ AUDIT = {
     "'AuditLog'!A1:D1": [["savedAt", "form", "ranges", "rows"]],
     "'AuditLog'!A:A": [["savedAt"]],
 }
-DB = {"'NikkeDatabase'!A:B": [["nameCode", "nikke"], [5011, "Rapi"], [5075, "Noah"]]}  # gacha sheet
+DB = {"'NikkeDatabase'!A:B": [["nameCode", "nikke"], [5011, "Rapi"], [5075, "Noah"], [1023, "Lv1"]]}  # gacha sheet
 HEAD = {
     "'EquipLog'!A1:K1": [list(HEADERS)],
     "'EquipLog'!A:A": [["date"]],
@@ -126,17 +126,18 @@ def _sync(answers, values, seen=None):
     return line, api
 
 
-def test_sync_first_run_writes_all_and_skips_lv1():
+def test_sync_first_run_writes_all_including_lv1():
     seen = []
     line, api = _sync(
-        [CHARS, _details(detail(5075, head=(9, 3)), detail(5011))], HEAD, seen
+        [CHARS, _details(detail(5075, head=(9, 3)), detail(5011), detail(1023))], HEAD, seen
     )
-    assert line == "EquipLog +2"
+    assert line == "EquipLog +3"
     body = seen[1].content.decode()
-    assert '"name_codes":[5011,5075]' in body.replace(" ", "")  # lv 1 (1023) is not asked
+    assert '"name_codes":[5011,5075,1023]' in body.replace(" ", "")  # lv 1 is asked too
     (batch,) = api.batches
     data = dict(batch)
-    assert data["'EquipLog'!A2:K3"] == [
+    assert data["'EquipLog'!A2:K4"] == [
+        ["2026-12-02", 1023, "Lv1", *(10, 0) * 4],
         ["2026-12-02", 5011, "Rapi", *(10, 0) * 4],
         ["2026-12-02", 5075, "Noah", 9, 3, 10, 0, 10, 0, 10, 0],
     ]
@@ -172,9 +173,9 @@ def test_sync_skipped_noted():
     assert line == "EquipLog +1 (skipped 4000 not in NikkeDatabase)"
 
 
-def test_sync_nobody_leveled_is_failure():
-    line, _ = _sync([_chars((1023, 1))], HEAD)
-    assert line == "EquipLog: no leveled characters"
+def test_sync_no_characters_is_failure():
+    line, _ = _sync([_chars()], HEAD)
+    assert line == "EquipLog: no characters"
 
 
 def test_sync_details_code_not_zero():

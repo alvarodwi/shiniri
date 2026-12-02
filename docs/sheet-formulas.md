@@ -219,31 +219,81 @@ lower, or an empty slot, reads `low`.
       pc(EquipLog!H2:H, EquipLog!I2:I, "Torso"), pc(EquipLog!J2:J, EquipLog!K2:K, "Boots"))))
 ```
 
+### EquipBaseline (hand-filled)
+
+Journal sheet, created by hand (`decisions/0012-equip-baseline-snapshot.md`). It records what you owned
+before `Gear` logging started, so `EquipCompare` `haul` is not short by those pieces. Layout:
+
+- `G1` `asOf`, `H1` a date (date picker). The day you counted. Fill it at the end of a day, after
+  logging everything for that day: rows dated on or before `asOf` are replaced by your count, rows
+  after it add on top.
+- `A1:F1` headers `manufacturer`, `class`, `slot`, `inventory`, `worn`, `unrecorded`.
+- `A2` the 60 keys, in the same order as `EquipCompare`; you type only `D2:E61`:
+
+```
+=LET(i, SEQUENCE(60, 1, 0), HSTACK(
+  MAP(i, LAMBDA(i, INDEX({"Elysion";"Missilis";"Tetra";"Pilgrim";"Abnormal"}, INT(i/12)+1))),
+  MAP(i, LAMBDA(i, INDEX({"Attacker";"Defender";"Supporter"}, MOD(INT(i/4),3)+1))),
+  MAP(i, LAMBDA(i, INDEX({"Helmet";"Gloves";"Torso";"Boots"}, MOD(i,4)+1)))))
+```
+
+- `inventory`: the game's inventory count for that manufacturer, class and slot. T10 is never in the
+  inventory (it is a worn, evolved T9), so this is all T9.
+- `worn`: that day's `EquipCompare` `equipped`, copied as values (it counts worn T10 under the wearer's
+  manufacturer).
+- `F1` `unrecorded`, `F2` below: your count minus what `Gear` and `Furnace` say you had by `asOf`.
+  Positive is pieces you own that were never logged; negative is more logged than you own (a piece was
+  lost or a row is wrong, so the "nothing lost" assumption fails there). `=SUM(F2:F61)` is the total.
+
+```
+=LET(gear, Gear!A2:E, fur, Furnace!A2:H, asOf, $H$1,
+  upto, LAMBDA(col, MAP(col, LAMBDA(d, IFERROR(--d <= asOf, FALSE)))),
+  ga, upto(INDEX(gear,,1)), fa, upto(INDEX(fur,,1)),
+  MAP(A2:A61, B2:B61, C2:C61, D2:D61, E2:E61, LAMBDA(m, cl, s, i, w,
+    i + w
+    - SUMPRODUCT(ga*(INDEX(gear,,4)=m)*(INDEX(gear,,3)=cl)*(INDEX(gear,,5)=s))
+    + SUMPRODUCT(fa*(INDEX(fur,,4)=m)*(INDEX(fur,,3)=cl)*(INDEX(fur,,5)=s))
+    + SUMPRODUCT(fa*(INDEX(fur,,7)=m)*(INDEX(fur,,6)=cl)*(INDEX(fur,,8)=s)))))
+```
+
+- Assumes nothing was lost except `Furnace` sacrifices. Blank means 0; with `H1` blank `EquipCompare`
+  behaves as before.
+
 ### EquipCompare `A1`
 
-60 rows, one per `manufacturer`, `class`, `slot`: `haul` is the `Gear` rows with that triple minus the
-`Furnace` sacrifices with it (two per row; a Furnace result is already a `Gear` row), `equipped` is the
+60 rows, one per `manufacturer`, `class`, `slot`: `haul` is the `EquipBaseline` `inventory` + `worn`,
+plus the `Gear` rows with that triple dated after `asOf`, minus the `Furnace` sacrifices with it dated
+after `asOf` (two per row; a Furnace result is already a `Gear` row). `equipped` is the
 pieces in `EquipState` with it, `unused` is `haul` − `equipped`. Negative means equipped but never
-logged (for example a piece got before `Gear` logging started). `none` and `low` pieces count nowhere.
-The page reads this tab as a `TabSpec`.
+logged and not in the baseline. `none` and `low` pieces count nowhere. Dates are real date cells (or
+ISO text), so `--` reads either. The page reads this tab as a `TabSpec`.
 
 ```
 =LET(
-  gear, Gear!C2:E,
-  fur, Furnace!C2:H,
+  gear, Gear!A2:E, fur, Furnace!A2:H, bl, EquipBaseline!A2:E, asOf, EquipBaseline!H1,
+  after, LAMBDA(col, MAP(col, LAMBDA(d, IFERROR(--d > asOf, FALSE)))),
+  ga, after(INDEX(gear,,1)), fa, after(INDEX(fur,,1)),
   idx, SEQUENCE(60, 1, 0),
   mm, MAP(idx, LAMBDA(i, INDEX({"Elysion";"Missilis";"Tetra";"Pilgrim";"Abnormal"}, INT(i/12)+1))),
   cc, MAP(idx, LAMBDA(i, INDEX({"Attacker";"Defender";"Supporter"}, MOD(INT(i/4),3)+1))),
   ss, MAP(idx, LAMBDA(i, INDEX({"Helmet";"Gloves";"Torso";"Boots"}, MOD(i,4)+1))),
   got, MAP(mm, cc, ss, LAMBDA(m, cl, s,
-    SUMPRODUCT((INDEX(gear,,2)=m)*(INDEX(gear,,1)=cl)*(INDEX(gear,,3)=s))
-    - SUMPRODUCT((INDEX(fur,,2)=m)*(INDEX(fur,,1)=cl)*(INDEX(fur,,3)=s))
-    - SUMPRODUCT((INDEX(fur,,5)=m)*(INDEX(fur,,4)=cl)*(INDEX(fur,,6)=s)))),
+    SUMIFS(INDEX(bl,,4), INDEX(bl,,1), m, INDEX(bl,,2), cl, INDEX(bl,,3), s)
+    + SUMIFS(INDEX(bl,,5), INDEX(bl,,1), m, INDEX(bl,,2), cl, INDEX(bl,,3), s)
+    + SUMPRODUCT(ga*(INDEX(gear,,4)=m)*(INDEX(gear,,3)=cl)*(INDEX(gear,,5)=s))
+    - SUMPRODUCT(fa*(INDEX(fur,,4)=m)*(INDEX(fur,,3)=cl)*(INDEX(fur,,5)=s))
+    - SUMPRODUCT(fa*(INDEX(fur,,7)=m)*(INDEX(fur,,6)=cl)*(INDEX(fur,,8)=s)))),
   eq, MAP(mm, cc, ss, LAMBDA(m, cl, s, COUNTIF(EquipState!C2:F, m&"-"&cl&"-"&s))),
   VSTACK({"manufacturer","class","slot","haul","equipped","unused"},
     HSTACK(mm, cc, ss, got, eq, MAP(got, eq, LAMBDA(a, b, a-b)))))
 ```
 
-Checked on the sheet copy against the live data on 2026-12-02: 172 NIKKEs in
-`EquipState` (28 `low`, 19 `none` pieces), `EquipCompare` haul total 905, equipped total 641, and
-`Elysion Attacker Gloves` 21 / 21 / 0.
+Live on the real sheet and its copy since 2026-12-02. Baseline filled with `asOf` 2026-12-02: `unrecorded`
+totals 128 and no row is negative, so the logs never contradict "nothing lost except `Furnace`
+sacrifices". Before the fix below, the Abnormal rows were negative (-30 in all): `EquipLog` skipped
+level-1 NIKKEs (such as 2B), so their worn pieces never reached `EquipState`. `watch` now logs them
+(`docs/state/cli-watch.md`).
+
+Earlier check, on the formula before the baseline and before that fix (2026-12-02): 172 NIKKEs in
+`EquipState` (28 `low`, 19 `none` pieces), haul total 905, equipped total 641, and
+`Elysion Attacker Gloves` 21 / 21 / 0. These numbers are stale now.

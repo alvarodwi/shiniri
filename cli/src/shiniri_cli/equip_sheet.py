@@ -100,14 +100,10 @@ async def sync_equip_log(
     """Append the Nikkes whose equipped gear changed in one block; the log line. Never raises."""
     try:
         characters = await fetch_characters(client, openid)
-        # lv 1 is a Nikke not yet leveled; it cannot wear gear
-        codes = [
-            c["name_code"]
-            for c in characters
-            if isinstance(c, dict) and _int(c.get("name_code")) and _int(c.get("lv")) and c["lv"] > 1
-        ]
+        # lv 1 included: a Nikke can wear gear whatever her level
+        codes = [c["name_code"] for c in characters if isinstance(c, dict) and _int(c.get("name_code"))]
         if not codes:
-            raise SheetsError("no leveled characters")
+            raise SheetsError("no characters")
         details = await fetch_details(client, openid, codes)
         _checked(
             api, TAB, HEADERS
