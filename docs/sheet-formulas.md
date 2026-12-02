@@ -189,9 +189,12 @@ and text. Typing a value below `I2` breaks the whole column: change `source` or 
 ## EquipState and EquipCompare
 
 Journal sheet, formula only. `EquipLog` is written by `watch` (raw tiers and `corp` numbers, ADR 0011).
-`<GACHA_ID>` is the gacha spreadsheet id; the first use needs "Allow access" for `IMPORTRANGE`.
+`NikkeDatabase` in the journal sheet is a mirror tab: `A1` holds
+`=IMPORTRANGE("<GACHA_ID>", "NikkeDatabase!A:L")` (`<GACHA_ID>` is the gacha spreadsheet id; the first
+use needs "Allow access"). Nothing writes to it, so the owner's hand edits in the gacha sheet flow
+through. If the import fails, `EquipState` shows empty manufacturers, not wrong ones.
 Slot names: API head, arm, torso, leg are sheet `Helmet`, `Gloves`, `Torso`, `Boots`.
-`NikkeDatabase` (gacha sheet, imported) spells manufacturers in capitals; `PROPER` and the case-insensitive `=` cover that.
+`NikkeDatabase` spells manufacturers in capitals; `PROPER` and the case-insensitive `=` cover that.
 
 ### EquipState `A1`
 
@@ -204,9 +207,8 @@ lower, or an empty slot, reads `low`.
 =LET(
   c, EquipLog!B2:B, nikkes, UNIQUE(FILTER(c, c<>"")),
   last, LAMBDA(col, MAP(nikkes, LAMBDA(n, XLOOKUP(n, c, col, , 0, -1)))),
-  db, IMPORTRANGE("<GACHA_ID>", "NikkeDatabase!A2:E"),
-  manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, INDEX(db,,1), INDEX(db,,4), "")))),
-  cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, INDEX(db,,1), INDEX(db,,5), ""))),
+  manu, MAP(nikkes, LAMBDA(n, PROPER(XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!D2:D, "")))),
+  cls, MAP(nikkes, LAMBDA(n, XLOOKUP(n, NikkeDatabase!A2:A, NikkeDatabase!E2:E, ""))),
   pc, LAMBDA(t, k, s, MAP(last(t), last(k), manu, cls, LAMBDA(t1, k1, m, cl,
     IF(t1=10, m&"-"&cl&"-"&s,
       IF(t1=9, IF(k1=0, "none", XLOOKUP(k1, {1,2,3,4,7}, {"Elysion","Missilis","Tetra","Pilgrim","Abnormal"}))&"-"&cl&"-"&s,

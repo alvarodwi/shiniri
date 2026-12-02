@@ -93,8 +93,8 @@ Exact formulas go in `docs/sheet-formulas.md` once checked on the sheet copy.
 ## Manual sheet steps (real sheet, before release)
 
 1. Journal sheet: add tab `EquipLog` with the headers above, exact. (An early `EquipLog` in the gacha sheet is not read and can be deleted.)
-2. Journal sheet: add `EquipState` and `EquipCompare`, paste the formulas, click "Allow access" for the
-   `NikkeDatabase` `IMPORTRANGE`.
+2. Journal sheet: add a `NikkeDatabase` mirror tab (`A1` = `IMPORTRANGE` of the gacha `NikkeDatabase`,
+   click "Allow access"), then `EquipState` and `EquipCompare` with the formulas.
 3. Do it on the copy first and check the formula against a few NIKKEs.
 
 ## Tests and docs

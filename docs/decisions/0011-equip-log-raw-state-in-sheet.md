@@ -16,7 +16,8 @@ is the wearer's. A T9 piece can be any manufacturer's, or not manufacturer gear 
 - `EquipLog`, `EquipState` and `EquipCompare` are all journal-sheet tabs, because `Gear` and `Furnace`
   (the haul) and the Gear page live there, so `EquipCompare` reads them directly. `EquipState` needs
   the wearer's manufacturer and class, which are only in `NikkeDatabase` (gacha sheet), so it reads
-  that with one `IMPORTRANGE`. The owner allows that access once, by hand, on the real sheet. The CLI
+  a mirror tab, `NikkeDatabase` in the journal sheet (one `IMPORTRANGE` in `A1`; nothing writes it). The
+  owner allows that access once, by hand, on the real sheet. The CLI
   writes the journal sheet and reads names from `NikkeDatabase` in the gacha sheet.
 - The UI only reads `EquipCompare`, as a `TabSpec`. Nothing in code resolves manufacturers.
 
@@ -30,3 +31,5 @@ is the wearer's. A T9 piece can be any manufacturer's, or not manufacturer gear 
 - Putting `EquipLog` in the gacha sheet next to `RosterLog` and `NikkeDatabase`: the first draft did.
   It would need `IMPORTRANGE` for both `Gear` and `Furnace` (two imports instead of one) and splits
   the equip feature across two spreadsheets.
+- A real duplicate of `NikkeDatabase` written by the CLI to both sheets: the owner hand-edits one copy
+  (collab names, `limited`, `overspec`), and the CLI never edits rows, so the copies would drift.
