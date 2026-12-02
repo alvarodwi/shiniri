@@ -106,6 +106,7 @@ Do:
 - Do use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`, and `TapGroup` for any row of choices.
 - Do keep touch targets at 44px or more and Save at 48px.
 - Do keep pages sparse: one column, labels above inputs.
+- Do keep every element inside the column on desktop: anything `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`), never the viewport edge.
 - Do honor `prefers-reduced-motion`, and keep text beside every icon in the markup.
 - Do check any new color in both themes; gold and error have separate light and dark values.
 Full: .impeccable/design-full.md (read a section when you need its detail)
