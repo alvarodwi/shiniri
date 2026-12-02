@@ -300,7 +300,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         asyncio.run(refresh_reference(store, now))
     )  # first: profile, clears and union all read these files
     # Every file is re-read each check, so a cookie ambil refreshed or a fixed config is picked up.
-    from . import costume_sheet, nikke_sheet, roster_sheet
+    from . import costume_sheet, equip_sheet, nikke_sheet, roster_sheet
     from .clear_sheet import sync_clears  # clear_sheet imports WIB from here
     from .union_sheet import sync_union
 
@@ -372,6 +372,21 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             ) as e:  # client setup or teardown; sync_roster_log itself never raises
                 log(f"RosterLog: {type(e).__name__}: {e}")
 
+            async def equip() -> str:
+                async with make_client(cookies) as client:
+                    return await equip_sheet.sync_equip_log(
+                        client,
+                        cookies["game_openid"],
+                        gacha,
+                        day=game_day(now),
+                        timestamp=wib_timestamp(now),
+                    )
+
+            try:
+                log(asyncio.run(equip()))
+            except Exception as e:  # same as RosterLog above
+                log(f"EquipLog: {type(e).__name__}: {e}")
+
             async def costumes() -> str:
                 async with make_client(cookies) as client:
                     return await costume_sheet.sync_costume_database(
@@ -389,6 +404,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         else:
             log("NikkeDatabase: no gacha_spreadsheet_id")
             log("RosterLog: no gacha_spreadsheet_id")
+            log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
         return text
 

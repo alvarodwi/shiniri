@@ -109,7 +109,6 @@ Exact formulas go in `docs/sheet-formulas.md` once checked on the sheet copy.
 ## Open
 
 - The `corp` enum for equipment is assumed, not confirmed.
-- `name_codes` batch size is unknown; settle it with one probe call before coding.
+- Settled: `name_codes` has no limit up to 172; one call per run. Real data: T10 always `corp` 0; T9 `corp` 0-4 and 7, and tier 0 pieces also `corp` 0, so `0` means none or empty and the enum matches `CORPS`.
 - Is every T10 an evolved T9? If a T10 can drop directly, `equipped` can exceed `haul`; that shows as
   negative `unused`, which the page should explain.
-- Check that `cli/tests/test_profile.py` exists for the check-order test, or name the real file.
