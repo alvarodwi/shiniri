@@ -16,7 +16,7 @@ In the previous PROJECT MATIS, the story primarily focused on the Matis Squad, w
 
 To make up for this, the new story event **GREAT VILLAIN UNION will feature more of Drake's story.** It is scheduled to **launch in early September**, and I hope you enjoy it.
 
-In **mid-September**, **the brand-new Bunny Girl event** **COIN RUSH SHOWDOWN** will launch.
+In **mid-September**, **the brand-new Bunny Girl event COIN RUSH SHOWDOWN** will launch.
 
 The Bunny Girl theme has consistently received positive feedback from Commanders, so I imagine many of you are curious which Nikke will be featured.
 
@@ -144,7 +144,7 @@ Going forward, the **selected effects will remain locked**.
 
 This may seem like a small change, but because Overload Equipment is used repeatedly, we believe it will make the system significantly more convenient in practice.
 
-The second improvement will **prevent the exact same result from appearing again** **when using Change Effects or Reroll Values.**
+The second improvement will **prevent the exact same result from appearing again when using Change Effects or Reroll Values.**
 
 Currently, the same effects and values sometimes reappear even after using Change Effects or Reroll Values.
 
