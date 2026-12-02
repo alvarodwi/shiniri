@@ -77,8 +77,10 @@ def test_fetch_force_refetches_all(store):
         seen.append(req)
         return httpx.Response(200, json={"new": 1})
 
-    _run(store, handler, force=True)
+    line = _run(store, handler, force=True)
     assert len(seen) == 2
+    assert line == "roledata new 1 · changed 1"
+    assert _run(store, handler, force=True) == "roledata new 0"  # nothing differs: no "new"
 
 
 def test_fetch_one_failure_does_not_abort(store):

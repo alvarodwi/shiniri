@@ -48,7 +48,7 @@ async def fetch_roledata(
     ids = resource_ids(store) if force else missing_ids(store)
     gate = asyncio.Semaphore(limit)
 
-    async def one(rid: int) -> bool:
+    async def one(rid: int) -> str | None:  # "new", "changed", "same", or None when it failed
         async with gate:
             try:
                 resp = await client.get(
@@ -60,17 +60,22 @@ async def fetch_roledata(
                 data = resp.json()
                 if not isinstance(data, dict):
                     raise ValueError("not an object")
+                old = store.load_raw(raw_name(rid))
+                if old == data:
+                    return "same"
                 store.save_raw(raw_name(rid), data)
-                return True
+                return "new" if old is None else "changed"
             except (httpx.HTTPError, ValueError, OSError):
-                return False
+                return None
 
     done = await asyncio.gather(*(one(r) for r in ids))
-    failed = done.count(False)
+    failed = done.count(None)
     # Marked even when some failed: a missing file is retried as missing, and a failure that never clears
     # must not make every hourly check a full re-download.
     store.mark("roledata")
-    line = f"roledata new {done.count(True)}"
+    line = f"roledata new {done.count('new')}"
+    if done.count("changed"):
+        line += f" · changed {done.count('changed')}"
     return f"{line} · failed {failed}" if failed else line
 
 

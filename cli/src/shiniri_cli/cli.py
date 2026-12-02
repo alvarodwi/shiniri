@@ -1,6 +1,7 @@
 """The interactive shell: command parsing, help, rendering, prompt loop."""
 
 import asyncio
+from datetime import datetime
 import re
 import shlex
 import sys
@@ -18,7 +19,8 @@ from rich.table import Table
 from . import banners, news
 from . import union_queries as uq
 from .fetch import AuthError, load_cookie, make_client, save_cookie, sync_reference
-from .roledata import fetch_roledata
+from .profile import WIB, game_day
+from .roledata import fetch_roledata, needs_full_refresh
 from .store import Store, export_name, scopes_to_wipe
 from .union import CODES, UnionError, build_union, fetch_union, write_union_parsed
 from .union_queries import QueryError, Result
@@ -465,7 +467,9 @@ class App:
         async def run():
             async with httpx.AsyncClient() as client:
                 return await sync_reference(self.store, client), await fetch_roledata(
-                    self.store, client, force=True
+                    self.store,
+                    client,
+                    force=cmd.force or needs_full_refresh(self.store, game_day(datetime.now(WIB))),
                 )
 
         results, roledata_line = asyncio.run(run())

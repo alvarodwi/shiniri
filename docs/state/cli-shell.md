@@ -17,7 +17,9 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   `save_raw`, `state`, `mark`, `migrate`, `wipe_exports`), plus `atomic_write`, `write_csv`.
 - Union data: `fetch_union`, `build_union`, `is_final`, `write_union_parsed` in `union.py`;
   `UnionData`, `FINAL_GRACE`, `SIZE_TRUST`.
-- Reference files: `sync_reference` and `cdn_url` in `fetch.py`, paths in `cli/config/sources.json`.
+- Reference files: `sync_reference` and `cdn_url` in `fetch.py`, paths in `cli/config/sources.json`. `sync` also
+  runs `fetch_roledata` on the `watch` rule: a full re-download once per game day (`needs_full_refresh`), else only
+  missing files; `!sync` forces the full one. The line counts `new` files and `changed` ones (content differs).
   Known CDN paths are in `docs/cdn-map.md`.
 - News: `update`, `release_dates`, `stored_articles`, `stored_costumes`, `write_release_csv` in
   `news.py`. No cookie; its own HTTP client.

@@ -164,13 +164,16 @@ def test_sync_command_fetches_roledata(store, monkeypatch):
 
     async def fake_roledata(store_, client, *, force):
         forces.append(force)
+        store_.mark("roledata")
         return "roledata new 3"
 
     monkeypatch.setattr("shiniri_cli.cli.sync_reference", fake_sync)
     monkeypatch.setattr("shiniri_cli.cli.fetch_roledata", fake_roledata)
     app, out = make_app(store)
+    app.execute("sync")  # nothing stamped yet: the first run of a game day is a full one
     app.execute("sync")
-    assert forces == [True] and "roledata new 3" in out.export_text()
+    app.execute("!sync")
+    assert forces == [True, False, True] and "roledata new 3" in out.export_text()
 
 
 def test_live_wipes_union_exports(union_store, monkeypatch):

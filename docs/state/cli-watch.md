@@ -91,7 +91,8 @@ edits rows (see `../../CLAUDE.md`).
   the WIB game day. The homeserver's zone is WIB, so they agree; on any other zone the full
   roledata refresh would run on the wrong day boundary.
 - `fetch_roledata` marks `roledata` even when some files failed. Missing files retry as missing on
-  the next check; a permanent failure does not force a full re-download each hour.
+  the next check; a permanent failure does not force a full re-download each hour. A forced run only rewrites files whose
+  content differs, and the log line reports `new N · changed M`.
 - The `Profile` row keeps 47 cells even when an id is missing (the cell is `""`). Ids the game adds
   later are ignored. The timestamp cell is written with a leading `'` to stay text.
 - `watch` runs every step with blocking `asyncio.run` calls, one after another. A slow step delays
