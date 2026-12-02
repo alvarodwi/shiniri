@@ -216,3 +216,8 @@ html {
 .set-once:not([open]) .set-once-open {
   display: none;
 }
+
+/* Seal red is too dim on the graphite fascia; focus rings there are brass in both themes. */
+.fascia :focus-visible {
+  outline-color: #e3b347;
+}
