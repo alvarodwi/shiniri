@@ -16,7 +16,7 @@ test next to each store and rows file. Tabs and headers are in `config/sheets.ts
 | Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops | Journal |
 | Gear (`gearStore`) | `Gear`, plus `Furnace` | Journal |
 | Level (`levelStore`) | `LevelLog` | Journal |
-| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; the page shows haul, worn and unused per piece kind, zero rows hidden; no exceptions list yet) | Journal |
+| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer in a `<details>` block (class × slot grid inside, red where worn exceeds haul); no exceptions list yet | Journal |
 | Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid` | Journal |
 | Event, Ordinary, Molds, Social, Other, Spare Body | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` | Gacha (Pulls page) |
 | Spending (`spendingStore`) | `Spending` | Gacha |
@@ -36,6 +36,13 @@ Shared pieces:
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a
   term once per text). `vite.config.ts` lets the dev server read the repo root for it.
+- Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) puts
+  `GearPreview.vue` beside manufacturer and class rows, with a slot row below unless the boss fixes it;
+  Furnace results lock the manufacturer to the target. `GearPreview` is the inventory tile: the art,
+  manufacturer and class `Glyph` badges down its left edge, and with `count` a stack chip (Equip). It
+  carries the piece's name as screen-reader text; there is no caption under it.
+- Carried-forward values: `.set-once` in `styles/shop.css`, a `<details>` whose summary shows values set
+  once (Anomaly `components/anomaly/RunCard.vue`: boss and stage, short boss names in a `TapGroup`).
 - Dates: `gameDay` (`utils/gameDay.ts`), `wibTimestamp`, `isEntryDirty` (`utils/dirty.ts`).
 - Cell text: `asText` and `cellToIsoDate` in `services/anomaly/anomalyRows.ts`, reused by other forms.
 
@@ -151,9 +158,8 @@ Nothing persistent. Entry state is in-memory Pinia state. The sheet is the only 
 
 ## Known gaps
 
-- Gear pieces (Anomaly drops and every Gear card piece) render through `components/gear/GearPicker.vue`:
-  preview beside manufacturer and class rows, a slot row below unless the boss fixes it. Furnace results
-  lock the manufacturer to the target.
+- Equip shows only rows whose manufacturer, class and slot match the lists in `types/gear.ts`; any
+  other row in `EquipCompare` is read but never drawn.
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
