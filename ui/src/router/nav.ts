@@ -15,6 +15,7 @@ export const NAV: NavGroup[] = [
     links: [
       { to: '/journal/anomaly', label: 'Anomaly', icon: 'i-ph-warning-diamond-duotone' },
       { to: '/journal/gear', label: 'Gear', icon: 'i-ph-sword-duotone' },
+      { to: '/journal/equip', label: 'Equip', icon: 'i-ph-shield-duotone' },
       { to: '/journal/level', label: 'Level', icon: 'i-ph-chart-line-up-duotone' },
       { to: '/journal/raid', label: 'Raid', icon: 'i-ph-crosshair-duotone' },
     ],

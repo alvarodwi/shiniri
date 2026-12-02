@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest'
+
+import { readEquipCompare, toEquipRows } from './equipCompare'
+
+import { EQUIP_COMPARE_TAB } from '@/config/sheets'
+import { MOCK_SHEETS } from '@/services/mock/fixtures'
+import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
+import { HeaderMismatchError } from '@/services/sheets/tabWriter'
+
+describe('toEquipRows', () => {
+  it('reads numbers, treats blanks and errors as 0, drops empty triples', () => {
+    expect(
+      toEquipRows([
+        ['Tetra', 'Attacker', 'Helmet', 1, 2, -1],
+        ['Elysion', 'Defender', 'Boots', '', '#N/A', ''],
+        ['Missilis', 'Supporter', 'Torso', '3', '', '3'],
+      ]),
+    ).toEqual([
+      {
+        manufacturer: 'Tetra',
+        class: 'Attacker',
+        slot: 'Helmet',
+        haul: 1,
+        equipped: 2,
+        unused: -1,
+      },
+      {
+        manufacturer: 'Missilis',
+        class: 'Supporter',
+        slot: 'Torso',
+        haul: 3,
+        equipped: 0,
+        unused: 3,
+      },
+    ])
+  })
+})
+
+describe('readEquipCompare', () => {
+  it('reads the mock tab', async () => {
+    expect(await readEquipCompare(createMockSheetsApi(MOCK_SHEETS))).toHaveLength(3)
+  })
+
+  it('refuses changed headers', async () => {
+    const { spreadsheetId, tab } = EQUIP_COMPARE_TAB
+    const api = createMockSheetsApi({ [spreadsheetId]: { [tab]: [['nope']] } })
+    await expect(readEquipCompare(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+  })
+})

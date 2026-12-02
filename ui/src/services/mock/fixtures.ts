@@ -5,6 +5,7 @@ import {
   ANOMALY_TAB,
   CAMPAIGN_TAB,
   COSTUME_DATABASE_TAB,
+  EQUIP_COMPARE_TAB,
   EVENT_TAB,
   FURNACE_TAB,
   LEVEL_TAB,
@@ -75,6 +76,11 @@ export const MOCK_SHEETS = sheets([
     ['2026-11-16', 'Manufacturer Arms', 'Supporter', 'Missilis', 'Torso'],
     ['2026-11-17', 'Anomaly Interception', 'Attacker', 'Tetra', 'Helmet'],
     ['2026-11-18', 'Anomaly Interception', 'Defender', 'Elysion', 'Boots'],
+  ]),
+  tab(EQUIP_COMPARE_TAB, [
+    ['Missilis', 'Supporter', 'Torso', 2, 1, 1],
+    ['Tetra', 'Attacker', 'Helmet', 1, 2, -1],
+    ['Elysion', 'Defender', 'Boots', 1, 0, 1],
   ]),
   tab(FURNACE_TAB, [
     [

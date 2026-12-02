@@ -5,6 +5,7 @@ import { REDIRECTS } from './redirects'
 import Anomaly from '@/pages/Anomaly.vue'
 import Banners from '@/pages/Banners.vue'
 import Costumes from '@/pages/Costumes.vue'
+import Equip from '@/pages/Equip.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
@@ -20,6 +21,7 @@ export const router = createRouter({
     ...Object.entries(REDIRECTS).map(([path, redirect]) => ({ path, redirect })),
     { path: '/journal/anomaly', component: Anomaly },
     { path: '/journal/gear', component: Gear },
+    { path: '/journal/equip', component: Equip },
     { path: '/journal/level', component: Level },
     { path: '/journal/raid', component: Raid },
     { path: '/gacha/pulls', component: Pulls },
