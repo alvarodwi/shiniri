@@ -8,8 +8,8 @@ import type { Nikke } from '@/services/nikke/nikkeDatabase'
 
 // Names come only from the list, never free text, so rows always match NikkeDatabase. The same name
 // can be picked again (a Nikke can drop twice in one session). `single` makes a pick replace the
-// value, for a field that holds one name. `pinned` shows a one-tap chip for a likely pick; it is
-// ignored in single mode. The pick itself happens in NikkeSheet.
+// value, for a field that holds one name. `pinned` shows a one-tap chip for a likely pick; in single
+// mode it hides once that name is the pick. The pick itself happens in NikkeSheet.
 const props = defineProps<{
   nikkes: Nikke[]
   modelValue: string[]
@@ -48,7 +48,7 @@ const remove = (i: number) =>
         {{ single && modelValue.length ? 'Change Nikke' : 'Pick Nikke' }}
       </button>
       <button
-        v-if="pinned && !single"
+        v-if="pinned && !(single && modelValue[0] === pinned)"
         type="button"
         class="btn-line flex min-w-0 items-center gap-2 pl-0"
         :aria-label="`Add ${pinned}`"

@@ -50,7 +50,8 @@ Shared pieces:
   happens in `NikkeSheet`, a bottom sheet with
   a portrait grid, name search and attribute filters (OR within one attribute, AND across; options come
   from the data). The same name can be picked again (badge counts repeats, the tray removes one),
-  Enter picks the last hit, `single` picks and closes, and `pinned` is ignored in `single` mode.
+  Enter picks the last hit, `single` picks and closes, and in `single` mode the `pinned` button hides once that
+  Nikke is the pick.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids
   are distinct. `vite.config.ts` pins test env ids so tests never read `.env.local`.
 

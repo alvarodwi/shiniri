@@ -62,7 +62,13 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
   A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
   their `TapGroup` options set `color`.
-- Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank; Guaranteed SSR
+- Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank. It is laid out
+  like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpPool`, `showAll`,
+  `autoName` in `otherStore`; every SSR but Abnormal, since there is no banner type), a fixed
+  "1 pull, free." line stands where Event has `PullSpend`, and "SSR pulled" is a single picker
+  (`hitPool`: non-limited SSRs plus the rate-up) with the rate-up as its `pinned` chip. A hit is
+  required (exactly one name; misses are not logged). `prune` drops a limited name that is no longer
+  the rate-up, for every type. Guaranteed SSR
   needs `sourceDetail`, and its `pulls` is typed, never derived from gems.
 - Spending: a purchase belongs to its WIB calendar day, not the game day. Prices are validated as
   whole rupiah and dollars with up to two decimals (`validIdr`, `validUsd`); separators are rejected so
