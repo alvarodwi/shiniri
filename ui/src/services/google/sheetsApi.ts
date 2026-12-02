@@ -8,6 +8,13 @@ export type TokenGetter = (opts?: { forceRefresh?: boolean }) => Promise<string>
 
 export interface SheetsApi {
   getValues(spreadsheetId: string, range: string, render?: ValueRender): Promise<string[][]>
+  // One request for several ranges of one spreadsheet, in the order given. Optional so a test fake
+  // can leave it out; the loader then reads range by range.
+  batchGetValues?(
+    spreadsheetId: string,
+    ranges: string[],
+    render?: ValueRender,
+  ): Promise<string[][][]>
   // One request for every range, so a save lands in all its tabs or in none.
   batchUpdateValues(
     spreadsheetId: string,
@@ -60,6 +67,13 @@ export function createSheetsApi(getToken: TokenGetter, fetchFn: typeof fetch = f
     async getValues(id, range, render = 'FORMATTED_VALUE') {
       const body = await request(`${url(id, range)}?valueRenderOption=${render}`)
       return body.values ?? []
+    },
+    async batchGetValues(id, ranges, render = 'FORMATTED_VALUE') {
+      const query = ranges.map((r) => `ranges=${encodeURIComponent(r)}`).join('&')
+      const body = await request(
+        `${BASE}/${encodeURIComponent(id)}/values:batchGet?${query}&valueRenderOption=${render}`,
+      )
+      return (body.valueRanges ?? []).map((v: { values?: string[][] }) => v.values ?? [])
     },
     async batchUpdateValues(id, data) {
       const body = await request(`${BASE}/${encodeURIComponent(id)}/values:batchUpdate`, {

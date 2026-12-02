@@ -24,7 +24,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
 - Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, store, loading, cache and range presets are in
   `ui-stats.md`.
-- Stats page (the report): `/stats`, `ui/src/pages/Stats.vue`. See `ui-report.md`.
+- Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
   `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and
   fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with

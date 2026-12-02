@@ -52,3 +52,25 @@ describe('reportStore', () => {
     expect(store.groups.special.status).not.toBe('error')
   })
 })
+
+describe('reportStore load rate', () => {
+  it('reads one group at a time, however many are shown at once', async () => {
+    const store = useReportStore()
+    const api = createMockSheetsApi(MOCK_SHEETS)
+    let live = 0
+    let peak = 0
+    const get = api.batchGetValues!.bind(api)
+    api.batchGetValues = async (...args) => {
+      live++
+      peak = Math.max(peak, live)
+      try {
+        return await get(...args)
+      } finally {
+        live--
+      }
+    }
+    await Promise.all(['hero', 'pulls', 'spending', 'roster'].map((id) => store.show(id, api, NOW)))
+    expect(Object.values(store.groups).every((g) => g.status !== 'loading')).toBe(true)
+    expect(peak).toBe(1)
+  })
+})

@@ -29,6 +29,13 @@ const fakeApi = (grid = GRID) =>
       const m = range.match(/!(?:(\d+):\d+|([A-Z]):[A-Z])$/)!
       return m[1] ? [grid[0]] : grid.map((r) => [r[m[2].charCodeAt(0) - 65]])
     }),
+    batchGetValues(
+      this: { getValues: (id: string, range: string) => Promise<string[][]> },
+      id: string,
+      ranges: string[],
+    ) {
+      return Promise.all(ranges.map((r) => this.getValues(id, r)))
+    },
     batchUpdateValues: vi.fn(),
     ensureRows: vi.fn(),
   }) as unknown as SheetsApi & { getValues: ReturnType<typeof vi.fn> }

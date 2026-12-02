@@ -25,6 +25,13 @@ function fakeApi(history: unknown[][] = []) {
   }
   return {
     getValues: vi.fn(async (_id: string, range: string) => (values[range] ?? []) as string[][]),
+    batchGetValues(
+      this: { getValues: (id: string, range: string) => Promise<string[][]> },
+      id: string,
+      ranges: string[],
+    ) {
+      return Promise.all(ranges.map((r) => this.getValues(id, r)))
+    },
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),
     batchUpdateValues: vi.fn<SheetsApi['batchUpdateValues']>(async (_id, data) => ({
       updatedRanges: data.map((d) => d.range),

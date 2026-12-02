@@ -15,6 +15,7 @@ import Pulls from '@/pages/Pulls.vue'
 import Raid from '@/pages/Raid.vue'
 import SpendingPage from '@/pages/Spending.vue'
 import Stats from '@/pages/Stats.vue'
+import StatsGroup from '@/pages/StatsGroup.vue'
 
 export const router = createRouter({
   history: createWebHashHistory(),
@@ -31,6 +32,7 @@ export const router = createRouter({
     { path: '/gacha/banners', component: Banners },
     { path: '/facts', component: Facts },
     { path: '/stats', component: Stats },
+    { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },
     { path: '/info/log', component: Log },
   ],

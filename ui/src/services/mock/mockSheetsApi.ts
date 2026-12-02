@@ -56,7 +56,7 @@ export function createMockSheetsApi(sheets: Record<string, Record<string, Cell[]
   )
   const tabOf = (id: string, tab: string) => grid.get(id)?.get(tab)
 
-  return {
+  const api: SheetsApi = {
     async getValues(id, range) {
       const { tab, col, lastCol, row, lastRow } = parse(range)
       const rows = (tabOf(id, tab) ?? []).slice(row, lastRow + 1).map((r) => {
@@ -91,7 +91,12 @@ export function createMockSheetsApi(sheets: Record<string, Record<string, Cell[]
       return { updatedRanges: data.map((d) => d.range) }
     },
 
+    async batchGetValues(id, ranges, render) {
+      return Promise.all(ranges.map((r) => api.getValues(id, r, render)))
+    },
+
     // the fake sheet has no grid limit
     async ensureRows() {},
   }
+  return api
 }

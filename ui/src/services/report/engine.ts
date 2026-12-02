@@ -116,7 +116,7 @@ function build(
   return out
 }
 
-// Loads every column the group reads (the loader caches, so a repeat costs nothing), then builds it.
+// Loads every column the group reads in one pass (the loader batches and caches), then builds it.
 export async function computeGroup(
   group: GroupDef,
   load: ReturnType<typeof createLoader>,
@@ -124,19 +124,15 @@ export async function computeGroup(
   year: string | undefined,
   today: string,
 ): Promise<BlockResult[]> {
-  const cache = new Map<Line, Columns>()
   const all = group.blocks.flatMap((b) => [
     ...b.lines,
     ...(typeof b.total === 'object' ? [b.total] : []),
   ])
-  for (const line of all) {
-    cache.set(
-      line,
-      await load(api, { reads: (line.run ?? line.runRows)?.reads ?? factOf(line.fact!).reads }),
-    )
-  }
+  const cols = await load(api, {
+    reads: all.flatMap((l) => (l.run ?? l.runRows)?.reads ?? factOf(l.fact!).reads),
+  })
   return group.blocks
-    .map((b) => build(b, (l) => cache.get(l)!, year, today))
+    .map((b) => build(b, () => cols, year, today))
     .filter((b) => b.rows.length > 0 || b.bar)
 }
 

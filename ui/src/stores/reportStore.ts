@@ -42,6 +42,14 @@ export const useReportStore = defineStore('report', () => {
     }
   }
 
+  // One group reads at a time: Sheets rate-limits per minute, and a group is many column reads.
+  let tail: Promise<unknown> = Promise.resolve()
+  const queued = <T>(job: () => Promise<T>) => {
+    const run = tail.then(job)
+    tail = run.catch(() => undefined)
+    return run
+  }
+
   async function settle(id: string, api: SheetsApi, now: Date) {
     const def = DEFS.find((g) => g.id === id)!
     try {
@@ -56,7 +64,7 @@ export const useReportStore = defineStore('report', () => {
     const status = groups.value[id]?.status
     if (status && status !== 'error') return
     groups.value[id] = { status: 'loading' }
-    await settle(id, api, now)
+    await queued(() => settle(id, api, now))
   }
 
   async function setPeriod(next: string, api: SheetsApi = sheetsApi, now: Date = new Date()) {
@@ -64,7 +72,7 @@ export const useReportStore = defineStore('report', () => {
     const loaded = Object.entries(groups.value).filter(
       ([, s]) => s.status === 'ready' || s.status === 'empty',
     )
-    await Promise.all(loaded.map(([id]) => settle(id, api, now)))
+    await Promise.all(loaded.map(([id]) => queued(() => settle(id, api, now))))
   }
 
   function reset() {

@@ -19,6 +19,7 @@ describe('groupOf', () => {
     expect(NAV.find((g) => g.key === 'stats')?.links).toEqual([])
     expect(groupOf('/facts')?.key).toBe('facts')
     expect(groupOf('/stats')?.key).toBe('stats')
+    expect(groupOf('/stats/pulls')?.key).toBe('stats')
   })
   it('gives each group its sub links', () => {
     const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
