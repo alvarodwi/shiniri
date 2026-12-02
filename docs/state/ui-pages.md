@@ -90,7 +90,10 @@ Shared pieces:
   collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
   (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
   "show all" button (`showAll`, shown only while a live banner narrows the pool; a live Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
-  pool, and a date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
+  pool. A "Banner calendar" section above the picker lists `comingUp` (`services/banner/banners.ts`): banners
+  of both kinds whose `end` is not before today's game day (`utils/gameDay.ts`), running first, each with
+  `bannerTag` ("live", "starts tomorrow", "starts in N days"); an empty list says so. It is read-only and
+  does not touch the lock. A date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
   banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
   and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`, `canDrop` in `services/event/eventPool.ts`) is the
   non-limited SSRs, the chosen rate-up, and on `Winter Limited`, `Summer Limited` and

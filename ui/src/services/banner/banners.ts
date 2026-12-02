@@ -1,3 +1,5 @@
+import { daysBetween } from '@/services/stats/rules'
+
 export type Banner = {
   kind: 'nikke' | 'costume'
   resourceId: string
@@ -10,6 +12,24 @@ export type Banner = {
 // The NIKKE banners running on a game day. Windows overlap, so there can be several.
 export const liveOn = (banners: Banner[], date: string): Banner[] =>
   banners.filter((b) => b.kind === 'nikke' && b.start <= date && date <= b.end)
+
+// Running and announced banners of both kinds, running ones first, then by start. Past ones are dropped.
+export const comingUp = (banners: Banner[], today: string): Banner[] =>
+  banners
+    .filter((b) => b.end >= today)
+    .sort(
+      (a, b) =>
+        Number(b.start <= today) - Number(a.start <= today) ||
+        a.start.localeCompare(b.start) ||
+        a.name.localeCompare(b.name),
+    )
+
+// "live", or how long until the banner starts.
+export function bannerTag(b: Banner, today: string): string {
+  if (b.start <= today) return 'live'
+  const n = daysBetween(today, b.start)
+  return n === 1 ? 'starts tomorrow' : `starts in ${n} days`
+}
 
 // banners.json is committed with the site. Any failure (missing file, bad JSON) is no banners, so the
 // form never waits on it and the picker stays unlocked.

@@ -134,6 +134,9 @@ _Avoid_: Target
 The window in which a NIKKE or a costume is on rate-up, from a start game day to an end game day, both included. Banners can overlap: a Pilgrim banner often runs into the next one.
 _Avoid_: Event
 
+**Banner calendar**:
+The game's own list of the banners running now and announced next. It never lists past banners and cannot be asked about a date, so the banners we hold for earlier days are the ones we stored, some of them reconstructed from patch notes.
+
 **Spook**:
 An SSR from an event pull that is not the rate-up. A Pilgrim spook is usually welcome.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { liveOn, readBanners } from './banners'
+import { bannerTag, comingUp, liveOn, readBanners } from './banners'
 import type { Banner } from './banners'
 
 const b = (
@@ -32,6 +32,29 @@ describe('liveOn', () => {
     expect(liveOn(all, '2026-12-03')).toEqual([])
     expect(liveOn(all, '')).toEqual([])
     expect(liveOn(all, '0002-01-01')).toEqual([])
+  })
+})
+
+describe('comingUp', () => {
+  const later = [...all, b('600', '2026-12-03', '2026-12-16'), b('601', '2026-12-10', '2026-12-23')]
+  it('drops past banners, puts running ones first, then by start', () => {
+    expect(comingUp(later, '2026-12-02').map((x) => x.resourceId)).toEqual([
+      '330',
+      '530',
+      '600',
+      '601',
+    ])
+  })
+  it('is empty when nothing is running or announced', () => {
+    expect(comingUp(all, '2026-12-03')).toEqual([])
+  })
+})
+
+describe('bannerTag', () => {
+  it('says live, tomorrow or the days left', () => {
+    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-02')).toBe('live')
+    expect(bannerTag(b('1', '2026-12-03', '2026-12-09'), '2026-12-02')).toBe('starts tomorrow')
+    expect(bannerTag(b('1', '2026-12-10', '2026-12-16'), '2026-12-02')).toBe('starts in 8 days')
   })
 })
 

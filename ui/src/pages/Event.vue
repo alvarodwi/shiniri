@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
@@ -7,12 +7,16 @@ import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { bannerTag, comingUp } from '@/services/banner/banners'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
+import { gameDay } from '@/utils/gameDay'
 
 const RATE_UP_OPTIONS = RATE_UP_TYPES.map((t) => ({ value: t, label: t }))
 
 const store = useEventStore()
+const today = gameDay()
+const coming = computed(() => comingUp(store.banners, today))
 
 onMounted(() => store.load())
 </script>
@@ -45,6 +49,27 @@ onMounted(() => store.load())
           @pick="store.setRateUpType($event as (typeof RATE_UP_TYPES)[number])"
         />
       </div>
+
+      <section class="flex flex-col gap-1 text-sm" aria-label="Banner calendar">
+        <h3 class="field-label">Banner calendar</h3>
+        <p v-if="!coming.length" class="ink-soft">
+          No banners listed yet. The calendar updates on patch day.
+        </p>
+        <ul v-else class="flex flex-col gap-1">
+          <li
+            v-for="b in coming"
+            :key="`${b.kind}-${b.resourceId}-${b.costume ?? ''}-${b.start}`"
+            class="flex flex-wrap justify-between gap-x-3"
+          >
+            <span
+              >{{ b.name }}<template v-if="b.costume"> · {{ b.costume }}</template></span
+            >
+            <span class="ink-soft tabular-nums">
+              {{ b.start }} → {{ b.end }} · {{ bannerTag(b, today) }}
+            </span>
+          </li>
+        </ul>
+      </section>
 
       <section class="flex flex-col gap-1 text-sm" aria-label="Rate-up Nikke">
         <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
