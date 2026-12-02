@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { filterNews, monthsOf, sortNews, yearsOf } from './news'
+import { filterNews, monthsOf, sortNews, tidyNote, yearsOf } from './news'
 import type { NewsEntry } from './news'
 
 const e = (id: string, kind: 'patch' | 'dev', date: string, published = date): NewsEntry => ({
@@ -32,5 +32,16 @@ describe('news', () => {
     expect(yearsOf(all, 'dev')).toEqual(['2022'])
     expect(monthsOf(all, '', '2022')).toEqual(['11', '12'])
     expect(monthsOf(all, 'patch', '2022')).toEqual(['12'])
+  })
+  it('tidies a note: no title, no padding, patch sections as headings', () => {
+    const md =
+      '# Update\n\nHi\n\n\u00a0\n\n1. New Nikkes\n\n1.1 SSR Marian: Queen  \n\n1. A long item that ends in a period.\n'
+    expect(tidyNote(md, 'patch')).toBe(
+      '\nHi\n\n\n\n#### 1. New Nikkes\n\n##### 1.1 SSR Marian: Queen\n\n1. A long item that ends in a period.\n',
+    )
+    expect(tidyNote('# T\n1. Gems\n\\* Fine print\n', 'dev')).toBe('1. Gems\n- Fine print\n')
+    expect(tidyNote('**E****vent** **Story**\nSome **bold** text\n', 'dev')).toBe(
+      '#### Event Story\nSome **bold** text\n',
+    )
   })
 })

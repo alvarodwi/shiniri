@@ -30,6 +30,13 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with
   `DOMPurify`, both imported on demand. Months with no note are disabled; picking a kind or year that drops the
   chosen year or month clears it. Notes are read-only and nothing is stored.
+  Before rendering, `tidyNote` (`news.ts`) cleans the game's markdown: drops the leading `#` title (the page
+  shows `title` from the index), turns `&nbsp;` into spaces (some notes used them between every word, so lines
+  could not wrap), turns `\* ` fine print into list items, and makes section lines `h4`/`h5` (patch notes:
+  short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes: whole-line bold). An open note
+  shows an "In this note" jump list of its `h4`s (only with 3+), Newer/Older buttons over the whole sorted
+  list (not the filter), and `BackToTop`. Opening a note scrolls to the top; closing it restores the list's
+  scroll position.
 - Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): tabs per
   spreadsheet, newest first, infinite scroll.
 
