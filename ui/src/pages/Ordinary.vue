@@ -5,6 +5,8 @@ import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
+import SideEffectPreview from '@/components/SideEffectPreview.vue'
+import { SPARK } from '@/services/mileage/mileage'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
 
 const store = useOrdinaryStore()
@@ -29,6 +31,17 @@ onMounted(() => store.load())
         v-model:gems="store.entry.gems"
         v-model:tix="store.entry.tix"
         tix-icon="recruit_voucher"
+      />
+
+      <SideEffectPreview
+        v-if="store.mileage && store.mileageAfter !== null"
+        label="Silver mileage"
+        currency="silver_mileage"
+        :before="store.mileage.balance"
+        :after="store.mileageAfter"
+        :step="SPARK"
+        ready="{n} sparks ready"
+        :since="store.mileage.since"
       />
 
       <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">

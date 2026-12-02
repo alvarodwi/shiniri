@@ -19,7 +19,9 @@ pool is every SSR whose `limited` is not `TRUE`, overspec included.
 The mold facts read the gacha spreadsheet. A `Mold` row is one mold type in one sitting; a row with
 nothing opened is ignored. Odds per `moldType` are a constant in `moldFacts.ts`. The facts about
 chance skip Perfect molds without breaking a run. A mixed 50/50 sitting ends both streaks. The
-mold pool is the ordinary pool. Mold SSR wait and hoard count the stretch still running.
+mold pool is the ordinary pool. Mold SSR wait and hoard count the stretch still running. HQ pity
+(`mold-hq-pity`) counts HQ Mold busts only (`hqShards`): Perfects earned and the shards toward
+the next. It ignores HQ Perfect opens: the held count is the Mold preview's job (`HQ_SHARDS_AT`).
 
 The exchange facts read the gacha spreadsheet. An `Exchange` row is one copy. The liberation wait
 runs between consecutive `Liberation` rows; the mileage saving counts the stretch still running.

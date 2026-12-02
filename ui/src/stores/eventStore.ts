@@ -5,7 +5,10 @@ import { liveOn, readBanners } from '@/services/banner/banners'
 import type { Banner } from '@/services/banner/banners'
 import { canDrop } from '@/services/event/eventPool'
 import { toRow } from '@/services/event/eventRows'
+import { pulls } from '@/services/gacha/pulls'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readMileages } from '@/services/mileage/mileage'
+import type { Mileage } from '@/services/mileage/mileage'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { isAbnormal, ssrPool } from '@/services/nikke/nikkePool'
@@ -40,6 +43,8 @@ export const useEventStore = defineStore('event', {
     error: null as string | null,
     lastSaved: null as string | null,
     remark: null as string | null,
+    // The gold mileage balance before this entry; null when unknown.
+    mileage: null as Mileage | null,
   }),
 
   getters: {
@@ -70,6 +75,10 @@ export const useEventStore = defineStore('event', {
       ssrPool(state.nikkes, { overspec: true, limited: true }).filter((n) =>
         canDrop(n, state.entry),
       ),
+    // Each pull earns 1 mileage.
+    mileageAfter: (state) =>
+      state.mileage &&
+      state.mileage.balance + (pulls({ gems: state.entry.gems, tix: state.entry.tix })?.times ?? 0),
     canSave(): boolean {
       return (
         this.row !== null &&
@@ -96,6 +105,8 @@ export const useEventStore = defineStore('event', {
       this.error = null
       try {
         this.nikkes = await readNikkes(api)
+        // The preview is a nicety: a failed read hides it and never blocks Save.
+        this.mileage = (await readMileages(api).catch(() => null))?.gold ?? null
         this.banners = await readBanner() // never throws: no file is no lock
         this.autofill()
         this.status = 'idle'
