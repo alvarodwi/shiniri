@@ -1,236 +1,113 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-import GlossText from '@/components/GlossText.vue'
-import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
-import FilterSheet from '@/components/stats/FilterSheet.vue'
-import PickSheet from '@/components/stats/PickSheet.vue'
-import { readNikkes } from '@/services/nikke/nikkeDatabase'
-import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { fillQuestion } from '@/services/stats/facts'
-import type { Fact, Filter } from '@/services/stats/facts'
-import { chipText } from '@/services/stats/ranges'
-import { sheetsApi } from '@/stores/authStore'
-import { usePickerStore } from '@/stores/pickerStore'
-import { useStatsStore } from '@/stores/statsStore'
+import { GROUPS, HERO } from '@/services/report'
+import { periodOptions } from '@/services/report/engine'
+import type { Row } from '@/services/report/types'
+import { useReportStore } from '@/stores/reportStore'
+import { gameDay } from '@/utils/gameDay'
 
-const store = useStatsStore()
-const picker = usePickerStore()
-const base = import.meta.env.BASE_URL
-// The sheet tabs a fact reads, so Solo Raid and Union Raid facts can't be mistaken for each other.
-// The Nikke and costume lists are lookups, so they show only when nothing else is read.
-// The category adds nothing when it is the tab's own name (Gear on Gear).
-const showCategory = (fact: Fact) =>
-  !sources(fact)
-    .split(' + ')
-    .some((t) => t.toLowerCase() === fact.category.toLowerCase())
-const sources = (fact: Fact) => {
-  const tabs = [...new Set(fact.reads.map((r) => r.tab.tab))]
-  const own = tabs.filter((t) => !t.endsWith('Database'))
-  return (own.length ? own : tabs).join(' + ')
-}
-// The page keeps nothing between visits.
-onUnmounted(() => {
+const store = useReportStore()
+const periods = periodOptions(gameDay(new Date()))
+const root = ref<HTMLElement>()
+let observer: IntersectionObserver | undefined
+
+const show = (value: string | null) => value ?? '—'
+// "Nothing logged" and the dash only differ by what the reader should conclude: no rows vs no answer.
+const sub = (row: Row) => (row.all !== undefined ? `all time ${show(row.all)}` : '')
+
+// A group reads when it is about one screen from the viewport, and only once.
+onMounted(() => {
   store.reset()
-  picker.reset()
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        observer?.unobserve(e.target)
+        store.show((e.target as HTMLElement).dataset.group!)
+      }
+    },
+    { rootMargin: '100% 0px' },
+  )
+  root.value?.querySelectorAll('[data-group]').forEach((el) => observer?.observe(el))
 })
-
-const chip = (f: Filter) => {
-  const v = 'values' in store.card ? store.card.values[f.id] : undefined
-  if (v === undefined) return 'Pick'
-  return f.kind === 'dateRange' ? chipText(v) : v
-}
-// The panel took the focus; hand it back to the chip when it closes.
-const chips = ref<HTMLElement | null>(null)
-async function focusChip(id: string) {
-  await nextTick()
-  if (!picker.openFilter) chips.value?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus()
-}
-function closePanel(id: string) {
-  picker.closeFilter()
-  focusChip(id)
-}
-async function pick(id: string, value?: string) {
-  await picker.pickFilter(id, value)
-  focusChip(id)
-}
-
-// The NIKKE filter reuses the portrait picker: the database narrowed to the names the fact offers.
-// It is read once, the first time a card needs it; if that fails, the plain list takes over.
-const database = ref<Nikke[] | null>(null)
-const open = computed(() => {
-  const c = store.card
-  const id = picker.openFilter
-  if (!('options' in c) || !id) return null
-  return c.fact.filters?.find((f) => f.id === id) ?? null
-})
-const portraits = computed(() => {
-  const f = open.value
-  if (!f || f.id !== 'nikke' || !database.value || !('options' in store.card)) return []
-  const names = new Set(store.card.options[f.id])
-  return database.value.filter((n) => names.has(n.name))
-})
-watch(
-  () => open.value?.id === 'nikke' && database.value === null,
-  async (need) => {
-    if (!need) return
-    try {
-      database.value = await readNikkes(sheetsApi)
-    } catch {
-      database.value = []
-    }
-  },
-  { immediate: true },
-)
-// NikkeSheet closes itself right after a pick; the pick has already moved the panel on.
-let picked = false
-function pickNikke(name: string) {
-  picked = true
-  pick('nikke', name)
-}
-function closeNikke() {
-  if (picked) picked = false
-  else closePanel('nikke')
-}
+onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-1 flex-col gap-4 px-4">
-    <h2 class="page-title py-4">Stats</h2>
-    <div class="grid grid-cols-2 gap-3">
-      <button type="button" class="btn-line paper" @click="picker.roll()">
-        <span
-          class="i-ph-shuffle-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Shuffle
-      </button>
-      <button type="button" class="btn-line paper" @click="picker.openPicker()">
-        <span
-          class="i-ph-list-magnifying-glass-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Pick a fact
-      </button>
+  <main ref="root" class="flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pb-8">
+    <div class="flex items-center justify-between gap-3 py-4">
+      <h2 class="page-title">Stats</h2>
+      <label class="flex items-center gap-2 text-sm">
+        <span class="ink-soft">Period</span>
+        <select
+          class="btn-line paper"
+          :value="store.period"
+          @change="store.setPeriod(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="p in periods" :key="p" :value="p">{{ p }}</option>
+        </select>
+      </label>
     </div>
 
-    <!-- Yan stays on stage for every state, so the card reads as her answer. -->
-    <div
-      class="-mx-4 flex flex-1 flex-col gap-4 overflow-x-clip px-4 pt-4"
-      style="background: var(--stage); color: var(--stage-ink)"
+    <section
+      v-for="g in [HERO, ...GROUPS]"
+      :key="g.id"
+      :data-group="g.id"
+      :aria-label="g.title"
+      class="flex flex-col gap-3"
     >
+      <h3 v-if="g.id !== HERO.id" class="border-gold border-b-2 pb-1 text-xl font-bold">
+        {{ g.title }}
+      </h3>
       <p
-        v-if="store.card.status === 'idle'"
-        class="font-shop text-[clamp(3.25rem,17vw,5.5rem)] leading-[0.95] tracking-tight"
+        v-if="!store.groups[g.id] || store.groups[g.id].status === 'loading'"
+        class="ink-soft text-sm"
+        role="status"
       >
-        What do you want to<span class="block" style="color: var(--stage-accent)">know?</span>
+        Reading…
       </p>
-      <section
-        v-if="store.card.status !== 'idle'"
-        aria-live="polite"
-        class="paper border-gold relative flex flex-col gap-3 border-2 border-b-8 p-4"
-      >
-        <div>
-          <h3 class="text-xl leading-tight font-bold text-balance">
-            <GlossText :text="store.card.fact.title" />
-          </h3>
-          <p class="ink-soft mt-1 text-base leading-snug text-pretty">
-            <GlossText :text="fillQuestion(store.card.fact, store.card.values)" />
-          </p>
-        </div>
+      <p v-else-if="store.groups[g.id].status === 'empty'" class="ink-soft">Nothing logged</p>
+      <p v-else-if="store.groups[g.id].status === 'error'" role="alert" class="text-accent-ink">
+        {{ (store.groups[g.id] as { error: string }).error }}
+        <button type="button" class="btn-line ml-2" @click="store.show(g.id)">Retry</button>
+      </p>
+      <template v-else>
         <div
-          v-if="store.card.fact.filters && 'options' in store.card"
-          ref="chips"
-          class="flex flex-wrap gap-2"
+          v-for="(b, bi) in (
+            store.groups[g.id] as { blocks: import('@/services/report/types').BlockResult[] }
+          ).blocks"
+          :key="bi"
+          :class="g.id === HERO.id ? 'grid grid-cols-2 gap-3' : 'flex flex-col'"
         >
-          <button
-            v-for="f in store.card.fact.filters"
-            :key="f.id"
-            type="button"
-            class="btn-line paper"
-            :class="
-              'values' in store.card &&
-              store.card.values[f.id] === undefined &&
-              'border-gold border-2'
-            "
-            :data-id="f.id"
-            @click="picker.toggleFilter(f.id)"
+          <p v-if="b.title" class="ink-soft pt-2 text-sm font-semibold">{{ b.title }}</p>
+          <p v-if="b.bar && !b.rows.length" class="ink-soft">Nothing logged</p>
+          <div
+            v-for="r in b.rows"
+            :key="r.label"
+            class="border-b border-dotted py-1.5"
+            :class="g.id === HERO.id && 'flex flex-col'"
           >
-            <span class="ink-soft">{{ f.label }}</span> {{ chip(f) }}
-          </button>
+            <div class="flex items-baseline justify-between gap-3">
+              <span>{{ r.label }}</span>
+              <span class="text-right font-semibold tabular-nums">{{ show(r.value) }}</span>
+            </div>
+            <div
+              v-if="r.share !== undefined"
+              class="bg-gold/30 mt-1 h-1.5"
+              :style="{ width: `${Math.round(r.share * 100)}%` }"
+              role="presentation"
+            />
+            <span v-if="sub(r) || r.undated" class="ink-soft text-xs">
+              {{ r.undated ? 'all time' : sub(r) }}
+            </span>
+          </div>
+          <div v-if="b.total" class="flex items-baseline justify-between gap-3 pt-1.5 font-bold">
+            <span>{{ b.total.label }}</span>
+            <span class="tabular-nums">{{ show(b.total.value) }}</span>
+          </div>
         </div>
-        <button
-          v-if="store.card.fact.filters && 'options' in store.card"
-          type="button"
-          class="btn-line paper self-end"
-          aria-label="Randomize every filter"
-          @click="picker.rollFilters()"
-        >
-          <span
-            class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />Randomize
-        </button>
-        <p v-if="store.card.status === 'loading'" class="ink-soft py-2">Reading…</p>
-        <p
-          v-else-if="store.card.status === 'ready'"
-          class="border-gold border-t-2 pt-3 text-4xl leading-tight font-bold text-balance break-words tabular-nums"
-        >
-          {{ store.card.answer }}
-        </p>
-        <p
-          v-else-if="store.card.status === 'empty'"
-          class="border-gold border-t-2 pt-3 text-3xl leading-tight font-bold"
-        >
-          No answer<span class="text-gold">.</span>
-          <span class="ink-soft block pt-1 text-sm font-normal">
-            Nothing in the sheet matches this combination.
-          </span>
-        </p>
-        <p v-else-if="store.card.status === 'pending'" class="ink-soft py-2 text-sm">
-          Pick the highlighted filter to see the answer.
-        </p>
-        <p v-else-if="store.card.status === 'error'" role="alert" class="text-accent-ink">
-          {{ store.card.error }}
-          <button type="button" class="btn-line ml-2" @click="store.retry()">Retry</button>
-        </p>
-        <p class="ink-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span class="rule-ink inline-flex items-center gap-1 border px-2 py-1 font-semibold">
-            <span class="i-ph-table-bold inline-block" aria-hidden="true" />{{
-              sources(store.card.fact)
-            }}
-          </span>
-          <span v-if="showCategory(store.card.fact)">{{ store.card.fact.category }}</span>
-        </p>
-      </section>
-      <img
-        :src="`${base}img/yan-burst.webp`"
-        alt=""
-        width="1200"
-        height="614"
-        class="mt-auto -mb-px w-[150%] max-w-none self-center"
-      />
-    </div>
-
-    <PickSheet />
-    <template v-if="open && 'options' in store.card">
-      <NikkeSheet
-        v-if="portraits.length"
-        :nikkes="portraits"
-        :picked="store.card.values[open.id] ? [store.card.values[open.id]] : []"
-        single
-        @pick="pickNikke"
-        @unpick="() => {}"
-        @clear-all="() => {}"
-        @close="closeNikke"
-      />
-      <FilterSheet
-        v-else-if="open.id !== 'nikke' || database !== null"
-        :key="open.id"
-        :filter="open"
-        :options="store.card.options[open.id] ?? []"
-        :value="store.card.values[open.id]"
-        @pick="(v) => pick(open!.id, v)"
-        @close="closePanel(open.id)"
-      />
-    </template>
+      </template>
+    </section>
   </main>
 </template>

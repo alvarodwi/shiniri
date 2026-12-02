@@ -6,6 +6,7 @@ import Anomaly from '@/pages/Anomaly.vue'
 import Banners from '@/pages/Banners.vue'
 import Costumes from '@/pages/Costumes.vue'
 import Equip from '@/pages/Equip.vue'
+import Facts from '@/pages/Facts.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
@@ -28,6 +29,7 @@ export const router = createRouter({
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },
     { path: '/gacha/banners', component: Banners },
+    { path: '/facts', component: Facts },
     { path: '/stats', component: Stats },
     { path: '/info/news', component: News },
     { path: '/info/log', component: Log },

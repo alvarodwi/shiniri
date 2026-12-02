@@ -5,7 +5,7 @@ export type Segment = { text: string; term?: string }
 // Everyday words that GLOSSARY.md also defines; underlining them would mark every sentence.
 const COMMON = new Set(['pull', 'open', 'run', 'box', 'target', 'purchase', 'trait'])
 // Sections about the app itself, not the game.
-const APP = new Set(['Stats', 'Progress'])
+const APP = new Set(['Facts', 'Report', 'Progress'])
 
 const plain = (s: string) => s.replace(/[*`_]/g, '')
 

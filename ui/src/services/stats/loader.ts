@@ -20,7 +20,7 @@ export function createLoader() {
     return hit
   }
 
-  return async function load(api: SheetsApi, fact: Fact): Promise<Columns> {
+  return async function load(api: SheetsApi, fact: Pick<Fact, 'reads'>): Promise<Columns> {
     const out: Columns = {}
     for (const { tab, columns } of fact.reads) {
       const [header = []] = await read(api, tab.spreadsheetId, `${quoteTab(tab.tab)}!1:1`)

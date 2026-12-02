@@ -9,8 +9,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
   Groups are Journal (Anomaly, Gear, Equip, Level, Raid), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log)
-  and Stats (no sub-row).
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/stats`. Hash history.
+  Facts and Stats (no sub-row).
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
@@ -22,8 +22,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
   `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-- Stats page: `/stats`, `ui/src/pages/Stats.vue`. Its facts, store, loading, cache and range presets are in
+- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, store, loading, cache and range presets are in
   `ui-stats.md`.
+- Stats page (the report): `/stats`, `ui/src/pages/Stats.vue`. See `ui-report.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
   `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and
   fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with

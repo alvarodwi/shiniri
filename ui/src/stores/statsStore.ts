@@ -90,5 +90,5 @@ export const useStatsStore = defineStore('stats', () => {
     lastPick = undefined
   }
 
-  return { card, show, retry, setFilter, roll, rollFilters, reset }
+  return { card, load, show, retry, setFilter, roll, rollFilters, reset }
 })

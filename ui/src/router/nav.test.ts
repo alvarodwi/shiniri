@@ -12,10 +12,12 @@ describe('groupOf', () => {
   it('returns null for an unknown path', () => {
     expect(groupOf('/nowhere')).toBeNull()
   })
-  it('puts Info before Stats; Stats has no sub links', () => {
+  it('puts Info, Facts, Stats last; Facts and Stats have no sub links', () => {
     const keys = NAV.map((g) => g.key)
-    expect(keys.indexOf('info')).toBe(keys.indexOf('stats') - 1)
+    expect(keys.slice(-3)).toEqual(['info', 'facts', 'stats'])
+    expect(NAV.find((g) => g.key === 'facts')?.links).toEqual([])
     expect(NAV.find((g) => g.key === 'stats')?.links).toEqual([])
+    expect(groupOf('/facts')?.key).toBe('facts')
     expect(groupOf('/stats')?.key).toBe('stats')
   })
   it('gives each group its sub links', () => {

@@ -16,8 +16,8 @@ const MockBanner = __MOCK__
   ? defineAsyncComponent(() => import('@/components/MockBanner.vue'))
   : null
 const group = computed(() => groupOf(route.path))
-// The Stats page carries its own Yan art.
-const showYan = computed(() => auth.signedIn && group.value?.key !== 'stats')
+// The Facts page carries its own Yan art.
+const showYan = computed(() => auth.signedIn && group.value?.key !== 'facts')
 </script>
 
 <template>
