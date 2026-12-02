@@ -214,3 +214,17 @@ def test_csv_lists_every_costume(store):
         "1,Punky Street,2026-03-19,Update on March 19",
         "2,Unheard Of,,",
     ]
+
+
+def test_markdown_rejoins_word_split_bold():
+    s = '<span lang="EN-PH">'
+    body = (
+        f"<p>focus to <strong>NIKKE</strong></span><strong>{s}'</span></strong><strong>{s}s own story.</span></strong></p>"
+        f"<li><strong>{s}Improve the utilization</span></strong><strong>{s} </span></strong>"
+        f"<strong>{s}of Rapid Deployment</span></strong> (no limits)</li>"
+        "<p><strong>one</strong></p><p><strong>two</strong></p>"
+    )
+    md = news.markdown(article("Note", body))
+    assert "focus to **NIKKE's own story.**" in md
+    assert "**Improve the utilization of Rapid Deployment** (no limits)" in md
+    assert "**one**\n\n**two**" in md  # never joined across paragraphs

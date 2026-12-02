@@ -31,27 +31,27 @@ Although there are lots of things to fix, we will draw on this experience and wo
 
 **Planned Improvements for Surface Content**
 
-For the Surface content, we aim to **reduce the burden from daily** **gameplay** **and minimize the pressure** **on players****.**   
+For the Surface content, we aim to **reduce the burden from daily gameplay and minimize the pressure on players.**   
 We're still organizing the list of improvements internally, but for now, let me share a few key improvements.
 
-**1.** **Movement speed improvement**
+**1. Movement speed improvement**
 
 * **Significantly increase the movement speed** when not in combat
-* **Improve the utilization****of Rapid Deployment** (remove required currency and attempt limits)
+* **Improve the utilization of Rapid Deployment** (remove required currency and attempt limits)
 
-**2.** **Ease of use improvement**
+**2. Ease of use improvement**
 
 * **Improve responsiveness** for mobile controls
 * Improve touch input logic to **reduce unnecessary touches**
 
-**3.** **Gameplay pressure reduction**
+**3. Gameplay pressure reduction**
 
 * Limit sector units to hours during the early exploration phase to **spread out playtime**
 * **Significantly reduce the occupation requirements** for main gameplay, such as gateway battle
 * **Significantly reduce the HP** of Tyrant-class Raptures
 * Make changes so that occupied areas are **permanently saved** when captured (removal of the battery concept)
 * Completely revamp the usage of the hospital
-* Change the main consumption points for Surface materials from **the factory to** **Hexacode Block** **production** to ease pressure
+* Change the main consumption points for Surface materials from **the factory to Hexacode Block production** to ease pressure
 
 Other than these, **we are currently compiling the list of improvements,** and we will inform you of the details and official implementation time. We sincerely thank you for participating in our beta test and sharing precious feedback.
 
@@ -63,7 +63,7 @@ I guarantee that you'll notice a lot of changes when it goes live.
 
 From memory optimizations to different nearby features and gameplay experiences, we will make adjustments one by one. We are also sorting out next year's update schedule and will share more details in the next developer's note.
 
-A quick note in advance: we had three new IP collaborations this year, but we plan to adjust it to two next year. Although there will be fewer collaborations, **we want to give more focus to NIKKE****'****s own story.**
+A quick note in advance: we had three new IP collaborations this year, but we plan to adjust it to two next year. Although there will be fewer collaborations, **we want to give more focus to NIKKE's own story.**
 
 We'll also put our full effort into preparing the scheduled collaborations, so please look forward to them.
 
@@ -74,9 +74,9 @@ We'll also put our full effort into preparing the scheduled collaborations, so p
 The story for the New Year update is one I've wanted to tell for a long time. We want to present it in the best way possible, so I can't go into details just yet. Personally, I'm looking forward to it very much. Please stay tuned to find out how the story will unfold.  
 We will share a guide for the New Year program through our official channels at a later time.
 
-To celebrate the New Year, we will be having **a** **rerun of Rapi: Red Hood beginning January 1, 2026.** I hope this information helps with your Gems planning.
+To celebrate the New Year, we will be having **a rerun of Rapi: Red Hood beginning January 1, 2026.** I hope this information helps with your Gems planning.
 
-We will also **extend the** **BONUS RECRUIT** **period** **under Ordinary Recruitment** and roll out the following updates:
+We will also **extend the BONUS RECRUIT period under Ordinary Recruitment** and roll out the following updates:
 
 * Claimable Nikkes: Liter, Naga, Alice → **Liter, Naga, Alice, Helm, Tia**
 * Event period: December 31, 2025 → **December 31, 2026**
@@ -103,7 +103,7 @@ Because to me, it is a deeply meaningful story.
 
 Since the launch of the game, we have never had a moment of rest. As long as it's a character of NIKKE, no matter their weight or role, from a developer's point of view, we only see them as someone to love. And because of this affection, we naturally wish for their happiness.
 
-But over the course of story updates in the past three years, we seemed to be caught up in a heroic narrative at one point. Perhaps it's similar to the way writers who work on long-running series think. So, we felt we had to make a difficult but necessary decision that would significantly impact **the direction of** **GODDESS OF VICTORY: NIKKE****,** before it was too late.
+But over the course of story updates in the past three years, we seemed to be caught up in a heroic narrative at one point. Perhaps it's similar to the way writers who work on long-running series think. So, we felt we had to make a difficult but necessary decision that would significantly impact **the direction of GODDESS OF VICTORY: NIKKE,** before it was too late.
 
 This wasn't an easy choice, but we hope you understand that it's for the good of GODDESS OF VICTORY: NIKKE—and we ask for your support for the scenario team as they carry on with the story.
 

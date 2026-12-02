@@ -8,7 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 
 import httpx
-from markdownify import markdownify
+from markdownify import MarkdownConverter
 
 from .roledata import costume_entries, raw_name, resource_ids
 from .store import Store, atomic_write, write_csv
@@ -47,9 +47,20 @@ def markdown_dir(store: Store) -> Path:
     return store.root / "data" / "parsed" / "news"
 
 
+class _Converter(MarkdownConverter):
+    def convert_strong(self, el, text, parent_tags):
+        # Word splits one bold run into sibling <strong>s; a whitespace-only one must keep its space
+        return text if text and not text.strip(" ") else super().convert_strong(el, text, parent_tags)
+
+    convert_b = convert_strong
+
+
 def markdown(article: dict) -> str:
     html = re.sub(r"(?is)<(head|style|script)\b.*?</\1>", "", article.get("content") or "")
-    return f"# {article.get('title', '')}\n\n{markdownify(html, heading_style='ATX')}"
+    body = _Converter(heading_style="ATX").convert(html)
+    # rejoin the split run: "**NIKKE****'****s**" -> "**NIKKE's**", never across lines
+    body = re.sub(r"\*\*([^\S\n]*)\*\*", r"\1", body)
+    return f"# {article.get('title', '')}\n\n{body}"
 
 
 def _title(article: dict) -> str:
