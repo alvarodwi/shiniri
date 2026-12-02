@@ -24,6 +24,7 @@ edits rows (see `../../CLAUDE.md`).
   - `sync_union` in `union_sheet.py`: `UnionRaid`, `UnionRoster` and `UnionSeason`.
   - `sync_nikke_database` in `nikke_sheet.py`: `NikkeDatabase`.
   - `sync_roster_log` in `roster_sheet.py`: `RosterLog`.
+  - `sync_equip_log` in `equip_sheet.py`: `EquipLog`, right after `RosterLog`.
   - `sync_costume_database` in `costume_sheet.py`: `CostumeDatabase`, with `releaseDate` from the news
     archive (`news.py`, see `cli-shell.md`).
 - Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
@@ -55,6 +56,7 @@ edits rows (see `../../CLAUDE.md`).
 - Held rows: `Campaign`, `Tower` and `UnionRaid` hold new rows with an unknown NIKKE or stage
   rather than write a fallback name. The log shows `+N (held M)`.
 - `RosterLog` appends only when a NIKKE's copy count differs from its last logged row.
+- `EquipLog` (journal sheet, next to `Gear`; names are read from the gacha `NikkeDatabase`) appends a raw row (`headTier, headCorp, armTier, armCorp, torsoTier, torsoCorp, legTier, legCorp`) when a NIKKE's equipped set differs from its last row. It reuses `GetUserCharacters` for the list of every owned NIKKE, lv 1 included and sends one `GetUserCharacterDetails` call for all of them (172 codes work in one call, no batching). The sheet formulas resolve manufacturers; `corp` is a raw number (`ADR 0011`).
   `CostumeDatabase` writes nothing when the roster call fails, because `owned` can never be
   corrected afterwards.
 - The news archive is updated only when there is a costume to append (an empty archive means the full

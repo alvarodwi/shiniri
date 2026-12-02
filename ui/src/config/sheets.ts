@@ -21,6 +21,13 @@ export const GEAR_TAB: TabSpec = {
   headers: ['date', 'source', 'class', 'manufacturer', 'slot'],
 }
 
+// Read-only here: a sheet formula builds it (docs/sheet-formulas.md). One row per piece kind.
+export const EQUIP_COMPARE_TAB: TabSpec = {
+  spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
+  tab: 'EquipCompare',
+  headers: ['manufacturer', 'class', 'slot', 'haul', 'equipped', 'unused'],
+}
+
 // daysElapsed holds a formula the app writes per row; see services/level/levelRows.ts.
 export const LEVEL_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
