@@ -42,3 +42,9 @@ web app shows them after the next release (`../ui/CLAUDE.md`).
 
 `uv run python tools/names.py` lists names in the gacha tabs that aren't in `NikkeDatabase`. It sweeps the
 sheet in `config/sheets.json`; pass the real spreadsheet id to check that one.
+
+## 6. Release
+
+A regular patch ships only content (images, `banners.json`), so it is a **patch** bump: `X.Y.Z` becomes
+`X.Y.(Z+1)`, commit `chore: bump to version X.Y.(Z+1)`. Follow **Release** in `../ui/CLAUDE.md`. If a feature
+branch merged since the last release, bump minor instead.

@@ -57,7 +57,8 @@ dashboard), label every input, and hide sheet links on small screens.
 1. Run the checks on `develop`.
 2. Push `develop` first.
 3. Fast-forward `main` to `develop`, bump `version` in `package.json` (minor for features), commit
-   `chore: bump to version X.Y.Z` (semver: minor for features, patch for fixes only), push `main`.
+   `chore: bump to version X.Y.Z` (semver: minor for features, patch for fixes and for patch-day content like images and `banners.json`),
+   push `main`.
    Cloudflare deploys from `main`.
 4. Fast-forward `develop` to `main` and push it, so both carry the bump.
 5. Prune merged branches, local and remote.
