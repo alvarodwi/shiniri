@@ -18,11 +18,11 @@ game's own banner art, and it splits character and costume banners only by a lab
 3. Each card: large image, name (costume banners: costume name plus NIKKE), `start → end`, and
    `bannerTag`. Live cards get an accent, announced ones stay muted.
 4. Images, all bundled locally:
-   - character banner: `nikkeIcon(resourceId)` from the NikkeDatabase row.
+   - character banner: `nikkeIcon(resourceId)` from the banner's `resourceId`, no sheet read.
    - costume banner: the CostumeDatabase row matching `nikke` and `costumeName`, through
      `costumeImage(image)`. No match (an announced costume is often not in the sheet yet) falls back to
      the NIKKE icon, with the name from `banners.json`.
-5. New `bannersStore`: loads `readBanners`, `readNikkes` and `readCostumes`. Event keeps its own
+5. New `bannersStore`: loads `readBanners` and `readCostumes`. Event keeps its own
    `banners` load for the lock.
 6. Empty kind: one line, "No character banners listed yet. The calendar updates on patch day."
    (same for costume). A missing `banners.json` shows that line in both sections, no error.
