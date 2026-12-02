@@ -111,8 +111,14 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   molds 2 to 5, Exchange 6 or 7.
 - `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
   where the sheet formula would place it. The Spare Body preview shares it.
+- The side-effect previews always add the entry being typed, even a backdated one the Profile
+  snapshot already counts.
 
 ## Known gaps
 
+- Mileage previews skip rows dated on the Profile snapshot's own game day, so the balance can trail by
+  that day's logs until the next snapshot.
+- `HQ_SHARDS_AT` is a game reading kept in code; it needs a manual recalibration and a release
+  whenever the preview drifts.
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
   sheet; whether that was done on the real sheet is unconfirmed (a test fixture still has one).
