@@ -33,7 +33,7 @@ Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.
   `groupByGameDay`).
 - `ui/src/services/stats/ranges.ts`: the Date range filter (`dateRange`, `customRange`), `RANGE_PRESETS`,
   `ANY_PERIOD`, `inRange`, `dateFields` and `chipText`.
-- `ui/src/services/stats/loader.ts`: `createLoader()`, the header-and-column reads and the cache.
+- `ui/src/services/stats/loader.ts`: `createLoader()`, the header-and-column reads (batched per spreadsheet when the API has `batchGetValues`) and the cache. Two reads of one tab merge their columns.
   `roll.ts`: `rollValues`, the random pick of every filter. Both have tests beside them.
 - `ui/src/stores/statsStore.ts`: `useStatsStore`, the card (`show`, `retry`, `setFilter`, `roll`,
   `reset`). `ui/src/stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.

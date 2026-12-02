@@ -14,7 +14,7 @@ UI:
   spreadsheet plus its audit row. Returns `{ updatedRanges }` for the data tabs only.
 - Reads used by forms and the Log: `readColumnA`, `readRows`, `nextEmptyRow`, `checkHeaders`,
   `columnLetter` (same file). Errors: `HeaderMismatchError`, `TargetNotEmptyError`.
-- `SheetsApi` (`getValues`, `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
+- `SheetsApi` (`getValues`, `batchGetValues` (optional, read-only, used by the stats loader), `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
   `ui/src/stores/authStore.ts`.
 - Token Worker: `ui/src/worker.ts` (`verifyAccessJwt`, `mintToken`, tested in `worker.test.ts`) serves
