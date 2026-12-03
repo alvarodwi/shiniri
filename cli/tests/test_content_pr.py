@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import json
 import subprocess
 
@@ -222,3 +224,9 @@ def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
     assert len(messages) == 1 and "NikkeDatabase Sky" in messages[0]
+
+
+def test_content_pr_runs_from_20_wib_to_the_end_of_the_game_day():
+    at = lambda h, m=0: content_pr.in_window(datetime(2026, 12, 3, h, m))  # noqa: E731
+    assert not at(3) and not at(19, 59)
+    assert at(20) and at(23, 59) and at(2, 59)

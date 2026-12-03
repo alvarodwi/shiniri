@@ -168,6 +168,12 @@ def wait_notice(store: Store, lack: str) -> str:
     return ", told telegram"
 
 
+def in_window(now: datetime) -> bool:
+    """From 20:00 WIB to the end of the game day (02:59). The game's maintenance has ended at 19:00 UTC+9 (17:00
+    WIB), and blablalink's data lags it, so an earlier check could see the calendar ahead of the roledata."""
+    return now.hour >= 20 or now.hour < 3
+
+
 def run_once(
     store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh, sheets=None
 ) -> str:

@@ -30,7 +30,7 @@ edits rows (see `../../CLAUDE.md`).
 - Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
   `refresh_reference`.
 - Run scripts: `cli/start.sh` and `cli/stop.sh`.
-- Content PR (`content_pr.py`, last step of `_check`): off without `config/content.json` (`deploy_key` path, optional
+- Content PR (`content_pr.py`, last step of `_check`): runs only from 20:00 WIB to the end of the game day (`in_window`; the game's maintenance ends 19:00 UTC+9 and blablalink lags it), off without `config/content.json` (`deploy_key` path, optional
   `repo`). Once per game day (`state.json` `content` = day done, `content_try` = `day|n`, 2 tries, so one retry an
   hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
   `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
