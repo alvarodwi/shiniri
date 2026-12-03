@@ -34,6 +34,74 @@ export function hqShardsOf(rows: unknown[][]): number {
   return HQ_SHARDS_AT.shards + hqShards(busts, perfects)
 }
 
+// Tower shards: every floor climbed gives 1 shard of the tower's manufacturer mold, 5 on a floor
+// divisible by 5; a Perfect mold gets 5 on every 20th floor (every 30th in the Pilgrim tower).
+// 50 shards make one mold, normal or Perfect, so opening one costs 50 of its own kind.
+export const TOWER_FAMILIES = ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const
+export type TowerShardKey = `${(typeof TOWER_FAMILIES)[number]}${' Perfect' | ''} Mold`
+
+// Shard counts read in game at the end of `date`; the floors and opens after it are added.
+// Recalibrate by reading the game again and editing this.
+export const TOWER_SHARDS_AT: { date: string; shards: Record<TowerShardKey, number> } = {
+  date: '2026-12-02',
+  shards: {
+    'Pilgrim Mold': 149,
+    'Elysion Mold': 104,
+    'Missilis Mold': 104,
+    'Tetra Mold': 104,
+    'Pilgrim Perfect Mold': 20,
+    'Elysion Perfect Mold': 10,
+    'Missilis Perfect Mold': 10,
+    'Tetra Perfect Mold': 10,
+  },
+}
+
+export const isTowerShardKey = (t: string): t is TowerShardKey => t in TOWER_SHARDS_AT.shards
+
+// Shards for floors from+1 … to.
+export function towerGain(family: string, perfect: boolean, from: number, to: number): number {
+  const every = family === 'Pilgrim' ? 30 : 20
+  let n = 0
+  for (let f = from + 1; f <= to; f++) {
+    if (perfect) n += f % every === 0 ? 5 : 0
+    else n += f % 5 === 0 ? 5 : 1
+  }
+  return n
+}
+
+// Shards held per tower mold: the calibration, plus floors climbed between the Profile row at the
+// calibration date and the newest one, minus 50 per mold opened in Mold rows after that date.
+// Header rows included. Null when Profile has no row to start from.
+export function towerShardsOf(
+  moldRows: unknown[][],
+  profileRows: unknown[][],
+): Record<TowerShardKey, number> | null {
+  const head = (profileRows[0] ?? []).map(String)
+  const dated = profileRows.slice(1).map((r) => ({ r, day: cellToIsoDate(String(r[0] ?? '')) }))
+  const out = {} as Record<TowerShardKey, number>
+  for (const key of Object.keys(TOWER_SHARDS_AT.shards) as TowerShardKey[]) {
+    const family = key.split(' ')[0]
+    const perfect = key.includes('Perfect')
+    const col = head.indexOf(`${family.toLowerCase()}Tower`)
+    const floors = dated.flatMap(({ r, day }) =>
+      col >= 0 && /^\d+$/.test(String(r[col] ?? '').trim()) ? [{ day, floor: Number(r[col]) }] : [],
+    )
+    const base = floors.filter((f) => f.day <= TOWER_SHARDS_AT.date).at(-1)
+    const now = floors.at(-1)
+    if (!base || !now) return null
+    let opened = 0
+    for (const r of moldRows.slice(1)) {
+      if (cellToIsoDate(String(r[0] ?? '')) > TOWER_SHARDS_AT.date && String(r[1]).trim() === key)
+        opened += Number(r[2]) || 0
+    }
+    out[key] =
+      TOWER_SHARDS_AT.shards[key] +
+      towerGain(family, perfect, base.floor, now.floor) -
+      opened * SHARDS_PER_PERFECT
+  }
+  return out
+}
+
 // What the picker offers. Yellow Mold is retired: it stays in MOLD_TYPES for old rows and stats, but
 // is no longer pickable.
 export const MOLD_MAKERS = ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const // gear picker order

@@ -138,6 +138,16 @@ onMounted(() => store.load())
         short="Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works."
       />
 
+      <SideEffectPreview
+        v-if="store.tower"
+        :label="`${store.entry.moldType.replace(' Mold', '')} shards`"
+        :before="store.tower.before"
+        :after="store.tower.after"
+        :step="SHARDS_PER_PERFECT"
+        ready="{n} ready to open"
+        short="Not enough shards for this, as far as the sheet knows. Save still works."
+      />
+
       <label class="flex flex-col gap-1 text-sm">
         <span class="field-label">Notes</span>
         <input v-model="store.entry.notes" type="text" placeholder="Optional" class="input-line" />

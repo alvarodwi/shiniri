@@ -212,6 +212,9 @@ _Avoid_: Mold pull
 **Bust**:
 A mold open that gave no SSR. An HQ bust also gives 12 mold shards; 50 shards make one HQ Perfect Mold.
 
+**Tower shard**:
+A piece of a manufacturer mold, normal or Perfect, earned by climbing that manufacturer's tower. 50 make one mold of that kind.
+
 **Manufacturer 50/50**:
 An open of a Pilgrim, Elysion, Missilis or Tetra mold that is not Perfect. A win gives an SSR.
 

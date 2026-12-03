@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { isPerfect, moldFamily, moldPool, moldType, MOLD_FAMILIES, toRow } from './moldRows'
+import {
+  isPerfect,
+  moldFamily,
+  moldPool,
+  moldType,
+  MOLD_FAMILIES,
+  toRow,
+  towerGain,
+  towerShardsOf,
+} from './moldRows'
 
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import type { MoldsEntry } from '@/types/molds'
@@ -108,5 +117,36 @@ describe('mold picker mapping', () => {
       expect(moldFamily(t!)).toBe(f)
     }
     expect(moldFamily('Elysion Perfect Mold')).toBe('Elysion')
+  })
+})
+
+describe('tower shards', () => {
+  it('gives 1 per floor, 5 on every 5th, Perfect 5 on every 20th (Pilgrim 30th)', () => {
+    expect(towerGain('Elysion', false, 0, 5)).toBe(9)
+    expect(towerGain('Elysion', true, 899, 900)).toBe(5)
+    expect(towerGain('Elysion', true, 899, 920)).toBe(5 + 5) // 900 and 920
+    expect(towerGain('Pilgrim', true, 899, 920)).toBe(5) // 900 only
+    expect(towerGain('Pilgrim', false, 919, 920)).toBe(5)
+  })
+
+  it('adds floors since the calibration day and takes 50 per mold opened after it', () => {
+    const profile = [
+      ['date', 'elysionTower', 'missilisTower', 'tetraTower', 'pilgrimTower'],
+      ['2026-12-01', '890', '890', '890', '890'],
+      ['2026-12-02', '895', '895', '895', '895'],
+      ['2026-12-03', '900', '900', '900', '900'],
+    ]
+    const mold = [
+      ['date', 'moldType', 'pulls'],
+      ['2026-12-02', 'Elysion Mold', '1'], // before the reading: already in it
+      ['2026-12-03', 'Elysion Mold', '2'],
+    ]
+    const out = towerShardsOf(mold, profile)
+    // 896..900: 1+1+1+1+5 = 9 normal; 900 is a Perfect floor in every tower
+    expect(out?.['Elysion Mold']).toBe(104 + 9 - 100)
+    expect(out?.['Pilgrim Mold']).toBe(149 + 9)
+    expect(out?.['Pilgrim Perfect Mold']).toBe(25)
+    expect(out?.['Tetra Perfect Mold']).toBe(15)
+    expect(towerShardsOf(mold, [profile[0]])).toBeNull()
   })
 })

@@ -67,7 +67,8 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 - Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
   silver (1 per pull), Spare Body the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
   Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
-  (−50 per open) is picked. Each shows
+  (−50 per open) is picked, and the tower shards when a manufacturer mold, normal or Perfect, is picked
+  (−50 per open). Each shows
   before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
   a warning instead of a bar.
 - Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of
@@ -81,6 +82,13 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
   modulo 50, so whole-mold gifts don't explain it either. When the preview drifts from the game,
   read the game and edit `HQ_SHARDS_AT` (a release). Yellow Mold busts give none.
+- Tower shards (`towerShardsOf`, `towerGain`): the eight Pilgrim/Elysion/Missilis/Tetra normal and
+  Perfect balances. `TOWER_SHARDS_AT` (a game reading with its date) plus the floors climbed between
+  the `Profile` tower row on or before that date and the newest one (per floor 1 shard, 5 on every 5th;
+  Perfect 5 on every 20th, Pilgrim every 30th), minus 50 per mold opened in `Mold` rows dated after
+  that date. The reading is end of day, and a Profile row counts that day's floors whole. The newest
+  row is used as is. No Profile row to start from, or a failed read, hides the preview (`tower` in
+  `moldsStore`). Drift is fixed by editing `TOWER_SHARDS_AT` (a release).
 - Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank. It is laid out
   like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpPool`, `showAll`,
   `autoName` in `otherStore`; every SSR but Abnormal, since there is no banner type), a fixed
@@ -119,7 +127,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 
 - Mileage previews skip rows dated on the Profile snapshot's own game day, so the balance can trail by
   that day's logs until the next snapshot.
-- `HQ_SHARDS_AT` is a game reading kept in code; it needs a manual recalibration and a release
+- `HQ_SHARDS_AT` and `TOWER_SHARDS_AT` are game readings kept in code; it needs a manual recalibration and a release
   whenever the preview drifts.
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
   sheet; whether that was done on the real sheet is unconfirmed (a test fixture still has one).

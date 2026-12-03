@@ -1,8 +1,17 @@
 import { defineStore } from 'pinia'
 
-import { OVERCORE_TAB, MOLD_TAB } from '@/config/sheets'
+import { OVERCORE_TAB, MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { hqShards, hqShardsOf, moldPool, toRow } from '@/services/molds/moldRows'
+import {
+  SHARDS_PER_PERFECT,
+  hqShards,
+  hqShardsOf,
+  isTowerShardKey,
+  moldPool,
+  toRow,
+  towerShardsOf,
+} from '@/services/molds/moldRows'
+import type { TowerShardKey } from '@/services/molds/moldRows'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { readTab } from '@/services/overcore/overcore'
@@ -31,6 +40,8 @@ export const useMoldsStore = defineStore('molds', {
     remark: null as string | null,
     // HQ Perfect shards held before this entry; null when unread or the read failed.
     shards: null as number | null,
+    // Tower mold shards held before this entry, per mold type; null when unread or a read failed.
+    towerShards: null as Record<TowerShardKey, number> | null,
   }),
 
   getters: {
@@ -46,6 +57,14 @@ export const useMoldsStore = defineStore('molds', {
       if (type === 'HQ Perfect Mold') return state.shards + hqShards(0, Number(amount))
       if (type !== 'HQ Mold') return null
       return state.shards + hqShards(Math.max(Number(amount) - state.entry.names.length, 0), 0)
+    },
+    // The picked tower mold's shards before and after this entry (50 per mold opened), else null.
+    tower(state): { before: number; after: number } | null {
+      const type = state.entry.moldType
+      const amount = state.entry.amount.trim()
+      if (!state.towerShards || !isTowerShardKey(type) || !/^\d+$/.test(amount)) return null
+      const before = state.towerShards[type]
+      return { before, after: before - Number(amount) * SHARDS_PER_PERFECT }
     },
     canSave(): boolean {
       return (
@@ -69,7 +88,15 @@ export const useMoldsStore = defineStore('molds', {
       try {
         this.nikkes = await readNikkes(api)
         // The preview is a nicety: a failed read hides it and never blocks Save.
-        this.shards = await readTab(api, MOLD_TAB).then(hqShardsOf, () => null)
+        const [mold, profile] = await Promise.allSettled([
+          readTab(api, MOLD_TAB),
+          readTab(api, PROFILE_TAB),
+        ])
+        this.shards = mold.status === 'fulfilled' ? hqShardsOf(mold.value) : null
+        this.towerShards =
+          mold.status === 'fulfilled' && profile.status === 'fulfilled'
+            ? towerShardsOf(mold.value, profile.value)
+            : null
         this.status = 'idle'
         return true
       } catch (e) {
