@@ -18,7 +18,7 @@ from .fetch import (
 )
 from .roledata import fetch_roledata, needs_full_refresh
 from .sheets import HttpSheets, SheetsError, service_account_token, write_row
-from . import telegram
+from . import content_pr, telegram
 from .store import Store, atomic_write
 
 WIB = timezone(timedelta(hours=7))  # fixed offset, no DST; never the machine's zone
@@ -410,6 +410,8 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("RosterLog: no gacha_spreadsheet_id")
             log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
+        if line := content_pr.run_once(store, game_day(now), log):
+            log(line)
         return text
 
 

@@ -248,9 +248,9 @@ class Store:
         path = self.root / "data" / "state.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
-    def mark(self, event: str) -> None:
+    def mark(self, event: str, value: str | None = None) -> None:
         state = self.state()
-        state[event] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        state[event] = value or datetime.now().strftime("%Y-%m-%d %H:%M")
         atomic_write(self.root / "data" / "state.json", json.dumps(state))
 
     def export_path(self, scope: str, name: str) -> Path:

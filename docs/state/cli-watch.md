@@ -30,6 +30,12 @@ edits rows (see `../../CLAUDE.md`).
 - Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
   `refresh_reference`.
 - Run scripts: `cli/start.sh` and `cli/stop.sh`.
+- Content PR (`content_pr.py`, last step of `_check`): off without `config/content.json` (`deploy_key` path, optional
+  `repo`). Once per game day (`state.json` `content` = day done, `content_try` = `day|n`, 2 tries, so one retry an
+  hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
+  `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
+  `ui/public/**`, push, Telegram compare link. No change: nothing pushed. A failure is one log line; the final
+  failed try also notifies. Never touches `develop`/`main`; art (`tools/assets.py`) is not covered.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,

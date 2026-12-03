@@ -7,6 +7,9 @@ those rows before step 2. Commands run from `cli/` on the dev machine.
 
 ## 1. Fetch the patch
 
+With `config/content.json` set, `watch` does the banner and news steps below itself once a game day: it pushes
+`chore/content-<day>` and sends a Telegram compare link; open the PR. Still by hand: images, `NikkeDatabase` edits.
+
 1. `uv run shiniri-cli`, then `sync` (reference files and roledata) and `news` (patch notes).
 2. `banners` in the shell (every patch, and at least every two weeks), then
    `uv run python tools/publish_banners.py` and commit `ui/public/banners.json`. The calendar never lists past
