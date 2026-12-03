@@ -15,6 +15,7 @@ from . import assets, banners, news, telegram
 from .content import publish_all
 from .store import Store
 
+REPO = "alvarodwi/shiniri"
 TRIES = 2  # the first check after the reset, then one retry an hour later
 
 
@@ -49,6 +50,23 @@ def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
         return None
 
 
+class PrOpen(Exception):
+    """A content PR is still open, so a new one would only duplicate it."""
+
+
+def open_content_pr(gh, root: Path, repo: str) -> str | None:
+    """The URL of an open PR from a chore/content-* branch; None when there is none or gh is missing or fails."""
+    try:
+        out = gh(
+            ["pr", "list", "--repo", repo, "--state", "open", "--json", "headRefName,url", "--jq",
+             '.[] | select(.headRefName | startswith("chore/content-")) | .url'],
+            root,
+        )
+        return out.strip().splitlines()[0] if out.strip() else None
+    except Exception:
+        return None
+
+
 async def fetch(store: Store) -> str:
     async with httpx.AsyncClient() as client:
         added = await banners.update(store, client)
@@ -56,9 +74,10 @@ async def fetch(store: Store) -> str:
     return f"fetched {added} banners, {saved} articles" + (f", {failed} failed" if failed else "")
 
 
-def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str, int, int, bool, bool] | None:
-    """Commit the new content on chore/content-<day> and push it; (branch, banners, notes, new NIKKE), or None
-    when nothing changed."""
+def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh) -> tuple[str, int, int] | None:
+    """Commit the new content on chore/content-<day> and push it; (branch, banners, notes), or None when no new
+    NIKKE is confirmed. A new NIKKE is confirmed once its banner and its art are both in. Art that failed raises
+    (a failed try); an open content PR raises PrOpen."""
     root, wt, branch = store.root, store.root / "data" / "content-worktree", f"chore/content-{day}"
     env = {"GIT_SSH_COMMAND": f'ssh -i "{cfg["deploy_key"]}" -o IdentitiesOnly=yes'} if cfg.get("deploy_key") else {}
     if wt.exists():
@@ -74,15 +93,19 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str,
     try:
         run(["read-tree", "HEAD"], wt, env)
         run(["checkout", "--", "ui/public"], wt, env)
-        result = publish_all(store, wt / "ui" / "public")
-        # a failed or skipped image (no cwebp) never blocks the banners; art then stays a hand step
-        art_ok = asyncio.run(assets.main_async(root=wt / "ui" / "public" / "img", store=store)) == 0
+        b, n_, fresh = publish_all(store, wt / "ui" / "public")
+        if not fresh:
+            return None  # news and costumes alone never open a PR; they stay in data/ and ride the next one
+        if asyncio.run(assets.main_async(root=wt / "ui" / "public" / "img", store=store)) != 0:
+            raise RuntimeError("a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)")
+        if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
+            raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)
         if not run(["diff", "--cached", "--name-only"], wt, env).strip():
             return None
         run(["commit", "-m", f"chore: content {day}"], wt, env)
         run(["push", "origin", branch], wt, env)
-        return (branch, *result, art_ok)
+        return branch, b, n_
     finally:
         try:
             run(["worktree", "remove", "--force", str(wt)], root, env)
@@ -106,16 +129,28 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
     try:
         cfg = json.loads(path.read_text(encoding="utf-8"))
         log(asyncio.run(fetch_fn(store)))
-        done = publish_branch(store, cfg, day, run)
+        try:
+            done = publish_branch(store, cfg, day, run, gh)
+        except PrOpen as e:
+            store.mark("content", day)
+            url = str(e)
+            line = f"content: new NIKKE waits, PR open: {url}"
+            if state.get("content_blocked") == url:
+                return line
+            store.mark("content_blocked", url)  # once per PR: the same NIKKE stays fresh until it is merged
+            try:
+                if tg := telegram.load_config(store):
+                    telegram.Bot(*tg).send_message(f"A new NIKKE is confirmed, but {url} is still open. Merge it first.")
+            except Exception as te:
+                return f"{line}, telegram {type(te).__name__}: {te}"
+            return line
         store.mark("content", day)
         if not done:
             return "content: nothing new"
-        branch, b, n_, fresh, art_ok = done
-        repo = cfg.get("repo", "alvarodwi/shiniri")
+        branch, b, n_ = done
+        repo = cfg.get("repo", REPO)
         link = open_pr(gh, store.root, repo, branch, day) or f"https://github.com/{repo}/compare/develop...{branch}"
         text = f"banners +{b} / news +{n_}: {link}"
-        if fresh and not art_ok:
-            text += "\nA new NIKKE, but its art failed (see watch.log): run tools/assets.py by hand."
         try:  # the push is done and marked: a Telegram failure must not read as a failed run
             if tg := telegram.load_config(store):
                 telegram.Bot(*tg).send_message(text)
