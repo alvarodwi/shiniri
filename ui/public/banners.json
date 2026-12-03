@@ -1122,5 +1122,34 @@
   "name": "Sky",
   "start": "2026-11-19",
   "end": "2026-12-02"
+ },
+ {
+  "kind": "costume",
+  "resourceId": "280",
+  "name": "Rosanna",
+  "costume": "Veiled Peony",
+  "start": "2026-12-03",
+  "end": "2026-12-30"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "522",
+  "name": "Bready: Santa Stollen",
+  "start": "2026-12-03",
+  "end": "2026-12-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "73",
+  "name": "Brid: Silent Track",
+  "start": "2026-12-03",
+  "end": "2026-12-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "75",
+  "name": "Diesel: Winter Sweets",
+  "start": "2026-12-03",
+  "end": "2026-12-23"
  }
 ]
