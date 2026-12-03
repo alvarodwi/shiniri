@@ -79,7 +79,7 @@ def costume_key(e: dict) -> str:
 
 def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict]]:
     """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE entries and
-    the running or upcoming costume entries not handled yet)."""
+    the running or upcoming costume gacha entries not handled yet)."""
     out = dest / "banners.json"
     before = [e for e in json.loads(out.read_text(encoding="utf-8")) if e.get("kind") == "nikke"] if out.exists() else []
     seen = {e["resourceId"] for e in before}
@@ -92,7 +92,11 @@ def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict]]:
     fresh += [
         e
         for e in (json.loads(data.read_text(encoding="utf-8")) if data.exists() else [])
-        if e.get("kind") == "costume" and e["end"] >= today and costume_key(e) not in done
+        # Only a costume gacha opens the PR; a pass or login costume just nudges roledata (stale_ids), its art rides along.
+        if e.get("kind") == "costume"
+        and e.get("type") in (None, "BoxGachaEvent")
+        and e["end"] >= today
+        and costume_key(e) not in done
     ]
     written, _ = publish_news(store, dest / "news")
     return after - len(before), written, fresh
