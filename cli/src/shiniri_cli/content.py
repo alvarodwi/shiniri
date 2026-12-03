@@ -14,9 +14,14 @@ FIELDS = ("kind", "resourceId", "name", "costume", "start", "end")
 def publish_banners(store: Store, out: Path) -> int:
     """How many banners the file holds now. Nothing is written when there is no data/banners.json."""
     path = store.root / "data" / "banners.json"
-    if not path.exists():
+    # No data file means nothing was ever fetched; the committed file then stands as it is.
+    if not path.exists() and not out.exists():
         raise FileNotFoundError("no data/banners.json: run `banners` in the shell first")
-    found = [{k: e[k] for k in FIELDS if k in e} for e in json.loads(path.read_text(encoding="utf-8"))]
+    found = (
+        [{k: e[k] for k in FIELDS if k in e} for e in json.loads(path.read_text(encoding="utf-8"))]
+        if path.exists()
+        else []
+    )
     # The committed file holds banners the data file never had (the summary backfill), so it is merged
     # into, never replaced.
     stored = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []

@@ -84,10 +84,13 @@ def test_same_day_rerun_does_nothing(env):
 
 def test_failure_is_a_line_and_one_retry(env):
     store, _ = env
-    (store.root / "data" / "banners.json").unlink()  # publish fails
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch).startswith("content: FileNotFoundError")
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch).startswith("content: FileNotFoundError")
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""  # out of tries
+
+    async def down(store):
+        raise OSError("down")
+
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=down).startswith("content: OSError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=down).startswith("content: OSError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=down) == ""  # out of tries
 
 
 def test_off_without_config(env):
