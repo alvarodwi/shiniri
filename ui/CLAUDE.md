@@ -15,7 +15,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   `values:batchUpdate` for all tabs of a save, so a save lands everywhere or nowhere. The
   `AuditLog` tab is configured in `SPREADSHEETS`. Growing a short grid is `SheetsApi.ensureRows`.
 - The web app never keeps a local copy of log data either (no localStorage or IndexedDB cache of
-  rows).
+  rows); the browser keeps only the theme and Facts pins: ids and filter values, never rows).
 - In development, `.env.local` points at a copy of the journal, never the real sheet.
 
 ## Adding a form
