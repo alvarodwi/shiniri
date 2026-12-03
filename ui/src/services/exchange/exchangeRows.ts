@@ -14,7 +14,7 @@ export function parseCopies(s: string): number | null {
   return n >= 1 && n <= MAX_COPIES ? n : null
 }
 
-// The SSRs a spare body source can give; [] when it isn't a source the form offers.
+// The SSRs an Exchange source can give; [] when it isn't a source the form offers.
 export function exchangePool(nikkes: Nikke[], source: string): Nikke[] {
   if (source === 'Gold Mileage') return ssrPool(nikkes, { overspec: true, limited: true })
   if (source === 'Silver Mileage') return ssrPool(nikkes, { overspec: true, limited: false })
