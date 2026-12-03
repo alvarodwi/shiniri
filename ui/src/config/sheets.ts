@@ -270,7 +270,7 @@ export const MOLD_TAB: TabSpec = {
   headers: ['date', 'moldType', 'pulls', 'totalSsr', 'ssrDetails', 'notes'],
 }
 
-// One row per copy; see services/spareBody/spareBodyRows.ts.
+// One row per copy; see services/exchange/exchangeRows.ts.
 export const EXCHANGE_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_GACHA_SHEET_ID,
   tab: 'Exchange',

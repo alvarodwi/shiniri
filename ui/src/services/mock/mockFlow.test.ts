@@ -4,11 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOCK_SHEETS } from './fixtures'
 import { createMockSheetsApi } from './mockSheetsApi'
 
+import { useExchangeStore } from '@/stores/exchangeStore'
 import { useLevelStore } from '@/stores/levelStore'
 import { useLogStore } from '@/stores/logStore'
 import { useMoldsStore } from '@/stores/moldsStore'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
-import { useSpareBodyStore } from '@/stores/spareBodyStore'
 import { gameDay } from '@/utils/gameDay'
 
 // The real stores against the mock sheet: what yarn dev:mock shows after a save.
@@ -62,7 +62,7 @@ describe('mock sheet with the real stores', () => {
   it('level 7: Gold Mileage Rapi', async () => {
     const api = createMockSheetsApi(MOCK_SHEETS)
     const added = overcoredWrites(api)
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     await store.load(api)
     store.setSource('Gold Mileage')
     Object.assign(store.entry, { target: 'Rapi', copies: '1' })

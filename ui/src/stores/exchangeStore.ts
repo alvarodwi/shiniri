@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 
 import { OVERCORE_TAB, EXCHANGE_TAB } from '@/config/sheets'
+import { parseCopies, exchangePool, toRows } from '@/services/exchange/exchangeRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { SPARK, readMileages } from '@/services/mileage/mileage'
 import type { Mileage, MileageKind } from '@/services/mileage/mileage'
@@ -9,13 +10,12 @@ import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { checkOvercores, findOvercores, readCopyStarts } from '@/services/overcore/overcore'
 import type { Overcore } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
-import { parseCopies, spareBodyPool, toRows } from '@/services/spareBody/spareBodyRows'
 import { sheetsApi } from '@/stores/authStore'
-import type { SpareBodyEntry } from '@/types/spareBody'
+import type { ExchangeEntry } from '@/types/exchange'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
 
-const newEntry = (): SpareBodyEntry => ({
+const newEntry = (): ExchangeEntry => ({
   date: gameDay(),
   source: '',
   target: '',
@@ -23,7 +23,7 @@ const newEntry = (): SpareBodyEntry => ({
   notes: '',
 })
 
-export const useSpareBodyStore = defineStore('spareBody', {
+export const useExchangeStore = defineStore('exchange', {
   state: () => ({
     entry: newEntry(),
     nikkes: [] as Nikke[],
@@ -40,7 +40,7 @@ export const useSpareBodyStore = defineStore('spareBody', {
   getters: {
     isDirty: (state) => isEntryDirty(state.entry, newEntry()),
     rows: (state) => toRows(state.entry),
-    pool: (state) => spareBodyPool(state.nikkes, state.entry.source),
+    pool: (state) => exchangePool(state.nikkes, state.entry.source),
     // Where the target stands now and after this exchange, against the roster read on load.
     outcome(state): { from: number; to: number; overcores: Overcore[] } | null {
       const n = parseCopies(state.entry.copies)

@@ -128,7 +128,7 @@ export function moldPool(nikkes: Nikke[], t: MoldType): Nikke[] {
   return plain.filter((n) => n.manufacturer.toLowerCase() === maker)
 }
 
-// Columns A-F of Molds, or null while a field is missing or invalid. ssr is the number of names, so
+// Columns A-F of Mold, or null while a field is missing or invalid. ssr is the number of names, so
 // it can never disagree with result.
 export function toRow(e: MoldsEntry): Cell[] | null {
   const amount = e.amount.trim()
