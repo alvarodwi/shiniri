@@ -81,7 +81,7 @@ edits rows (see `../../CLAUDE.md`).
   `logs/watch-<stamp>.log` (newest 5 kept, `watch.log` links the latest), `raw/json/` reference and
   clear files.
 - `cli/config/` (gitignored): `cookie.txt`, `sheets.json` (`spreadsheet_id`, optional
-  `gacha_spreadsheet_id`), `service-account.json`. Tracked: `config/sources.json` (reference file
+  `gacha_spreadsheet_id`), `service-account.json`. Optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
   paths on the CDN).
 - Deployment: the homeserver sparse-clones `cli/` and tracks `develop` (see `cli/CLAUDE.md`).
 
@@ -135,4 +135,6 @@ edits rows (see `../../CLAUDE.md`).
 
 ## Known gaps
 
-- None found in code.
+- The `/union` HTML (`union_digest.py`) is built from stored-season query results and has no mode toggle or
+  snapshot time. It has not been checked against a live-season response; no live fixtures exist yet.
+- The `Anomaly` reminder assumes column A holds the WIB calendar date; it is not verified against the sheet.
