@@ -1,4 +1,4 @@
-"""Dev-only: cache Nikke and resource icons as webp in ui/public/img/ for committing. See shiniri_cli/assets.py."""
+"""Dev-only: cache Nikke and costume images as webp in ui/public/img/ for committing. See shiniri_cli/assets.py."""
 
 import asyncio
 import sys
