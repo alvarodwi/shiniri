@@ -304,6 +304,14 @@ Two or more synchro level milestones reached on the same game day. A milestone i
 The account's state recorded once per game day, normally after the daily missions are done. If they never are, it is recorded just before the day ends.
 _Avoid_: Profile row, daily row
 
+**Synchro level-up cost**:
+The credits, battle data and core dust needed to raise the synchro level by one, from the level you stand at. It is set per level by the game; from level 801 to 1000 it is the same every time.
+_Avoid_: Synchro requirement
+
+**Level-up simulation**:
+How many synchro levels the resources in hand can pay for, with and without the boxes you have not opened yet, and how that compares with the cost of a goal level.
+_Avoid_: Level calc
+
 ## Interception
 
 **Anomaly Interception**:

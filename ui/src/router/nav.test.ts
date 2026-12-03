@@ -24,7 +24,7 @@ describe('groupOf', () => {
   it('gives each group its sub links', () => {
     const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
     expect(links('info')).toEqual(['News', 'Log'])
-    expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Level', 'Raid'])
+    expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Level', 'Outpost', 'Raid'])
     expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
   })
 })

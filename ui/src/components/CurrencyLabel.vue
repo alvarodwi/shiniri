@@ -9,6 +9,9 @@ defineProps<{
     | 'gold_mileage'
     | 'silver_mileage'
     | 'union_chip'
+    | 'credits'
+    | 'battle_data'
+    | 'core_dust'
 }>()
 const base = import.meta.env.BASE_URL
 </script>

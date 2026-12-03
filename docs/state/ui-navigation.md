@@ -8,7 +8,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Public surface
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
-  Groups are Journal (Anomaly, Gear, Equip, Level, Raid), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log)
+  Groups are Journal (Anomaly, Gear, Equip, Level, Outpost, Raid), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log)
   Facts and Stats (no sub-row).
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.

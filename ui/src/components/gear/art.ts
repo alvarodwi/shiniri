@@ -18,3 +18,6 @@ export const elementArt = (w: Weakness) => img(`icons/icn_ele_${w.toLowerCase()}
 export const gearArt = (c: ClassType, s: Slot) =>
   img(`items/gears/${c.toLowerCase()}_${s.toLowerCase()}`)
 export const rockArt = img('items/currencies/custom_modules')
+// Full-colour crates, one per resource: each is opened separately (see the Outpost page).
+const CASE_FILE = { credits: 'credit', battleData: 'battle_data', coreDust: 'core_dust' } as const
+export const caseArt = (r: keyof typeof CASE_FILE) => img(`items/cases/${CASE_FILE[r]}_case`)

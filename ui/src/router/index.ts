@@ -11,6 +11,7 @@ import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
 import News from '@/pages/News.vue'
+import Outpost from '@/pages/Outpost.vue'
 import Pulls from '@/pages/Pulls.vue'
 import Raid from '@/pages/Raid.vue'
 import SpendingPage from '@/pages/Spending.vue'
@@ -25,6 +26,7 @@ export const router = createRouter({
     { path: '/journal/gear', component: Gear },
     { path: '/journal/equip', component: Equip },
     { path: '/journal/level', component: Level },
+    { path: '/journal/outpost', component: Outpost },
     { path: '/journal/raid', component: Raid },
     { path: '/gacha/pulls', component: Pulls },
     { path: '/gacha/spending', component: SpendingPage },
