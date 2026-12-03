@@ -77,7 +77,7 @@ CLI:
   with a leading `'`.
 - The CLI writer never skips by itself: callers pass `unless_last_a` (`profile.py`) or filter rows
   against `int_ids` / `logged_copies` first (`nikke_sheet.py`, `clear_sheet.py`, `roster_sheet.py`).
-  The UI writer has no skip at all; the Anomaly store locks a game day instead.
+  The UI writer has no skip at all (`docs/decisions/0014-ui-writer-does-not-dedupe.md`); the Anomaly store locks a game day instead.
 - The two writers are ports of each other. Change one, change the other in the same branch
   (`docs/decisions/0003-two-ports-one-repo.md`).
 - `ensureRows` inserts after the last grid row (`inheritFromBefore` unless the grid is empty) and
@@ -103,5 +103,3 @@ CLI:
 - A write from another device between the empty check and the batch can overwrite rows (and one
   audit row). Accepted for one person. The code comments say to move to `values.append` if that
   changes (`tabWriter.ts`, `sheets.py`).
-- Root `CLAUDE.md` says every writer "skips what the sheet already has, keyed on column A". In code
-  that holds only for the CLI callers above, not for `writeTabsAtEnd` (unconfirmed which is meant).

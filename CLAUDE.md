@@ -32,8 +32,8 @@ them only for history.
 - Append-only: never update, clear, insert or delete existing cells. The one structural change
   allowed is appending blank rows at the bottom of a tab whose grid is too short. Blank rows left
   by a failed write are harmless.
-- Each writer skips what the sheet already has, keyed on column A. A rerun must never duplicate
-  rows.
+- CLI writes skip what the sheet already has, keyed on column A. A rerun must never duplicate
+  rows. UI form writes do not skip (`docs/decisions/0014-ui-writer-does-not-dedupe.md`).
 - Never hardcode row numbers. The sheet is live data and grows daily.
 - The owner edits the sheet by hand: new tabs, header rows, and fixes to logged rows. Neither part
   ever creates tabs or edits rows.
