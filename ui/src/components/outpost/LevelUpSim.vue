@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import {
+  MAX_LEVEL,
+  MAX_STOCK,
   RESOURCES,
   levelUps,
   needFor,
+  readLocal,
+  saveLocal,
+  settle,
+  toLevel,
   total,
+  wholeUpTo,
+  type Counts,
   type Latest,
   type Rates,
   type Resource,
@@ -16,7 +25,7 @@ const props = defineProps<{
   costs: Map<number, Rates>
   // Outpost rates at the chosen level; without them the boxes count as nothing.
   rates: Rates | undefined
-  counts: Record<number, number>
+  counts: Counts
 }>()
 
 const LABEL: Record<Resource, string> = {
@@ -24,6 +33,7 @@ const LABEL: Record<Resource, string> = {
   battleData: 'Battle Data',
   coreDust: 'Core Dust',
 }
+const ICON = { credits: 'credits', battleData: 'battle_data', coreDust: 'core_dust' } as const
 const GOAL_KEY = 'shiniri.outpost.goal'
 
 // Typed values win over the snapshot, and none of it is logged.
@@ -36,11 +46,9 @@ const hand = ref<Record<Resource, number>>({
 // The next milestone (every fifth level) above where you stand, unless you typed one.
 const nextMilestone = (l: number | null) => (l === null ? null : l + 5 - (l % 5))
 const goal = ref<number | null>(
-  Number(localStorage.getItem(GOAL_KEY)) || nextMilestone(synchro.value),
+  toLevel(Number(readLocal(GOAL_KEY))) ?? nextMilestone(synchro.value),
 )
-watch(goal, (g) =>
-  g ? localStorage.setItem(GOAL_KEY, String(g)) : localStorage.removeItem(GOAL_KEY),
-)
+watch(goal, (g) => saveLocal(GOAL_KEY, g))
 
 const boxes = computed<Rates>(() => ({
   credits: props.rates ? total(props.rates, props.counts, 'credits') : 0,
@@ -67,26 +75,32 @@ const need = computed(() =>
     : null,
 )
 
-const setNumber = (input: HTMLInputElement) => input.valueAsNumber
 const setHand = (r: Resource, input: HTMLInputElement) =>
-  (hand.value[r] = Math.max(0, Math.floor(setNumber(input)) || 0))
+  (hand.value[r] = wholeUpTo(input.valueAsNumber, MAX_STOCK))
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
+// Short of the need reads in the error colour; the sign still says it without colour.
+const gapClass = (x: number) => (x < 0 ? 'text-accent-ink font-bold' : '')
 const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
-    <section class="flex flex-col gap-2 text-sm">
-      <span class="field-label">In hand</span>
-      <label v-for="r in RESOURCES" :key="r" class="flex items-center gap-3">
-        <span class="w-24">{{ LABEL[r] }}</span>
+    <section class="flex flex-col gap-3 text-sm">
+      <label v-for="r in RESOURCES" :key="r" class="flex flex-col gap-1">
+        <span class="field-label">
+          <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }} in hand</CurrencyLabel>
+        </span>
         <input
-          :value="hand[r]"
+          :value="hand[r] || ''"
           type="number"
           inputmode="numeric"
           min="0"
-          class="input-line w-40"
+          :max="MAX_STOCK"
+          step="1"
+          placeholder="0"
+          class="input-line"
           @input="setHand(r, $event.target as HTMLInputElement)"
+          @change="settle($event.target as HTMLInputElement, hand[r])"
         />
       </label>
       <span class="ink-soft">
@@ -98,27 +112,33 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
       </span>
     </section>
 
-    <section class="flex flex-col gap-2 text-sm">
-      <label class="flex items-center gap-3">
-        <span class="w-24">Synchro level</span>
+    <section class="grid grid-cols-2 gap-3 text-sm">
+      <label class="flex flex-col gap-1">
+        <span class="field-label">Synchro level</span>
         <input
           :value="synchro ?? ''"
           type="number"
           inputmode="numeric"
           min="1"
-          class="input-line w-24"
-          @input="synchro = setNumber($event.target as HTMLInputElement) || null"
+          :max="MAX_LEVEL"
+          step="1"
+          class="input-line"
+          @input="synchro = toLevel(($event.target as HTMLInputElement).valueAsNumber)"
+          @change="settle($event.target as HTMLInputElement, synchro)"
         />
       </label>
-      <label class="flex items-center gap-3">
-        <span class="w-24">Goal level</span>
+      <label class="flex flex-col gap-1">
+        <span class="field-label">Goal level</span>
         <input
           :value="goal ?? ''"
           type="number"
           inputmode="numeric"
           min="1"
-          class="input-line w-24"
-          @input="goal = setNumber($event.target as HTMLInputElement) || null"
+          :max="MAX_LEVEL"
+          step="1"
+          class="input-line"
+          @input="goal = toLevel(($event.target as HTMLInputElement).valueAsNumber)"
+          @change="settle($event.target as HTMLInputElement, goal)"
         />
       </label>
     </section>
@@ -127,7 +147,7 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
       No synchro level logged in Profile. Type one.
     </p>
 
-    <section v-for="s in runs" :key="s.name" class="flex flex-col gap-1 text-sm">
+    <section v-for="s in runs" :key="s.name" class="rule flex flex-col gap-1 border-t pt-3 text-sm">
       <span class="field-label">{{ s.name }}</span>
       <p class="flex justify-between">
         <span>Level-ups</span>
@@ -135,29 +155,40 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
       </p>
       <p class="flex justify-between">
         <span>Held back by</span>
-        <span>{{ s.stoppedBy === 'table' ? 'LevelTable ends' : LABEL[s.stoppedBy] }}</span>
+        <span :class="s.stoppedBy === 'table' ? '' : 'text-accent-ink font-bold'">{{
+          s.stoppedBy === 'table' ? 'No more levels in the table' : LABEL[s.stoppedBy]
+        }}</span>
       </p>
       <p v-for="r in RESOURCES" :key="r" class="ink-soft flex justify-between">
-        <span>{{ LABEL[r] }} left</span>
+        <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }} left</CurrencyLabel>
         <span>{{ n(s.left[r]) }}</span>
       </p>
     </section>
 
-    <section v-if="synchro !== null && goal !== null" class="flex flex-col gap-1 text-sm">
+    <section
+      v-if="synchro !== null && goal !== null"
+      class="rule flex flex-col gap-3 border-t pt-3 text-sm"
+    >
       <span class="field-label">To reach level {{ goal }}</span>
       <p v-if="goal <= synchro" class="ink-soft">Already there.</p>
       <p v-else-if="!need" class="text-accent-ink">
-        LevelTable has no row for every level up to {{ goal }}.
+        The level table has no row for every level up to {{ goal }}.
       </p>
       <template v-else>
-        <p v-for="r in RESOURCES" :key="r" class="flex justify-between gap-3">
-          <span>{{ LABEL[r] }}</span>
-          <span class="text-right">
-            need {{ n(need[r]) }} · have {{ n(hand[r]) }} ({{ signed(hand[r] - need[r]) }}) · with
-            boxes
-            {{ signed(withBoxes[r] - need[r]) }}
-          </span>
-        </p>
+        <div v-for="r in RESOURCES" :key="r" class="flex flex-col gap-1">
+          <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }}</CurrencyLabel>
+          <div class="grid grid-cols-3 gap-3 tabular-nums">
+            <p class="flex flex-col"><span class="ink-soft text-xs">Need</span>{{ n(need[r]) }}</p>
+            <p class="flex flex-col" :class="gapClass(hand[r] - need[r])">
+              <span class="ink-soft text-xs font-normal">In hand</span
+              >{{ signed(hand[r] - need[r]) }}
+            </p>
+            <p class="flex flex-col" :class="gapClass(withBoxes[r] - need[r])">
+              <span class="ink-soft text-xs font-normal">With boxes</span
+              >{{ signed(withBoxes[r] - need[r]) }}
+            </p>
+          </div>
+        </div>
       </template>
     </section>
   </div>

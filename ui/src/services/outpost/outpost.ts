@@ -1,4 +1,5 @@
 import { LEVEL_COST_TAB, OUTPOST_RATES_TAB, PROFILE_TAB, type TabSpec } from '@/config/sheets'
+import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readTab } from '@/services/overcore/overcore'
 import { checkHeaders } from '@/services/sheets/tabWriter'
@@ -7,6 +8,53 @@ export const HOURS = [1, 2, 4, 8, 12, 24] as const
 export type Resource = 'credits' | 'battleData' | 'coreDust'
 export const RESOURCES: Resource[] = ['credits', 'battleData', 'coreDust']
 export type Rates = Record<Resource, number>
+// Each resource has its own boxes and they are opened separately: boxes held, by resource then hours.
+export type Counts = Record<Resource, Record<number, number>>
+
+// Bounds for typed numbers. They are far past anything in the game, so they only stop junk (1e999,
+// -5, 2.5) from reaching the sums.
+export const MAX_LEVEL = 9999
+export const MAX_BOXES = 1_000_000
+export const MAX_STOCK = 1e13
+
+// A typed number as a whole count: emptied (NaN), negative and fractional read as none or the floor,
+// and infinity clamps.
+export const wholeUpTo = (x: number, max: number) => Math.min(max, Math.max(0, Math.floor(x) || 0))
+
+// A level is a whole number from 1; anything else reads as no level.
+export const toLevel = (x: number) => wholeUpTo(x, MAX_LEVEL) || null
+
+// After a field is left, show what the page kept (a typed -5 or 2.5 would otherwise stay on screen).
+export const settle = (input: HTMLInputElement, kept: number | null) =>
+  (input.value = kept ? String(kept) : '')
+
+// localStorage can be full, blocked or hold anything, so reads and writes never throw.
+export function readLocal(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null')
+  } catch {
+    return null
+  }
+}
+export function saveLocal(key: string, value: unknown) {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // The scratchpad just won't persist.
+  }
+}
+
+// Whatever was stored, as a valid Counts: junk entries count as none.
+export function cleanCounts(raw: unknown): Counts {
+  const out: Counts = { credits: {}, battleData: {}, coreDust: {} }
+  for (const r of RESOURCES)
+    for (const h of HOURS) {
+      const v = wholeUpTo(Number((raw as Counts | null)?.[r]?.[h]), MAX_BOXES)
+      if (v) out[r][h] = v
+    }
+  return out
+}
 
 // Tactics Academy fully researched, which can't be undone in game. Source: BoxCalc's modifiers.
 export const MAXED: Rates = { credits: 1.6, battleData: 1.45, coreDust: 1.45 }
@@ -49,7 +97,7 @@ export async function readLatest(api: SheetsApi): Promise<Latest> {
     synchroLevel: level('synchroLevel'),
     stock: full
       ? {
-          date: String(full[at('date')]),
+          date: cellToIsoDate(String(full[at('date')])),
           have: {
             credits: num(full, 'credits'),
             battleData: num(full, 'battleData'),
@@ -66,9 +114,9 @@ export const boxValue = (perMin: number, mod: number, hours: number) =>
 
 export const perHour = (perMin: number, mod: number) => perMin * mod * 60
 
-export function total(rates: Rates, counts: Record<number, number>, resource: Resource): number {
+export function total(rates: Rates, counts: Counts, resource: Resource): number {
   return HOURS.reduce(
-    (sum, h) => sum + boxValue(rates[resource], MAXED[resource], h) * (counts[h] || 0),
+    (sum, h) => sum + boxValue(rates[resource], MAXED[resource], h) * (counts[resource][h] || 0),
     0,
   )
 }

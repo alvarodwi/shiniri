@@ -1,17 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import { caseArt } from '@/components/gear/art'
 import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
 import {
   HOURS,
   MAXED,
+  MAX_BOXES,
+  MAX_LEVEL,
   RESOURCES,
   boxValue,
+  cleanCounts,
   perHour,
   readLatest,
   readLevelCosts,
+  readLocal,
   readRates,
+  saveLocal,
+  settle,
+  toLevel,
   total,
+  wholeUpTo,
+  type Counts,
   type Latest,
   type Rates,
   type Resource,
@@ -23,16 +33,11 @@ const LABEL: Record<Resource, string> = {
   battleData: 'Battle Data',
   coreDust: 'Core Dust',
 }
-const STORAGE_KEY = 'shiniri.outpost.counts'
+// A new key: the old one held one count per box size, shared by every resource.
+const STORAGE_KEY = 'shiniri.outpost.boxes'
 
 // Per device and not logged: the counts are a scratchpad, so the sheet contract doesn't apply.
-function readCounts(): Record<number, number> {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-  } catch {
-    return {}
-  }
-}
+const readCounts = () => cleanCounts(readLocal(STORAGE_KEY))
 
 const status = ref<'loading' | 'ready' | 'error'>('loading')
 const error = ref('')
@@ -48,7 +53,7 @@ const TABS = [
   { id: 'sim', label: 'Level-up sim' },
 ] as const
 const level = ref<number | null>(null)
-const counts = ref<Record<number, number>>(readCounts())
+const counts = ref<Counts>(readCounts())
 
 onMounted(async () => {
   try {
@@ -71,14 +76,21 @@ onMounted(async () => {
   }
 })
 
-watch(counts, (c) => localStorage.setItem(STORAGE_KEY, JSON.stringify(c)), { deep: true })
+watch(counts, (c) => saveLocal(STORAGE_KEY, c), { deep: true })
 
 const rates = computed(() => (level.value === null ? undefined : table.value.get(level.value)))
 
 // An emptied box reads as NaN; it counts as none.
-const setCount = (hours: number, input: HTMLInputElement) =>
-  (counts.value[hours] = Math.max(0, Math.floor(input.valueAsNumber) || 0))
-const setLevel = (input: HTMLInputElement) => (level.value = input.valueAsNumber || null)
+const setCount = (r: Resource, hours: number, input: HTMLInputElement) =>
+  (counts.value[r][hours] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
+const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.valueAsNumber))
+
+// Arrow keys move between the two tabs, as on the Log page.
+function onTabKey(e: KeyboardEvent) {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+  tab.value = tab.value === 'gen' ? 'sim' : 'gen'
+  document.getElementById(`outpost-tab-${tab.value}`)?.focus()
+}
 
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 </script>
@@ -98,11 +110,13 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
           type="button"
           role="tab"
           :aria-selected="t.id === tab"
+          :tabindex="t.id === tab ? 0 : -1"
           :aria-controls="`outpost-panel-${t.id}`"
           class="focus flex min-h-11 items-center border-b-2 px-1 text-sm"
           :class="t.id === tab ? 'ink font-semibold' : 'ink-soft border-transparent'"
           :style="t.id === tab ? { borderColor: 'var(--gold)' } : undefined"
           @click="tab = t.id"
+          @keydown="onTabKey"
         >
           {{ t.label }}
         </button>
@@ -139,8 +153,11 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
             type="number"
             inputmode="numeric"
             min="1"
+            :max="MAX_LEVEL"
+            step="1"
             class="input-line"
             @input="setLevel($event.target as HTMLInputElement)"
+            @change="settle($event.target as HTMLInputElement, level)"
           />
           <span class="ink-soft">
             {{
@@ -154,7 +171,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         </p>
 
         <template v-if="rates">
-          <section class="flex flex-col gap-1 text-sm">
+          <section class="rule flex flex-col gap-1 border-t pt-3 text-sm">
             <span class="field-label">Per hour (Tactics Academy maxed)</span>
             <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
               <span>{{ LABEL[r] }}</span>
@@ -162,27 +179,46 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
             </p>
           </section>
 
-          <section class="flex flex-col gap-2 text-sm">
+          <section class="rule flex flex-col gap-2 border-t pt-3 text-sm">
             <span class="field-label">Boxes</span>
-            <div v-for="h in HOURS" :key="h" class="flex items-center gap-3">
-              <span class="w-10">{{ h }}H</span>
-              <input
-                :value="counts[h] || ''"
-                type="number"
-                inputmode="numeric"
-                min="0"
-                placeholder="0"
-                :aria-label="`${h}H boxes`"
-                class="input-line w-20"
-                @input="setCount(h, $event.target as HTMLInputElement)"
-              />
-              <span class="ink-soft ml-auto text-right">
-                {{ RESOURCES.map((r) => n(boxValue(rates![r], MAXED[r], h))).join(' · ') }}
+            <!-- Each resource has its own boxes, opened separately, so every size gets a count per resource. -->
+            <div
+              class="grid grid-cols-[2.5rem_repeat(3,minmax(0,1fr))] items-start gap-x-3 gap-y-2"
+            >
+              <span aria-hidden="true" />
+              <span
+                v-for="r in RESOURCES"
+                :key="r"
+                class="ink-soft flex flex-col items-center text-xs"
+              >
+                <img :src="caseArt(r)" alt="" class="size-7 object-contain" />
+                {{ LABEL[r] }}
               </span>
+              <template v-for="h in [...HOURS].reverse()" :key="h">
+                <span class="pt-2">{{ h }}H</span>
+                <label v-for="r in RESOURCES" :key="r" class="flex flex-col">
+                  <input
+                    :value="counts[r][h] || ''"
+                    type="number"
+                    inputmode="numeric"
+                    min="0"
+                    :max="MAX_BOXES"
+                    step="1"
+                    placeholder="0"
+                    :aria-label="`${h}H ${LABEL[r]} boxes`"
+                    class="input-line w-full"
+                    @input="setCount(r, h, $event.target as HTMLInputElement)"
+                    @change="settle($event.target as HTMLInputElement, counts[r][h])"
+                  />
+                  <span class="ink-soft text-xs"
+                    >{{ n(boxValue(rates![r], MAXED[r], h)) }} each</span
+                  >
+                </label>
+              </template>
             </div>
           </section>
 
-          <section class="flex flex-col gap-1 text-sm">
+          <section class="rule flex flex-col gap-1 border-t pt-3 text-sm">
             <span class="field-label">Total from your boxes</span>
             <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
               <span>{{ LABEL[r] }}</span>

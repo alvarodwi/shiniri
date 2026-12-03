@@ -21,7 +21,9 @@ only reads the counts, so boxes set on Resource gen feed it.
 - One box is `floor(perMin × mod × 60 × hours)`, rounded per box like BoxCalc's `ROUNDDOWN`, then
   × count. The test pins BoxCalc's level-700 figures. Checked in game at level 747: a 24H core dust
   box gives 2915, the same as the page.
-- The six counts are kept in `localStorage` (`shiniri.outpost.counts`), per device. They are a
+- Each resource has its own boxes, opened separately, so the counts are a grid: six sizes × three
+  resources (`Counts`, by resource then hours), not one count per size. Total per resource is the sum
+  over sizes. They are kept in `localStorage` (`shiniri.outpost.boxes`), per device. They are a
   scratchpad, not logged data.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
 

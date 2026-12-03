@@ -2,13 +2,17 @@ import { describe, expect, it } from 'vitest'
 
 import {
   boxValue,
+  cleanCounts,
   levelUps,
+  MAX_BOXES,
   MAXED,
   needFor,
   readLatest,
   readLevelCosts,
   readRates,
+  toLevel,
   total,
+  wholeUpTo,
   type Rates,
 } from './outpost'
 
@@ -30,8 +34,32 @@ describe('boxValue', () => {
 })
 
 it('total sums count x box over every box size', () => {
-  expect(total(L700, { 1: 2, 24: 1 }, 'credits')).toBe(2 * 72486 + 1739686)
-  expect(total(L700, {}, 'credits')).toBe(0)
+  expect(
+    total(L700, { credits: { 1: 2, 24: 1 }, battleData: {}, coreDust: { 1: 5 } }, 'credits'),
+  ).toBe(2 * 72486 + 1739686)
+  expect(total(L700, { credits: {}, battleData: {}, coreDust: {} }, 'credits')).toBe(0)
+})
+
+describe('typed numbers', () => {
+  it('wholeUpTo drops fractions, negatives and NaN, and clamps infinity', () => {
+    expect(wholeUpTo(2.9, 10)).toBe(2)
+    expect(wholeUpTo(-5, 10)).toBe(0)
+    expect(wholeUpTo(NaN, 10)).toBe(0)
+    expect(wholeUpTo(Infinity, 10)).toBe(10)
+  })
+  it('toLevel needs a whole number from 1', () => {
+    expect(toLevel(747.8)).toBe(747)
+    expect(toLevel(0)).toBeNull()
+    expect(toLevel(-3)).toBeNull()
+    expect(toLevel(NaN)).toBeNull()
+  })
+  it('cleanCounts keeps only sane stored counts', () => {
+    expect(cleanCounts(null)).toEqual({ credits: {}, battleData: {}, coreDust: {} })
+    expect(cleanCounts('x')).toEqual({ credits: {}, battleData: {}, coreDust: {} })
+    expect(
+      cleanCounts({ credits: { 24: 3, 1: -2, 2: 'a', 8: 1e99 }, battleData: null, coreDust: [] }),
+    ).toEqual({ credits: { 24: 3, 8: MAX_BOXES }, battleData: {}, coreDust: {} })
+  })
 })
 
 const api = (values: Record<string, unknown[][]>): SheetsApi =>
@@ -84,6 +112,10 @@ describe('readLatest', () => {
       date: '2026-12-02',
       have: { credits: 5, battleData: 6, coreDust: 0 },
     })
+  })
+  it('turns a date serial into an ISO date', async () => {
+    const got = await read({ ...stock, date: 46349, outpostLevel: 747 })
+    expect(got.stock?.date).toBe('2026-11-23')
   })
   it('is null when none is logged', async () => {
     expect(await read({}, {})).toEqual({ outpostLevel: null, synchroLevel: null, stock: null })
