@@ -9,13 +9,25 @@ export type Resource = 'credits' | 'battleData' | 'coreDust'
 // The order every list and grid on the page reads in; challenger boxes fill the first two columns.
 export const RESOURCES: Resource[] = ['coreDust', 'battleData', 'credits']
 export type Rates = Record<Resource, number>
+// The currency icon of each resource (`CurrencyLabel`).
+export const ICON = {
+  credits: 'credits',
+  battleData: 'battle_data',
+  coreDust: 'core_dust',
+} as const
 // Challenger boxes are flat, not by hours: each one is opened as one or the other.
 export const CHALLENGER = { coreDust: 16, battleData: 88458 } as const
 export type ChallengerOpen = keyof typeof CHALLENGER
+// A CG supply box opens as one box of the resource you pick: 3H credits, 1H battle data or 1H core dust.
+export const SUPPLY_HOURS: Record<Resource, number> = { coreDust: 1, battleData: 1, credits: 3 }
 // Each resource has its own boxes and they are opened separately: boxes held, by resource then hours.
 // `challenger` is how many challenger boxes you'd open as each of its two prizes.
+// Investment funds are kept locked until a level-up event: `supply` is how many CG supply boxes you'd
+// open as each resource, `growth` how many growth sets of each size (one box of every resource apiece).
 export type Counts = Record<Resource, Record<number, number>> & {
   challenger: Record<ChallengerOpen, number>
+  supply: Record<Resource, number>
+  growth: Record<number, number>
 }
 
 // Bounds for typed numbers. They are far past anything in the game, so they only stop junk (1e999,
@@ -59,14 +71,23 @@ export function cleanCounts(raw: unknown): Counts {
     battleData: {},
     coreDust: {},
     challenger: { battleData: 0, coreDust: 0 },
+    supply: { credits: 0, battleData: 0, coreDust: 0 },
+    growth: {},
   }
+  const saved = raw as Counts | null
   for (const k of Object.keys(CHALLENGER) as ChallengerOpen[])
-    out.challenger[k] = wholeUpTo(Number((raw as Counts | null)?.challenger?.[k]), MAX_BOXES)
-  for (const r of RESOURCES)
+    out.challenger[k] = wholeUpTo(Number(saved?.challenger?.[k]), MAX_BOXES)
+  for (const r of RESOURCES) {
+    out.supply[r] = wholeUpTo(Number(saved?.supply?.[r]), MAX_BOXES)
     for (const h of HOURS) {
-      const v = wholeUpTo(Number((raw as Counts | null)?.[r]?.[h]), MAX_BOXES)
+      const v = wholeUpTo(Number(saved?.[r]?.[h]), MAX_BOXES)
       if (v) out[r][h] = v
     }
+  }
+  for (const h of HOURS) {
+    const v = wholeUpTo(Number(saved?.growth?.[h]), MAX_BOXES)
+    if (v) out.growth[h] = v
+  }
   return out
 }
 
@@ -133,6 +154,16 @@ export function total(rates: Rates, counts: Counts, resource: Resource): number 
   return HOURS.reduce(
     (sum, h) => sum + boxValue(rates[resource], MAXED[resource], h) * (counts[resource][h] || 0),
     challenger,
+  )
+}
+
+// The investment funds on their own: CG supply boxes opened as this resource, plus this resource's
+// box from every growth set. Each is worth the matching regular box, so `total` doesn't include them.
+export function fundsTotal(rates: Rates, counts: Counts, resource: Resource): number {
+  const box = (hours: number) => boxValue(rates[resource], MAXED[resource], hours)
+  return HOURS.reduce(
+    (sum, h) => sum + box(h) * (counts.growth[h] || 0),
+    box(SUPPLY_HOURS[resource]) * counts.supply[resource],
   )
 }
 

@@ -2,11 +2,14 @@
 import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import { caseArt } from '@/components/gear/art'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   MAX_LEVEL,
+  ICON,
   MAX_STOCK,
   RESOURCES,
+  fundsTotal,
   levelUps,
   needFor,
   oneHourBoxes,
@@ -36,13 +39,21 @@ const LABEL: Record<Resource, string> = {
   battleData: 'Battle Data',
   coreDust: 'Core Dust',
 }
-const ICON = { credits: 'credits', battleData: 'battle_data', coreDust: 'core_dust' } as const
 const GOAL_KEY = 'shiniri.outpost.goal'
-const BOXES_KEY = 'shiniri.outpost.useBoxes'
+// The key predates the funds step, when it held true or false.
+const USE_KEY = 'shiniri.outpost.useBoxes'
+// Each step adds to the one before.
 const MODES = [
   { value: 'hand', label: 'In hand' },
-  { value: 'boxes', label: 'In hand + boxes' },
-]
+  { value: 'boxes', label: '+ Boxes' },
+  { value: 'funds', label: '+ Funds' },
+] as const
+type Mode = (typeof MODES)[number]['value']
+const HAVE_LABEL: Record<Mode, string> = {
+  hand: 'In hand',
+  boxes: 'In hand + boxes',
+  funds: 'In hand + boxes + funds',
+}
 
 // Typed values win over the snapshot, and none of it is logged.
 const synchro = ref<number | null>(props.latest.synchroLevel)
@@ -57,23 +68,32 @@ const goal = ref<number | null>(
   toLevel(Number(readLocal(GOAL_KEY))) ?? nextMilestone(synchro.value),
 )
 watch(goal, (g) => saveLocal(GOAL_KEY, g))
-// Whether the boxes count towards what you have; one choice for both results, kept per device.
-const useBoxes = ref(readLocal(BOXES_KEY) === true)
-watch(useBoxes, (v) => saveLocal(BOXES_KEY, v))
+// What counts towards what you have; one choice for both results, kept per device. An old `true` meant boxes.
+const stored = readLocal(USE_KEY)
+const use = ref<Mode>(
+  MODES.find((m) => m.value === stored)?.value ?? (stored === true ? 'boxes' : 'hand'),
+)
+watch(use, (v) => saveLocal(USE_KEY, v))
 
 const boxes = computed<Rates>(() => ({
   credits: props.rates ? total(props.rates, props.counts, 'credits') : 0,
   battleData: props.rates ? total(props.rates, props.counts, 'battleData') : 0,
   coreDust: props.rates ? total(props.rates, props.counts, 'coreDust') : 0,
 }))
-const withBoxes = computed<Rates>(() => ({
-  credits: hand.value.credits + boxes.value.credits,
-  battleData: hand.value.battleData + boxes.value.battleData,
-  coreDust: hand.value.coreDust + boxes.value.coreDust,
+const funds = computed<Rates>(() => ({
+  credits: props.rates ? fundsTotal(props.rates, props.counts, 'credits') : 0,
+  battleData: props.rates ? fundsTotal(props.rates, props.counts, 'battleData') : 0,
+  coreDust: props.rates ? fundsTotal(props.rates, props.counts, 'coreDust') : 0,
 }))
 
-// What the results spend: the hand alone, or the hand plus the boxes.
-const have = computed(() => (useBoxes.value ? withBoxes.value : hand.value))
+// What the results spend: the hand, plus the boxes and then the investment funds as far as picked.
+const have = computed<Rates>(() => {
+  const add = (r: Resource) =>
+    hand.value[r] +
+    (use.value === 'hand' ? 0 : boxes.value[r]) +
+    (use.value === 'funds' ? funds.value[r] : 0)
+  return { credits: add('credits'), battleData: add('battleData'), coreDust: add('coreDust') }
+})
 const run = computed(() =>
   synchro.value === null ? null : levelUps(props.costs, synchro.value, have.value),
 )
@@ -122,6 +142,9 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 // Short of the need reads in the error colour; the Short label says it without colour.
 const gapClass = (x: number) => (x < 0 ? 'text-accent-ink font-bold' : '')
 const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
+// The boxes that cover a shortfall, "more" once boxes or funds are already counted; no break inside "1H box".
+const boxWord = (count: number) =>
+  `${use.value === 'hand' ? '' : 'more '}1H\u00a0${plural(count, 'box', 'boxes')}`
 </script>
 
 <template>
@@ -152,12 +175,12 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
       <TapGroup
         label="Resources to use"
         :options="MODES"
-        :selected="useBoxes ? 'boxes' : 'hand'"
-        @pick="useBoxes = $event === 'boxes'"
+        :selected="use"
+        @pick="use = $event as Mode"
       />
       <p v-if="!rates" class="text-accent-ink">
-        No outpost rates, so boxes count as nothing and 1H box counts stay hidden. Set the outpost
-        level on Resource gen.
+        No outpost rates, so boxes and funds count as nothing and 1H box counts stay hidden. Set the
+        outpost level on Resource gen.
       </p>
     </section>
 
@@ -181,7 +204,7 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
               <dd>{{ n(t.need) }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="ink-soft">{{ useBoxes ? 'In hand + boxes' : 'In hand' }}</dt>
+              <dt class="ink-soft">{{ HAVE_LABEL[use] }}</dt>
               <dd>{{ n(t.have) }}</dd>
             </div>
             <div class="flex justify-between gap-3" :class="gapClass(t.gap)">
@@ -191,9 +214,13 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
               <dd>{{ n(Math.abs(t.gap)) }}</dd>
             </div>
           </dl>
-          <p v-if="t.boxes !== null" class="ink-soft">
-            {{ n(t.boxes) }} {{ useBoxes ? 'more ' : '' }}1H
-            {{ plural(t.boxes, 'box', 'boxes') }} would cover it
+          <!-- What closes the Short row, as one sentence led by its figure. The crate is the box itself, so it is clear which one is meant; the error wash ties it to the shortfall above. -->
+          <p v-if="t.boxes !== null" class="err-tint -mx-2 flex items-center gap-2 px-2 py-1">
+            <img :src="caseArt(t.r)" alt="" class="size-6 shrink-0 object-contain" />
+            <span class="text-pretty">
+              <b class="text-base font-semibold">×&nbsp;{{ n(t.boxes) }}</b>
+              {{ boxWord(t.boxes) }} needed to cover it
+            </span>
           </p>
         </div>
       </template>
@@ -220,8 +247,8 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
       </template>
     </section>
 
-    <details :open="startOpen" class="rule border-t pt-1 text-sm">
-      <summary class="sim-sum focus flex min-h-11 cursor-pointer items-center gap-2">
+    <details :open="startOpen" class="fold rule border-t pt-1 text-sm">
+      <summary class="focus flex min-h-11 cursor-pointer items-center gap-2">
         <span class="field-label">Edit what you have</span>
         <span class="ink-soft">
           {{
@@ -230,7 +257,7 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
               : 'No snapshot has all three currencies'
           }}
         </span>
-        <span class="sim-caret i-ph-caret-down-bold ink-soft ml-auto" aria-hidden="true" />
+        <span class="fold-caret i-ph-caret-down-bold ink-soft ml-auto" aria-hidden="true" />
       </summary>
       <div class="flex flex-col gap-3 pt-2">
         <label class="flex flex-col gap-1">
@@ -268,15 +295,3 @@ const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
     </details>
   </div>
 </template>
-
-<style scoped>
-.sim-sum {
-  list-style: none;
-}
-.sim-sum::-webkit-details-marker {
-  display: none;
-}
-details[open] .sim-caret {
-  transform: rotate(180deg);
-}
-</style>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   boxValue,
   cleanCounts,
+  fundsTotal,
   levelUps,
   MAX_BOXES,
   MAXED,
@@ -41,6 +42,8 @@ const NONE: Counts = {
   battleData: {},
   coreDust: {},
   challenger: { battleData: 0, coreDust: 0 },
+  supply: { credits: 0, battleData: 0, coreDust: 0 },
+  growth: {},
 }
 
 it('total sums count x box over every box size', () => {
@@ -59,6 +62,26 @@ it('total adds challenger boxes to the resource they are opened as, flat', () =>
   expect(total(L700, counts, 'coreDust')).toBe(117 + 3 * 16)
   expect(total(L700, counts, 'battleData')).toBe(2 * 88458)
   expect(total(L700, counts, 'credits')).toBe(0)
+})
+
+describe('fundsTotal', () => {
+  it('opens a CG supply box as 3H credits, or 1H battle data or core dust', () => {
+    const counts: Counts = { ...NONE, supply: { credits: 2, battleData: 1, coreDust: 4 } }
+    expect(fundsTotal(L700, counts, 'credits')).toBe(2 * boxValue(L700.credits, MAXED.credits, 3))
+    expect(fundsTotal(L700, counts, 'battleData')).toBe(743627)
+    expect(fundsTotal(L700, counts, 'coreDust')).toBe(4 * 117)
+  })
+  it('gives a growth set one box of every resource at its hours', () => {
+    const counts: Counts = { ...NONE, growth: { 1: 2, 24: 1 } }
+    expect(fundsTotal(L700, counts, 'credits')).toBe(2 * 72486 + 1739686)
+    expect(fundsTotal(L700, counts, 'battleData')).toBe(2 * 743627 + 17847066)
+    expect(fundsTotal(L700, counts, 'coreDust')).toBe(2 * 117 + 2820)
+  })
+  it('stays apart from total, and is nothing with no funds', () => {
+    const counts: Counts = { ...NONE, supply: { credits: 1, battleData: 0, coreDust: 0 } }
+    expect(total(L700, counts, 'credits')).toBe(0)
+    expect(fundsTotal(L700, NONE, 'credits')).toBe(0)
+  })
 })
 
 describe('typed numbers', () => {
@@ -86,6 +109,17 @@ describe('typed numbers', () => {
       cleanCounts({ challenger: { battleData: 2.9, coreDust: 1e99, other: 4 } }).challenger,
     ).toEqual({ battleData: 2, coreDust: MAX_BOXES })
     expect(cleanCounts({ credits: { 1: 1 } }).challenger).toEqual({ battleData: 0, coreDust: 0 })
+  })
+  it('cleanCounts reads investment funds, and counts saved before them as none', () => {
+    const got = cleanCounts({
+      supply: { credits: 3.7, battleData: -1, coreDust: 1e99, other: 4 },
+      growth: { 24: 2, 1: 'a', 3: 5, 8: -2 },
+    })
+    expect(got.supply).toEqual({ credits: 3, battleData: 0, coreDust: MAX_BOXES })
+    expect(got.growth).toEqual({ 24: 2 })
+    const old = cleanCounts({ credits: { 1: 1 } })
+    expect(old.supply).toEqual(NONE.supply)
+    expect(old.growth).toEqual({})
   })
 })
 
