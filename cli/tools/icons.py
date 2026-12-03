@@ -53,25 +53,31 @@ def rewards(node) -> list[dict]:
     return found
 
 
+def key(e: dict) -> tuple[str, str]:
+    return e["module"], e["resource_id"]
+
+
 def merge(stored: list[dict], found: list[dict]) -> tuple[list[dict], int]:
     """Entries by (module, resource_id): unseen ones are added, a blank name or type is filled, nothing else
-    changes. Also how many were added."""
-    by = {(e["module"], e["resource_id"]): e for e in stored}
+    changes. Also how many were added. A new entry is a copy, so SEED is never written to."""
+    known = {key(e): e for e in stored}
     added = 0
     for f in found:
-        e = by.setdefault((f["module"], f["resource_id"]), f)
-        added += e is f
+        if (e := known.get(key(f))) is None:
+            known[key(f)] = dict(f)
+            added += 1
+            continue
         for k in ("name", "reward_type"):
             if not e.get(k) and f.get(k):
                 e[k] = f[k]
-    return sorted(by.values(), key=lambda e: (e["module"], e["resource_id"])), added
+    return sorted(known.values(), key=key), added
 
 
 def icon_url(e: dict) -> str:
     return cdn_url(f"icon/{e['module']}/{e['resource_id']}.webp")
 
 
-async def check(
+async def check_head(
     client: httpx.AsyncClient, gate: asyncio.Semaphore, e: dict
 ) -> str | None:
     """Sets the entry's status and found. A request that fails leaves them as they were; returns why."""
@@ -82,7 +88,7 @@ async def check(
             return f"{e['module']}/{e['resource_id']}: {reason(err)}"
     ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
     e["status"] = resp.status_code
-    # an unknown path can answer 200 with a page, so the type counts too
+    # a 200 page is not art (unknown site files answer that way), so the type counts too
     e["found"] = resp.status_code == 200 and ctype.startswith("image/")
     return None
 
@@ -131,7 +137,7 @@ async def run(root: Path, client: httpx.AsyncClient) -> list[str]:
     gate = asyncio.Semaphore(CHECKS_AT_ONCE)
     failed = [
         why
-        for why in await asyncio.gather(*(check(client, gate, e) for e in entries))
+        for why in await asyncio.gather(*(check_head(client, gate, e) for e in entries))
         if why
     ]
     atomic_write(path, json.dumps(entries, indent=1, ensure_ascii=False) + "\n")

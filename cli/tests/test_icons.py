@@ -51,8 +51,12 @@ def go(root, payload, heads=None, status=200):
     return asyncio.run(main())
 
 
+def data(root, name="icons.json"):
+    return root / "data" / name
+
+
 def stored(root):
-    return json.loads((root / "data" / "icons.json").read_text(encoding="utf-8"))
+    return json.loads(data(root).read_text(encoding="utf-8"))
 
 
 def by_key(root):
@@ -79,14 +83,14 @@ def test_a_reward_at_any_depth_becomes_an_entry_and_a_rerun_adds_nothing(tmp_pat
         "consume", "icn_consume_selectbox", "Select Box", "Item"
     )
     go(tmp_path, cal)
-    first = (tmp_path / "data" / "icons.json").read_bytes()
+    first = data(tmp_path).read_bytes()
     got = by_key(tmp_path)
     assert len(got) == 22 + 3
     e = got[("livewallpaper/si", "EventScene_x_01_si")]
     assert (e["name"], e["reward_type"]) == ("X", "LiveWallpaper")
     assert got[("consume", "icn_consume_selectbox")]["name"] == "Select Box"
     go(tmp_path, cal)
-    assert (tmp_path / "data" / "icons.json").read_bytes() == first
+    assert data(tmp_path).read_bytes() == first
 
 
 def test_an_id_stays_after_it_leaves_the_calendar(tmp_path):
@@ -124,7 +128,7 @@ def test_a_hand_edit_survives_a_rerun(tmp_path):
     entries = stored(tmp_path)
     entries.append({"module": "material", "resource_id": "icn_mine", "name": "Mine"})
     entries[0]["name"] = "Fixed by hand"
-    (tmp_path / "data" / "icons.json").write_text(json.dumps(entries), encoding="utf-8")
+    data(tmp_path).write_text(json.dumps(entries), encoding="utf-8")
     go(tmp_path, calendar())
     got = by_key(tmp_path)
     assert got[("material", "icn_mine")]["name"] == "Mine"
@@ -185,7 +189,7 @@ def test_a_hand_added_entry_gets_its_status_on_the_next_run(tmp_path):
     entries = stored(tmp_path) + [
         {"module": "material", "resource_id": "icn_mine", "name": ""}
     ]
-    (tmp_path / "data" / "icons.json").write_text(json.dumps(entries), encoding="utf-8")
+    data(tmp_path).write_text(json.dumps(entries), encoding="utf-8")
     go(
         tmp_path,
         calendar(),
@@ -204,7 +208,7 @@ def test_the_sheet_has_one_tile_per_entry_with_its_cdn_url(tmp_path):
         ),
         {head_url("material", "icn_gone"): (404, "application/xml")},
     )
-    page = (tmp_path / "data" / "icons.html").read_text(encoding="utf-8")
+    page = data(tmp_path, "icons.html").read_text(encoding="utf-8")
     entries = stored(tmp_path)
     assert page.count("<figure") == len(entries) == 24
     for e in entries:
@@ -232,9 +236,17 @@ def test_a_bad_calendar_raises_and_leaves_the_files_as_they_were(
         tmp_path / "data"
     ).exists()  # the seed alone is never written as a fresh map
     go(tmp_path, calendar(reward("material", "icn_a", "A", "Item")))
-    before = {
-        n: (tmp_path / "data" / n).read_bytes() for n in ("icons.json", "icons.html")
-    }
+    before = {n: data(tmp_path, n).read_bytes() for n in ("icons.json", "icons.html")}
     with pytest.raises(ValueError):
         go(tmp_path, payload, status=status)
-    assert {n: (tmp_path / "data" / n).read_bytes() for n in before} == before
+    assert {n: data(tmp_path, n).read_bytes() for n in before} == before
+
+
+def test_a_run_leaks_nothing_into_the_next_store(tmp_path):
+    go(
+        tmp_path / "a",
+        calendar(reward("material", "im_3002", "Advanced Recruit Voucher", "Currency")),
+    )
+    go(tmp_path / "b", calendar())
+    got = by_key(tmp_path / "b")[("material", "im_3002")]
+    assert (got["name"], got["reward_type"]) == ("", "")
