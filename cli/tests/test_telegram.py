@@ -76,6 +76,8 @@ def test_poll_replies_when_no_live_season():
 
     class B(Bot):
         def get_updates(self, offset, timeout=25):
+            if offset == -1:
+                return []
             stop.set()
             return [{"update_id": 1, "message": {"chat": {"id": 1}, "text": "/union"}}]
 
@@ -84,3 +86,29 @@ def test_poll_replies_when_no_live_season():
 
     telegram.poll(B("t", 1, httpx.Client()), lambda: None, stop)
     assert sent == ["no union raid running right now"]
+
+
+def test_poll_skips_backlog_and_reports_failure():
+    import threading
+
+    sent, calls, stop = [], [], threading.Event()
+    cmd = {"chat": {"id": 1}, "text": "/union"}
+
+    class B(Bot):
+        def get_updates(self, offset, timeout=25):
+            calls.append(offset)
+            if offset == -1:
+                return [{"update_id": 7, "message": cmd}]  # old, before startup
+            stop.set()
+            return [{"update_id": 8, "message": cmd}]
+
+        def send_message(self, text):
+            sent.append(text)
+
+    def boom():
+        raise ValueError("in maintenance")
+
+    stop.wait = lambda _: None
+    telegram.poll(B("t", 1, httpx.Client()), boom, stop)
+    assert calls == [-1, 8]
+    assert sent == ["/union failed: in maintenance"]

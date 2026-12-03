@@ -80,14 +80,21 @@ def poll(
     offset = 0
     while not stop.is_set():
         try:
+            if not offset:  # skip commands queued while watch was down
+                last = bot.get_updates(-1, timeout=0)
+                offset = last[-1]["update_id"] + 1 if last else 1
             updates = bot.get_updates(offset)
             if updates:
                 offset = updates[-1]["update_id"] + 1
             if "/union" in bot.commands(updates):
-                if doc := on_union():
-                    bot.send_document(*doc)
-                else:
-                    bot.send_message("no union raid running right now")
+                try:
+                    if doc := on_union():
+                        bot.send_document(*doc)
+                    else:
+                        bot.send_message("no union raid running right now")
+                except Exception as e:  # tell the owner, not only the log
+                    bot.send_message(f"/union failed: {e}")
+                    raise
         except Exception as e:  # bot down, bad token, live fetch failed
             print(f"telegram poll: {type(e).__name__}: {e}", flush=True)
             stop.wait(30)
