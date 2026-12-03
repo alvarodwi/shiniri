@@ -10,7 +10,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 
 | Form | Tab(s) written |
 | --- | --- |
-| Event, Ordinary, Molds, Social, Other, Spare Body | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` |
+| Event, Ordinary, Molds, Social, Other, Exchange | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` |
 | Spending (`spendingStore`) | `Spending` |
 | Costumes (`costumeStore`) | none, read-only |
 | Banners (`bannersStore`) | none, read-only |
@@ -32,7 +32,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   it. One remark is built from the worst level and names all the overcores in a save. An overspec adds
   `OVERSPEC_LINE` and does not raise the level. Header errors from the reads name the tab.
 - Pools by source (`ssrPool`, from the `overspec` and `limited` columns): Ordinary, Other (Extra) and
-  Spare Body Silver Mileage allow overspec, not limited; Social allows neither; Spare Body Gold Mileage
+  Exchange Silver Mileage allow overspec, not limited; Social allows neither; Exchange Gold Mileage
   and Spending allow both. The Pilgrim molds give every non-limited overspec SSR, the other molds none.
   A Union Chip gives only `LIBERATION_UNITS` (`Sin`, `Quency`, `Guilty`, `Nihilister`), by exact name
   (`types/exchange.ts`). Changing the mold type or source prunes picks outside the new pool
@@ -59,13 +59,13 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 - `pulls()` (`services/gacha/pulls.ts`, shared by Event, Ordinary and Other): a blank currency is 0, gems
   must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when
   names exceed the amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
-- Spare Body writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
+- Exchange writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
   Other. Before save it previews the target's stage now and after (`outcome` in `exchangeStore`,
   `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
   A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
   their `TapGroup` options set `color`.
 - Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
-  silver (1 per pull), Spare Body the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
+  silver (1 per pull), Exchange the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
   Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
   (−50 per open) is picked, and the tower shards when a manufacturer mold, normal or Perfect, is picked
   (−50 per open). Each shows
@@ -76,7 +76,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   that source dated after it. Same-day rows are skipped (no time to order them), so the balance can
   trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
   No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
-  load of Event, Ordinary and Spare Body (`readMileages`), with no cache.
+  load of Event, Ordinary and Exchange (`readMileages`), with no cache.
 - HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
   bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
   load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
@@ -119,7 +119,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 - Overcore pain levels are fixed by source (`painLevel`): Social/Extra 1, Ordinary 2, Event 3,
   molds 2 to 5, Exchange 6 or 7.
 - `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
-  where the sheet formula would place it. The Spare Body preview shares it.
+  where the sheet formula would place it. The Exchange preview shares it.
 - The side-effect previews always add the entry being typed, even a backdated one the Profile
   snapshot already counts.
 
