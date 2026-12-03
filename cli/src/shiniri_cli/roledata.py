@@ -37,10 +37,17 @@ def stale_ids(store: Store) -> list[int]:
     today = game_day(time.time())
     out: dict[int, None] = {}
     for b in json.loads(path.read_text(encoding="utf-8")):
-        if b.get("kind") != "costume" or b.get("end", "") < today or not str(b.get("resourceId")).isdigit():
+        if (
+            b.get("kind") != "costume"
+            or b.get("end", "") < today
+            or not str(b.get("resourceId")).isdigit()
+        ):
             continue
         rid = int(b["resourceId"])
-        have = {c.get("costume_name_locale") for c in costume_entries(store.load_raw(raw_name(rid), {}))}
+        have = {
+            c.get("costume_name_locale")
+            for c in costume_entries(store.load_raw(raw_name(rid), {}))
+        }
         if b.get("costume") not in have:
             out.setdefault(rid)
     return list(out)
@@ -54,7 +61,9 @@ def costume_entries(data: dict) -> list[dict]:
         for c in data.get("character_costume_list") or []
         if isinstance(c, dict)
         and not c.get("is_hidden")
-        and all(isinstance(c.get(k), int) for k in ("id", "resource_id", "costume_index"))
+        and all(
+            isinstance(c.get(k), int) for k in ("id", "resource_id", "costume_index")
+        )
     ]
 
 
@@ -66,10 +75,16 @@ async def fetch_roledata(
     store: Store, client: httpx.AsyncClient, *, force: bool, limit: int = 4
 ) -> str:
     """Fetch the roledata files that are missing (all when `force`). Never raises."""
-    ids = resource_ids(store) if force else list(dict.fromkeys(missing_ids(store) + stale_ids(store)))
+    ids = (
+        resource_ids(store)
+        if force
+        else list(dict.fromkeys(missing_ids(store) + stale_ids(store)))
+    )
     gate = asyncio.Semaphore(limit)
 
-    async def one(rid: int) -> str | None:  # "new", "changed", "same", or None when it failed
+    async def one(
+        rid: int,
+    ) -> str | None:  # "new", "changed", "same", or None when it failed
         async with gate:
             try:
                 resp = await client.get(
@@ -86,7 +101,7 @@ async def fetch_roledata(
                     return "same"
                 store.save_raw(raw_name(rid), data)
                 return "new" if old is None else "changed"
-            except (httpx.HTTPError, ValueError, OSError):
+            except httpx.HTTPError, ValueError, OSError:
                 return None
 
     done = await asyncio.gather(*(one(r) for r in ids))

@@ -51,12 +51,17 @@ def test_remind_sends_once_and_never_raises(store, monkeypatch):
     (store.config_dir / "telegram.json").write_text(
         json.dumps({"bot_token": "t", "chat_id": 1})
     )
-    assert telegram.remind(store, Sheet(["date"]), at(21), "2026-12-03") == "telegram: reminded"
+    assert (
+        telegram.remind(store, Sheet(["date"]), at(21), "2026-12-03")
+        == "telegram: reminded"
+    )
     assert len(sent) == 1
     telegram.remind(store, Sheet(["date", "2026-12-03"]), at(22), "2026-12-03")
     assert len(sent) == 1
     monkeypatch.setattr(Bot, "send_message", lambda self, t: 1 / 0)
-    assert "ZeroDivisionError" in telegram.remind(store, Sheet(["date"]), at(23), "2026-12-03")
+    assert "ZeroDivisionError" in telegram.remind(
+        store, Sheet(["date"]), at(23), "2026-12-03"
+    )
 
 
 def test_remind_unconfigured(store, monkeypatch):

@@ -25,7 +25,7 @@ HEADERS = {
 }
 LABELS = ((308, 494), (309, 496), (309, 892))  # IMPORTANT, NEWS, NOTICE
 PAGE = 50
-MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 # Full or short: "January", "Jan", "Jan.", "Sept"
 MONTH = (
     r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
@@ -50,13 +50,19 @@ def markdown_dir(store: Store) -> Path:
 class _Converter(MarkdownConverter):
     def convert_strong(self, el, text, parent_tags):
         # Word splits one bold run into sibling <strong>s; a whitespace-only one must keep its space
-        return text if text and not text.strip(" ") else super().convert_strong(el, text, parent_tags)
+        return (
+            text
+            if text and not text.strip(" ")
+            else super().convert_strong(el, text, parent_tags)
+        )
 
     convert_b = convert_strong
 
 
 def markdown(article: dict) -> str:
-    html = re.sub(r"(?is)<(head|style|script)\b.*?</\1>", "", article.get("content") or "")
+    html = re.sub(
+        r"(?is)<(head|style|script)\b.*?</\1>", "", article.get("content") or ""
+    )
     body = _Converter(heading_style="ATX").convert(html)
     # rejoin the split run: "**NIKKE****'****s**" -> "**NIKKE's**", never across lines
     body = re.sub(r"\*\*([^\S\n]*)\*\*", r"\1", body)
@@ -205,7 +211,9 @@ async def update(
         if progress:
             progress(n, len(todo))
         await asyncio.sleep(pause)
-    _write_markdown(store)  # from the stored files, so an interrupted run is caught up here
+    _write_markdown(
+        store
+    )  # from the stored files, so an interrupted run is caught up here
     return saved, failed
 
 
@@ -213,11 +221,13 @@ def _norm(text: str) -> str:
     text = text.replace("\\", "").replace("*", "").replace("’", "'").replace("‘", "'")
     text = re.sub("[–—－]", "-", text).lower()
     # \s covers the non-breaking spaces
-    return "\n".join(" ".join(line.split()) for line in text.split("\n") if line.strip())
+    return "\n".join(
+        " ".join(line.split()) for line in text.split("\n") if line.strip()
+    )
 
 
 def _head(name: str) -> str:
-    """"asuka" of "asuka: wille", "queen" of "queen (makoto)"."""
+    """ "asuka" of "asuka: wille", "queen" of "queen (makoto)"."""
     return re.split(r"(?=:| \()", name)[0]
 
 
@@ -305,7 +315,8 @@ def stored_costumes(store: Store) -> list[tuple[int, str, str]]:
     for rid in resource_ids(store):
         for c in costume_entries(store.load_raw(raw_name(rid), {})):
             found.setdefault(
-                c["id"], (c["id"], names.get(rid, ""), c.get("costume_name_locale") or "")
+                c["id"],
+                (c["id"], names.get(rid, ""), c.get("costume_name_locale") or ""),
             )
     return [found[i] for i in sorted(found)]
 

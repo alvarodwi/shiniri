@@ -170,7 +170,9 @@ def test_sync_command_fetches_roledata(store, monkeypatch):
     monkeypatch.setattr("shiniri_cli.cli.sync_reference", fake_sync)
     monkeypatch.setattr("shiniri_cli.cli.fetch_roledata", fake_roledata)
     app, out = make_app(store)
-    app.execute("sync")  # nothing stamped yet: the first run of a game day is a full one
+    app.execute(
+        "sync"
+    )  # nothing stamped yet: the first run of a game day is a full one
     app.execute("sync")
     app.execute("!sync")
     assert forces == [True, False, True] and "roledata new 3" in out.export_text()

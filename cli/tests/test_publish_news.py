@@ -19,13 +19,17 @@ def seed(store, id_, title, published):
 
 def seed_all(store):
     seed(store, "a", "Update on March 15", "2023-03-13")
-    seed(store, "b", "Update on March 15", "2023-03-14")  # a second note, same update date
+    seed(
+        store, "b", "Update on March 15", "2023-03-14"
+    )  # a second note, same update date
     seed(store, "c", "Developer's Note November 2022", "2022-11-20")
     seed(store, "d", "Developer's Note November 2022", "2022-11-25")
     seed(store, "e", "Maintenance notice", "2023-03-01")
 
 
-def test_index_lists_both_notes_of_a_pair_newest_first_and_skips_others(store, tmp_path):
+def test_index_lists_both_notes_of_a_pair_newest_first_and_skips_others(
+    store, tmp_path
+):
     out = tmp_path / "out"
     seed_all(store)
     assert publish_news.publish(store, out) == (4, 4)
@@ -36,8 +40,16 @@ def test_index_lists_both_notes_of_a_pair_newest_first_and_skips_others(store, t
         ("d", "dev", "2022-11-01"),
         ("c", "dev", "2022-11-01"),
     ]
-    assert index[0]["title"] == "Update on March 15" and index[0]["published"].startswith("2023-03-14")
-    assert sorted(p.name for p in out.iterdir()) == ["a.md", "b.md", "c.md", "d.md", "index.json"]
+    assert index[0]["title"] == "Update on March 15" and index[0][
+        "published"
+    ].startswith("2023-03-14")
+    assert sorted(p.name for p in out.iterdir()) == [
+        "a.md",
+        "b.md",
+        "c.md",
+        "d.md",
+        "index.json",
+    ]
     assert "body b" in (out / "b.md").read_text(encoding="utf-8")
 
 

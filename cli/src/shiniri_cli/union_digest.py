@@ -26,7 +26,9 @@ def _table(res, id_: str) -> str:
         "<tr>" + "".join(f"<td>{escape(str(c))}</td>" for c in r) + "</tr>"
         for r in res.rows
     )
-    return f"<table id={id_}><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+    return (
+        f"<table id={id_}><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+    )
 
 
 def render(u: UnionData, n: int) -> str:

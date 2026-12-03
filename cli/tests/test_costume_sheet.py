@@ -118,9 +118,15 @@ def test_no_roledata_is_noted(store):
 
 
 def test_sorted_by_costume_id_and_first_repeat_wins(store):
-    seed(store, [costume(id_=9), costume(id_=3), costume(id_=9, costume_name_locale="Dup")])
+    seed(
+        store,
+        [costume(id_=9), costume(id_=3), costume(id_=9, costume_name_locale="Dup")],
+    )
     rows, _ = costume_rows(store, NAMES, set())
-    assert [(r[0], r[2]) for r in rows] == [(3, "Last Affection"), (9, "Last Affection")]
+    assert [(r[0], r[2]) for r in rows] == [
+        (3, "Last Affection"),
+        (9, "Last Affection"),
+    ]
 
 
 def _client(answer):
@@ -129,7 +135,10 @@ def _client(answer):
     )
 
 
-ROSTER = {"code": 0, "data": {"characters": [{"name_code": 5185, "costume_id": 130007}]}}
+ROSTER = {
+    "code": 0,
+    "data": {"characters": [{"name_code": 5185, "costume_id": 130007}]},
+}
 
 
 def _sheet(*col_a, header=None):

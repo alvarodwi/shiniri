@@ -70,7 +70,9 @@ def equip_rows(
     return rows, notes
 
 
-async def fetch_details(client: httpx.AsyncClient, openid: str, codes: list[int]) -> list:
+async def fetch_details(
+    client: httpx.AsyncClient, openid: str, codes: list[int]
+) -> list:
     """`data.character_details` for every code in one call (the API took 172 at once); SheetsError on a
     non-zero code or no details."""
     resp = await api_call(
@@ -101,14 +103,20 @@ async def sync_equip_log(
     try:
         characters = await fetch_characters(client, openid)
         # lv 1 included: a Nikke can wear gear whatever her level
-        codes = [c["name_code"] for c in characters if isinstance(c, dict) and _int(c.get("name_code"))]
+        codes = [
+            c["name_code"]
+            for c in characters
+            if isinstance(c, dict) and _int(c.get("name_code"))
+        ]
         if not codes:
             raise SheetsError("no characters")
         details = await fetch_details(client, openid, codes)
         _checked(
             api, TAB, HEADERS
         )  # a renamed header shows up even on a run that writes nothing
-        names = database_names(database.get_values("'NikkeDatabase'!A:B", unformatted=True))
+        names = database_names(
+            database.get_values("'NikkeDatabase'!A:B", unformatted=True)
+        )
         logged = logged_sets(api.get_values(f"'{TAB}'!A:K", unformatted=True))
         rows, notes = equip_rows(details, names, logged, day)
         if rows:

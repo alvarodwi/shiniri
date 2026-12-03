@@ -225,8 +225,18 @@ def _seed_costume(store, rids=(19,)):
         "roledata/19",
         {
             "character_costume_list": [
-                {"id": 130007, "resource_id": 19, "costume_index": 1, "is_hidden": False},
-                {"id": 130008, "resource_id": 19, "costume_index": 2, "is_hidden": True},
+                {
+                    "id": 130007,
+                    "resource_id": 19,
+                    "costume_index": 1,
+                    "is_hidden": False,
+                },
+                {
+                    "id": 130008,
+                    "resource_id": 19,
+                    "costume_index": 2,
+                    "is_hidden": True,
+                },
             ]
         },
     )
@@ -273,7 +283,9 @@ def test_main_downloads_costume_images(store, tmp_path, monkeypatch):
         seen.append(str(req.url))
         if str(req.url) == cdn_url(assets.NIKKE_LIST):
             return httpx.Response(200, json=[{"resource_id": 19}])
-        return httpx.Response(200, content=b"IMG", headers={"content-type": "image/webp"})
+        return httpx.Response(
+            200, content=b"IMG", headers={"content-type": "image/webp"}
+        )
 
     asyncio.run(assets.main_async(client_for(handler), tmp_path, store=store))
     assert (tmp_path / "nikke/mi/mi_c019_01_s.webp").read_bytes() == b"IMG"
@@ -287,6 +299,8 @@ def test_main_stops_when_there_is_no_nikke_list(store, tmp_path, monkeypatch, ca
     (store.raw_dir / "nikke_list_en.json").unlink()
     calls = []
     code = asyncio.run(
-        assets.main_async(client_for(lambda req: calls.append(req)), tmp_path, store=store)
+        assets.main_async(
+            client_for(lambda req: calls.append(req)), tmp_path, store=store
+        )
     )
     assert code == 1 and calls == [] and "run sync first" in capsys.readouterr().out

@@ -7,7 +7,8 @@ note. Never deletes a file. Not part of shiniri_cli, and `watch` never imports i
 import argparse
 from pathlib import Path
 
-from shiniri_cli.content import entry, publish_news as publish  # noqa: F401
+from shiniri_cli.content import entry  # noqa: F401
+from shiniri_cli.content import publish_news as publish
 from shiniri_cli.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]  # the cli/ folder

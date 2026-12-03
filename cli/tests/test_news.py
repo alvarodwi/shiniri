@@ -10,7 +10,12 @@ from shiniri_cli import news
 
 def article(title, body, published="2026-03-16", id_="a1"):
     ts = int(datetime.fromisoformat(published).replace(tzinfo=UTC).timestamp())
-    return {"content_id": id_, "title": title, "pub_timestamp": str(ts), "content": body}
+    return {
+        "content_id": id_,
+        "title": title,
+        "pub_timestamp": str(ts),
+        "content": body,
+    }
 
 
 def date_of(articles, nikke="Viper", costume="Punky Street"):

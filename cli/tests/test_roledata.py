@@ -1,5 +1,5 @@
-import json
 import asyncio
+import json
 
 import httpx
 
@@ -7,7 +7,13 @@ from shiniri_cli import roledata
 
 
 def _costume(**over):
-    return {"id": 130007, "resource_id": 19, "costume_index": 1, "is_hidden": False, **over}
+    return {
+        "id": 130007,
+        "resource_id": 19,
+        "costume_index": 1,
+        "is_hidden": False,
+        **over,
+    }
 
 
 def _client(handler):
@@ -49,7 +55,12 @@ def test_image_path():
 def test_resource_ids_unique_in_order(store):
     store.save_raw(
         "nikke_list_en",
-        [{"resource_id": 20}, {"resource_id": 19}, {"resource_id": 20}, {"resource_id": "x"}],
+        [
+            {"resource_id": 20},
+            {"resource_id": 19},
+            {"resource_id": 20},
+            {"resource_id": "x"},
+        ],
     )
     assert roledata.resource_ids(store) == [20, 19]
 
@@ -81,7 +92,9 @@ def test_fetch_force_refetches_all(store):
     line = _run(store, handler, force=True)
     assert len(seen) == 2
     assert line == "roledata new 1 · changed 1"
-    assert _run(store, handler, force=True) == "roledata new 0"  # nothing differs: no "new"
+    assert (
+        _run(store, handler, force=True) == "roledata new 0"
+    )  # nothing differs: no "new"
 
 
 def test_fetch_one_failure_does_not_abort(store):
@@ -90,7 +103,11 @@ def test_fetch_one_failure_does_not_abort(store):
     def handler(req):
         # 19 is the one that 404s; its CDN path is obfuscated, so key on call order
         handler.n += 1
-        return httpx.Response(404) if handler.n == 1 else httpx.Response(200, json={"ok": 1})
+        return (
+            httpx.Response(404)
+            if handler.n == 1
+            else httpx.Response(200, json={"ok": 1})
+        )
 
     handler.n = 0
     line = _run(store, handler, force=False, limit=1)
@@ -129,16 +146,35 @@ def _costume_banner(store, name, end="2999-01-01"):
     path = store.root / "data" / "banners.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps([{"kind": "costume", "resourceId": "19", "name": "A", "costume": name, "start": "2026-12-03", "end": end}]),
+        json.dumps(
+            [
+                {
+                    "kind": "costume",
+                    "resourceId": "19",
+                    "name": "A",
+                    "costume": name,
+                    "start": "2026-12-03",
+                    "end": end,
+                }
+            ]
+        ),
         encoding="utf-8",
     )
 
 
 def test_fetch_refetches_a_nikke_whose_costume_banner_is_not_in_roledata_yet(store):
     _with_list(store, [19])
-    store.save_raw(roledata.raw_name(19), {"character_costume_list": [_costume(costume_name_locale="Old")]})
+    store.save_raw(
+        roledata.raw_name(19),
+        {"character_costume_list": [_costume(costume_name_locale="Old")]},
+    )
     _costume_banner(store, "Veiled Peony")
-    fresh = {"character_costume_list": [_costume(costume_name_locale="Old"), _costume(id=2, costume_index=2, costume_name_locale="Veiled Peony")]}
+    fresh = {
+        "character_costume_list": [
+            _costume(costume_name_locale="Old"),
+            _costume(id=2, costume_index=2, costume_name_locale="Veiled Peony"),
+        ]
+    }
     line = _run(store, lambda req: httpx.Response(200, json=fresh), force=False)
     assert line == "roledata new 0 · changed 1"
     assert store.load_raw(roledata.raw_name(19)) == fresh
@@ -146,8 +182,13 @@ def test_fetch_refetches_a_nikke_whose_costume_banner_is_not_in_roledata_yet(sto
 
 def test_fetch_skips_a_costume_banner_roledata_already_has(store):
     _with_list(store, [19])
-    store.save_raw(roledata.raw_name(19), {"character_costume_list": [_costume(costume_name_locale="Veiled Peony")]})
+    store.save_raw(
+        roledata.raw_name(19),
+        {"character_costume_list": [_costume(costume_name_locale="Veiled Peony")]},
+    )
     _costume_banner(store, "Veiled Peony")
     seen = []
-    _run(store, lambda req: seen.append(req) or httpx.Response(200, json={}), force=False)
+    _run(
+        store, lambda req: seen.append(req) or httpx.Response(200, json={}), force=False
+    )
     assert seen == []

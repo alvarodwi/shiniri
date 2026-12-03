@@ -13,7 +13,9 @@ from .sheets import column_a, serial_to_iso
 from .store import Store
 
 API = "https://api.telegram.org/bot{token}/{method}"
-REMIND_HOURS = range(21, 24)  # the :59 tick of 21, 22, 23 WIB; 00-07 stays quiet, 03:00 resets
+REMIND_HOURS = range(
+    21, 24
+)  # the :59 tick of 21, 22, 23 WIB; 00-07 stays quiet, 03:00 resets
 ANOMALY_TAB = "Anomaly"
 
 
@@ -49,9 +51,7 @@ class Bot:
         )
 
     def get_updates(self, offset: int, timeout: int = 25) -> list[dict]:
-        r = self._call(
-            "getUpdates", data={"offset": offset, "timeout": timeout}
-        )
+        r = self._call("getUpdates", data={"offset": offset, "timeout": timeout})
         return r.get("result", [])
 
     def commands(self, updates: list[dict]) -> list[str]:
@@ -101,10 +101,11 @@ def poll(
 
 
 def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threading.Event:
+    import time
+
     from .fetch import load_cookie, make_client
     from .union import build_union, fetch_union
     from .union_digest import render
-    import time
 
     def union() -> tuple[str, bytes] | None:
         async def run():

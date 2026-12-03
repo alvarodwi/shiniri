@@ -5,7 +5,6 @@ PATH. Existing files are skipped; delete one to refetch it.
 """
 
 import asyncio
-import json
 import os
 import shutil
 import subprocess
@@ -140,7 +139,9 @@ def costume_jobs(store: Store, root: Path) -> list[Job]:
     for rid in resource_ids(store):
         for c in costume_entries(store.load_raw(raw_name(rid), {})):
             path = image_path(c)
-            jobs.append(Job(cdn_url(path), root / "nikke" / "mi" / Path(path).name, None))
+            jobs.append(
+                Job(cdn_url(path), root / "nikke" / "mi" / Path(path).name, None)
+            )
     return jobs
 
 
@@ -158,7 +159,9 @@ async def main_async(
         return 1
     if missing := missing_ids(store):
         first = ", ".join(map(str, missing[:3]))
-        print(f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first")
+        print(
+            f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first"
+        )
         return 1
     async with client or httpx.AsyncClient() as client:
         try:
@@ -175,9 +178,7 @@ async def main_async(
             )
             return 1
         jobs, bad = nikke_jobs(nikkes, root)
-        out = await run(
-            client, jobs + costume_jobs(store, root)
-        )
+        out = await run(client, jobs + costume_jobs(store, root))
     failed = [f"{dest.relative_to(root)}: {why}" for dest, why in out["failed"]] + bad
     print(f"new {len(out['new'])}, skipped {len(out['skipped'])}, failed {len(failed)}")
     for line in failed:

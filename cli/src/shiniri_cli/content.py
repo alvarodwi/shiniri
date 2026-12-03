@@ -23,7 +23,9 @@ def publish_banners(store: Store, out: Path) -> int:
     path = store.root / "data" / "banners.json"
     # No data file means nothing was ever fetched; the committed file then stands as it is.
     if not path.exists() and not out.exists():
-        raise FileNotFoundError("no data/banners.json: run `banners` in the shell first")
+        raise FileNotFoundError(
+            "no data/banners.json: run `banners` in the shell first"
+        )
     found = [{k: e[k] for k in FIELDS if k in e} for e in _nikke_rows(path)]
     # The committed file holds banners the data file never had (the summary backfill), so it is merged
     # into, never replaced.

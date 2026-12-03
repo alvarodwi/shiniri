@@ -21,14 +21,23 @@ TRIES = 2  # the first check after the reset, then one retry an hour later
 
 
 def _exec(cmd: list[str], cwd: Path, env: dict, name: str) -> str:
-    r = subprocess.run(cmd, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True, check=False)
+    r = subprocess.run(
+        cmd,
+        cwd=cwd,
+        env={**os.environ, **env},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if r.returncode:
         raise RuntimeError(f"{name}: {r.stderr.strip() or r.stdout.strip()}")
     return r.stdout
 
 
 def run_git(args: list[str], cwd: Path, env: dict) -> str:
-    return _exec(["git", "-c", "core.sparseCheckout=false", *args], cwd, env, f"git {args[0]}")
+    return _exec(
+        ["git", "-c", "core.sparseCheckout=false", *args], cwd, env, f"git {args[0]}"
+    )
 
 
 def run_gh(args: list[str], cwd: Path) -> str:
@@ -39,13 +48,45 @@ def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
     """The URL of the open PR for `branch` (made if none yet); None when gh is missing or fails, so the caller
     falls back to the compare link."""
     try:
-        url = gh(["pr", "list", "--repo", repo, "--head", branch, "--state", "open", "--json", "url", "--jq", ".[0].url"], root).strip()
+        url = gh(
+            [
+                "pr",
+                "list",
+                "--repo",
+                repo,
+                "--head",
+                branch,
+                "--state",
+                "open",
+                "--json",
+                "url",
+                "--jq",
+                ".[0].url",
+            ],
+            root,
+        ).strip()
         if not url:
-            url = gh(
-                ["pr", "create", "--repo", repo, "--base", "develop", "--head", branch,
-                 "--title", f"chore: content {day}", "--body", "Banners and patch notes published by `watch`."],
-                root,
-            ).strip().splitlines()[-1]
+            url = (
+                gh(
+                    [
+                        "pr",
+                        "create",
+                        "--repo",
+                        repo,
+                        "--base",
+                        "develop",
+                        "--head",
+                        branch,
+                        "--title",
+                        f"chore: content {day}",
+                        "--body",
+                        "Banners and patch notes published by `watch`.",
+                    ],
+                    root,
+                )
+                .strip()
+                .splitlines()[-1]
+            )
         return url
     except Exception:
         return None
@@ -59,8 +100,14 @@ def missing_rows(fresh: list[dict], sheets) -> list[str]:
     """What the new NIKKE banners still lack in the sheet: their NikkeDatabase row (resourceId)."""
     if not fresh:
         return []
-    have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
-    return [f"NikkeDatabase {e['name']}" for e in fresh if str(e["resourceId"]) not in have]
+    have = {
+        str(r[0]).strip().removesuffix(".0")
+        for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True)
+        if r
+    }
+    return [
+        f"NikkeDatabase {e['name']}" for e in fresh if str(e["resourceId"]) not in have
+    ]
 
 
 class PrOpen(Exception):
@@ -71,8 +118,18 @@ def open_content_pr(gh, root: Path, repo: str) -> str | None:
     """The URL of an open PR from a chore/content-* branch; None when there is none or gh is missing or fails."""
     try:
         out = gh(
-            ["pr", "list", "--repo", repo, "--state", "open", "--json", "headRefName,url", "--jq",
-             '.[] | select(.headRefName | startswith("chore/content-")) | .url'],
+            [
+                "pr",
+                "list",
+                "--repo",
+                repo,
+                "--state",
+                "open",
+                "--json",
+                "headRefName,url",
+                "--jq",
+                '.[] | select(.headRefName | startswith("chore/content-")) | .url',
+            ],
             root,
         )
         return out.strip().splitlines()[0] if out.strip() else None
@@ -84,21 +141,35 @@ async def fetch(store: Store) -> str:
     async with httpx.AsyncClient() as client:
         added = await banners.update(store, client)
         saved, failed = await news.update(store, client)
-    return f"fetched {added} banners, {saved} articles" + (f", {failed} failed" if failed else "")
+    return f"fetched {added} banners, {saved} articles" + (
+        f", {failed} failed" if failed else ""
+    )
 
 
-def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sheets=None) -> tuple[str, int, int] | None:
+def publish_branch(
+    store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sheets=None
+) -> tuple[str, int, int] | None:
     """Commit the new content on chore/content-<day> and push it; (branch, banners, notes), or None when no new
     NIKKE is confirmed. A new NIKKE is confirmed once its banner and its art are both in. Art that failed raises
     (a failed try); an open content PR raises PrOpen."""
-    root, wt, branch = store.root, store.root / "data" / "content-worktree", f"chore/content-{day}"
-    env = {"GIT_SSH_COMMAND": f'ssh -i "{cfg["deploy_key"]}" -o IdentitiesOnly=yes'} if cfg.get("deploy_key") else {}
+    root, wt, branch = (
+        store.root,
+        store.root / "data" / "content-worktree",
+        f"chore/content-{day}",
+    )
+    env = (
+        {"GIT_SSH_COMMAND": f'ssh -i "{cfg["deploy_key"]}" -o IdentitiesOnly=yes'}
+        if cfg.get("deploy_key")
+        else {}
+    )
     if wt.exists():
         shutil.rmtree(wt)  # left by a crashed run
     run(["worktree", "prune"], root, env)
     run(["fetch", "origin", "develop"], root, env)
     base = "origin/develop"
-    if run(["ls-remote", "--heads", "origin", branch], root, env).strip():  # a rerun updates it
+    if run(
+        ["ls-remote", "--heads", "origin", branch], root, env
+    ).strip():  # a rerun updates it
         run(["fetch", "origin", f"{branch}:refs/remotes/origin/{branch}"], root, env)
         base = f"origin/{branch}"
     # --no-checkout + read-tree: the checkout here is sparse, and only ui/public is needed
@@ -111,8 +182,15 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sh
             return None  # news alone never opens a PR; it stays in data/ and rides the next one
         if sheets and (lack := missing_rows(fresh, sheets)):
             raise NotReady(", ".join(lack))
-        if asyncio.run(assets.main_async(root=wt / "ui" / "public" / "img", store=store)) != 0:
-            raise RuntimeError("a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)")
+        if (
+            asyncio.run(
+                assets.main_async(root=wt / "ui" / "public" / "img", store=store)
+            )
+            != 0
+        ):
+            raise RuntimeError(
+                "a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)"
+            )
         if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
             raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)
@@ -140,11 +218,15 @@ def wait_notice(store: Store, lack: str) -> str:
         return ""
     if state.get("content_wait_told") == since:
         return ""
-    if (datetime.now() - datetime.strptime(since, "%Y-%m-%d %H:%M")).total_seconds() < WAIT_ALERT:
+    if (
+        datetime.now() - datetime.strptime(since, "%Y-%m-%d %H:%M")
+    ).total_seconds() < WAIT_ALERT:
         return ""
     try:
         if tg := telegram.load_config(store):
-            telegram.Bot(*tg).send_message(f"Content PR has waited over 24h for the sheet: {lack}")
+            telegram.Bot(*tg).send_message(
+                f"Content PR has waited over 24h for the sheet: {lack}"
+            )
     except Exception as e:
         return f", telegram {type(e).__name__}: {e}"
     store.mark("content_wait_told", since)
@@ -158,7 +240,14 @@ def in_window(now: datetime) -> bool:
 
 
 def run_once(
-    store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh, sheets=None
+    store: Store,
+    day: str,
+    log: Callable[[str], None] = print,
+    *,
+    fetch_fn=fetch,
+    run=run_git,
+    gh=run_gh,
+    sheets=None,
 ) -> str:
     """One log line, or '' when off or already done today. Never raises."""
     path = store.config_dir / "content.json"
@@ -186,10 +275,14 @@ def run_once(
             line = f"content: new NIKKE waits, PR open: {url}"
             if state.get("content_blocked") == url:
                 return line
-            store.mark("content_blocked", url)  # once per PR: the same NIKKE stays fresh until it is merged
+            store.mark(
+                "content_blocked", url
+            )  # once per PR: the same NIKKE stays fresh until it is merged
             try:
                 if tg := telegram.load_config(store):
-                    telegram.Bot(*tg).send_message(f"A new NIKKE is confirmed, but {url} is still open. Merge it first.")
+                    telegram.Bot(*tg).send_message(
+                        f"A new NIKKE is confirmed, but {url} is still open. Merge it first."
+                    )
             except Exception as te:
                 return f"{line}, telegram {type(te).__name__}: {te}"
             return line
@@ -199,7 +292,10 @@ def run_once(
             return "content: nothing new"
         branch, b, n_ = done
         repo = cfg.get("repo", REPO)
-        link = open_pr(gh, store.root, repo, branch, day) or f"https://github.com/{repo}/compare/develop...{branch}"
+        link = (
+            open_pr(gh, store.root, repo, branch, day)
+            or f"https://github.com/{repo}/compare/develop...{branch}"
+        )
         text = f"banners +{b} / news +{n_}: {link}"
         try:  # the push is done and marked: a Telegram failure must not read as a failed run
             if tg := telegram.load_config(store):

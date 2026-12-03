@@ -496,10 +496,15 @@ def test_content_pr_is_checked_only_from_20_wib(store, monkeypatch):
     from shiniri_cli import content_pr
 
     ran = []
-    monkeypatch.setattr(content_pr, "run_once", lambda *a, **k: ran.append(a[1]) or "content: ran")
+    monkeypatch.setattr(
+        content_pr, "run_once", lambda *a, **k: ran.append(a[1]) or "content: ran"
+    )
     for hour in (12, 19, 20):
         _, lines, _ = _check_with_gacha(
-            store, monkeypatch, lambda api: "n", lambda *a: "r",
+            store,
+            monkeypatch,
+            lambda api: "n",
+            lambda *a: "r",
             now=datetime(2026, 11, 20, hour, 59, tzinfo=WIB),
         )
         assert (lines[-1] == "content: ran") == (hour == 20)
@@ -659,9 +664,15 @@ def test_check_logs_equip_after_roster_and_before_costumes(store, monkeypatch):
         return "EquipLog +3"
 
     _, lines, _ = _check_with_gacha(
-        store, monkeypatch, lambda api: "n", lambda *a: "RosterLog +2", fake_equip=fake_equip
+        store,
+        monkeypatch,
+        lambda api: "n",
+        lambda *a: "RosterLog +2",
+        fake_equip=fake_equip,
     )
-    assert seen == [("sheets:x", "sheets:g", "2026-11-20")]  # writes journal, names from gacha
+    assert seen == [
+        ("sheets:x", "sheets:g", "2026-11-20")
+    ]  # writes journal, names from gacha
     assert lines[-3:] == ["RosterLog +2", "EquipLog +3", "CostumeDatabase +0"]
 
 

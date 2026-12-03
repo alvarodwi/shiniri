@@ -1,12 +1,12 @@
 """The interactive shell: command parsing, help, rendering, prompt loop."""
 
 import asyncio
-from datetime import datetime
 import re
 import shlex
 import sys
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -469,7 +469,8 @@ class App:
                 return await sync_reference(self.store, client), await fetch_roledata(
                     self.store,
                     client,
-                    force=cmd.force or needs_full_refresh(self.store, game_day(datetime.now(WIB))),
+                    force=cmd.force
+                    or needs_full_refresh(self.store, game_day(datetime.now(WIB))),
                 )
 
         results, roledata_line = asyncio.run(run())
@@ -511,7 +512,9 @@ class App:
             raise QueryError("usage: " + COMMANDS["banners"][0])
 
         async def run():
-            async with httpx.AsyncClient() as client:  # no game cookies: the calendar is public
+            async with (
+                httpx.AsyncClient() as client
+            ):  # no game cookies: the calendar is public
                 return await banners.update(self.store, client)
 
         with self.out.status("reading the calendar…"):

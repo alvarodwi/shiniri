@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
+from . import content_pr, telegram
 from .fetch import (
     AREA_ID,
     AuthError,
@@ -18,7 +19,6 @@ from .fetch import (
 )
 from .roledata import fetch_roledata, needs_full_refresh
 from .sheets import HttpSheets, SheetsError, service_account_token, write_row
-from . import content_pr, telegram
 from .store import Store, atomic_write
 
 WIB = timezone(timedelta(hours=7))  # fixed offset, no DST; never the machine's zone

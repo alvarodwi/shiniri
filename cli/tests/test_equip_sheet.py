@@ -16,7 +16,14 @@ AUDIT = {
     "'AuditLog'!A1:D1": [["savedAt", "form", "ranges", "rows"]],
     "'AuditLog'!A:A": [["savedAt"]],
 }
-DB = {"'NikkeDatabase'!A:B": [["nameCode", "nikke"], [5011, "Rapi"], [5075, "Noah"], [1023, "Lv1"]]}  # gacha sheet
+DB = {
+    "'NikkeDatabase'!A:B": [
+        ["nameCode", "nikke"],
+        [5011, "Rapi"],
+        [5075, "Noah"],
+        [1023, "Lv1"],
+    ]
+}  # gacha sheet
 HEAD = {
     "'EquipLog'!A1:K1": [list(HEADERS)],
     "'EquipLog'!A:A": [["date"]],
@@ -26,7 +33,9 @@ HEAD = {
 
 def detail(code, head=(10, 0), arm=(10, 0), torso=(10, 0), leg=(10, 0)):
     d = {"name_code": code}
-    for slot, (tier, corp) in zip(("head", "arm", "torso", "leg"), (head, arm, torso, leg)):
+    for slot, (tier, corp) in zip(
+        ("head", "arm", "torso", "leg"), (head, arm, torso, leg)
+    ):
         d[f"{slot}_equip_tier"] = tier
         d[f"{slot}_equip_corporation_type"] = corp
     return d
@@ -70,7 +79,10 @@ def test_bad_unknown_and_repeated_entries():
     bad = detail(2)
     del bad["head_equip_tier"]
     rows, notes = equip_rows(
-        ["junk", bad, detail(9), detail(1, head=(9, 1)), detail(1)], {1: "A", 2: "B"}, {}, "d"
+        ["junk", bad, detail(9), detail(1, head=(9, 1)), detail(1)],
+        {1: "A", 2: "B"},
+        {},
+        "d",
     )
     assert rows == [["d", 1, "A", 9, 1, 10, 0, 10, 0, 10, 0]]
     assert notes == ["entry 0", "entry 1", "9 not in NikkeDatabase"]
@@ -103,7 +115,11 @@ def _client(*answers, seen=None):
 def _chars(*pairs):
     return {
         "code": 0,
-        "data": {"characters": [{"name_code": c, "lv": lv, "grade": 3, "core": 0} for c, lv in pairs]},
+        "data": {
+            "characters": [
+                {"name_code": c, "lv": lv, "grade": 3, "core": 0} for c, lv in pairs
+            ]
+        },
     }
 
 
@@ -119,7 +135,12 @@ def _sync(answers, values, seen=None):
     database = FakeSheets(DB)  # the gacha sheet
     line = asyncio.run(
         sync_equip_log(
-            _client(*answers, seen=seen), "me", api, database, day="2026-12-02", timestamp="ts"
+            _client(*answers, seen=seen),
+            "me",
+            api,
+            database,
+            day="2026-12-02",
+            timestamp="ts",
         )
     )
     assert database.batches == []  # names are only read there
@@ -129,7 +150,9 @@ def _sync(answers, values, seen=None):
 def test_sync_first_run_writes_all_including_lv1():
     seen = []
     line, api = _sync(
-        [CHARS, _details(detail(5075, head=(9, 3)), detail(5011), detail(1023))], HEAD, seen
+        [CHARS, _details(detail(5075, head=(9, 3)), detail(5011), detail(1023))],
+        HEAD,
+        seen,
     )
     assert line == "EquipLog +3"
     body = seen[1].content.decode()
@@ -150,7 +173,8 @@ def test_sync_rerun_writes_nothing():
         ["2026-12-01", 5075, "Noah", *(10, 0) * 4],
     ]
     line, api = _sync(
-        [CHARS, _details(detail(5011), detail(5075))], {**HEAD, "'EquipLog'!A:A": [[r[0]] for r in last], "'EquipLog'!A:K": last}
+        [CHARS, _details(detail(5011), detail(5075))],
+        {**HEAD, "'EquipLog'!A:A": [[r[0]] for r in last], "'EquipLog'!A:K": last},
     )
     assert line == "EquipLog +0" and api.batches == []
 

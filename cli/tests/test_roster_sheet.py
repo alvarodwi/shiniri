@@ -17,7 +17,12 @@ AUDIT = {
     "'AuditLog'!A:A": [["savedAt"]],
 }
 DB = {
-    "'NikkeDatabase'!A:B": [["nameCode", "nikke"], [1023, "B"], [5075, "A"], [5136, "C"]]
+    "'NikkeDatabase'!A:B": [
+        ["nameCode", "nikke"],
+        [1023, "B"],
+        [5075, "A"],
+        [5136, "C"],
+    ]
 }
 
 
@@ -188,7 +193,10 @@ def test_sync_auth_error():
 def test_sync_header_mismatch():
     line, api = _failing(
         _answer(*ROSTER),
-        {"'RosterLog'!A1:D1": [["date", "x", "nikke", "copies"]], "'RosterLog'!A:D": []},
+        {
+            "'RosterLog'!A1:D1": [["date", "x", "nikke", "copies"]],
+            "'RosterLog'!A:D": [],
+        },
     )
     assert line.startswith("RosterLog: ") and api.batches == []
 
