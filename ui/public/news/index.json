@@ -1,905 +1,912 @@
 [
-  {
-    "id": "c3704a96a4ecaa46c1a83a9a32018766e11d",
-    "title": "Update on November 19",
-    "kind": "patch",
-    "date": "2026-11-19",
-    "published": "2026-11-16T08:34:47+00:00"
-  },
-  {
-    "id": "174924e7a45dda4983a8744abe097aa55f3f",
-    "title": "November 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-11-01",
-    "published": "2026-11-23T02:05:00+00:00"
-  },
-  {
-    "id": "7da04680abdfda498da9aa8aa8d823f50d3b",
-    "title": "Update on October 29",
-    "kind": "patch",
-    "date": "2026-10-29",
-    "published": "2026-10-26T08:24:11+00:00"
-  },
-  {
-    "id": "9ff3fe24abf0ca437fa9c7dabd8f369872a8",
-    "title": "Update on October 8",
-    "kind": "patch",
-    "date": "2026-10-08",
-    "published": "2026-10-05T08:10:00+00:00"
-  },
-  {
-    "id": "599e7e8faa19da4f2eaa2d8a918a0cb40a0d",
-    "title": "Update on September 17",
-    "kind": "patch",
-    "date": "2026-09-17",
-    "published": "2026-09-14T09:05:00+00:00"
-  },
-  {
-    "id": "f26d1127adfb8a4111a852fae378d7e9bd48",
-    "title": "Update on September 3",
-    "kind": "patch",
-    "date": "2026-09-03",
-    "published": "2026-08-31T08:00:00+00:00"
-  },
-  {
-    "id": "e7049e04ac4fba4f7aaa7eaa56aba453584b",
-    "title": "Update on August 13",
-    "kind": "patch",
-    "date": "2026-08-13",
-    "published": "2026-08-10T08:00:00+00:00"
-  },
-  {
-    "id": "cdfc6f1ba93dea45efab84aac0d2e85a31a5",
-    "title": "August 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-08-01",
-    "published": "2026-08-28T06:30:45+00:00"
-  },
-  {
-    "id": "4d389f01a58c5a4eaaaa42da21cc1ba5c58d",
-    "title": "Update on July 23",
-    "kind": "patch",
-    "date": "2026-07-23",
-    "published": "2026-07-20T08:10:00+00:00"
-  },
-  {
-    "id": "bf3cdedca29cda4842aa2dbac099b269e171",
-    "title": "Update on July 2",
-    "kind": "patch",
-    "date": "2026-07-02",
-    "published": "2026-06-29T10:18:00+00:00"
-  },
-  {
-    "id": "68ead9d1abbaca414ea8c74ab921293a6fec",
-    "title": "Update on June 11",
-    "kind": "patch",
-    "date": "2026-06-11",
-    "published": "2026-06-08T08:00:00+00:00"
-  },
-  {
-    "id": "0f4503c9aac41a4a07abb94a05ff949ef6c7",
-    "title": "June 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-06-01",
-    "published": "2026-06-16T06:10:00+00:00"
-  },
-  {
-    "id": "31cc91ccae555a431eabd84acc0f6a2e4bee",
-    "title": "Update on May 28",
-    "kind": "patch",
-    "date": "2026-05-28",
-    "published": "2026-05-25T08:16:27+00:00"
-  },
-  {
-    "id": "cd90ead7a9e94a4cb1aaee6aa99485c0d7c8",
-    "title": "Update on May 14",
-    "kind": "patch",
-    "date": "2026-05-14",
-    "published": "2026-05-11T08:00:00+00:00"
-  },
-  {
-    "id": "fe0e0471a7364a4186a875bab08e205d9762",
-    "title": "May 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-05-01",
-    "published": "2026-05-11T03:00:03+00:00"
-  },
-  {
-    "id": "d723f151a8486a4aa8ab97da64704c1d8081",
-    "title": "Update on April 23",
-    "kind": "patch",
-    "date": "2026-04-23",
-    "published": "2026-04-20T08:06:34+00:00"
-  },
-  {
-    "id": "d31b0e9ba5861a4876aae35a5887fd39e511",
-    "title": "Update on April 9",
-    "kind": "patch",
-    "date": "2026-04-09",
-    "published": "2026-04-06T08:00:00+00:00"
-  },
-  {
-    "id": "a1ffdf10aaa16a4ccaa96aaacadf61480c22",
-    "title": "Update on March 19",
-    "kind": "patch",
-    "date": "2026-03-19",
-    "published": "2026-03-16T08:05:00+00:00"
-  },
-  {
-    "id": "273ffaa4a4cc8a4e10a91f9ae91c4bfbc5bd",
-    "title": "Update on March 5",
-    "kind": "patch",
-    "date": "2026-03-05",
-    "published": "2026-03-02T08:00:00+00:00"
-  },
-  {
-    "id": "835e7b26a7fafa4df8ab738a81b2b9f6aa3a",
-    "title": "March 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-03-01",
-    "published": "2026-03-16T03:00:28+00:00"
-  },
-  {
-    "id": "4fb0d316a02f2a4c62a89cfaddc22ca30853",
-    "title": "Update on February 12",
-    "kind": "patch",
-    "date": "2026-02-12",
-    "published": "2026-02-09T09:00:00+00:00"
-  },
-  {
-    "id": "2b1cc9b3a4e75a4f63ab34aaf326fafdce5e",
-    "title": "Update on January 29",
-    "kind": "patch",
-    "date": "2026-01-29",
-    "published": "2026-01-26T08:00:00+00:00"
-  },
-  {
-    "id": "287f20caa617aa4189a989ca44ffec25a40d",
-    "title": "Update on January 15",
-    "kind": "patch",
-    "date": "2026-01-15",
-    "published": "2026-01-12T08:00:00+00:00"
-  },
-  {
-    "id": "4e97e053a5501a40a3ab73ca13978b6f65da",
-    "title": "January 2026 Developer's Note",
-    "kind": "dev",
-    "date": "2026-01-01",
-    "published": "2026-01-26T03:15:00+00:00"
-  },
-  {
-    "id": "39c0a1baaa6e2a4974a8f58a8e859cbd14ff",
-    "title": "Update on December 30",
-    "kind": "patch",
-    "date": "2025-12-30",
-    "published": "2025-12-29T11:35:00+00:00"
-  },
-  {
-    "id": "254d33c5af95fa4a26aa933a5020c508da59",
-    "title": "Update on December 4",
-    "kind": "patch",
-    "date": "2025-12-04",
-    "published": "2025-12-01T08:05:00+00:00"
-  },
-  {
-    "id": "cdd4dd28a9a71a464ca8afdac52e5bb9b7fb",
-    "title": "December 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-12-01",
-    "published": "2025-12-15T08:00:00+00:00"
-  },
-  {
-    "id": "03e448baac511a47f3ab197ac163fb84de60",
-    "title": "Update on November 20",
-    "kind": "patch",
-    "date": "2025-11-20",
-    "published": "2025-11-17T08:40:41+00:00"
-  },
-  {
-    "id": "62a33855a24bea4b0faaea2a64a5cd682e21",
-    "title": "Update on October 30",
-    "kind": "patch",
-    "date": "2025-10-30",
-    "published": "2025-10-27T08:00:49+00:00"
-  },
-  {
-    "id": "f9bf6c97acbdaa4910aa501a0e5ebaaeec52",
-    "title": "Update on October 16",
-    "kind": "patch",
-    "date": "2025-10-16",
-    "published": "2025-10-13T09:01:41+00:00"
-  },
-  {
-    "id": "63f27933a6cfaa43b7a9d57a15ea2ec999c9",
-    "title": "Update on September 24",
-    "kind": "patch",
-    "date": "2025-09-24",
-    "published": "2025-09-22T08:15:00+00:00"
-  },
-  {
-    "id": "ac974638a7197a4aa2a99c7ae31028489d2a",
-    "title": "Update on September 4",
-    "kind": "patch",
-    "date": "2025-09-04",
-    "published": "2025-09-01T08:14:44+00:00"
-  },
-  {
-    "id": "c232f813ac34aa45c4aa3c1a8d6daec562db",
-    "title": "September 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-09-01",
-    "published": "2025-09-22T09:01:24+00:00"
-  },
-  {
-    "id": "49aa4e23adbd4a4b42a817da256c96c470ea",
-    "title": "Update on August 7",
-    "kind": "patch",
-    "date": "2025-08-07",
-    "published": "2025-08-04T09:10:00+00:00"
-  },
-  {
-    "id": "1dbe548aa5926a48d5a8bc8a4f6b8a47e4ea",
-    "title": "August 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-08-01",
-    "published": "2025-08-16T12:08:00+00:00"
-  },
-  {
-    "id": "5a2e1aa7afc56a4fc9aa737ac9f842d1fe3f",
-    "title": "Update on July 17",
-    "kind": "patch",
-    "date": "2025-07-17",
-    "published": "2025-07-14T08:34:12+00:00"
-  },
-  {
-    "id": "3674e7afaa278a4c94aa38fa527fabf1291c",
-    "title": "Update on July 3",
-    "kind": "patch",
-    "date": "2025-07-03",
-    "published": "2025-06-30T09:45:21+00:00"
-  },
-  {
-    "id": "79800dfcab9a8a4838a8a0fad9eb2b9f899a",
-    "title": "July 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-07-01",
-    "published": "2025-07-10T06:05:00+00:00"
-  },
-  {
-    "id": "b16630beab775a4511a9ff6a5066b56dbbb5",
-    "title": "Update on June 24",
-    "kind": "patch",
-    "date": "2025-06-24",
-    "published": "2025-06-24T06:59:40+00:00"
-  },
-  {
-    "id": "111db628a528ba4ff6a8b4aac30ebad07a51",
-    "title": "Update on June 12",
-    "kind": "patch",
-    "date": "2025-06-12",
-    "published": "2025-06-09T09:00:00+00:00"
-  },
-  {
-    "id": "0f956766a8539a48a4aabb8a7f806f6e1114",
-    "title": "Update on May 29",
-    "kind": "patch",
-    "date": "2025-05-29",
-    "published": "2025-05-26T08:00:00+00:00"
-  },
-  {
-    "id": "2e5f3209aed77a4541a9acbad8636f0561f7",
-    "title": "Update on May 15",
-    "kind": "patch",
-    "date": "2025-05-15",
-    "published": "2025-05-12T08:31:13+00:00"
-  },
-  {
-    "id": "8a5df266a03a4a4997a9940aaa3e45106d96",
-    "title": "May 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-05-01",
-    "published": "2025-05-23T13:56:13+00:00"
-  },
-  {
-    "id": "008f1c7fabfd4a4c14aa836a11d73294deb1",
-    "title": "Update on April 24",
-    "kind": "patch",
-    "date": "2025-04-24",
-    "published": "2025-04-21T10:01:00+00:00"
-  },
-  {
-    "id": "7cc72ccaae69ea4628a868eaf405eab721f9",
-    "title": "Update on April 10",
-    "kind": "patch",
-    "date": "2025-04-10",
-    "published": "2025-04-07T08:05:00+00:00"
-  },
-  {
-    "id": "37efafa3ad567a4ed7a9c66a8e51c5782aec",
-    "title": "Update on March 27",
-    "kind": "patch",
-    "date": "2025-03-27",
-    "published": "2025-03-24T11:05:00+00:00"
-  },
-  {
-    "id": "428c9f24a0ec1a4427aac73af867a026224c",
-    "title": "Update on March 13",
-    "kind": "patch",
-    "date": "2025-03-13",
-    "published": "2025-03-10T08:07:32+00:00"
-  },
-  {
-    "id": "02f41e70a8b35a4979a9d10acb4ae980eb38",
-    "title": "March 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-03-01",
-    "published": "2025-03-31T10:30:00+00:00"
-  },
-  {
-    "id": "0a8f1c7fa26d6a446eaba35a1af33a3d6b3e",
-    "title": "Update on February 20",
-    "kind": "patch",
-    "date": "2025-02-20",
-    "published": "2025-02-17T09:01:00+00:00"
-  },
-  {
-    "id": "6e7665d4a7d81a4e51a9124a0de7a9c25943",
-    "title": "Update on January 23",
-    "kind": "patch",
-    "date": "2025-01-23",
-    "published": "2025-01-21T09:05:00+00:00"
-  },
-  {
-    "id": "be64a323acc21a4dc2abf9da0374e45aae9a",
-    "title": "Update on January 16",
-    "kind": "patch",
-    "date": "2025-01-16",
-    "published": "2025-01-13T08:30:00+00:00"
-  },
-  {
-    "id": "d00dd764a0907a4b4faaf2daa0735088e53d",
-    "title": "January 2025 Developer's Note",
-    "kind": "dev",
-    "date": "2025-01-01",
-    "published": "2025-01-24T11:35:00+00:00"
-  },
-  {
-    "id": "41097cd7af8bea40ecab7cca14b6c100de27",
-    "title": "Update on December 26",
-    "kind": "patch",
-    "date": "2024-12-26",
-    "published": "2024-12-24T07:30:00+00:00"
-  },
-  {
-    "id": "7ce07350aadd0a4569a9750ab3cd7b8af355",
-    "title": "Update on December 5",
-    "kind": "patch",
-    "date": "2024-12-05",
-    "published": "2024-12-02T09:40:00+00:00"
-  },
-  {
-    "id": "d81811cea721da4e04aac85aecec3b245013",
-    "title": "December 2024 Developer's Note",
-    "kind": "dev",
-    "date": "2024-12-01",
-    "published": "2024-12-06T13:00:00+00:00"
-  },
-  {
-    "id": "b4a4afcaa5a18a4390ab938a9bdfa646601b",
-    "title": "Update on November 21",
-    "kind": "patch",
-    "date": "2024-11-21",
-    "published": "2024-11-18T07:58:10+00:00"
-  },
-  {
-    "id": "89073815a951ea4599aa237a8c8a40a45f4e",
-    "title": "Update on November 7",
-    "kind": "patch",
-    "date": "2024-11-07",
-    "published": "2024-11-05T12:24:39+00:00"
-  },
-  {
-    "id": "d2ed0f6aa8e80a4fbfa866bad01c487c5034",
-    "title": "Update on October 31",
-    "kind": "patch",
-    "date": "2024-10-31",
-    "published": "2024-10-28T09:34:14+00:00"
-  },
-  {
-    "id": "c00273b1a2af4a4541a9513a563d87cc9ccc",
-    "title": "Update on October 17",
-    "kind": "patch",
-    "date": "2024-10-17",
-    "published": "2024-10-14T10:00:00+00:00"
-  },
-  {
-    "id": "cc516e5ba99c0a4233a9d54a74c90dae798a",
-    "title": "Update on October 3",
-    "kind": "patch",
-    "date": "2024-10-03",
-    "published": "2024-10-01T04:00:00+00:00"
-  },
-  {
-    "id": "881ad66dac0ada4f1aa8e5ea30d4cc33086c",
-    "title": "Update on September 19",
-    "kind": "patch",
-    "date": "2024-09-19",
-    "published": "2024-09-16T08:00:00+00:00"
-  },
-  {
-    "id": "7eb49bb4a740ca47dba841ea10008381b6b8",
-    "title": "September 2024 Developer's Note",
-    "kind": "dev",
-    "date": "2024-09-01",
-    "published": "2024-09-12T02:00:00+00:00"
-  },
-  {
-    "id": "9b0153f4ac55fa4215abd5dafa0fb56e4656",
-    "title": "Update on August 22",
-    "kind": "patch",
-    "date": "2024-08-22",
-    "published": "2024-08-19T10:30:00+00:00"
-  },
-  {
-    "id": "c988c3feac156a4d82ab202a1d8560eab633",
-    "title": "Update on August 8",
-    "kind": "patch",
-    "date": "2024-08-08",
-    "published": "2024-08-05T08:30:00+00:00"
-  },
-  {
-    "id": "47697635a1787a437dab359a20f0f5042ebc",
-    "title": "Update on July 25",
-    "kind": "patch",
-    "date": "2024-07-25",
-    "published": "2024-07-22T09:00:00+00:00"
-  },
-  {
-    "id": "34e9d110af3cea4c27a9e81ac8f4f5c4130c",
-    "title": "Update on July 4",
-    "kind": "patch",
-    "date": "2024-07-04",
-    "published": "2024-07-01T08:00:00+00:00"
-  },
-  {
-    "id": "e366cbd8a7a8ea4d11a8559a8f0727e57075",
-    "title": "July 2024 Developer's Note",
-    "kind": "dev",
-    "date": "2024-07-01",
-    "published": "2024-07-22T07:30:00+00:00"
-  },
-  {
-    "id": "b66f8f42aee0da435bab09daa9bbe7970016",
-    "title": "Update on June 20",
-    "kind": "patch",
-    "date": "2024-06-20",
-    "published": "2024-06-17T08:00:00+00:00"
-  },
-  {
-    "id": "1901fde2a301aa4ed9ab2b5a01e061418cd0",
-    "title": "Update on May 30",
-    "kind": "patch",
-    "date": "2024-05-30",
-    "published": "2024-05-27T08:43:04+00:00"
-  },
-  {
-    "id": "d426389ea63c2a4d7faa9f9ae9a950abf7c8",
-    "title": "Update on May 16",
-    "kind": "patch",
-    "date": "2024-05-16",
-    "published": "2024-05-13T07:59:00+00:00"
-  },
-  {
-    "id": "f11f8646a1025a4d20ab2e7a8f0cf6979a18",
-    "title": "May 2024 Developer’s Note",
-    "kind": "dev",
-    "date": "2024-05-01",
-    "published": "2024-05-23T02:00:00+00:00"
-  },
-  {
-    "id": "b14a9376a9db8a4b20abf2cac8aa8f2a4f49",
-    "title": "Update on April 25",
-    "kind": "patch",
-    "date": "2024-04-25",
-    "published": "2024-04-22T08:00:00+00:00"
-  },
-  {
-    "id": "5c5dc8ebae766a4955aa8acad3f1d3b252a8",
-    "title": "Update on April 11",
-    "kind": "patch",
-    "date": "2024-04-11",
-    "published": "2024-04-08T07:59:45+00:00"
-  },
-  {
-    "id": "08243a89abe37a417daa30da3b01595fdb80",
-    "title": "Update on March 21",
-    "kind": "patch",
-    "date": "2024-03-21",
-    "published": "2024-03-18T07:17:48+00:00"
-  },
-  {
-    "id": "08b4df82ab386a4f41aa9e4aa1c25e84e6a0",
-    "title": "Update on March 7",
-    "kind": "patch",
-    "date": "2024-03-07",
-    "published": "2024-03-04T09:00:00+00:00"
-  },
-  {
-    "id": "90a36d29ac498a4a05a87d0ac0c60b715a00",
-    "title": "March 2024 Developer’s Note",
-    "kind": "dev",
-    "date": "2024-03-01",
-    "published": "2024-03-28T05:59:17+00:00"
-  },
-  {
-    "id": "320db84fa270da4ddda8ecfa8e6b87ac6b57",
-    "title": "Update on February 22",
-    "kind": "patch",
-    "date": "2024-02-22",
-    "published": "2024-02-19T08:00:00+00:00"
-  },
-  {
-    "id": "cec47aa3ab6d5a46b3aacb2ae704fe9b87db",
-    "title": "Update on February 5",
-    "kind": "patch",
-    "date": "2024-02-05",
-    "published": "2024-02-01T08:00:09+00:00"
-  },
-  {
-    "id": "d409a326a4b9aa4114aaf3da5fc78c942cbb",
-    "title": "February 2024 Developer's Note",
-    "kind": "dev",
-    "date": "2024-02-01",
-    "published": "2024-02-29T09:30:00+00:00"
-  },
-  {
-    "id": "863b997eaf5f0a4442a8f10aee84ebca36c2",
-    "title": "February 2024 Developer's Note",
-    "kind": "dev",
-    "date": "2024-02-01",
-    "published": "2024-02-01T06:00:00+00:00"
-  },
-  {
-    "id": "7ca78943a2f07a4847a8fdaad95cb548b17f",
-    "title": "Update on January 25",
-    "kind": "patch",
-    "date": "2024-01-25",
-    "published": "2024-01-22T10:00:00+00:00"
-  },
-  {
-    "id": "3185af0ba9e21a4fcbabd6ba3be5e38a719b",
-    "title": "Update on January 11",
-    "kind": "patch",
-    "date": "2024-01-11",
-    "published": "2024-01-08T07:00:00+00:00"
-  },
-  {
-    "id": "7e06c445aa0e3a4627ab67aa17902c136d05",
-    "title": "Update on December 28",
-    "kind": "patch",
-    "date": "2023-12-28",
-    "published": "2023-12-25T08:30:00+00:00"
-  },
-  {
-    "id": "d6c6ef9ba1ee5a4acca946baad1cd21692ae",
-    "title": "Update on December 13",
-    "kind": "patch",
-    "date": "2023-12-13",
-    "published": "2023-12-12T07:30:25+00:00"
-  },
-  {
-    "id": "c4acd906a05a1a4e67a8b16a78b860aa6c8f",
-    "title": "Update on December 7",
-    "kind": "patch",
-    "date": "2023-12-07",
-    "published": "2023-12-04T07:30:00+00:00"
-  },
-  {
-    "id": "dac94809a4b9aa4a8ea8749a5a3f96a9e0ef",
-    "title": "December 2023 Developer's Note",
-    "kind": "dev",
-    "date": "2023-12-01",
-    "published": "2023-12-01T06:50:00+00:00"
-  },
-  {
-    "id": "2ed384eaaf68da40f7a9022a7fefbf7e6f1f",
-    "title": "Update on November 23",
-    "kind": "patch",
-    "date": "2023-11-23",
-    "published": "2023-11-20T06:54:51+00:00"
-  },
-  {
-    "id": "c9f19373a7542a48b5a8dc2a3d6e2873265b",
-    "title": "Update on November 10",
-    "kind": "patch",
-    "date": "2023-11-10",
-    "published": "2023-11-08T10:22:57+00:00"
-  },
-  {
-    "id": "aa9f04c6a1a60a4160a9196a19e0e47b5919",
-    "title": "Update on November 2",
-    "kind": "patch",
-    "date": "2023-11-02",
-    "published": "2023-10-30T10:39:23+00:00"
-  },
-  {
-    "id": "1a42f4dfa9109a41e6ab662aec252b60afc8",
-    "title": "Update on October 19",
-    "kind": "patch",
-    "date": "2023-10-19",
-    "published": "2023-10-16T06:55:00+00:00"
-  },
-  {
-    "id": "e3b37a6aad754a44eeaa8eda3697f6b1f8d3",
-    "title": "Update on October 5",
-    "kind": "patch",
-    "date": "2023-10-05",
-    "published": "2023-10-02T05:55:00+00:00"
-  },
-  {
-    "id": "bdd71b27ae091a4de6a80afaebd68d0d0e43",
-    "title": "October 2023 Developer's Note",
-    "kind": "dev",
-    "date": "2023-10-01",
-    "published": "2023-10-20T07:50:00+00:00"
-  },
-  {
-    "id": "01265ad4ac3bea4e06ab507a54b9389cac88",
-    "title": "Update on September 21",
-    "kind": "patch",
-    "date": "2023-09-21",
-    "published": "2023-09-18T07:55:00+00:00"
-  },
-  {
-    "id": "42880d75a9cd0a4599aa98aa97b38e1a9b2f",
-    "title": "Update on September 7",
-    "kind": "patch",
-    "date": "2023-09-07",
-    "published": "2023-09-06T03:29:03+00:00"
-  },
-  {
-    "id": "dd22a5bca8f6da49c6a8b44a671f25fcbaf8",
-    "title": "Update on September 1",
-    "kind": "patch",
-    "date": "2023-09-01",
-    "published": "2023-08-28T08:05:12+00:00"
-  },
-  {
-    "id": "05d51f69a2ceaa441eaac52a5260a488d298",
-    "title": "Update on August 24",
-    "kind": "patch",
-    "date": "2023-08-24",
-    "published": "2023-08-21T07:55:00+00:00"
-  },
-  {
-    "id": "62760830a8ac7a4c7cab4baacc54d7435ac4",
-    "title": "Update on August 3",
-    "kind": "patch",
-    "date": "2023-08-03",
-    "published": "2023-07-31T10:26:57+00:00"
-  },
-  {
-    "id": "a3cb8138a50ffa477eaa506a843ce525fbf6",
-    "title": "August 2023 Developer’s Note",
-    "kind": "dev",
-    "date": "2023-08-01",
-    "published": "2023-08-28T07:57:07+00:00"
-  },
-  {
-    "id": "82676429aa9e4a4f53ab2cea7f6aa3ab4d93",
-    "title": "Update on July 20",
-    "kind": "patch",
-    "date": "2023-07-20",
-    "published": "2023-07-17T09:25:41+00:00"
-  },
-  {
-    "id": "06966520aac24a48caa977aa7b4272041949",
-    "title": "Update on July 6",
-    "kind": "patch",
-    "date": "2023-07-06",
-    "published": "2023-07-03T09:23:09+00:00"
-  },
-  {
-    "id": "3906e2caa2a28a42e1aab37a81e1bea73438",
-    "title": "July 2023 2nd Developer’s Note",
-    "kind": "dev",
-    "date": "2023-07-01",
-    "published": "2023-07-31T07:30:00+00:00"
-  },
-  {
-    "id": "d993eca5a6da9a4821a970da78af88317ce3",
-    "title": "July 2023 Developer’s Note",
-    "kind": "dev",
-    "date": "2023-07-01",
-    "published": "2023-07-13T06:00:00+00:00"
-  },
-  {
-    "id": "d8a6e0c4a02c0a4c1da855ea80b0432046c7",
-    "title": "Update on June 15",
-    "kind": "patch",
-    "date": "2023-06-15",
-    "published": "2023-06-12T10:28:01+00:00"
-  },
-  {
-    "id": "b55dd4c5a3959a4786a8087af39b513e40ec",
-    "title": "June 2023 Developer’s Note(Edited on June 16)",
-    "kind": "dev",
-    "date": "2023-06-01",
-    "published": "2023-06-12T08:05:25+00:00"
-  },
-  {
-    "id": "11f8213babb50a4533a84dba5806afa0c9c5",
-    "title": "Update on June 1",
-    "kind": "patch",
-    "date": "2023-06-01",
-    "published": "2023-05-29T08:38:28+00:00"
-  },
-  {
-    "id": "3324a06ea37c1a4badaa8f0ae3c5a658c44b",
-    "title": "Update on May 18",
-    "kind": "patch",
-    "date": "2023-05-18",
-    "published": "2023-05-18T11:00:00+00:00"
-  },
-  {
-    "id": "30e0b692ac327a468ba9e16a6fa472be6be0",
-    "title": "May 2023 Developer’s Note",
-    "kind": "dev",
-    "date": "2023-05-01",
-    "published": "2023-05-15T10:35:59+00:00"
-  },
-  {
-    "id": "11a1a9a5a3d74a41e3a9390a3b07ee1ef865",
-    "title": "Update on April 27",
-    "kind": "patch",
-    "date": "2023-04-27",
-    "published": "2023-04-24T11:29:21+00:00"
-  },
-  {
-    "id": "ef4941f2a0905a48d1ab3b4ae83664b2c3a3",
-    "title": "Update on April 13",
-    "kind": "patch",
-    "date": "2023-04-13",
-    "published": "2023-04-13T05:10:00+00:00"
-  },
-  {
-    "id": "dfcb865ca2fe7a4331a87f5aeac5a3709353",
-    "title": "Update on April 13",
-    "kind": "patch",
-    "date": "2023-04-13",
-    "published": "2023-04-11T11:30:00+00:00"
-  },
-  {
-    "id": "a14099a8a208ca44dbabf7aac121acdb91c4",
-    "title": "April 2023 Developer's Note",
-    "kind": "dev",
-    "date": "2023-04-01",
-    "published": "2023-04-11T09:00:00+00:00"
-  },
-  {
-    "id": "84507796a6e58a4d68aa830a7ee6b66ad4a0",
-    "title": "Update on March 30 [Updated on 7 April]",
-    "kind": "patch",
-    "date": "2023-03-30",
-    "published": "2023-03-30T11:05:00+00:00"
-  },
-  {
-    "id": "3baf3c44a69f0a432ea8a46ae38430ff1736",
-    "title": "Update on March 30",
-    "kind": "patch",
-    "date": "2023-03-30",
-    "published": "2023-03-27T09:30:00+00:00"
-  },
-  {
-    "id": "d5f14213a6b48a4056aabdfa0ed86e75c7c5",
-    "title": "Update on March 15",
-    "kind": "patch",
-    "date": "2023-03-15",
-    "published": "2023-03-15T06:01:00+00:00"
-  },
-  {
-    "id": "09a9c9dba528ea4272a8b3dac4428265c47c",
-    "title": "Update on March 15",
-    "kind": "patch",
-    "date": "2023-03-15",
-    "published": "2023-03-13T04:27:00+00:00"
-  },
-  {
-    "id": "6419c903a4684a4f1da814eab849341c17cf",
-    "title": "3-6 Developer's Note",
-    "kind": "dev",
-    "date": "2023-03-06",
-    "published": "2023-03-06T10:00:00+00:00"
-  },
-  {
-    "id": "62aa90b5ac9cba4676ab9dea822d5ba92258",
-    "title": "Update on March 2 （updated on February 28th)",
-    "kind": "patch",
-    "date": "2023-03-02",
-    "published": "2023-02-28T02:29:30+00:00"
-  },
-  {
-    "id": "fdc89902a8bb8a4519a9331aa9258ae66dcd",
-    "title": "Update on February 22, 2023",
-    "kind": "patch",
-    "date": "2023-02-22",
-    "published": "2023-02-20T10:00:00+00:00"
-  },
-  {
-    "id": "b28418a4a711da44c9ab4dfa80aeb5e31924",
-    "title": "Update on February 15, 2023",
-    "kind": "patch",
-    "date": "2023-02-15",
-    "published": "2023-02-13T09:00:00+00:00"
-  },
-  {
-    "id": "93f3af4baeab8a4516abfc7a25072b45c0ca",
-    "title": "Update on February 1",
-    "kind": "patch",
-    "date": "2023-02-01",
-    "published": "2023-01-30T08:23:51+00:00"
-  },
-  {
-    "id": "6d6d35eda3e6ea4dd9ab2bcadb4c6936c21e",
-    "title": "01-18 Developer's Note",
-    "kind": "dev",
-    "date": "2023-01-18",
-    "published": "2023-01-18T09:00:00+00:00"
-  },
-  {
-    "id": "384fc9ecae3c0a4381a823fa6e8105861275",
-    "title": "Update on January 12",
-    "kind": "patch",
-    "date": "2023-01-12",
-    "published": "2023-01-09T09:53:00+00:00"
-  },
-  {
-    "id": "d66877ebaf981a47e9a8e25a850f11b2ea15",
-    "title": "Update on December 29",
-    "kind": "patch",
-    "date": "2022-12-29",
-    "published": "2022-12-25T16:00:30+00:00"
-  },
-  {
-    "id": "d552083ba9e01a455fa966ba83315675e124",
-    "title": "Update on December 20",
-    "kind": "patch",
-    "date": "2022-12-20",
-    "published": "2022-12-19T08:00:27+00:00"
-  },
-  {
-    "id": "65ce05dda3966a4e8aa9eb2a7fca2e9fde88",
-    "title": "Update on December 8",
-    "kind": "patch",
-    "date": "2022-12-08",
-    "published": "2022-12-04T16:00:00+00:00"
-  },
-  {
-    "id": "f6b59fbba1521a4736aac7daf9d9d1999899",
-    "title": "Update on November 24",
-    "kind": "patch",
-    "date": "2022-11-24",
-    "published": "2022-11-21T08:59:29+00:00"
-  },
-  {
-    "id": "39f4d0e2afc51a4691a94bfa3c029806b12b",
-    "title": "Developer's Note",
-    "kind": "dev",
-    "date": "2022-11-23",
-    "published": "2022-11-23T11:34:52+00:00"
-  },
-  {
-    "id": "07f3e274a0369a408daae02a32b74c8dca6c",
-    "title": "Notice on Server Update on November 10",
-    "kind": "patch",
-    "date": "2022-11-10",
-    "published": "2022-11-08T16:00:00+00:00"
-  },
-  {
-    "id": "fb2ac5edafa48a456bab9feaeab47af2b4ae",
-    "title": "Developer's Notes",
-    "kind": "dev",
-    "date": "2022-11-03",
-    "published": "2022-11-03T09:08:55+00:00"
-  }
+ {
+  "id": "05749a84a00e1a4a93a8007a9e0f8ec09be6",
+  "title": "Update on December 3",
+  "kind": "patch",
+  "date": "2026-12-03",
+  "published": "2026-11-30T08:30:00+00:00"
+ },
+ {
+  "id": "c3704a96a4ecaa46c1a83a9a32018766e11d",
+  "title": "Update on November 19",
+  "kind": "patch",
+  "date": "2026-11-19",
+  "published": "2026-11-16T08:34:47+00:00"
+ },
+ {
+  "id": "174924e7a45dda4983a8744abe097aa55f3f",
+  "title": "November 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-11-01",
+  "published": "2026-11-23T02:05:00+00:00"
+ },
+ {
+  "id": "7da04680abdfda498da9aa8aa8d823f50d3b",
+  "title": "Update on October 29",
+  "kind": "patch",
+  "date": "2026-10-29",
+  "published": "2026-10-26T08:24:11+00:00"
+ },
+ {
+  "id": "9ff3fe24abf0ca437fa9c7dabd8f369872a8",
+  "title": "Update on October 8",
+  "kind": "patch",
+  "date": "2026-10-08",
+  "published": "2026-10-05T08:10:00+00:00"
+ },
+ {
+  "id": "599e7e8faa19da4f2eaa2d8a918a0cb40a0d",
+  "title": "Update on September 17",
+  "kind": "patch",
+  "date": "2026-09-17",
+  "published": "2026-09-14T09:05:00+00:00"
+ },
+ {
+  "id": "f26d1127adfb8a4111a852fae378d7e9bd48",
+  "title": "Update on September 3",
+  "kind": "patch",
+  "date": "2026-09-03",
+  "published": "2026-08-31T08:00:00+00:00"
+ },
+ {
+  "id": "e7049e04ac4fba4f7aaa7eaa56aba453584b",
+  "title": "Update on August 13",
+  "kind": "patch",
+  "date": "2026-08-13",
+  "published": "2026-08-10T08:00:00+00:00"
+ },
+ {
+  "id": "cdfc6f1ba93dea45efab84aac0d2e85a31a5",
+  "title": "August 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-08-01",
+  "published": "2026-08-28T06:30:45+00:00"
+ },
+ {
+  "id": "4d389f01a58c5a4eaaaa42da21cc1ba5c58d",
+  "title": "Update on July 23",
+  "kind": "patch",
+  "date": "2026-07-23",
+  "published": "2026-07-20T08:10:00+00:00"
+ },
+ {
+  "id": "bf3cdedca29cda4842aa2dbac099b269e171",
+  "title": "Update on July 2",
+  "kind": "patch",
+  "date": "2026-07-02",
+  "published": "2026-06-29T10:18:00+00:00"
+ },
+ {
+  "id": "68ead9d1abbaca414ea8c74ab921293a6fec",
+  "title": "Update on June 11",
+  "kind": "patch",
+  "date": "2026-06-11",
+  "published": "2026-06-08T08:00:00+00:00"
+ },
+ {
+  "id": "0f4503c9aac41a4a07abb94a05ff949ef6c7",
+  "title": "June 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-06-01",
+  "published": "2026-06-16T06:10:00+00:00"
+ },
+ {
+  "id": "31cc91ccae555a431eabd84acc0f6a2e4bee",
+  "title": "Update on May 28",
+  "kind": "patch",
+  "date": "2026-05-28",
+  "published": "2026-05-25T08:16:27+00:00"
+ },
+ {
+  "id": "cd90ead7a9e94a4cb1aaee6aa99485c0d7c8",
+  "title": "Update on May 14",
+  "kind": "patch",
+  "date": "2026-05-14",
+  "published": "2026-05-11T08:00:00+00:00"
+ },
+ {
+  "id": "fe0e0471a7364a4186a875bab08e205d9762",
+  "title": "May 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-05-01",
+  "published": "2026-05-11T03:00:03+00:00"
+ },
+ {
+  "id": "d723f151a8486a4aa8ab97da64704c1d8081",
+  "title": "Update on April 23",
+  "kind": "patch",
+  "date": "2026-04-23",
+  "published": "2026-04-20T08:06:34+00:00"
+ },
+ {
+  "id": "d31b0e9ba5861a4876aae35a5887fd39e511",
+  "title": "Update on April 9",
+  "kind": "patch",
+  "date": "2026-04-09",
+  "published": "2026-04-06T08:00:00+00:00"
+ },
+ {
+  "id": "a1ffdf10aaa16a4ccaa96aaacadf61480c22",
+  "title": "Update on March 19",
+  "kind": "patch",
+  "date": "2026-03-19",
+  "published": "2026-03-16T08:05:00+00:00"
+ },
+ {
+  "id": "273ffaa4a4cc8a4e10a91f9ae91c4bfbc5bd",
+  "title": "Update on March 5",
+  "kind": "patch",
+  "date": "2026-03-05",
+  "published": "2026-03-02T08:00:00+00:00"
+ },
+ {
+  "id": "835e7b26a7fafa4df8ab738a81b2b9f6aa3a",
+  "title": "March 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-03-01",
+  "published": "2026-03-16T03:00:28+00:00"
+ },
+ {
+  "id": "4fb0d316a02f2a4c62a89cfaddc22ca30853",
+  "title": "Update on February 12",
+  "kind": "patch",
+  "date": "2026-02-12",
+  "published": "2026-02-09T09:00:00+00:00"
+ },
+ {
+  "id": "2b1cc9b3a4e75a4f63ab34aaf326fafdce5e",
+  "title": "Update on January 29",
+  "kind": "patch",
+  "date": "2026-01-29",
+  "published": "2026-01-26T08:00:00+00:00"
+ },
+ {
+  "id": "287f20caa617aa4189a989ca44ffec25a40d",
+  "title": "Update on January 15",
+  "kind": "patch",
+  "date": "2026-01-15",
+  "published": "2026-01-12T08:00:00+00:00"
+ },
+ {
+  "id": "4e97e053a5501a40a3ab73ca13978b6f65da",
+  "title": "January 2026 Developer's Note",
+  "kind": "dev",
+  "date": "2026-01-01",
+  "published": "2026-01-26T03:15:00+00:00"
+ },
+ {
+  "id": "39c0a1baaa6e2a4974a8f58a8e859cbd14ff",
+  "title": "Update on December 30",
+  "kind": "patch",
+  "date": "2025-12-30",
+  "published": "2025-12-29T11:35:00+00:00"
+ },
+ {
+  "id": "254d33c5af95fa4a26aa933a5020c508da59",
+  "title": "Update on December 4",
+  "kind": "patch",
+  "date": "2025-12-04",
+  "published": "2025-12-01T08:05:00+00:00"
+ },
+ {
+  "id": "cdd4dd28a9a71a464ca8afdac52e5bb9b7fb",
+  "title": "December 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-12-01",
+  "published": "2025-12-15T08:00:00+00:00"
+ },
+ {
+  "id": "03e448baac511a47f3ab197ac163fb84de60",
+  "title": "Update on November 20",
+  "kind": "patch",
+  "date": "2025-11-20",
+  "published": "2025-11-17T08:40:41+00:00"
+ },
+ {
+  "id": "62a33855a24bea4b0faaea2a64a5cd682e21",
+  "title": "Update on October 30",
+  "kind": "patch",
+  "date": "2025-10-30",
+  "published": "2025-10-27T08:00:49+00:00"
+ },
+ {
+  "id": "f9bf6c97acbdaa4910aa501a0e5ebaaeec52",
+  "title": "Update on October 16",
+  "kind": "patch",
+  "date": "2025-10-16",
+  "published": "2025-10-13T09:01:41+00:00"
+ },
+ {
+  "id": "63f27933a6cfaa43b7a9d57a15ea2ec999c9",
+  "title": "Update on September 24",
+  "kind": "patch",
+  "date": "2025-09-24",
+  "published": "2025-09-22T08:15:00+00:00"
+ },
+ {
+  "id": "ac974638a7197a4aa2a99c7ae31028489d2a",
+  "title": "Update on September 4",
+  "kind": "patch",
+  "date": "2025-09-04",
+  "published": "2025-09-01T08:14:44+00:00"
+ },
+ {
+  "id": "c232f813ac34aa45c4aa3c1a8d6daec562db",
+  "title": "September 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-09-01",
+  "published": "2025-09-22T09:01:24+00:00"
+ },
+ {
+  "id": "49aa4e23adbd4a4b42a817da256c96c470ea",
+  "title": "Update on August 7",
+  "kind": "patch",
+  "date": "2025-08-07",
+  "published": "2025-08-04T09:10:00+00:00"
+ },
+ {
+  "id": "1dbe548aa5926a48d5a8bc8a4f6b8a47e4ea",
+  "title": "August 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-08-01",
+  "published": "2025-08-16T12:08:00+00:00"
+ },
+ {
+  "id": "5a2e1aa7afc56a4fc9aa737ac9f842d1fe3f",
+  "title": "Update on July 17",
+  "kind": "patch",
+  "date": "2025-07-17",
+  "published": "2025-07-14T08:34:12+00:00"
+ },
+ {
+  "id": "3674e7afaa278a4c94aa38fa527fabf1291c",
+  "title": "Update on July 3",
+  "kind": "patch",
+  "date": "2025-07-03",
+  "published": "2025-06-30T09:45:21+00:00"
+ },
+ {
+  "id": "79800dfcab9a8a4838a8a0fad9eb2b9f899a",
+  "title": "July 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-07-01",
+  "published": "2025-07-10T06:05:00+00:00"
+ },
+ {
+  "id": "b16630beab775a4511a9ff6a5066b56dbbb5",
+  "title": "Update on June 24",
+  "kind": "patch",
+  "date": "2025-06-24",
+  "published": "2025-06-24T06:59:40+00:00"
+ },
+ {
+  "id": "111db628a528ba4ff6a8b4aac30ebad07a51",
+  "title": "Update on June 12",
+  "kind": "patch",
+  "date": "2025-06-12",
+  "published": "2025-06-09T09:00:00+00:00"
+ },
+ {
+  "id": "0f956766a8539a48a4aabb8a7f806f6e1114",
+  "title": "Update on May 29",
+  "kind": "patch",
+  "date": "2025-05-29",
+  "published": "2025-05-26T08:00:00+00:00"
+ },
+ {
+  "id": "2e5f3209aed77a4541a9acbad8636f0561f7",
+  "title": "Update on May 15",
+  "kind": "patch",
+  "date": "2025-05-15",
+  "published": "2025-05-12T08:31:13+00:00"
+ },
+ {
+  "id": "8a5df266a03a4a4997a9940aaa3e45106d96",
+  "title": "May 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-05-01",
+  "published": "2025-05-23T13:56:13+00:00"
+ },
+ {
+  "id": "008f1c7fabfd4a4c14aa836a11d73294deb1",
+  "title": "Update on April 24",
+  "kind": "patch",
+  "date": "2025-04-24",
+  "published": "2025-04-21T10:01:00+00:00"
+ },
+ {
+  "id": "7cc72ccaae69ea4628a868eaf405eab721f9",
+  "title": "Update on April 10",
+  "kind": "patch",
+  "date": "2025-04-10",
+  "published": "2025-04-07T08:05:00+00:00"
+ },
+ {
+  "id": "37efafa3ad567a4ed7a9c66a8e51c5782aec",
+  "title": "Update on March 27",
+  "kind": "patch",
+  "date": "2025-03-27",
+  "published": "2025-03-24T11:05:00+00:00"
+ },
+ {
+  "id": "428c9f24a0ec1a4427aac73af867a026224c",
+  "title": "Update on March 13",
+  "kind": "patch",
+  "date": "2025-03-13",
+  "published": "2025-03-10T08:07:32+00:00"
+ },
+ {
+  "id": "02f41e70a8b35a4979a9d10acb4ae980eb38",
+  "title": "March 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-03-01",
+  "published": "2025-03-31T10:30:00+00:00"
+ },
+ {
+  "id": "0a8f1c7fa26d6a446eaba35a1af33a3d6b3e",
+  "title": "Update on February 20",
+  "kind": "patch",
+  "date": "2025-02-20",
+  "published": "2025-02-17T09:01:00+00:00"
+ },
+ {
+  "id": "6e7665d4a7d81a4e51a9124a0de7a9c25943",
+  "title": "Update on January 23",
+  "kind": "patch",
+  "date": "2025-01-23",
+  "published": "2025-01-21T09:05:00+00:00"
+ },
+ {
+  "id": "be64a323acc21a4dc2abf9da0374e45aae9a",
+  "title": "Update on January 16",
+  "kind": "patch",
+  "date": "2025-01-16",
+  "published": "2025-01-13T08:30:00+00:00"
+ },
+ {
+  "id": "d00dd764a0907a4b4faaf2daa0735088e53d",
+  "title": "January 2025 Developer's Note",
+  "kind": "dev",
+  "date": "2025-01-01",
+  "published": "2025-01-24T11:35:00+00:00"
+ },
+ {
+  "id": "41097cd7af8bea40ecab7cca14b6c100de27",
+  "title": "Update on December 26",
+  "kind": "patch",
+  "date": "2024-12-26",
+  "published": "2024-12-24T07:30:00+00:00"
+ },
+ {
+  "id": "7ce07350aadd0a4569a9750ab3cd7b8af355",
+  "title": "Update on December 5",
+  "kind": "patch",
+  "date": "2024-12-05",
+  "published": "2024-12-02T09:40:00+00:00"
+ },
+ {
+  "id": "d81811cea721da4e04aac85aecec3b245013",
+  "title": "December 2024 Developer's Note",
+  "kind": "dev",
+  "date": "2024-12-01",
+  "published": "2024-12-06T13:00:00+00:00"
+ },
+ {
+  "id": "b4a4afcaa5a18a4390ab938a9bdfa646601b",
+  "title": "Update on November 21",
+  "kind": "patch",
+  "date": "2024-11-21",
+  "published": "2024-11-18T07:58:10+00:00"
+ },
+ {
+  "id": "89073815a951ea4599aa237a8c8a40a45f4e",
+  "title": "Update on November 7",
+  "kind": "patch",
+  "date": "2024-11-07",
+  "published": "2024-11-05T12:24:39+00:00"
+ },
+ {
+  "id": "d2ed0f6aa8e80a4fbfa866bad01c487c5034",
+  "title": "Update on October 31",
+  "kind": "patch",
+  "date": "2024-10-31",
+  "published": "2024-10-28T09:34:14+00:00"
+ },
+ {
+  "id": "c00273b1a2af4a4541a9513a563d87cc9ccc",
+  "title": "Update on October 17",
+  "kind": "patch",
+  "date": "2024-10-17",
+  "published": "2024-10-14T10:00:00+00:00"
+ },
+ {
+  "id": "cc516e5ba99c0a4233a9d54a74c90dae798a",
+  "title": "Update on October 3",
+  "kind": "patch",
+  "date": "2024-10-03",
+  "published": "2024-10-01T04:00:00+00:00"
+ },
+ {
+  "id": "881ad66dac0ada4f1aa8e5ea30d4cc33086c",
+  "title": "Update on September 19",
+  "kind": "patch",
+  "date": "2024-09-19",
+  "published": "2024-09-16T08:00:00+00:00"
+ },
+ {
+  "id": "7eb49bb4a740ca47dba841ea10008381b6b8",
+  "title": "September 2024 Developer's Note",
+  "kind": "dev",
+  "date": "2024-09-01",
+  "published": "2024-09-12T02:00:00+00:00"
+ },
+ {
+  "id": "9b0153f4ac55fa4215abd5dafa0fb56e4656",
+  "title": "Update on August 22",
+  "kind": "patch",
+  "date": "2024-08-22",
+  "published": "2024-08-19T10:30:00+00:00"
+ },
+ {
+  "id": "c988c3feac156a4d82ab202a1d8560eab633",
+  "title": "Update on August 8",
+  "kind": "patch",
+  "date": "2024-08-08",
+  "published": "2024-08-05T08:30:00+00:00"
+ },
+ {
+  "id": "47697635a1787a437dab359a20f0f5042ebc",
+  "title": "Update on July 25",
+  "kind": "patch",
+  "date": "2024-07-25",
+  "published": "2024-07-22T09:00:00+00:00"
+ },
+ {
+  "id": "34e9d110af3cea4c27a9e81ac8f4f5c4130c",
+  "title": "Update on July 4",
+  "kind": "patch",
+  "date": "2024-07-04",
+  "published": "2024-07-01T08:00:00+00:00"
+ },
+ {
+  "id": "e366cbd8a7a8ea4d11a8559a8f0727e57075",
+  "title": "July 2024 Developer's Note",
+  "kind": "dev",
+  "date": "2024-07-01",
+  "published": "2024-07-22T07:30:00+00:00"
+ },
+ {
+  "id": "b66f8f42aee0da435bab09daa9bbe7970016",
+  "title": "Update on June 20",
+  "kind": "patch",
+  "date": "2024-06-20",
+  "published": "2024-06-17T08:00:00+00:00"
+ },
+ {
+  "id": "1901fde2a301aa4ed9ab2b5a01e061418cd0",
+  "title": "Update on May 30",
+  "kind": "patch",
+  "date": "2024-05-30",
+  "published": "2024-05-27T08:43:04+00:00"
+ },
+ {
+  "id": "d426389ea63c2a4d7faa9f9ae9a950abf7c8",
+  "title": "Update on May 16",
+  "kind": "patch",
+  "date": "2024-05-16",
+  "published": "2024-05-13T07:59:00+00:00"
+ },
+ {
+  "id": "f11f8646a1025a4d20ab2e7a8f0cf6979a18",
+  "title": "May 2024 Developer’s Note",
+  "kind": "dev",
+  "date": "2024-05-01",
+  "published": "2024-05-23T02:00:00+00:00"
+ },
+ {
+  "id": "b14a9376a9db8a4b20abf2cac8aa8f2a4f49",
+  "title": "Update on April 25",
+  "kind": "patch",
+  "date": "2024-04-25",
+  "published": "2024-04-22T08:00:00+00:00"
+ },
+ {
+  "id": "5c5dc8ebae766a4955aa8acad3f1d3b252a8",
+  "title": "Update on April 11",
+  "kind": "patch",
+  "date": "2024-04-11",
+  "published": "2024-04-08T07:59:45+00:00"
+ },
+ {
+  "id": "08243a89abe37a417daa30da3b01595fdb80",
+  "title": "Update on March 21",
+  "kind": "patch",
+  "date": "2024-03-21",
+  "published": "2024-03-18T07:17:48+00:00"
+ },
+ {
+  "id": "08b4df82ab386a4f41aa9e4aa1c25e84e6a0",
+  "title": "Update on March 7",
+  "kind": "patch",
+  "date": "2024-03-07",
+  "published": "2024-03-04T09:00:00+00:00"
+ },
+ {
+  "id": "90a36d29ac498a4a05a87d0ac0c60b715a00",
+  "title": "March 2024 Developer’s Note",
+  "kind": "dev",
+  "date": "2024-03-01",
+  "published": "2024-03-28T05:59:17+00:00"
+ },
+ {
+  "id": "320db84fa270da4ddda8ecfa8e6b87ac6b57",
+  "title": "Update on February 22",
+  "kind": "patch",
+  "date": "2024-02-22",
+  "published": "2024-02-19T08:00:00+00:00"
+ },
+ {
+  "id": "cec47aa3ab6d5a46b3aacb2ae704fe9b87db",
+  "title": "Update on February 5",
+  "kind": "patch",
+  "date": "2024-02-05",
+  "published": "2024-02-01T08:00:09+00:00"
+ },
+ {
+  "id": "d409a326a4b9aa4114aaf3da5fc78c942cbb",
+  "title": "February 2024 Developer's Note",
+  "kind": "dev",
+  "date": "2024-02-01",
+  "published": "2024-02-29T09:30:00+00:00"
+ },
+ {
+  "id": "863b997eaf5f0a4442a8f10aee84ebca36c2",
+  "title": "February 2024 Developer's Note",
+  "kind": "dev",
+  "date": "2024-02-01",
+  "published": "2024-02-01T06:00:00+00:00"
+ },
+ {
+  "id": "7ca78943a2f07a4847a8fdaad95cb548b17f",
+  "title": "Update on January 25",
+  "kind": "patch",
+  "date": "2024-01-25",
+  "published": "2024-01-22T10:00:00+00:00"
+ },
+ {
+  "id": "3185af0ba9e21a4fcbabd6ba3be5e38a719b",
+  "title": "Update on January 11",
+  "kind": "patch",
+  "date": "2024-01-11",
+  "published": "2024-01-08T07:00:00+00:00"
+ },
+ {
+  "id": "7e06c445aa0e3a4627ab67aa17902c136d05",
+  "title": "Update on December 28",
+  "kind": "patch",
+  "date": "2023-12-28",
+  "published": "2023-12-25T08:30:00+00:00"
+ },
+ {
+  "id": "d6c6ef9ba1ee5a4acca946baad1cd21692ae",
+  "title": "Update on December 13",
+  "kind": "patch",
+  "date": "2023-12-13",
+  "published": "2023-12-12T07:30:25+00:00"
+ },
+ {
+  "id": "c4acd906a05a1a4e67a8b16a78b860aa6c8f",
+  "title": "Update on December 7",
+  "kind": "patch",
+  "date": "2023-12-07",
+  "published": "2023-12-04T07:30:00+00:00"
+ },
+ {
+  "id": "dac94809a4b9aa4a8ea8749a5a3f96a9e0ef",
+  "title": "December 2023 Developer's Note",
+  "kind": "dev",
+  "date": "2023-12-01",
+  "published": "2023-12-01T06:50:00+00:00"
+ },
+ {
+  "id": "2ed384eaaf68da40f7a9022a7fefbf7e6f1f",
+  "title": "Update on November 23",
+  "kind": "patch",
+  "date": "2023-11-23",
+  "published": "2023-11-20T06:54:51+00:00"
+ },
+ {
+  "id": "c9f19373a7542a48b5a8dc2a3d6e2873265b",
+  "title": "Update on November 10",
+  "kind": "patch",
+  "date": "2023-11-10",
+  "published": "2023-11-08T10:22:57+00:00"
+ },
+ {
+  "id": "aa9f04c6a1a60a4160a9196a19e0e47b5919",
+  "title": "Update on November 2",
+  "kind": "patch",
+  "date": "2023-11-02",
+  "published": "2023-10-30T10:39:23+00:00"
+ },
+ {
+  "id": "1a42f4dfa9109a41e6ab662aec252b60afc8",
+  "title": "Update on October 19",
+  "kind": "patch",
+  "date": "2023-10-19",
+  "published": "2023-10-16T06:55:00+00:00"
+ },
+ {
+  "id": "e3b37a6aad754a44eeaa8eda3697f6b1f8d3",
+  "title": "Update on October 5",
+  "kind": "patch",
+  "date": "2023-10-05",
+  "published": "2023-10-02T05:55:00+00:00"
+ },
+ {
+  "id": "bdd71b27ae091a4de6a80afaebd68d0d0e43",
+  "title": "October 2023 Developer's Note",
+  "kind": "dev",
+  "date": "2023-10-01",
+  "published": "2023-10-20T07:50:00+00:00"
+ },
+ {
+  "id": "01265ad4ac3bea4e06ab507a54b9389cac88",
+  "title": "Update on September 21",
+  "kind": "patch",
+  "date": "2023-09-21",
+  "published": "2023-09-18T07:55:00+00:00"
+ },
+ {
+  "id": "42880d75a9cd0a4599aa98aa97b38e1a9b2f",
+  "title": "Update on September 7",
+  "kind": "patch",
+  "date": "2023-09-07",
+  "published": "2023-09-06T03:29:03+00:00"
+ },
+ {
+  "id": "dd22a5bca8f6da49c6a8b44a671f25fcbaf8",
+  "title": "Update on September 1",
+  "kind": "patch",
+  "date": "2023-09-01",
+  "published": "2023-08-28T08:05:12+00:00"
+ },
+ {
+  "id": "05d51f69a2ceaa441eaac52a5260a488d298",
+  "title": "Update on August 24",
+  "kind": "patch",
+  "date": "2023-08-24",
+  "published": "2023-08-21T07:55:00+00:00"
+ },
+ {
+  "id": "62760830a8ac7a4c7cab4baacc54d7435ac4",
+  "title": "Update on August 3",
+  "kind": "patch",
+  "date": "2023-08-03",
+  "published": "2023-07-31T10:26:57+00:00"
+ },
+ {
+  "id": "a3cb8138a50ffa477eaa506a843ce525fbf6",
+  "title": "August 2023 Developer’s Note",
+  "kind": "dev",
+  "date": "2023-08-01",
+  "published": "2023-08-28T07:57:07+00:00"
+ },
+ {
+  "id": "82676429aa9e4a4f53ab2cea7f6aa3ab4d93",
+  "title": "Update on July 20",
+  "kind": "patch",
+  "date": "2023-07-20",
+  "published": "2023-07-17T09:25:41+00:00"
+ },
+ {
+  "id": "06966520aac24a48caa977aa7b4272041949",
+  "title": "Update on July 6",
+  "kind": "patch",
+  "date": "2023-07-06",
+  "published": "2023-07-03T09:23:09+00:00"
+ },
+ {
+  "id": "3906e2caa2a28a42e1aab37a81e1bea73438",
+  "title": "July 2023 2nd Developer’s Note",
+  "kind": "dev",
+  "date": "2023-07-01",
+  "published": "2023-07-31T07:30:00+00:00"
+ },
+ {
+  "id": "d993eca5a6da9a4821a970da78af88317ce3",
+  "title": "July 2023 Developer’s Note",
+  "kind": "dev",
+  "date": "2023-07-01",
+  "published": "2023-07-13T06:00:00+00:00"
+ },
+ {
+  "id": "d8a6e0c4a02c0a4c1da855ea80b0432046c7",
+  "title": "Update on June 15",
+  "kind": "patch",
+  "date": "2023-06-15",
+  "published": "2023-06-12T10:28:01+00:00"
+ },
+ {
+  "id": "b55dd4c5a3959a4786a8087af39b513e40ec",
+  "title": "June 2023 Developer’s Note(Edited on June 16)",
+  "kind": "dev",
+  "date": "2023-06-01",
+  "published": "2023-06-12T08:05:25+00:00"
+ },
+ {
+  "id": "11f8213babb50a4533a84dba5806afa0c9c5",
+  "title": "Update on June 1",
+  "kind": "patch",
+  "date": "2023-06-01",
+  "published": "2023-05-29T08:38:28+00:00"
+ },
+ {
+  "id": "3324a06ea37c1a4badaa8f0ae3c5a658c44b",
+  "title": "Update on May 18",
+  "kind": "patch",
+  "date": "2023-05-18",
+  "published": "2023-05-18T11:00:00+00:00"
+ },
+ {
+  "id": "30e0b692ac327a468ba9e16a6fa472be6be0",
+  "title": "May 2023 Developer’s Note",
+  "kind": "dev",
+  "date": "2023-05-01",
+  "published": "2023-05-15T10:35:59+00:00"
+ },
+ {
+  "id": "11a1a9a5a3d74a41e3a9390a3b07ee1ef865",
+  "title": "Update on April 27",
+  "kind": "patch",
+  "date": "2023-04-27",
+  "published": "2023-04-24T11:29:21+00:00"
+ },
+ {
+  "id": "ef4941f2a0905a48d1ab3b4ae83664b2c3a3",
+  "title": "Update on April 13",
+  "kind": "patch",
+  "date": "2023-04-13",
+  "published": "2023-04-13T05:10:00+00:00"
+ },
+ {
+  "id": "dfcb865ca2fe7a4331a87f5aeac5a3709353",
+  "title": "Update on April 13",
+  "kind": "patch",
+  "date": "2023-04-13",
+  "published": "2023-04-11T11:30:00+00:00"
+ },
+ {
+  "id": "a14099a8a208ca44dbabf7aac121acdb91c4",
+  "title": "April 2023 Developer's Note",
+  "kind": "dev",
+  "date": "2023-04-01",
+  "published": "2023-04-11T09:00:00+00:00"
+ },
+ {
+  "id": "84507796a6e58a4d68aa830a7ee6b66ad4a0",
+  "title": "Update on March 30 [Updated on 7 April]",
+  "kind": "patch",
+  "date": "2023-03-30",
+  "published": "2023-03-30T11:05:00+00:00"
+ },
+ {
+  "id": "3baf3c44a69f0a432ea8a46ae38430ff1736",
+  "title": "Update on March 30",
+  "kind": "patch",
+  "date": "2023-03-30",
+  "published": "2023-03-27T09:30:00+00:00"
+ },
+ {
+  "id": "d5f14213a6b48a4056aabdfa0ed86e75c7c5",
+  "title": "Update on March 15",
+  "kind": "patch",
+  "date": "2023-03-15",
+  "published": "2023-03-15T06:01:00+00:00"
+ },
+ {
+  "id": "09a9c9dba528ea4272a8b3dac4428265c47c",
+  "title": "Update on March 15",
+  "kind": "patch",
+  "date": "2023-03-15",
+  "published": "2023-03-13T04:27:00+00:00"
+ },
+ {
+  "id": "6419c903a4684a4f1da814eab849341c17cf",
+  "title": "3-6 Developer's Note",
+  "kind": "dev",
+  "date": "2023-03-06",
+  "published": "2023-03-06T10:00:00+00:00"
+ },
+ {
+  "id": "62aa90b5ac9cba4676ab9dea822d5ba92258",
+  "title": "Update on March 2 （updated on February 28th)",
+  "kind": "patch",
+  "date": "2023-03-02",
+  "published": "2023-02-28T02:29:30+00:00"
+ },
+ {
+  "id": "fdc89902a8bb8a4519a9331aa9258ae66dcd",
+  "title": "Update on February 22, 2023",
+  "kind": "patch",
+  "date": "2023-02-22",
+  "published": "2023-02-20T10:00:00+00:00"
+ },
+ {
+  "id": "b28418a4a711da44c9ab4dfa80aeb5e31924",
+  "title": "Update on February 15, 2023",
+  "kind": "patch",
+  "date": "2023-02-15",
+  "published": "2023-02-13T09:00:00+00:00"
+ },
+ {
+  "id": "93f3af4baeab8a4516abfc7a25072b45c0ca",
+  "title": "Update on February 1",
+  "kind": "patch",
+  "date": "2023-02-01",
+  "published": "2023-01-30T08:23:51+00:00"
+ },
+ {
+  "id": "6d6d35eda3e6ea4dd9ab2bcadb4c6936c21e",
+  "title": "01-18 Developer's Note",
+  "kind": "dev",
+  "date": "2023-01-18",
+  "published": "2023-01-18T09:00:00+00:00"
+ },
+ {
+  "id": "384fc9ecae3c0a4381a823fa6e8105861275",
+  "title": "Update on January 12",
+  "kind": "patch",
+  "date": "2023-01-12",
+  "published": "2023-01-09T09:53:00+00:00"
+ },
+ {
+  "id": "d66877ebaf981a47e9a8e25a850f11b2ea15",
+  "title": "Update on December 29",
+  "kind": "patch",
+  "date": "2022-12-29",
+  "published": "2022-12-25T16:00:30+00:00"
+ },
+ {
+  "id": "d552083ba9e01a455fa966ba83315675e124",
+  "title": "Update on December 20",
+  "kind": "patch",
+  "date": "2022-12-20",
+  "published": "2022-12-19T08:00:27+00:00"
+ },
+ {
+  "id": "65ce05dda3966a4e8aa9eb2a7fca2e9fde88",
+  "title": "Update on December 8",
+  "kind": "patch",
+  "date": "2022-12-08",
+  "published": "2022-12-04T16:00:00+00:00"
+ },
+ {
+  "id": "f6b59fbba1521a4736aac7daf9d9d1999899",
+  "title": "Update on November 24",
+  "kind": "patch",
+  "date": "2022-11-24",
+  "published": "2022-11-21T08:59:29+00:00"
+ },
+ {
+  "id": "39f4d0e2afc51a4691a94bfa3c029806b12b",
+  "title": "Developer's Note",
+  "kind": "dev",
+  "date": "2022-11-23",
+  "published": "2022-11-23T11:34:52+00:00"
+ },
+ {
+  "id": "07f3e274a0369a408daae02a32b74c8dca6c",
+  "title": "Notice on Server Update on November 10",
+  "kind": "patch",
+  "date": "2022-11-10",
+  "published": "2022-11-08T16:00:00+00:00"
+ },
+ {
+  "id": "fb2ac5edafa48a456bab9feaeab47af2b4ae",
+  "title": "Developer's Notes",
+  "kind": "dev",
+  "date": "2022-11-03",
+  "published": "2022-11-03T09:08:55+00:00"
+ }
 ]
