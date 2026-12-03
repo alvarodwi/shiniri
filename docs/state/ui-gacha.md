@@ -35,7 +35,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   Spare Body Silver Mileage allow overspec, not limited; Social allows neither; Spare Body Gold Mileage
   and Spending allow both. The Pilgrim molds give every non-limited overspec SSR, the other molds none.
   A Union Chip gives only `LIBERATION_UNITS` (`Sin`, `Quency`, `Guilty`, `Nihilister`), by exact name
-  (`types/spareBody.ts`). Changing the mold type or source prunes picks outside the new pool
+  (`types/exchange.ts`). Changing the mold type or source prunes picks outside the new pool
   (`setMoldType`, `setSource`).
 - The Mold page picks a family (`MOLD_FAMILIES`) and Normal or Perfect, and `moldType` turns the pair into
   the sheet string; Purple has no Perfect. Yellow Mold is retired: not pickable, but it stays in
@@ -60,7 +60,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when
   names exceed the amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
 - Spare Body writes one row per copy (1 to `MAX_COPIES`) and only the last row carries the note, as does
-  Other. Before save it previews the target's stage now and after (`outcome` in `spareBodyStore`,
+  Other. Before save it previews the target's stage now and after (`outcome` in `exchangeStore`,
   `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
   A failed read only hides the preview; Save re-reads both tabs. Its source icons are coloured, so
   their `TapGroup` options set `color`.

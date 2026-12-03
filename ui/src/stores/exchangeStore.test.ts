@@ -1,8 +1,8 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { useExchangeStore } from './exchangeStore'
 import { baseline, overcoreValues } from './overcoreTestData'
-import { useSpareBodyStore } from './spareBodyStore'
 
 import { NIKKE_DATABASE_TAB, EXCHANGE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
@@ -49,9 +49,9 @@ function fakeApi() {
 
 beforeEach(() => setActivePinia(createPinia()))
 
-describe('spareBodyStore', () => {
+describe('exchangeStore', () => {
   it('has an empty pool until a source is set', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     await store.load(fakeApi())
     expect(store.pool).toEqual([])
     store.setSource('Union Chip')
@@ -59,7 +59,7 @@ describe('spareBodyStore', () => {
   })
 
   it('clears a target outside the new pool', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     await store.load(fakeApi())
     store.setSource('Gold Mileage')
     store.entry.target = 'Asuka'
@@ -68,7 +68,7 @@ describe('spareBodyStore', () => {
   })
 
   it('keeps a target that is in the new pool', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     await store.load(fakeApi())
     store.setSource('Gold Mileage')
     store.entry.target = 'Sin'
@@ -77,7 +77,7 @@ describe('spareBodyStore', () => {
   })
 
   it('cannot save while rows is null', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     await store.load(fakeApi())
     expect(store.canSave).toBe(false)
     store.setSource('Gold Mileage')
@@ -86,7 +86,7 @@ describe('spareBodyStore', () => {
   })
 
   it('writes every copy with one audit row, then resets', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     const api = fakeApi()
     await store.load(api)
     store.entry.date = '2026-11-21'
@@ -111,7 +111,7 @@ describe('spareBodyStore', () => {
   })
 
   it('writes the Overcore row in the same batch and sets a remark', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     const api = fakeApi()
     api.values["'RosterLog'!A1:D"].push(baseline('Asuka'))
     await store.load(api)
@@ -137,7 +137,7 @@ describe('spareBodyStore', () => {
   })
 
   it('previews the outcome against the roster and flags the copies past C7', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     const api = fakeApi()
     api.values["'RosterLog'!A1:D"].push(baseline('Asuka', '10'))
     await store.load(api)
@@ -156,7 +156,7 @@ describe('spareBodyStore', () => {
   })
 
   it('a failed AllPulls read writes nothing and keeps the entry', async () => {
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     const api = fakeApi()
     await store.load(api)
     store.entry.date = '2026-11-21'
@@ -176,10 +176,10 @@ describe('spareBodyStore', () => {
   })
 })
 
-describe('spareBodyStore isDirty', () => {
+describe('exchangeStore isDirty', () => {
   it('tracks unsaved input and clears once the entry is fresh again', () => {
     setActivePinia(createPinia())
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     expect(store.isDirty).toBe(false)
     store.entry.notes = 'typed'
     expect(store.isDirty).toBe(true)
@@ -188,10 +188,10 @@ describe('spareBodyStore isDirty', () => {
   })
 })
 
-describe('spareBodyStore discard', () => {
+describe('exchangeStore discard', () => {
   it('drops the typed entry', () => {
     setActivePinia(createPinia())
-    const store = useSpareBodyStore()
+    const store = useExchangeStore()
     store.entry.notes = 'typed'
     store.discard()
     expect(store.entry.notes).toBe('')

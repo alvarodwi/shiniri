@@ -4,11 +4,11 @@ import { useRoute, useRouter } from 'vue-router'
 
 import TapGroup from '@/components/TapGroup.vue'
 import EventPage from '@/pages/Event.vue'
+import ExchangePage from '@/pages/Exchange.vue'
 import MoldsPage from '@/pages/Molds.vue'
 import OrdinaryPage from '@/pages/Ordinary.vue'
 import OtherPage from '@/pages/Other.vue'
 import Social from '@/pages/Social.vue'
-import SpareBodyPage from '@/pages/SpareBody.vue'
 import {
   PULL_FORMS,
   allowSwitch,
@@ -18,11 +18,11 @@ import {
 } from '@/services/gacha/pullForms'
 import type { PullFormKey } from '@/services/gacha/pullForms'
 import { useEventStore } from '@/stores/eventStore'
+import { useExchangeStore } from '@/stores/exchangeStore'
 import { useMoldsStore } from '@/stores/moldsStore'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
 import { useOtherStore } from '@/stores/otherStore'
 import { useSocialStore } from '@/stores/socialStore'
-import { useSpareBodyStore } from '@/stores/spareBodyStore'
 
 const FORM_OPTIONS = PULL_FORMS.map((f) => ({ value: f.key, label: f.label }))
 
@@ -31,7 +31,7 @@ const pages = {
   event: EventPage,
   ordinary: OrdinaryPage,
   mold: MoldsPage,
-  exchange: SpareBodyPage,
+  exchange: ExchangePage,
   extra: OtherPage,
 }
 const stores = {
@@ -39,7 +39,7 @@ const stores = {
   event: useEventStore(),
   ordinary: useOrdinaryStore(),
   mold: useMoldsStore(),
-  exchange: useSpareBodyStore(),
+  exchange: useExchangeStore(),
   extra: useOtherStore(),
 }
 

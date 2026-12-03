@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { REDIRECTS } from './redirects'
+import { NOT_FOUND, REDIRECTS } from './redirects'
 
 const stub = { render: () => null }
 const targets = [
@@ -20,6 +20,7 @@ const router = createRouter({
   routes: [
     ...Object.entries(REDIRECTS).map(([path, redirect]) => ({ path, redirect })),
     ...targets.map((path) => ({ path, component: stub })),
+    NOT_FOUND,
   ],
 })
 const land = async (from: string) => {
@@ -50,5 +51,12 @@ describe('REDIRECTS', () => {
   })
   it('sends the removed Special page to Anomaly', async () => {
     expect(await land('/special')).toBe('/journal/anomaly')
+  })
+})
+
+describe('NOT_FOUND', () => {
+  it('sends an unknown path to the default page', async () => {
+    await router.push('/nope/at/all')
+    expect(router.currentRoute.value.fullPath).toBe('/journal/anomaly')
   })
 })

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseCopies, spareBodyPool, toRows } from './spareBodyRows'
+import { parseCopies, exchangePool, toRows } from './exchangeRows'
 
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import type { SpareBodyEntry } from '@/types/spareBody'
+import type { ExchangeEntry } from '@/types/exchange'
 
 const nikke = (
   name: string,
@@ -21,9 +21,9 @@ const db = [
   nikke('Soda', 'SR', 'Tetra'),
   nikke('Dorothy: Serendipity', 'SSR', 'Pilgrim', true),
 ]
-const pool = (s: string) => spareBodyPool(db, s).map((n) => n.name)
+const pool = (s: string) => exchangePool(db, s).map((n) => n.name)
 
-describe('spareBodyPool', () => {
+describe('exchangePool', () => {
   it('gives every SSR for Gold Mileage', () => {
     expect(pool('Gold Mileage')).toEqual([
       'Modernia',
@@ -59,7 +59,7 @@ describe('parseCopies', () => {
   })
 })
 
-const entry = (over: Partial<SpareBodyEntry> = {}): SpareBodyEntry => ({
+const entry = (over: Partial<ExchangeEntry> = {}): ExchangeEntry => ({
   date: '2026-11-18',
   source: 'Gold Mileage',
   target: 'Marian: Queen',

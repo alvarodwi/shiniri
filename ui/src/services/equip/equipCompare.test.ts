@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { readEquipCompare, toEquipRows } from './equipCompare'
+import { isPlaced, readEquipCompare, toEquipRows } from './equipCompare'
 
 import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
@@ -45,5 +45,15 @@ describe('readEquipCompare', () => {
     const { spreadsheetId, tab } = EQUIP_COMPARE_TAB
     const api = createMockSheetsApi({ [spreadsheetId]: { [tab]: [['nope']] } })
     await expect(readEquipCompare(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+  })
+})
+
+describe('isPlaced', () => {
+  it('rejects a row with an unknown slot', () => {
+    const [ok, bad] = toEquipRows([
+      ['Tetra', 'Attacker', 'Helmet', 1, 1, 0],
+      ['Tetra', 'Attacker', 'Hat', 1, 1, 0],
+    ])
+    expect([isPlaced(ok), isPlaced(bad)]).toEqual([true, false])
   })
 })

@@ -2,9 +2,9 @@ import { MAX_COPIES } from '@/config/limits'
 import { asText } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
+import { LIBERATION_UNITS, EXCHANGE_SOURCES } from '@/types/exchange'
+import type { ExchangeEntry } from '@/types/exchange'
 import type { Cell } from '@/types/sheet'
-import { LIBERATION_UNITS, SPARE_SOURCES } from '@/types/spareBody'
-import type { SpareBodyEntry } from '@/types/spareBody'
 
 // Whole number 1..MAX_COPIES, or null.
 export function parseCopies(s: string): number | null {
@@ -14,8 +14,8 @@ export function parseCopies(s: string): number | null {
   return n >= 1 && n <= MAX_COPIES ? n : null
 }
 
-// The SSRs a spare body source can give; [] when it isn't a source the form offers.
-export function spareBodyPool(nikkes: Nikke[], source: string): Nikke[] {
+// The SSRs an Exchange source can give; [] when it isn't a source the form offers.
+export function exchangePool(nikkes: Nikke[], source: string): Nikke[] {
   if (source === 'Gold Mileage') return ssrPool(nikkes, { overspec: true, limited: true })
   if (source === 'Silver Mileage') return ssrPool(nikkes, { overspec: true, limited: false })
   if (source === 'Union Chip') {
@@ -26,11 +26,16 @@ export function spareBodyPool(nikkes: Nikke[], source: string): Nikke[] {
   return []
 }
 
-// Columns A-D of SpareBody, one row per copy, or null while a field is missing or invalid.
-export function toRows(e: SpareBodyEntry): Cell[][] | null {
+// Columns A-D of Exchange, one row per copy, or null while a field is missing or invalid.
+export function toRows(e: ExchangeEntry): Cell[][] | null {
   const copies = parseCopies(e.copies)
   const target = e.target.trim()
-  if (!e.date || !(SPARE_SOURCES as readonly string[]).includes(e.source) || !target || !copies) {
+  if (
+    !e.date ||
+    !(EXCHANGE_SOURCES as readonly string[]).includes(e.source) ||
+    !target ||
+    !copies
+  ) {
     return null
   }
   return Array.from({ length: copies }, (_, i) => [

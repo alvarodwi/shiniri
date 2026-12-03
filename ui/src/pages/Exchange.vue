@@ -9,22 +9,22 @@ import SavedStamp from '@/components/SavedStamp.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
+import { parseCopies } from '@/services/exchange/exchangeRows'
 import { SPARK } from '@/services/mileage/mileage'
 import { stageOf } from '@/services/overcore/overcore'
-import { parseCopies } from '@/services/spareBody/spareBodyRows'
-import { useSpareBodyStore } from '@/stores/spareBodyStore'
-import { SPARE_SOURCES } from '@/types/spareBody'
-import type { SpareSource } from '@/types/spareBody'
+import { useExchangeStore } from '@/stores/exchangeStore'
+import { EXCHANGE_SOURCES } from '@/types/exchange'
+import type { ExchangeSource } from '@/types/exchange'
 
 // The currency icons are already coloured, so they must never invert.
-const SOURCE_OPTIONS = SPARE_SOURCES.map((s) => ({ value: s, label: s, color: true }))
+const SOURCE_OPTIONS = EXCHANGE_SOURCES.map((s) => ({ value: s, label: s, color: true }))
 const SOURCE_ICON = {
   'Gold Mileage': 'gold_mileage',
   'Silver Mileage': 'silver_mileage',
   'Union Chip': 'union_chip',
 } as const
 
-const store = useSpareBodyStore()
+const store = useExchangeStore()
 
 onMounted(() => store.load())
 </script>
@@ -45,10 +45,10 @@ onMounted(() => store.load())
         label="Source"
         :options="SOURCE_OPTIONS"
         :selected="store.entry.source"
-        @pick="store.setSource($event as SpareSource)"
+        @pick="store.setSource($event as ExchangeSource)"
       >
         <template #label="{ option }">
-          <CurrencyLabel :currency="SOURCE_ICON[option.value as SpareSource]"
+          <CurrencyLabel :currency="SOURCE_ICON[option.value as ExchangeSource]"
             ><GlossText :text="option.label" hover
           /></CurrencyLabel>
         </template>
@@ -67,17 +67,17 @@ onMounted(() => store.load())
       </section>
 
       <div class="flex flex-col gap-1 text-sm">
-        <label for="sparebody-copies" class="field-label">Copies</label>
+        <label for="exchange-copies" class="field-label">Copies</label>
         <input
-          id="sparebody-copies"
+          id="exchange-copies"
           v-model="store.entry.copies"
-          aria-describedby="sparebody-copies-hint"
+          aria-describedby="exchange-copies-hint"
           type="text"
           inputmode="numeric"
           autocomplete="off"
           class="input-line"
         />
-        <p id="sparebody-copies-hint" class="ink-soft">
+        <p id="exchange-copies-hint" class="ink-soft">
           1 to {{ MAX_COPIES }} copies, one row each.
         </p>
         <p

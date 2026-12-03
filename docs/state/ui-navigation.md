@@ -11,7 +11,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   Groups are Journal (Anomaly, Gear, Equip, Level, Outpost, Raid), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log)
   Facts and Stats (no sub-row).
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
-- Old paths: `ui/src/router/redirects.ts`. Each old form path goes to `/gacha/pulls?form=<key>`.
+- Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
@@ -82,7 +82,6 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 ## Known gaps
 
-- Unknown hash paths render a blank page.
 - `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
   confirm dialog, the sub-row at phone width and the scroll observer were not checked in a browser.
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by

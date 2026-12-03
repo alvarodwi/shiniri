@@ -87,7 +87,7 @@ CLI:
   added by hand mid-run is not seen until the next instance (each `watch` check makes a new one). Why: `docs/decisions/0001-audit-row-in-the-same-batch.md`.
 - Tab and header names are the renamed ones (`Anomaly`, `Gear`, `LevelLog`, `SoloRaid`, `Furnace`,
   `Mold`, `Exchange`, CLI `UnionRaid`/`UnionRoster`/`UnionSeason`). Old names survive only as code identifiers
-  (`SpareBody.vue`, `moldsStore`). `ui/src/config/sheets.test.ts` pins every `TabSpec`, so a header
+  (`moldsStore`). `ui/src/config/sheets.test.ts` pins every `TabSpec`, so a header
   rename updates it. The live sheet still has legacy values the code no longer writes: old `AllPulls`
   source values (`Molds`, `SpareBody`, `Other`, matched by the owner's `SWITCH` formula) and old
   `AuditLog` `form`/`ranges` rows. Why: `docs/decisions/0004-sheet-names-one-cutover.md`.
@@ -103,7 +103,5 @@ CLI:
 - A write from another device between the empty check and the batch can overwrite rows (and one
   audit row). Accepted for one person. The code comments say to move to `values.append` if that
   changes (`tabWriter.ts`, `sheets.py`).
-- Stale comments still say "Molds" and "SpareBody" in `ui/src/services/molds/moldRows.ts` and
-  `ui/src/services/spareBody/spareBodyRows.ts`.
 - Root `CLAUDE.md` says every writer "skips what the sheet already has, keyed on column A". In code
   that holds only for the CLI callers above, not for `writeTabsAtEnd` (unconfirmed which is meant).

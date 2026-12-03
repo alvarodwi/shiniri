@@ -1,7 +1,7 @@
 import { asText } from '@/services/anomaly/anomalyRows'
+import { parseCopies } from '@/services/exchange/exchangeRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
-import { parseCopies } from '@/services/spareBody/spareBodyRows'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 import type { OtherEntry } from '@/types/other'
 import type { Cell } from '@/types/sheet'
