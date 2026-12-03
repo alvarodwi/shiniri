@@ -18,3 +18,6 @@ export const REDIRECTS: Record<string, string> = {
   '/info': '/info/news',
   '/special': '/journal/anomaly',
 }
+
+// Any other hash path lands on the default page instead of rendering blank.
+export const NOT_FOUND = { path: '/:pathMatch(.*)*', redirect: REDIRECTS['/'] }

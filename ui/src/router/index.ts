@@ -1,6 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 
-import { REDIRECTS } from './redirects'
+import { NOT_FOUND, REDIRECTS } from './redirects'
 
 import Anomaly from '@/pages/Anomaly.vue'
 import Banners from '@/pages/Banners.vue'
@@ -37,5 +37,6 @@ export const router = createRouter({
     { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },
     { path: '/info/log', component: Log },
+    NOT_FOUND,
   ],
 })
