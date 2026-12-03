@@ -11,6 +11,7 @@ import {
   LEVEL_TAB,
   PROFILE_TAB,
   NIKKE_DATABASE_TAB,
+  OUTPOST_RATES_TAB,
   OVERCORE_TAB,
   ROSTER_LOG_TAB,
   MOLD_TAB,
@@ -138,10 +139,17 @@ export const MOCK_SHEETS = sheets([
         advRecruitVouchers: 3,
         silverMileage: 100 + i * 2,
         goldMileage: 150 + i * 5,
+        outpostLevel: 747,
       }
       return PROFILE_TAB.headers.map((h) => row[h] ?? '')
     }),
   ),
+  // Real Metadata has a title row above its headers; the reader finds the headers either way.
+  tab(OUTPOST_RATES_TAB, [
+    [746, 787.5, 8946.6, 1.39],
+    [747, 788.2695, 8955.5523, 1.3965],
+    [748, 789.0, 8964.5, 1.4],
+  ]),
   tab(SOLO_RAID_TAB, [
     [43, '2026-09-12', 'Mother Whale', 'Electric', 9876543210, '9.12%', ''],
     [44, '2026-10-15', 'Gravedigger', 'Fire', 11234567890, '8.40%', 'new team'],

@@ -90,6 +90,14 @@ export const PROFILE_TAB: TabSpec = {
   ],
 }
 
+// Read-only here: sheet formulas build it (base per-minute rates, no research bonus). Row 1 is a
+// section title and the headers sit on row 2, so services/outpost finds them by the `level` cell.
+export const OUTPOST_RATES_TAB: TabSpec = {
+  spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
+  tab: 'Metadata',
+  headers: ['level', 'credits_min', 'data_min', 'dust_min'],
+}
+
 export const SOLO_RAID_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
   tab: 'SoloRaid',
