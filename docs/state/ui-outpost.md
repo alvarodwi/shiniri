@@ -2,7 +2,8 @@
 
 Read-only calculators for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H), the investment funds
 (CG supply boxes and growth sets) and for synchro level-ups. It writes nothing to the sheet. Code: `ui/src/pages/Outpost.vue`,
-`ui/src/components/outpost/LevelUpSim.vue`, `ui/src/services/outpost/outpost.ts`.
+`ui/src/components/outpost/` (`LevelUpSim.vue`, `CountInput.vue`, `CurrencyAmount.vue`,
+`EachHint.vue`), `ui/src/services/outpost/outpost.ts`.
 
 In-page tabs, **Resource gen** and **Level-up sim**, both kept mounted (`v-show`) so typed values
 survive a switch. `Outpost.vue` owns the outpost level, the box counts and the sheet reads; the sim
@@ -21,17 +22,19 @@ only reads the counts, so boxes set on Resource gen feed it.
 - One box is `floor(perMin × mod × 60 × hours)`, rounded per box like BoxCalc's `ROUNDDOWN`, then
   × count. The test pins BoxCalc's level-700 figures. Checked in game at level 747: a 24H core dust
   box gives 2915, the same as the page.
-- Resources read core dust, battle data, credits everywhere (`RESOURCES`), so the Challenger row
-  has no blank cell between the label and its inputs. When several are short, the level-up's
-  `stoppedBy` is the first of them in that order.
+- Resources read core dust, battle data, credits everywhere (`RESOURCES`), so the Challenger inputs,
+  which exist for the first two only, sit side by side under those columns and the one blank cell
+  is credits, at the end of the row. When several are short, the level-up's `stoppedBy` is the
+  first of them in that order.
 - Each resource has its own boxes, opened separately, so the counts are a grid: six sizes × three
   resources (`Counts`, by resource then hours), not one count per size. Total per resource is the sum
   over sizes. They are kept in `localStorage` (`shiniri.outpost.boxes`), per device. They are a
   scratchpad, not logged data.
 - Challenger boxes are flat, not by hours: each is opened as 88,458 battle data or 16 core dust
   (`CHALLENGER`), whatever the outpost level. `Counts.challenger` holds how many you'd open as each,
-  entered in a Challenger row of the Boxes grid (core dust and battle data columns, none for
-  credits), and `total` adds them to those two resources. Counts saved before it read as none.
+  entered in a Challenger row of the Boxes grid (the label on its own line, then inputs under the
+  core dust and battle data columns, none for credits), and `total` adds them to those two
+  resources. Counts saved before it read as none.
 - Investment funds are their own section under the totals, folded shut until opened (a `.fold`
   `<details>` like the sim's "Edit what you have", style in `styles/shop.css`): the boxes kept locked
   and opened together at a level-up event. Each opens into regular boxes, so a box from them is worth the matching case
@@ -82,7 +85,8 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   totals, or those plus the investment funds, all at the outpost level (boxes and funds count as
   nothing, with a hint, when there are no rates). The key once held `true` or `false`; a stored
   `true` reads as + Boxes.
-- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor`
+- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5 above the
+  synchro level, `LevelUpSim.vue#nextMilestone`): `needFor`
   sums the costs up to it. A verdict line says whether it is within reach and which resources are
   short. Per resource, rows of Need, what you'd have, and Short or Spare (a shortfall is in the error
   colour, `LevelUpSim.vue#gapClass`), then, when short, one sentence under them with the 1H boxes that
@@ -97,3 +101,14 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   table has no row. The tab shows the levels gained, the level reached, what held it back, and
   (`shortFor`) what the next level-up still lacks, for the resources that are short only.
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.
+
+## Gotchas and gaps
+
+- The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
+  dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
+  columns. Nothing enforces it.
+- Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key, `nextMilestone`
+  and `Outpost.vue#growthWorth`. The pages and components are checked by hand in mock mode.
+- The box images (`ui/public/img/items/cases/`: `challenger_box`, `cg_supply_box`, `growth_set_box`)
+  have no entry in `docs/cdn-map.md`, and `cg_supply_box.webp` is currently a byte copy of
+  `challenger_box.webp`.
