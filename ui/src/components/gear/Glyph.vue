@@ -9,6 +9,6 @@ defineProps<{ src: string; title?: string }>()
     class="bg-fascia inline-grid size-6 shrink-0 place-items-center"
     aria-hidden="true"
   >
-    <img :src="src" alt="" class="size-4 object-contain" />
+    <img :src="src" alt="" class="size-2/3 object-contain" />
   </span>
 </template>

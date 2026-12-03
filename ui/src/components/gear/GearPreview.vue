@@ -14,6 +14,8 @@ const props = defineProps<{
   count?: number
 }>()
 
+const badge = { width: 'clamp(1rem, 22cqw, 1.5rem)', height: 'clamp(1rem, 22cqw, 1.5rem)' }
+
 const name = () =>
   props.manufacturer && props.classType && props.slotType
     ? `${props.manufacturer} ${props.classType} ${props.slotType}`
@@ -22,7 +24,7 @@ const name = () =>
 
 <template>
   <div
-    class="relative grid aspect-square place-items-center border-2"
+    class="[container-type:inline-size] relative grid aspect-square place-items-center border-2"
     :class="
       !(slotType && classType)
         ? 'rule border-dashed'
@@ -35,11 +37,17 @@ const name = () =>
       v-if="classType && slotType"
       :src="gearArt(classType, slotType)"
       alt=""
-      class="size-[4.5rem] object-contain"
+      class="size-[min(4.5rem,60cqw)] object-contain"
     />
+    <!-- Badges and art scale with the tile, so a small tile keeps the art clear of them. -->
     <div class="absolute top-1 left-1 flex flex-col gap-1">
-      <Glyph v-if="manufacturer" :src="corpArt(manufacturer)" :title="manufacturer" />
-      <Glyph v-if="classType" :src="classArt(classType)" :title="classType" />
+      <Glyph
+        v-if="manufacturer"
+        :src="corpArt(manufacturer)"
+        :title="manufacturer"
+        :style="badge"
+      />
+      <Glyph v-if="classType" :src="classArt(classType)" :title="classType" :style="badge" />
     </div>
     <span
       v-if="count !== undefined"
