@@ -54,12 +54,14 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   toggle picks what both results spend: the hand, or the hand plus the box totals at the outpost
   level (boxes count as nothing, with a hint, when there are no rates).
 - Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor`
-  sums the costs up to it. Per resource the page shows Need, what you'd have, the signed gap (a
-  shortfall is in the error colour, `LevelUpSim.vue#gapClass`) and, when short, the 1H boxes that
-  close it (`oneHourBoxes`, rounded up, on top of any boxes already counted; hidden without rates or
-  when a 1H box is worth 0).
+  sums the costs up to it. A verdict line says whether it is within reach and which resources are
+  short. Per resource, rows of Need, what you'd have, and Short or Spare (a shortfall is in the error
+  colour, `LevelUpSim.vue#gapClass`), then, when short, the 1H boxes that close it
+  (`oneHourBoxes`, rounded up, on top of any boxes already counted; hidden without rates or when a
+  1H box is worth 0). Rows, not columns, so 13-digit figures stay on one line at 320px.
+- "Edit what you have" starts open when there is no synchro level or no full snapshot.
 - Possible level-ups: `levelUps` walks the table from the synchro level, paying all three resources
   per level, and stops at the first level it can't pay (`stoppedBy` is that resource) or when the
   table has no row. The tab shows the levels gained, the level reached, what held it back, and
   (`shortFor`) what the next level-up still lacks, for the resources that are short only.
-- Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-802) and a Profile `synchroLevel`.
+- Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.

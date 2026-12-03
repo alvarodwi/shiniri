@@ -41,7 +41,7 @@ const GOAL_KEY = 'shiniri.outpost.goal'
 const BOXES_KEY = 'shiniri.outpost.useBoxes'
 const MODES = [
   { value: 'hand', label: 'In hand' },
-  { value: 'boxes', label: '+ Boxes' },
+  { value: 'boxes', label: 'In hand + boxes' },
 ]
 
 // Typed values win over the snapshot, and none of it is logged.
@@ -106,12 +106,22 @@ const toGoal = computed(() =>
     : [],
 )
 
+// One line on whether the goal is within reach, so the figures below read as its evidence.
+const verdict = computed(() => {
+  const short = toGoal.value.filter((t) => t.gap < 0).map((t) => LABEL[t.r])
+  return short.length
+    ? `Not enough yet. Short on ${new Intl.ListFormat('en').format(short)}.`
+    : `Enough to reach level ${goal.value}.`
+})
+// Open the editable section from the start when the page has nothing to go on.
+const startOpen = props.latest.synchroLevel === null || props.latest.stock === null
+
 const setHand = (r: Resource, input: HTMLInputElement) =>
   (hand.value[r] = wholeUpTo(input.valueAsNumber, MAX_STOCK))
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
-// Short of the need reads in the error colour; the sign still says it without colour.
+// Short of the need reads in the error colour; the Short label says it without colour.
 const gapClass = (x: number) => (x < 0 ? 'text-accent-ink font-bold' : '')
-const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
+const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
 </script>
 
 <template>
@@ -131,53 +141,59 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
           @change="settle($event.target as HTMLInputElement, goal)"
         />
       </label>
-      <span v-if="synchro !== null" class="ink-soft">From level {{ synchro }}.</span>
+      <span v-if="synchro !== null" class="ink-soft">You're at synchro level {{ synchro }}.</span>
       <p v-else class="text-accent-ink">
         No synchro level logged in Profile. Type one under Edit what you have.
       </p>
     </section>
 
     <section class="flex flex-col gap-1 text-sm">
-      <span class="field-label">Count</span>
+      <span class="field-label">Resources to use</span>
       <TapGroup
-        label="What to count"
+        label="Resources to use"
         :options="MODES"
         :selected="useBoxes ? 'boxes' : 'hand'"
         @pick="useBoxes = $event === 'boxes'"
       />
       <p v-if="!rates" class="text-accent-ink">
-        No outpost rates: boxes count as nothing and box counts stay hidden. Set the outpost level
-        on Resource gen.
+        No outpost rates, so boxes count as nothing and 1H box counts stay hidden. Set the outpost
+        level on Resource gen.
       </p>
     </section>
 
-    <section
-      v-if="synchro !== null && goal !== null"
-      class="rule flex flex-col gap-3 border-t pt-3 text-sm"
-    >
-      <span class="field-label">To reach level {{ goal }}</span>
-      <p v-if="goal <= synchro" class="ink-soft">Already there.</p>
+    <section v-if="synchro !== null" class="rule flex flex-col gap-3 border-t pt-3 text-sm">
+      <span class="field-label">{{
+        goal === null ? 'To reach your goal' : `To reach level ${goal}`
+      }}</span>
+      <p v-if="goal === null" class="ink-soft">Type a goal level above.</p>
+      <p v-else-if="goal <= synchro" class="ink-soft">Already at level {{ synchro }}.</p>
       <p v-else-if="!need" class="text-accent-ink">
-        The level table has no row for every level up to {{ goal }}.
+        The level table has no cost row for every level before {{ goal }}, so the total can't be
+        worked out.
       </p>
       <template v-else>
+        <p class="font-semibold" aria-live="polite">{{ verdict }}</p>
         <div v-for="t in toGoal" :key="t.r" class="flex flex-col gap-1">
           <CurrencyLabel :currency="ICON[t.r]">{{ LABEL[t.r] }}</CurrencyLabel>
-          <div class="grid grid-cols-3 gap-3 tabular-nums">
-            <p class="flex flex-col"><span class="ink-soft text-xs">Need</span>{{ n(t.need) }}</p>
-            <p class="flex flex-col">
-              <span class="ink-soft text-xs">{{ useBoxes ? 'Hand + boxes' : 'In hand' }}</span>{{
-                n(t.have)
-              }}
-            </p>
-            <p class="flex flex-col" :class="gapClass(t.gap)">
-              <span class="ink-soft text-xs font-normal">{{
-                t.gap < 0 ? 'Short' : 'Spare'
-              }}</span>{{ signed(t.gap) }}
-            </p>
-          </div>
-          <p v-if="t.boxes !== null" class="text-accent-ink font-bold">
-            {{ n(t.boxes) }} more 1H boxes to cover it
+          <dl class="flex flex-col tabular-nums">
+            <div class="flex justify-between gap-3">
+              <dt class="ink-soft">Need</dt>
+              <dd>{{ n(t.need) }}</dd>
+            </div>
+            <div class="flex justify-between gap-3">
+              <dt class="ink-soft">{{ useBoxes ? 'In hand + boxes' : 'In hand' }}</dt>
+              <dd>{{ n(t.have) }}</dd>
+            </div>
+            <div class="flex justify-between gap-3" :class="gapClass(t.gap)">
+              <dt :class="t.gap < 0 ? '' : 'ink-soft font-normal'">
+                {{ t.gap < 0 ? 'Short' : 'Spare' }}
+              </dt>
+              <dd>{{ n(Math.abs(t.gap)) }}</dd>
+            </div>
+          </dl>
+          <p v-if="t.boxes !== null" class="ink-soft">
+            {{ n(t.boxes) }} {{ useBoxes ? 'more ' : '' }}1H
+            {{ plural(t.boxes, 'box', 'boxes') }} would cover it
           </p>
         </div>
       </template>
@@ -186,7 +202,8 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
     <section v-if="run" class="rule flex flex-col gap-1 border-t pt-3 text-sm">
       <span class="field-label">Possible level-ups</span>
       <p class="text-lg font-semibold tabular-nums">
-        +{{ run.levels }} → level {{ synchro! + run.levels }}
+        +{{ run.levels }} {{ plural(run.levels, 'level-up', 'level-ups') }} → level
+        {{ synchro! + run.levels }}
       </p>
       <p class="flex justify-between">
         <span>Held back by</span>
@@ -203,8 +220,8 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
       </template>
     </section>
 
-    <details class="rule border-t pt-1 text-sm">
-      <summary class="focus flex min-h-11 cursor-pointer items-center gap-2">
+    <details :open="startOpen" class="rule border-t pt-1 text-sm">
+      <summary class="sim-sum focus flex min-h-11 cursor-pointer items-center gap-2">
         <span class="field-label">Edit what you have</span>
         <span class="ink-soft">
           {{
@@ -213,6 +230,7 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
               : 'No snapshot has all three currencies'
           }}
         </span>
+        <span class="sim-caret i-ph-caret-down-bold ink-soft ml-auto" aria-hidden="true" />
       </summary>
       <div class="flex flex-col gap-3 pt-2">
         <label class="flex flex-col gap-1">
@@ -250,3 +268,15 @@ const signed = (x: number) => (x >= 0 ? '+' : '−') + n(Math.abs(x))
     </details>
   </div>
 </template>
+
+<style scoped>
+.sim-sum {
+  list-style: none;
+}
+.sim-sum::-webkit-details-marker {
+  display: none;
+}
+details[open] .sim-caret {
+  transform: rotate(180deg);
+}
+</style>
