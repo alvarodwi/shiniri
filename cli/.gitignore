@@ -8,3 +8,5 @@ __pycache__/
 .venv/
 config/service-account.json
 config/sheets.json
+config/telegram.json
+config/content.json
