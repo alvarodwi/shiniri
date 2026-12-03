@@ -4,6 +4,7 @@ import { computed, onMounted } from 'vue'
 import { classArt, corpArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import Glyph from '@/components/gear/Glyph.vue'
+import { isPlaced } from '@/services/equip/equipCompare'
 import type { EquipRow } from '@/services/equip/equipCompare'
 import { useEquipStore } from '@/stores/equipStore'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
@@ -19,10 +20,7 @@ const rank = (list: readonly string[], v: string) => {
   const i = list.indexOf(v)
   return i < 0 ? list.length : i
 }
-const known = (r: EquipRow) =>
-  rank(MANUFACTURERS, r.manufacturer) < MANUFACTURERS.length &&
-  rank(CLASS_TYPES, r.class) < CLASS_TYPES.length &&
-  rank(SLOTS, r.slot) < SLOTS.length
+const unplaced = computed(() => store.rows.filter((r) => !isPlaced(r)))
 
 const rows = computed(() =>
   [...store.rows].sort(
@@ -32,7 +30,7 @@ const rows = computed(() =>
       rank(SLOTS, a.slot) - rank(SLOTS, b.slot),
   ),
 )
-const inventory = computed(() => rows.value.filter((r) => r.unused > 0 && known(r)))
+const inventory = computed(() => rows.value.filter((r) => r.unused > 0 && isPlaced(r)))
 // Haul and worn, one collapsible block per manufacturer: totals up front, the class × slot grid inside.
 const makers = computed(() =>
   MANUFACTURERS.filter((m) => store.rows.some((r) => r.manufacturer === m)),
@@ -126,6 +124,19 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
             </tbody>
           </table>
         </details>
+      </section>
+
+      <section v-if="unplaced.length" class="flex flex-col gap-2">
+        <h3 class="field-label">Unplaced ({{ unplaced.length }})</h3>
+        <p class="ink-soft text-sm">
+          Rows the grid cannot place. Fix the manufacturer, class or slot text in EquipCompare.
+        </p>
+        <ul class="text-sm tabular-nums">
+          <li v-for="r in unplaced" :key="`${r.manufacturer}-${r.class}-${r.slot}`">
+            {{ r.manufacturer || '(blank)' }} / {{ r.class || '(blank)' }} /
+            {{ r.slot || '(blank)' }}: worn {{ r.equipped }} / haul {{ r.haul }}
+          </li>
+        </ul>
       </section>
     </template>
   </main>

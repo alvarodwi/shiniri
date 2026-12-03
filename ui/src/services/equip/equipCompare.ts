@@ -1,6 +1,7 @@
 import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { checkHeaders } from '@/services/sheets/tabWriter'
+import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
 
 // Read-only view of the EquipCompare tab; a sheet formula builds it (docs/sheet-formulas.md).
 
@@ -38,3 +39,9 @@ export async function readEquipCompare(api: SheetsApi): Promise<EquipRow[]> {
   checkHeaders(EQUIP_COMPARE_TAB, header)
   return toEquipRows(rows)
 }
+
+// A row the Equip grid can draw: manufacturer, class and slot are all ones the app knows.
+export const isPlaced = (r: EquipRow) =>
+  (MANUFACTURERS as readonly string[]).includes(r.manufacturer) &&
+  (CLASS_TYPES as readonly string[]).includes(r.class) &&
+  (SLOTS as readonly string[]).includes(r.slot)

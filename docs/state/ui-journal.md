@@ -12,7 +12,7 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops |
 | Gear (`gearStore`) | `Gear`, plus `Furnace` |
 | Level (`levelStore`) | `LevelLog` |
-| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer in a `<details>` block (class × slot grid inside, red where worn exceeds haul); no exceptions list yet |
+| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer in a `<details>` block (class × slot grid inside, red where worn exceeds haul); rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
 | Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid` |
 
 - Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) puts
@@ -63,7 +63,5 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 
 ## Known gaps
 
-- Equip shows only rows whose manufacturer, class and slot match the lists in `types/gear.ts`; any
-  other row in `EquipCompare` is read but never drawn.
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)
