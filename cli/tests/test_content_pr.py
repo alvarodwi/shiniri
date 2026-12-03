@@ -79,3 +79,35 @@ def test_off_without_config(env):
     store, _ = env
     (store.config_dir / "content.json").unlink()
     assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""
+
+
+def sent(monkeypatch):
+    msgs = []
+    monkeypatch.setattr(content_pr.telegram, "load_config", lambda store: ("t", 1))
+    monkeypatch.setattr(content_pr.telegram.Bot, "send_message", lambda self, text: msgs.append(text))
+    return msgs
+
+
+def test_pr_url_is_sent_when_gh_works(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+    calls = []
+
+    def gh(args, cwd):
+        calls.append(args[1])
+        return "" if args[1] == "list" else "https://github.com/alvarodwi/shiniri/pull/9\n"
+
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
+    assert calls == ["list", "create"]
+    assert "pull/9" in msgs[0]
+
+
+def test_compare_link_when_gh_fails(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+
+    def gh(args, cwd):
+        raise FileNotFoundError("gh")
+
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
+    assert "compare/develop...chore/content-2026-12-03" in msgs[0]

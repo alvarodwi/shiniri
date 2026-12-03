@@ -18,14 +18,35 @@ from .store import Store
 TRIES = 2  # the first check after the reset, then one retry an hour later
 
 
-def run_git(args: list[str], cwd: Path, env: dict) -> str:
-    r = subprocess.run(
-        ["git", "-c", "core.sparseCheckout=false", *args],
-        cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True, check=False,
-    )
+def _exec(cmd: list[str], cwd: Path, env: dict) -> str:
+    r = subprocess.run(cmd, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True, check=False)
     if r.returncode:
-        raise RuntimeError(f"git {args[0]}: {r.stderr.strip() or r.stdout.strip()}")
+        raise RuntimeError(f"{cmd[0]} {cmd[1]}: {r.stderr.strip() or r.stdout.strip()}")
     return r.stdout
+
+
+def run_git(args: list[str], cwd: Path, env: dict) -> str:
+    return _exec(["git", "-c", "core.sparseCheckout=false", *args], cwd, env)
+
+
+def run_gh(args: list[str], cwd: Path) -> str:
+    return _exec(["gh", *args], cwd, {})
+
+
+def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
+    """The URL of the open PR for `branch` (made if none yet); None when gh is missing or fails, so the caller
+    falls back to the compare link."""
+    try:
+        url = gh(["pr", "list", "--repo", repo, "--head", branch, "--state", "open", "--json", "url", "--jq", ".[0].url"], root).strip()
+        if not url:
+            url = gh(
+                ["pr", "create", "--repo", repo, "--base", "develop", "--head", branch,
+                 "--title", f"chore: content {day}", "--body", "Banners and patch notes published by `watch`."],
+                root,
+            ).strip().splitlines()[-1]
+        return url
+    except Exception:
+        return None
 
 
 async def fetch(store: Store) -> str:
@@ -64,7 +85,7 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str,
         run(["worktree", "remove", "--force", str(wt)], root, env)
 
 
-def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git) -> str:
+def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh) -> str:
     """One log line, or '' when off or already done today. Never raises."""
     path = store.config_dir / "content.json"
     if not path.exists():
@@ -85,7 +106,9 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
         if not done:
             return "content: nothing new"
         branch, b, n_, fresh = done
-        text = f"banners +{b} / news +{n_}: https://github.com/{cfg.get('repo', 'alvarodwi/shiniri')}/compare/develop...{branch}"
+        repo = cfg.get("repo", "alvarodwi/shiniri")
+        link = open_pr(gh, store.root, repo, branch, day) or f"https://github.com/{repo}/compare/develop...{branch}"
+        text = f"banners +{b} / news +{n_}: {link}"
         if fresh:
             text += "\nA new NIKKE: its art (tools/assets.py) is not in the branch."
         if tg := telegram.load_config(store):

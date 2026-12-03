@@ -34,7 +34,7 @@ edits rows (see `../../CLAUDE.md`).
   `repo`). Once per game day (`state.json` `content` = day done, `content_try` = `day|n`, 2 tries, so one retry an
   hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
   `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
-  `ui/public/**`, push, Telegram compare link. No change: nothing pushed. A failure is one log line; the final
+  `ui/public/**`, push, then `gh pr create` (or the open PR's URL) via `gh` on the server; Telegram sends the PR URL, or the compare link when `gh` is missing or fails. No change: nothing pushed. A failure is one log line; the final
   failed try also notifies. Never touches `develop`/`main`; art (`tools/assets.py`) is not covered.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
