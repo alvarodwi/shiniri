@@ -27,6 +27,14 @@ only reads the counts, so boxes set on Resource gen feed it.
   scratchpad, not logged data.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
 
+## Inputs
+
+Every typed number is whole and bounded (`outpost.ts#wholeUpTo`, `toLevel`: levels 1-9999, boxes up to
+1,000,000, stock up to 1e13). Empty, negative or fractional input reads as none or the floor, and on
+blur the field is reset to the kept value (`settle`). Stored counts and the goal are cleaned on read
+(`cleanCounts`, `readLocal`), and `localStorage` failures are swallowed (`saveLocal`). Tests:
+`outpost.test.ts`, "typed numbers".
+
 ## Level-up sim
 
 - Costs are `LevelTable`, `Metadata!Y:AB` (`level, credit, battledata, coredust`), read by
@@ -34,11 +42,12 @@ only reads the counts, so boxes set on Resource gen feed it.
   verbatim). Row N is the cost to go from synchro level N to N+1. A bad read shows an error in this
   tab only. Rows past 1000 are appended by the owner; no code change is needed.
 - In hand: credits, battle data and core dust from the newest Profile row that has all three
-  (`readLatest`), its date shown. The synchro level is the newest non-empty `Profile.synchroLevel`.
+  (`readLatest`), its date shown as ISO (the sheet returns a serial; `cellToIsoDate`). The synchro level is the newest non-empty `Profile.synchroLevel`.
   Every field can be typed over; none of it is saved.
 - `levelUps` walks the table from the synchro level, paying all three resources per level, and stops
   at the first level it can't pay (`stoppedBy` is that resource) or when the table has no row. It runs
   twice: on what is in hand, and on that plus the box totals at the outpost level.
 - Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor` sums
-  the costs up to it and the page shows need, have and the gap, without and with boxes.
+  the costs up to it. Per resource the page shows Need, then the signed gap in hand and with boxes;
+  a shortfall and the resource that stops a run are in the error colour (`LevelUpSim.vue#gapClass`).
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-802) and a Profile `synchroLevel`.
