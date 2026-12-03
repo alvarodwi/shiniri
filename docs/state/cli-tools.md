@@ -7,7 +7,8 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 
 ## Public surface
 
-- `cli/tools/assets.py`: `uv run python tools/assets.py`, run from `cli/`. Downloads images into
+- `cli/tools/assets.py` (a wrapper over `src/shiniri_cli/assets.py`, which `watch`'s content PR also calls):
+  `uv run python tools/assets.py`, run from `cli/`. Downloads images into
   `ui/public/img/` and encodes them to WebP with `cwebp -q 82 -m 6`, four downloads at a time. Jobs:
   `nikke_jobs` (the small `si` icon per NIKKE), `item_jobs` (8 resource icons from
   `cli/tools/items.json`), `costume_jobs` (the `mi` costume image, from roledata).

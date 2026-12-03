@@ -1,9 +1,10 @@
 import asyncio
 
-import assets
 import httpx
 import pytest
-from assets import QUALITY, Job
+
+from shiniri_cli import assets
+from shiniri_cli.assets import QUALITY, Job
 
 
 @pytest.fixture(autouse=True)

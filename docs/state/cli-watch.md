@@ -35,7 +35,7 @@ edits rows (see `../../CLAUDE.md`).
   hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
   `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
   `ui/public/**`, push, then `gh pr create` (or the open PR's URL) via `gh` on the server; Telegram sends the PR URL, or the compare link when `gh` is missing or fails. No change: nothing pushed. A failure is one log line; the final
-  failed try also notifies. Never touches `develop`/`main`; art (`tools/assets.py`) is not covered.
+  failed try also notifies. Never touches `develop`/`main`; art is fetched into the same commit (`assets.main_async`, needs `cwebp`); a failure or a missing `cwebp` never blocks the banners, and the message says so when a new NIKKE came.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
