@@ -30,3 +30,11 @@ def test_publish_keeps_the_committed_history(store, tmp_path):
     assert publish_banners.publish(store, out) == 2
     assert json.loads(out.read_text(encoding="utf-8")) == [old, {k: v for k, v in new.items() if k != "source"}]
     assert publish_banners.publish(store, out) == 2  # a rerun adds nothing
+
+
+def test_no_data_file_keeps_the_committed_file(store, tmp_path):
+    out = tmp_path / "banners.json"
+    old = {"kind": "nikke", "resourceId": "352", "name": "Helm", "start": "2022-11-10", "end": "2022-11-23"}
+    out.write_text(json.dumps([old]), encoding="utf-8")
+    assert publish_banners.publish(store, out) == 1
+    assert json.loads(out.read_text(encoding="utf-8")) == [old]
