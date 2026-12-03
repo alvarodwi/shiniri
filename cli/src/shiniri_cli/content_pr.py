@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 import httpx
@@ -50,6 +51,31 @@ def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
         return None
 
 
+class NotReady(Exception):
+    """A new banner's row is not in the sheet yet; not a failed try, the next check looks again."""
+
+
+def missing_rows(fresh: list[dict], sheets) -> list[str]:
+    """What the new banners still lack in the sheet: a NIKKE needs its NikkeDatabase row (resourceId), a costume its
+    CostumeDatabase row (nikke and costumeName, case-insensitive)."""
+    out = []
+    if any(e["kind"] == "nikke" for e in fresh):
+        have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
+        out += [f"NikkeDatabase {e['name']}" for e in fresh if e["kind"] == "nikke" and str(e["resourceId"]) not in have]
+    if any(e["kind"] == "costume" for e in fresh):
+        have = {
+            (str(r[0]).strip().lower(), str(r[1]).strip().lower())
+            for r in sheets.get_values("'CostumeDatabase'!B:C", unformatted=True)
+            if len(r) > 1
+        }
+        out += [
+            f"CostumeDatabase {e['name']}: {e['costume']}"
+            for e in fresh
+            if e["kind"] == "costume" and (e["name"].strip().lower(), e["costume"].strip().lower()) not in have
+        ]
+    return out
+
+
 class PrOpen(Exception):
     """A content PR is still open, so a new one would only duplicate it."""
 
@@ -74,7 +100,7 @@ async def fetch(store: Store) -> str:
     return f"fetched {added} banners, {saved} articles" + (f", {failed} failed" if failed else "")
 
 
-def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh) -> tuple[str, int, int] | None:
+def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sheets=None) -> tuple[str, int, int] | None:
     """Commit the new content on chore/content-<day> and push it; (branch, banners, notes), or None when no new
     NIKKE is confirmed. A new NIKKE is confirmed once its banner and its art are both in. Art that failed raises
     (a failed try); an open content PR raises PrOpen."""
@@ -95,7 +121,9 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh) ->
         run(["checkout", "--", "ui/public"], wt, env)
         b, n_, fresh = publish_all(store, wt / "ui" / "public")
         if not fresh:
-            return None  # news and costumes alone never open a PR; they stay in data/ and ride the next one
+            return None  # news alone never opens a PR; it stays in data/ and rides the next one
+        if sheets and (lack := missing_rows(fresh, sheets)):
+            raise NotReady(", ".join(lack))
         if asyncio.run(assets.main_async(root=wt / "ui" / "public" / "img", store=store)) != 0:
             raise RuntimeError("a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)")
         if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
@@ -113,7 +141,32 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh) ->
             pass  # the next run clears a leftover worktree; it must not mask the push result
 
 
-def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh) -> str:
+WAIT_ALERT = 24 * 3600
+
+
+def wait_notice(store: Store, lack: str) -> str:
+    """Start the wait clock on the first not-ready check; once it passes 24h, tell Telegram once what is missing."""
+    state = store.state()
+    since = state.get("content_wait", "-")
+    if since == "-":
+        store.mark("content_wait")
+        return ""
+    if state.get("content_wait_told") == since:
+        return ""
+    if (datetime.now() - datetime.strptime(since, "%Y-%m-%d %H:%M")).total_seconds() < WAIT_ALERT:
+        return ""
+    try:
+        if tg := telegram.load_config(store):
+            telegram.Bot(*tg).send_message(f"Content PR has waited over 24h for the sheet: {lack}")
+    except Exception as e:
+        return f", telegram {type(e).__name__}: {e}"
+    store.mark("content_wait_told", since)
+    return ", told telegram"
+
+
+def run_once(
+    store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh, sheets=None
+) -> str:
     """One log line, or '' when off or already done today. Never raises."""
     path = store.config_dir / "content.json"
     if not path.exists():
@@ -130,7 +183,10 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
         cfg = json.loads(path.read_text(encoding="utf-8"))
         log(asyncio.run(fetch_fn(store)))
         try:
-            done = publish_branch(store, cfg, day, run, gh)
+            done = publish_branch(store, cfg, day, run, gh, sheets)
+        except NotReady as e:
+            store.mark("content_try", f"{day}|{tries - 1}")  # waiting is not a try
+            return f"content: waiting for the sheet: {e}" + wait_notice(store, str(e))
         except PrOpen as e:
             store.mark("content", day)
             url = str(e)
@@ -145,6 +201,7 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
                 return f"{line}, telegram {type(te).__name__}: {te}"
             return line
         store.mark("content", day)
+        store.mark("content_wait", "-")
         if not done:
             return "content: nothing new"
         branch, b, n_ = done

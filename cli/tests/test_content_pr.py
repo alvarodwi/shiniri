@@ -165,14 +165,6 @@ def test_failed_art_is_a_failed_try_and_pushes_nothing(env, monkeypatch):
     assert "art failed" in msgs[0]  # the last try tells the owner
 
 
-def test_costume_banner_alone_opens_no_pr(env):
-    store, origin = env
-    costume = {**ENTRY, "kind": "costume", "resourceId": "9"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([costume]))
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == "content: nothing new"
-    assert "chore/content-2026-12-03" not in git(origin, "branch")
-
-
 def test_open_content_pr_blocks_and_tells_once(env, monkeypatch):
     store, origin = env
     msgs = sent(monkeypatch)
@@ -183,3 +175,40 @@ def test_open_content_pr_blocks_and_tells_once(env, monkeypatch):
     assert url in msgs[0]
     content_pr.run_once(store, "2026-12-04", fetch_fn=no_fetch, gh=lambda a, c: url)
     assert len(msgs) == 1
+
+
+class Sheet:
+    def __init__(self, nikke=(), costume=()):
+        self.tabs = {"'NikkeDatabase'!I:I": [["resourceId"], *[[r] for r in nikke]], "'CostumeDatabase'!B:C": [["nikke", "costumeName"], *costume]}
+
+    def get_values(self, range_, unformatted=False):
+        return self.tabs[range_]
+
+
+def test_waits_silently_until_the_sheet_has_the_row(env):
+    store, origin = env
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet()).startswith("content: waiting for the sheet: NikkeDatabase Sky")
+    for _ in range(3):  # not a try: more than TRIES checks still wait
+        assert "waiting" in content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
+    assert "chore/content-2026-12-03" not in git(origin, "branch")
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet(nikke=[530.0]))
+    assert line == "content: pushed chore/content-2026-12-03"
+
+
+def test_costume_banner_alone_opens_a_pr_once_its_row_exists(env):
+    store, _ = env
+    entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
+    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
+    assert "waiting" in content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet(costume=[["rosanna", "VEILED PEONY"]]))
+    assert line == "content: pushed chore/content-2026-12-03"
+
+
+def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
+    store, _ = env
+    messages = sent(monkeypatch)
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
+    store.mark("content_wait", "2026-12-01 00:00")
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
+    assert len(messages) == 1 and "NikkeDatabase Sky" in messages[0]

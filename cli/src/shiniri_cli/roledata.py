@@ -1,6 +1,8 @@
 """Roledata: the per-Nikke detail files, stored raw under data/raw/json/roledata/."""
 
 import asyncio
+import json
+from datetime import date
 
 import httpx
 
@@ -25,6 +27,24 @@ def missing_ids(store: Store) -> list[int]:
     return [r for r in resource_ids(store) if store.load_raw(raw_name(r)) is None]
 
 
+def stale_ids(store: Store) -> list[int]:
+    """Nikkes with a running or upcoming costume banner whose costume the stored roledata doesn't list yet:
+    the calendar leads the CDN, so the daily refresh can land before the patch's roledata does."""
+    path = store.root / "data" / "banners.json"
+    if not path.exists():
+        return []
+    today = date.today().isoformat()
+    out: dict[int, None] = {}
+    for b in json.loads(path.read_text(encoding="utf-8")):
+        if b.get("kind") != "costume" or b.get("end", "") < today or not str(b.get("resourceId")).isdigit():
+            continue
+        rid = int(b["resourceId"])
+        have = {c.get("costume_name_locale") for c in costume_entries(store.load_raw(raw_name(rid), {}))}
+        if b.get("costume") not in have:
+            out.setdefault(rid)
+    return list(out)
+
+
 def costume_entries(data: dict) -> list[dict]:
     if not isinstance(data, dict):  # a body that parsed but is not a roledata object
         return []
@@ -45,7 +65,7 @@ async def fetch_roledata(
     store: Store, client: httpx.AsyncClient, *, force: bool, limit: int = 4
 ) -> str:
     """Fetch the roledata files that are missing (all when `force`). Never raises."""
-    ids = resource_ids(store) if force else missing_ids(store)
+    ids = resource_ids(store) if force else list(dict.fromkeys(missing_ids(store) + stale_ids(store)))
     gate = asyncio.Semaphore(limit)
 
     async def one(rid: int) -> str | None:  # "new", "changed", "same", or None when it failed
