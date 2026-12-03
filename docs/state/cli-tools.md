@@ -10,8 +10,8 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 - `cli/tools/assets.py` (a wrapper over `src/shiniri_cli/assets.py`, which `watch`'s content PR also calls):
   `uv run python tools/assets.py`, run from `cli/`. Downloads images into
   `ui/public/img/` and encodes them to WebP with `cwebp -q 82 -m 6`, four downloads at a time. Jobs:
-  `nikke_jobs` (the small `si` icon per NIKKE), `item_jobs` (8 resource icons from
-  `cli/tools/items.json`), `costume_jobs` (the `mi` costume image, from roledata).
+  `nikke_jobs` (the small `si` icon per NIKKE) and `costume_jobs` (the `mi` costume image, from roledata).
+  Currency and other `img/items/` art is hand-managed, never fetched.
 - `cli/tools/names.py`: read-only sweep of the gacha sheet. Reports names in the data tabs that are
   not in `NikkeDatabase`, and suggests the closest one. `COLUMNS` maps each tab to its name columns by
   header text.
@@ -54,7 +54,6 @@ News goes to `ui/public/news/` and banners to `ui/public/banners.json` (committe
 ## Gotchas
 
 - Committing the images is deliberate (see `docs/decisions/0007-images-in-git-urls-computed.md`).
-- `git status` shows `ui/public/img/item/*.webp` as modified when the tool re-encodes them.
 
 ## Known gaps
 

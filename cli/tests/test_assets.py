@@ -166,26 +166,6 @@ def test_nikke_jobs_skips_bad_entries(tmp_path):
     ]
 
 
-def test_item_jobs_paths(tmp_path):
-    assert assets.item_jobs({"gems": "https://x/pic1.png"}, tmp_path) == [
-        Job("https://x/pic1.png", tmp_path / "item/gems.webp", None)
-    ]
-
-
-@pytest.mark.parametrize("text", [None, "not json", "[]", '{"a": 1}'])
-def test_load_items_rejects_bad_shapes(tmp_path, text):
-    path = tmp_path / "items.json"
-    if text is not None:
-        path.write_text(text)
-    with pytest.raises(SystemExit):
-        assets.load_items(path)
-
-
-def test_items_file_is_valid():
-    items = assets.load_items(assets.ITEMS_FILE)
-    assert len(items) == 8 and items["gems"].endswith("icon-res-pic1.png")
-
-
 @pytest.mark.parametrize(
     "handler",
     [

@@ -1,4 +1,4 @@
-"""Cache Nikke and resource icons as webp in ui/public/img/ for committing.
+"""Cache Nikke and costume images as webp in ui/public/img/ for committing.
 
 Run from cli/: `uv run python tools/assets.py` (a wrapper), or by `watch`'s content PR. Needs `cwebp` on
 PATH. Existing files are skipped; delete one to refetch it.
@@ -38,7 +38,6 @@ class Job(NamedTuple):
 QUALITY = ("-q", "82", "-m", "6")
 STORE_ROOT = Path(__file__).resolve().parents[2]  # the cli/ folder
 IMG_ROOT = Path(__file__).resolve().parents[3] / "ui" / "public" / "img"
-ITEMS_FILE = STORE_ROOT / "tools" / "items.json"
 NIKKE_LIST = "character/en/nikke_list_en_v2.json"
 
 
@@ -135,12 +134,6 @@ def nikke_jobs(nikkes: list, root: Path) -> tuple[list[Job], list[str]]:
     return jobs, bad
 
 
-def item_jobs(items: dict[str, str], root: Path) -> list[Job]:
-    return [
-        Job(url, root / "item" / f"{name}.webp", None) for name, url in items.items()
-    ]
-
-
 def costume_jobs(store: Store, root: Path) -> list[Job]:
     """The medium image of every usable costume in the stored roledata."""
     jobs = []
@@ -149,18 +142,6 @@ def costume_jobs(store: Store, root: Path) -> list[Job]:
             path = image_path(c)
             jobs.append(Job(cdn_url(path), root / "nikke" / "mi" / Path(path).name, None))
     return jobs
-
-
-def load_items(path: Path) -> dict[str, str]:
-    try:
-        items = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as e:
-        raise SystemExit(f"items.json: {e}")
-    if not isinstance(items, dict) or not all(
-        isinstance(k, str) and isinstance(v, str) for k, v in items.items()
-    ):
-        raise SystemExit("items.json: must be an object of name to URL strings")
-    return items
 
 
 async def main_async(
@@ -179,7 +160,6 @@ async def main_async(
         first = ", ".join(map(str, missing[:3]))
         print(f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first")
         return 1
-    items = load_items(ITEMS_FILE)
     async with client or httpx.AsyncClient() as client:
         try:
             resp = await client.get(
@@ -196,7 +176,7 @@ async def main_async(
             return 1
         jobs, bad = nikke_jobs(nikkes, root)
         out = await run(
-            client, jobs + item_jobs(items, root) + costume_jobs(store, root)
+            client, jobs + costume_jobs(store, root)
         )
     failed = [f"{dest.relative_to(root)}: {why}" for dest, why in out["failed"]] + bad
     print(f"new {len(out['new'])}, skipped {len(out['skipped'])}, failed {len(failed)}")

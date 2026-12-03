@@ -153,8 +153,7 @@ Otherwise a test row dated today makes the real run think today is already writt
 
 ## Image assets (dev machine only)
 
-`uv run python tools/assets.py` caches small Nikke icons (`si`, default skin) and the resource
-icons listed in `tools/items.json` as webp files in `../ui/public/img/`. Commit what it writes. It needs `cwebp` on `PATH` (the `webp` package). Files that already exist are
+`uv run python tools/assets.py` caches small Nikke icons (`si`, default skin) and costume images as webp files in `../ui/public/img/`. Commit what it writes. It needs `cwebp` on `PATH` (the `webp` package). Files that already exist are
 skipped, so delete one to refetch it. What else the CDN holds is in `../docs/cdn-map.md`.
 
 ## Name sweep (dev machine only)
