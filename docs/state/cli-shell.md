@@ -65,7 +65,8 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   nikke|costume, resourceId, name, costume?, start, end, source}` in game days, both ends included (the +4h
   of `gameDay`, from the calendar's unix times). Only `character_gacha` items and the `skin_gacha` items that have a `resource_id` and a
   `costume_name` are kept, every type (`BoxGachaEvent`, `EventPass`, `SeasonPass`, `LoginEvent`); a costume entry
-  carries that `type`, older ones have none. A costume's NIKKE is named from `nikke_list_en`; a banner's from the calendar. An
+  carries that `type`, older ones have none. Costumes stay in `data/banners.json` only (the `stale_ids` roledata nudge
+  and the content PR read them); the site's copy has none. A costume's NIKKE is named from `nikke_list_en`; a banner's from the calendar. An
   entry counts as the same banner as a stored one of the same unit and costume with an overlapping window, and
   a rerun (a later window) is its own entry. A stored entry is never rewritten. A failed fetch raises and
   changes nothing. Run it at least every two weeks. The file also holds the old banners backfilled once from

@@ -104,7 +104,7 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
   read.
 - Banners (`pages/Banners.vue`, `/gacha/banners`): one section, character banners, the
-  `comingUp` list of `nikke` entries (costume entries stay in `banners.json` but are not shown) (`services/banner/banners.ts`: banners whose `end` is not before
+  `comingUp` list of `nikke` entries (`services/banner/banners.ts`: banners whose `end` is not before
   today's game day, running first, then by start), as cards with an image, name, dates and `bannerTag`
   ("live", "starts tomorrow", "starts in N days"). Images: `bannerImage` (still able to use a CostumeDatabase row for a costume entry) falls back to
   `nikkeIcon(resourceId)`. `bannersStore` loads `banners.json` and the costumes; it never touches the Event lock, and a

@@ -204,6 +204,16 @@ def test_costume_banner_alone_opens_a_pr_once_its_row_exists(env):
     assert line == "content: pushed chore/content-2026-12-03"
 
 
+def test_a_handled_costume_is_never_fresh_again_and_stays_off_the_site(env):
+    store, _ = env
+    entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
+    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
+    sheet = Sheet(costume=[["rosanna", "VEILED PEONY"]])
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=sheet) == "content: pushed chore/content-2026-12-03"
+    assert json.loads(store.state()["content_costumes"]) == ["280|Veiled Peony"]
+    assert content_pr.run_once(store, "2026-12-04", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=sheet) == "content: nothing new"
+
+
 def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
     store, _ = env
     messages = sent(monkeypatch)

@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 
 from . import assets, banners, news, telegram
-from .content import publish_all
+from .content import COSTUMES_SEEN, costume_key, publish_all
 from .store import Store
 
 REPO = "alvarodwi/shiniri"
@@ -129,11 +129,15 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sh
         if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
             raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)
-        if not run(["diff", "--cached", "--name-only"], wt, env).strip():
-            return None
-        run(["commit", "-m", f"chore: content {day}"], wt, env)
-        run(["push", "origin", branch], wt, env)
-        return branch, b, n_
+        pushed = bool(run(["diff", "--cached", "--name-only"], wt, env).strip())
+        if pushed:
+            run(["commit", "-m", f"chore: content {day}"], wt, env)
+            run(["push", "origin", branch], wt, env)
+        # Handled once pushed, or once the art was already in (a rerun adds no file): never fresh again.
+        costumes = {costume_key(e) for e in fresh if e["kind"] == "costume"}
+        if costumes:
+            store.mark(COSTUMES_SEEN, json.dumps(sorted(costumes | set(json.loads(store.state().get(COSTUMES_SEEN, "[]"))))))
+        return (branch, b, n_) if pushed else None
     finally:
         try:
             run(["worktree", "remove", "--force", str(wt)], root, env)
