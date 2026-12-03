@@ -21,13 +21,16 @@ only reads the counts, so boxes set on Resource gen feed it.
 - One box is `floor(perMin × mod × 60 × hours)`, rounded per box like BoxCalc's `ROUNDDOWN`, then
   × count. The test pins BoxCalc's level-700 figures. Checked in game at level 747: a 24H core dust
   box gives 2915, the same as the page.
+- Resources read core dust, battle data, credits everywhere (`RESOURCES`), so the Challenger row
+  has no blank cell between the label and its inputs. When several are short, the level-up's
+  `stoppedBy` is the first of them in that order.
 - Each resource has its own boxes, opened separately, so the counts are a grid: six sizes × three
   resources (`Counts`, by resource then hours), not one count per size. Total per resource is the sum
   over sizes. They are kept in `localStorage` (`shiniri.outpost.boxes`), per device. They are a
   scratchpad, not logged data.
 - Challenger boxes are flat, not by hours: each is opened as 88,458 battle data or 16 core dust
   (`CHALLENGER`), whatever the outpost level. `Counts.challenger` holds how many you'd open as each,
-  entered in a Challenger row of the Boxes grid (battle data and core dust columns, none for
+  entered in a Challenger row of the Boxes grid (core dust and battle data columns, none for
   credits), and `total` adds them to those two resources. Counts saved before it read as none.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
 

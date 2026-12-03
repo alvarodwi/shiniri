@@ -219,7 +219,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                   >
                 </label>
               </template>
-              <!-- Flat boxes, opened as battle data or core dust: a count under each, none for credits. -->
+              <!-- Flat boxes, opened as battle data or core dust: a count under each, none for credits (the last column). -->
               <span class="col-span-full flex items-center gap-2 pt-2">
                 <img :src="challengerArt" alt="" class="size-7 object-contain" />
                 <span class="flex flex-col">
@@ -227,7 +227,6 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                   <span class="ink-soft text-xs">Each opens as Battle Data or Core Dust.</span>
                 </span>
               </span>
-              <span aria-hidden="true" />
               <span aria-hidden="true" />
               <label
                 v-for="k in Object.keys(CHALLENGER) as ChallengerOpen[]"

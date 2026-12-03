@@ -6,10 +6,11 @@ import { checkHeaders } from '@/services/sheets/tabWriter'
 
 export const HOURS = [1, 2, 4, 8, 12, 24] as const
 export type Resource = 'credits' | 'battleData' | 'coreDust'
-export const RESOURCES: Resource[] = ['credits', 'battleData', 'coreDust']
+// The order every list and grid on the page reads in; challenger boxes fill the first two columns.
+export const RESOURCES: Resource[] = ['coreDust', 'battleData', 'credits']
 export type Rates = Record<Resource, number>
 // Challenger boxes are flat, not by hours: each one is opened as one or the other.
-export const CHALLENGER = { battleData: 88458, coreDust: 16 } as const
+export const CHALLENGER = { coreDust: 16, battleData: 88458 } as const
 export type ChallengerOpen = keyof typeof CHALLENGER
 // Each resource has its own boxes and they are opened separately: boxes held, by resource then hours.
 // `challenger` is how many challenger boxes you'd open as each of its two prizes.
