@@ -116,7 +116,7 @@ def test_pr_url_is_sent_when_gh_works(env, monkeypatch):
         return "" if args[1] == "list" else "https://github.com/alvarodwi/shiniri/pull/9\n"
 
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
-    assert calls == ["list", "create"]
+    assert calls == ["list", "list", "create"]  # open content PR check, this branch's PR, create
     assert "pull/9" in msgs[0]
 
 
@@ -150,8 +150,8 @@ def test_art_lands_in_the_commit(env):
     assert "ui/public/img/x/new.webp" in git(origin, "diff", "--name-only", "develop", "chore/content-2026-12-03")
 
 
-def test_failed_art_still_publishes_and_warns(env, monkeypatch):
-    store, _ = env
+def test_failed_art_is_a_failed_try_and_pushes_nothing(env, monkeypatch):
+    store, origin = env
     msgs = sent(monkeypatch)
 
     async def bad(root, store):
@@ -159,4 +159,27 @@ def test_failed_art_still_publishes_and_warns(env, monkeypatch):
 
     monkeypatch.setattr(content_pr.assets, "main_async", bad)
     line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "")
-    assert line.startswith("content: pushed") and "art failed" in msgs[0]
+    assert line.startswith("content: RuntimeError") and "art failed" in line and not msgs
+    assert "chore/content-2026-12-03" not in git(origin, "branch")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "").startswith("content: RuntimeError")
+    assert "art failed" in msgs[0]  # the last try tells the owner
+
+
+def test_costume_banner_alone_opens_no_pr(env):
+    store, origin = env
+    costume = {**ENTRY, "kind": "costume", "resourceId": "9"}
+    (store.root / "data" / "banners.json").write_text(json.dumps([costume]))
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == "content: nothing new"
+    assert "chore/content-2026-12-03" not in git(origin, "branch")
+
+
+def test_open_content_pr_blocks_and_tells_once(env, monkeypatch):
+    store, origin = env
+    msgs = sent(monkeypatch)
+    url = "https://github.com/alvarodwi/shiniri/pull/7"
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: url)
+    assert line == f"content: new NIKKE waits, PR open: {url}"
+    assert "chore/content-2026-12-03" not in git(origin, "branch")
+    assert url in msgs[0]
+    content_pr.run_once(store, "2026-12-04", fetch_fn=no_fetch, gh=lambda a, c: url)
+    assert len(msgs) == 1
