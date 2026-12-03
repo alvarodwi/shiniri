@@ -37,11 +37,14 @@ export const useMoldsStore = defineStore('molds', {
     isDirty: (state) => isEntryDirty(state.entry, newEntry()),
     row: (state) => toRow(state.entry),
     pool: (state) => (state.entry.moldType ? moldPool(state.nikkes, state.entry.moldType) : []),
-    // Shards after this entry: each HQ Mold bust adds 12. Null unless HQ Mold with a valid amount.
+    // Shards after this entry: each HQ Mold bust adds 12, each HQ Perfect Mold opened takes 50.
+    // Null for any other mold or an invalid amount.
     shardsAfter(state): number | null {
       const amount = state.entry.amount.trim()
-      if (state.shards === null || state.entry.moldType !== 'HQ Mold' || !/^\d+$/.test(amount))
-        return null
+      const type = state.entry.moldType
+      if (state.shards === null || !/^\d+$/.test(amount)) return null
+      if (type === 'HQ Perfect Mold') return state.shards + hqShards(0, Number(amount))
+      if (type !== 'HQ Mold') return null
       return state.shards + hqShards(Math.max(Number(amount) - state.entry.names.length, 0), 0)
     },
     canSave(): boolean {

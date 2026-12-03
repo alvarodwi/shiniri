@@ -66,7 +66,8 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   their `TapGroup` options set `color`.
 - Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
   silver (1 per pull), Spare Body the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
-  Molds the HQ Perfect shards when HQ Mold is picked (+12 per bust, `amount − names`). Each shows
+  Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
+  (−50 per open) is picked. Each shows
   before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
   a warning instead of a bar.
 - Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of

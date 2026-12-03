@@ -135,7 +135,7 @@ onMounted(() => store.load())
         :after="store.shardsAfter"
         :step="SHARDS_PER_PERFECT"
         ready="{n} HQ Perfect ready"
-        short="More HQ Perfect Molds opened than busts paid for: check the Mold tab."
+        short="Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works."
       />
 
       <label class="flex flex-col gap-1 text-sm">

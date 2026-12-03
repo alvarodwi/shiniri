@@ -77,6 +77,24 @@ describe('moldsStore', () => {
     expect(store.canSave).toBe(true)
   })
 
+  it('previews HQ shards: busts add 12, HQ Perfect opens take 50, others none', async () => {
+    const store = useMoldsStore()
+    await store.load(fakeApi())
+    store.shards = 62
+    store.entry.amount = '3'
+    store.setMoldType('HQ Mold')
+    expect(store.shardsAfter).toBe(98)
+    store.setMoldType('HQ Perfect Mold')
+    expect(store.shardsAfter).toBe(-88)
+    store.entry.amount = '1'
+    expect(store.shardsAfter).toBe(12)
+    store.entry.amount = 'x'
+    expect(store.shardsAfter).toBeNull()
+    store.entry.amount = '1'
+    store.setMoldType('Pilgrim Perfect Mold')
+    expect(store.shardsAfter).toBeNull()
+  })
+
   it('writes one row with an audit row, then resets', async () => {
     const store = useMoldsStore()
     const api = fakeApi()
