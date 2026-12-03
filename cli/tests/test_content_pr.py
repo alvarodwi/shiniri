@@ -1,7 +1,6 @@
-from datetime import datetime
-
 import json
 import subprocess
+from datetime import datetime
 
 import pytest
 
@@ -180,8 +179,8 @@ def test_open_content_pr_blocks_and_tells_once(env, monkeypatch):
 
 
 class Sheet:
-    def __init__(self, nikke=(), costume=()):
-        self.tabs = {"'NikkeDatabase'!I:I": [["resourceId"], *[[r] for r in nikke]], "'CostumeDatabase'!B:C": [["nikke", "costumeName"], *costume]}
+    def __init__(self, nikke=()):
+        self.tabs = {"'NikkeDatabase'!I:I": [["resourceId"], *[[r] for r in nikke]]}
 
     def get_values(self, range_, unformatted=False):
         return self.tabs[range_]
@@ -197,30 +196,13 @@ def test_waits_silently_until_the_sheet_has_the_row(env):
     assert line == "content: pushed chore/content-2026-12-03"
 
 
-def test_costume_banner_alone_opens_a_pr_once_its_row_exists(env):
+def test_a_costume_alone_opens_no_pr(env):
     store, _ = env
-    entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
-    assert "waiting" in content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
-    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet(costume=[["rosanna", "VEILED PEONY"]]))
-    assert line == "content: pushed chore/content-2026-12-03"
-
-
-def test_a_pass_costume_never_opens_a_pr_or_waits_on_a_row(env):
-    store, _ = env
-    entry = {"kind": "costume", "resourceId": "30", "name": "Poli", "costume": "Hidden Badge", "type": "EventPass", "start": "2026-12-03", "end": "2999-01-01"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet()) == "content: nothing new"
-
-
-def test_a_handled_costume_is_never_fresh_again_and_stays_off_the_site(env):
-    store, _ = env
-    entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
-    sheet = Sheet(costume=[["rosanna", "VEILED PEONY"]])
-    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=sheet) == "content: pushed chore/content-2026-12-03"
-    assert json.loads(store.state()["content_costumes"]) == ["280|Veiled Peony"]
-    assert content_pr.run_once(store, "2026-12-04", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=sheet) == "content: nothing new"
+    for typ in (None, "EventPass"):  # gacha or pass: either only nudges roledata
+        entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
+        (store.root / "data" / "banners.json").write_text(json.dumps([entry | ({"type": typ} if typ else {})]))
+        assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet()) == "content: nothing new"
+        store.mark("content", "")
 
 
 def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):

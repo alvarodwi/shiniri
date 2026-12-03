@@ -32,7 +32,8 @@ def _entry(kind, rid, name, start, end, costume=None, type_=None) -> dict:
     e = {"kind": kind, "resourceId": str(rid), "name": name}
     if costume:
         e["costume"] = costume
-        e["type"] = type_  # how it's obtained: BoxGachaEvent, EventPass, SeasonPass, LoginEvent...
+        if type_:
+            e["type"] = type_  # how it's obtained: BoxGachaEvent, EventPass, SeasonPass, LoginEvent...
     return e | {"start": start, "end": end, "source": "calendar"}
 
 

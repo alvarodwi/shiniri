@@ -98,6 +98,12 @@ def test_merge_costume_and_nikke_banners_do_not_collide():
     assert added == 1 and len(merged) == 2
 
 
+def test_merge_never_rewrites_an_old_costume_entry_with_a_typed_one():
+    old = entry(kind="costume", costume="Naked King")  # stored before `type` existed
+    merged, added = banners.merge([old], [entry(kind="costume", costume="Naked King") | {"type": "BoxGachaEvent"}])
+    assert added == 0 and merged == [old] and "type" not in merged[0]
+
+
 def fake_client(payload, status=200):
     def handler(request):
         assert request.url.path.endswith("/Dynamics/GetCalendarDetail")

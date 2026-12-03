@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 
 from . import assets, banners, news, telegram
-from .content import COSTUMES_SEEN, costume_key, publish_all
+from .content import publish_all
 from .store import Store
 
 REPO = "alvarodwi/shiniri"
@@ -56,24 +56,11 @@ class NotReady(Exception):
 
 
 def missing_rows(fresh: list[dict], sheets) -> list[str]:
-    """What the new banners still lack in the sheet: a NIKKE needs its NikkeDatabase row (resourceId), a costume its
-    CostumeDatabase row (nikke and costumeName, case-insensitive)."""
-    out = []
-    if any(e["kind"] == "nikke" for e in fresh):
-        have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
-        out += [f"NikkeDatabase {e['name']}" for e in fresh if e["kind"] == "nikke" and str(e["resourceId"]) not in have]
-    if any(e["kind"] == "costume" for e in fresh):
-        have = {
-            (str(r[0]).strip().lower(), str(r[1]).strip().lower())
-            for r in sheets.get_values("'CostumeDatabase'!B:C", unformatted=True)
-            if len(r) > 1
-        }
-        out += [
-            f"CostumeDatabase {e['name']}: {e['costume']}"
-            for e in fresh
-            if e["kind"] == "costume" and (e["name"].strip().lower(), e["costume"].strip().lower()) not in have
-        ]
-    return out
+    """What the new NIKKE banners still lack in the sheet: their NikkeDatabase row (resourceId)."""
+    if not fresh:
+        return []
+    have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
+    return [f"NikkeDatabase {e['name']}" for e in fresh if str(e["resourceId"]) not in have]
 
 
 class PrOpen(Exception):
@@ -129,15 +116,11 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sh
         if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
             raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)
-        pushed = bool(run(["diff", "--cached", "--name-only"], wt, env).strip())
-        if pushed:
-            run(["commit", "-m", f"chore: content {day}"], wt, env)
-            run(["push", "origin", branch], wt, env)
-        # Handled once pushed, or once the art was already in (a rerun adds no file): never fresh again.
-        costumes = {costume_key(e) for e in fresh if e["kind"] == "costume"}
-        if costumes:
-            store.mark(COSTUMES_SEEN, json.dumps(sorted(costumes | set(json.loads(store.state().get(COSTUMES_SEEN, "[]"))))))
-        return (branch, b, n_) if pushed else None
+        if not run(["diff", "--cached", "--name-only"], wt, env).strip():
+            return None
+        run(["commit", "-m", f"chore: content {day}"], wt, env)
+        run(["push", "origin", branch], wt, env)
+        return branch, b, n_
     finally:
         try:
             run(["worktree", "remove", "--force", str(wt)], root, env)
