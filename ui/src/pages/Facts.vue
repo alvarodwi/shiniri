@@ -96,7 +96,7 @@ function closeNikke() {
 
 <template>
   <main class="flex w-full max-w-xl flex-1 flex-col gap-4 px-4">
-    <h2 class="page-title py-4">Facts</h2>
+    <h2 class="page-title pt-4">Facts</h2>
     <div class="grid grid-cols-2 gap-3">
       <button type="button" class="btn-line paper" @click="picker.roll()">
         <span
