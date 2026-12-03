@@ -64,7 +64,9 @@ const full = (n: number) => n.toLocaleString('en-US')
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pt-4 pb-24">
+  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
+    <h2 class="page-title pt-4">Union Raid</h2>
+
     <p v-if="store.status === 'loading' || store.status === 'idle'" class="ink-soft py-8">
       Reading the sheet…
     </p>
@@ -84,7 +86,7 @@ const full = (n: number) => n.toLocaleString('en-US')
         >
           <span class="i-ph-caret-left-bold" aria-hidden="true" />
         </button>
-        <h2 class="page-title" aria-live="polite">Season {{ season }}</h2>
+        <span class="text-lg font-bold" aria-live="polite">Season {{ season }}</span>
         <button
           type="button"
           class="focus press rule grid size-11 place-items-center border disabled:opacity-45"
