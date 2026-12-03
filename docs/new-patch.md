@@ -38,7 +38,7 @@ Check each new row against the costume section of the patch note in `data/parsed
 
 ## 4. Images
 
-`uv run python tools/assets.py` (needs `cwebp`), then commit the new files in `ui/public/img/`. The live
+`uv run python tools/assets.py` (needs `cwebp`; the content PR already does this when `cwebp` is on the server), then commit the new files in `ui/public/img/`. The live
 web app shows them after the next release (`../ui/CLAUDE.md`).
 
 ## 5. Check names (optional)

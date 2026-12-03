@@ -177,7 +177,7 @@ data/parsed/news/        each of those notes as Markdown (rebuilt from raw)
 data/parsed/csv/         campaign_clears.csv, tower_clears.csv, lineups.csv (rebuilt from raw)
 data/exports/            one CSV per search, grouped into campaign/, tower/ and all/
 src/shiniri_cli/         the code: store, queries, fetch, cli
-tools/                   dev-only scripts (assets.py, items.json, names.py, publish_banners.py, publish_news.py), never used by watch
+tools/                   dev-only scripts (assets.py, items.json, names.py, publish_banners.py, publish_news.py); watch's content PR uses their package code (assets, content)
 ```
 
 `data/` and `config/cookie.txt` hold personal data and are never committed.

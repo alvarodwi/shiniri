@@ -39,6 +39,16 @@ def env(tmp_path):
     return store, origin
 
 
+@pytest.fixture(autouse=True)
+def fake_art(monkeypatch):
+    async def main_async(root, store):
+        (root / "x").mkdir(parents=True)
+        (root / "x" / "new.webp").write_bytes(b"W")
+        return 0
+
+    monkeypatch.setattr(content_pr.assets, "main_async", main_async)
+
+
 async def no_fetch(store):
     return "fetched"
 
@@ -53,8 +63,13 @@ def test_new_banner_pushes_one_commit_with_only_public_files(env):
     assert not (store.root / "data" / "content-worktree").exists()
 
 
-def test_no_change_makes_no_commit(env):
+def test_no_change_makes_no_commit(env, monkeypatch):
     store, origin = env
+
+    async def no_art(root, store):
+        return 0
+
+    monkeypatch.setattr(content_pr.assets, "main_async", no_art)
     (store.root / "data" / "banners.json").write_text("[]")
     assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == "content: nothing new"
     assert "chore/content-2026-12-03" not in git(origin, "branch")
@@ -124,3 +139,21 @@ def test_telegram_failure_after_push_keeps_the_day_done(env, monkeypatch):
     line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "")
     assert line.startswith("content: pushed chore/content-2026-12-03, telegram OSError")
     assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""
+
+
+def test_art_lands_in_the_commit(env):
+    store, origin = env
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
+    assert "ui/public/img/x/new.webp" in git(origin, "diff", "--name-only", "develop", "chore/content-2026-12-03")
+
+
+def test_failed_art_still_publishes_and_warns(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+
+    async def bad(root, store):
+        return 1
+
+    monkeypatch.setattr(content_pr.assets, "main_async", bad)
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "")
+    assert line.startswith("content: pushed") and "art failed" in msgs[0]

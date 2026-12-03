@@ -11,7 +11,7 @@ from pathlib import Path
 
 import httpx
 
-from . import banners, news, telegram
+from . import assets, banners, news, telegram
 from .content import publish_all
 from .store import Store
 
@@ -56,7 +56,7 @@ async def fetch(store: Store) -> str:
     return f"fetched {added} banners, {saved} articles" + (f", {failed} failed" if failed else "")
 
 
-def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str, int, int, bool] | None:
+def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str, int, int, bool, bool] | None:
     """Commit the new content on chore/content-<day> and push it; (branch, banners, notes, new NIKKE), or None
     when nothing changed."""
     root, wt, branch = store.root, store.root / "data" / "content-worktree", f"chore/content-{day}"
@@ -75,12 +75,14 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str,
         run(["read-tree", "HEAD"], wt, env)
         run(["checkout", "--", "ui/public"], wt, env)
         result = publish_all(store, wt / "ui" / "public")
+        # a failed or skipped image (no cwebp) never blocks the banners; art then stays a hand step
+        art_ok = asyncio.run(assets.main_async(root=wt / "ui" / "public" / "img", store=store)) == 0
         run(["add", "-A", "ui/public"], wt, env)
         if not run(["diff", "--cached", "--name-only"], wt, env).strip():
             return None
         run(["commit", "-m", f"chore: content {day}"], wt, env)
         run(["push", "origin", branch], wt, env)
-        return (branch, *result)
+        return (branch, *result, art_ok)
     finally:
         try:
             run(["worktree", "remove", "--force", str(wt)], root, env)
@@ -108,12 +110,12 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
         store.mark("content", day)
         if not done:
             return "content: nothing new"
-        branch, b, n_, fresh = done
+        branch, b, n_, fresh, art_ok = done
         repo = cfg.get("repo", "alvarodwi/shiniri")
         link = open_pr(gh, store.root, repo, branch, day) or f"https://github.com/{repo}/compare/develop...{branch}"
         text = f"banners +{b} / news +{n_}: {link}"
-        if fresh:
-            text += "\nA new NIKKE: its art (tools/assets.py) is not in the branch."
+        if fresh and not art_ok:
+            text += "\nA new NIKKE, but its art failed (see watch.log): run tools/assets.py by hand."
         try:  # the push is done and marked: a Telegram failure must not read as a failed run
             if tg := telegram.load_config(store):
                 telegram.Bot(*tg).send_message(text)
