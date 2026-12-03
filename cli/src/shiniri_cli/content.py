@@ -67,13 +67,15 @@ def publish_news(store: Store, out: Path, *, force: bool = False) -> tuple[int, 
     return written, len(rows)
 
 
-def publish_all(store: Store, dest: Path) -> tuple[int, int, bool]:
-    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, a new NIKKE came)."""
+def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict]]:
+    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE and
+    costume entries)."""
     out = dest / "banners.json"
     before = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
-    seen = {e.get("resourceId") for e in before if e.get("kind") == "nikke"}
+    key = lambda e: (e.get("kind"), e.get("resourceId"), e.get("costume"))  # noqa: E731
+    seen = {key(e) for e in before}
     after = publish_banners(store, out)
     rows = json.loads(out.read_text(encoding="utf-8"))
-    fresh = any(e.get("kind") == "nikke" and e.get("resourceId") not in seen for e in rows)
+    fresh = [e for e in rows if e.get("kind") in ("nikke", "costume") and key(e) not in seen]
     written, _ = publish_news(store, dest / "news")
     return after - len(before), written, fresh

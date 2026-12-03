@@ -348,6 +348,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         text = asyncio.run(
             go()
         )  # after the daily write, so a slow gacha step cannot cross the 03:00 reset
+        gacha = None
         if gacha_id := ids.get(
             "gacha_spreadsheet_id"
         ):  # never raises: a failure is its own line
@@ -410,7 +411,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("RosterLog: no gacha_spreadsheet_id")
             log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
-        if line := content_pr.run_once(store, game_day(now), log):
+        if line := content_pr.run_once(store, game_day(now), log, sheets=gacha):
             log(line)
         return text
 

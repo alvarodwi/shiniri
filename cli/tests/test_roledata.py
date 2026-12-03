@@ -1,3 +1,4 @@
+import json
 import asyncio
 
 import httpx
@@ -122,3 +123,31 @@ def test_non_object_body_is_a_failure(store):
 def test_costume_entries_ignores_a_non_object_file():
     assert roledata.costume_entries([]) == []
     assert roledata.costume_entries("x") == []
+
+
+def _costume_banner(store, name, end="2999-01-01"):
+    path = store.root / "data" / "banners.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps([{"kind": "costume", "resourceId": "19", "name": "A", "costume": name, "start": "2026-12-03", "end": end}]),
+        encoding="utf-8",
+    )
+
+
+def test_fetch_refetches_a_nikke_whose_costume_banner_is_not_in_roledata_yet(store):
+    _with_list(store, [19])
+    store.save_raw(roledata.raw_name(19), {"character_costume_list": [_costume(costume_name_locale="Old")]})
+    _costume_banner(store, "Veiled Peony")
+    fresh = {"character_costume_list": [_costume(costume_name_locale="Old"), _costume(id=2, costume_index=2, costume_name_locale="Veiled Peony")]}
+    line = _run(store, lambda req: httpx.Response(200, json=fresh), force=False)
+    assert line == "roledata new 0 · changed 1"
+    assert store.load_raw(roledata.raw_name(19)) == fresh
+
+
+def test_fetch_skips_a_costume_banner_roledata_already_has(store):
+    _with_list(store, [19])
+    store.save_raw(roledata.raw_name(19), {"character_costume_list": [_costume(costume_name_locale="Veiled Peony")]})
+    _costume_banner(store, "Veiled Peony")
+    seen = []
+    _run(store, lambda req: seen.append(req) or httpx.Response(200, json={}), force=False)
+    assert seen == []
