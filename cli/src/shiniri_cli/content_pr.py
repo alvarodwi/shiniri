@@ -56,24 +56,11 @@ class NotReady(Exception):
 
 
 def missing_rows(fresh: list[dict], sheets) -> list[str]:
-    """What the new banners still lack in the sheet: a NIKKE needs its NikkeDatabase row (resourceId), a costume its
-    CostumeDatabase row (nikke and costumeName, case-insensitive)."""
-    out = []
-    if any(e["kind"] == "nikke" for e in fresh):
-        have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
-        out += [f"NikkeDatabase {e['name']}" for e in fresh if e["kind"] == "nikke" and str(e["resourceId"]) not in have]
-    if any(e["kind"] == "costume" for e in fresh):
-        have = {
-            (str(r[0]).strip().lower(), str(r[1]).strip().lower())
-            for r in sheets.get_values("'CostumeDatabase'!B:C", unformatted=True)
-            if len(r) > 1
-        }
-        out += [
-            f"CostumeDatabase {e['name']}: {e['costume']}"
-            for e in fresh
-            if e["kind"] == "costume" and (e["name"].strip().lower(), e["costume"].strip().lower()) not in have
-        ]
-    return out
+    """What the new NIKKE banners still lack in the sheet: their NikkeDatabase row (resourceId)."""
+    if not fresh:
+        return []
+    have = {str(r[0]).strip().removesuffix(".0") for r in sheets.get_values("'NikkeDatabase'!I:I", unformatted=True) if r}
+    return [f"NikkeDatabase {e['name']}" for e in fresh if str(e["resourceId"]) not in have]
 
 
 class PrOpen(Exception):
@@ -162,6 +149,12 @@ def wait_notice(store: Store, lack: str) -> str:
         return f", telegram {type(e).__name__}: {e}"
     store.mark("content_wait_told", since)
     return ", told telegram"
+
+
+def in_window(now: datetime) -> bool:
+    """From 20:00 WIB to the end of the game day (02:59). The game's maintenance has ended at 19:00 UTC+9 (17:00
+    WIB), and blablalink's data lags it, so an earlier check could see the calendar ahead of the roledata."""
+    return now.hour >= 20 or now.hour < 3
 
 
 def run_once(

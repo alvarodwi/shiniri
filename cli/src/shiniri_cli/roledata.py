@@ -2,10 +2,11 @@
 
 import asyncio
 import json
-from datetime import date
+import time
 
 import httpx
 
+from .banners import game_day
 from .fetch import CDN_HEADERS, ROLEDATA_PATH, cdn_url
 from .store import Store
 
@@ -33,7 +34,7 @@ def stale_ids(store: Store) -> list[int]:
     path = store.root / "data" / "banners.json"
     if not path.exists():
         return []
-    today = date.today().isoformat()
+    today = game_day(time.time())
     out: dict[int, None] = {}
     for b in json.loads(path.read_text(encoding="utf-8")):
         if b.get("kind") != "costume" or b.get("end", "") < today or not str(b.get("resourceId")).isdigit():

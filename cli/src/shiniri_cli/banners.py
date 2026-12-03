@@ -28,16 +28,19 @@ def names_by_id(store: Store) -> dict[str, str]:
     }
 
 
-def _entry(kind, rid, name, start, end, costume=None) -> dict:
+def _entry(kind, rid, name, start, end, costume=None, type_=None) -> dict:
     e = {"kind": kind, "resourceId": str(rid), "name": name}
     if costume:
         e["costume"] = costume
+        if type_:
+            e["type"] = type_  # how it's obtained: BoxGachaEvent, EventPass, SeasonPass, LoginEvent...
     return e | {"start": start, "end": end, "source": "calendar"}
 
 
 def from_calendar(cal: dict, names: dict[str, str]) -> list[dict]:
-    """The nikke banners and costume reruns of a calendar's `data`; the rest of it (arena, raids, events,
-    passes) is dropped. A costume's NIKKE is named by `names`."""
+    """The nikke banners and every costume of a calendar's `data` (gacha reruns and pass or login rewards,
+    told apart by `type`); the rest of it (arena, raids, events) is dropped. A costume's NIKKE is named by
+    `names`."""
     out = []
     for item in (cal.get("character_gacha") or {}).get("items") or []:
         start, end = game_day(item["start_time"]), game_day(item["end_time"])
@@ -46,13 +49,13 @@ def from_calendar(cal: dict, names: dict[str, str]) -> list[dict]:
             for c in item.get("characters") or []
         ]
     for item in (cal.get("skin_gacha") or {}).get("items") or []:
-        if item.get("type") != "BoxGachaEvent":  # a pass or a login reward is no banner
+        if not item.get("resource_id") or not item.get("costume_name"):  # an odd item never stops the run
             continue
         rid = str(item["resource_id"])
         out.append(
             _entry(
                 "costume", rid, names.get(rid, ""), game_day(item["start_time"]),
-                game_day(item["end_time"]), item["costume_name"],
+                game_day(item["end_time"]), item["costume_name"], item.get("type"),
             )
         )  # fmt: skip
     return out

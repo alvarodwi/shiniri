@@ -45,15 +45,24 @@ def test_game_day_follows_the_20_utc_reset():
     assert banners.game_day("1796241600") == "2026-12-03"  # 20:00:00 UTC, the next game day starts
 
 
-def test_calendar_keeps_banners_and_costume_reruns_only(store):
+def test_calendar_keeps_banners_and_every_costume_with_its_type(store):
     cal = calendar(
         chars=[gacha(("Crown", "330"), ("Anis", "50"))],
-        skins=[skin(), skin(type_="SeasonPass", costume="Dear Grace", rid="17")],
+        skins=[
+            skin(),
+            skin(type_="EventPass", costume="Hidden Badge", rid="330"),
+            skin(type_="LoginEvent", costume="Made Up", rid="330"),
+            skin(type_="LoginEvent", costume=None, rid="330"),  # no name: skipped
+            skin(type_="SeasonPass", costume="Dear Grace", rid=""),  # no id: skipped
+        ],
     )
-    assert banners.from_calendar(cal, banners.names_by_id(store)) == [
-        {"kind": "nikke", "resourceId": "330", "name": "Crown", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
-        {"kind": "nikke", "resourceId": "50", "name": "Anis", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
-        {"kind": "costume", "resourceId": "330", "name": "Crown", "costume": "Naked King", "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"},
+    got = banners.from_calendar(cal, banners.names_by_id(store))
+    assert [(e["kind"], e["resourceId"], e.get("costume"), e.get("type")) for e in got] == [
+        ("nikke", "330", None, None),
+        ("nikke", "50", None, None),
+        ("costume", "330", "Naked King", "BoxGachaEvent"),
+        ("costume", "330", "Hidden Badge", "EventPass"),
+        ("costume", "330", "Made Up", "LoginEvent"),
     ]
 
 
@@ -87,6 +96,12 @@ def test_merge_keeps_a_rerun_apart_and_drops_an_overlapping_copy():
 def test_merge_costume_and_nikke_banners_do_not_collide():
     merged, added = banners.merge([entry()], [entry(kind="costume", costume="Naked King")])
     assert added == 1 and len(merged) == 2
+
+
+def test_merge_never_rewrites_an_old_costume_entry_with_a_typed_one():
+    old = entry(kind="costume", costume="Naked King")  # stored before `type` existed
+    merged, added = banners.merge([old], [entry(kind="costume", costume="Naked King") | {"type": "BoxGachaEvent"}])
+    assert added == 0 and merged == [old] and "type" not in merged[0]
 
 
 def fake_client(payload, status=200):

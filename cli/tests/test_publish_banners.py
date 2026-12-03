@@ -4,11 +4,15 @@ import pytest
 import publish_banners
 
 
-def test_export_keeps_the_site_fields_only(store, tmp_path):
-    entry = {"kind": "costume", "resourceId": "330", "name": "Crown", "costume": "Naked King",
+def test_export_keeps_the_site_fields_of_nikke_banners_only(store, tmp_path):
+    entry = {"kind": "nikke", "resourceId": "330", "name": "Crown",
              "start": "2026-11-19", "end": "2026-12-02", "source": "calendar"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([entry]), encoding="utf-8")
+    costume = {"kind": "costume", "resourceId": "330", "name": "Crown", "costume": "Naked King",
+               "start": "2026-11-19", "end": "2026-12-02", "source": "calendar", "type": "BoxGachaEvent"}
+    (store.root / "data" / "banners.json").write_text(json.dumps([entry, costume]), encoding="utf-8")
     out = tmp_path / "out" / "banners.json"
+    out.parent.mkdir()
+    out.write_text(json.dumps([{k: v for k, v in costume.items() if k != "source"}]), encoding="utf-8")  # an old one
     assert publish_banners.publish(store, out) == 1
     assert json.loads(out.read_text(encoding="utf-8")) == [{k: v for k, v in entry.items() if k != "source"}]
 

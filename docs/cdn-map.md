@@ -45,7 +45,7 @@ both `.png` and `.webp`. `cli/tools/assets.py` keeps the CDN webp for `si`, and 
 
 `GET https://api.blablalink.com/api/ugc/direct/standalonesite/Dynamics/GetCalendarDetail` (2026-11-29, no
 login; the `fetch.py` headers). The site itself POSTs `{}`; GET gives the same answer, and no query or body field (date, range, month) changes it (2026-12-02), so history can't be asked for. `data.character_gacha.items[]` (banners: `characters[]`, unix
-`start_time`/`end_time`) and `data.skin_gacha.items[]` (`BoxGachaEvent` is a costume rerun). It lists what is
+`start_time`/`end_time`) and `data.skin_gacha.items[]` (`type`: `BoxGachaEvent` costume gacha, `EventPass` and `SeasonPass` pass costumes, `LoginEvent` login reward; `resource_id` is the NIKKE). It lists what is
 running or coming, never past banners. The `banners` command reads it. Not seen yet: a Pilgrim banner in it.
 
 ## Id templates (JSON)

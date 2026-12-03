@@ -1,5 +1,6 @@
 import json
 import subprocess
+from datetime import datetime
 
 import pytest
 
@@ -178,8 +179,8 @@ def test_open_content_pr_blocks_and_tells_once(env, monkeypatch):
 
 
 class Sheet:
-    def __init__(self, nikke=(), costume=()):
-        self.tabs = {"'NikkeDatabase'!I:I": [["resourceId"], *[[r] for r in nikke]], "'CostumeDatabase'!B:C": [["nikke", "costumeName"], *costume]}
+    def __init__(self, nikke=()):
+        self.tabs = {"'NikkeDatabase'!I:I": [["resourceId"], *[[r] for r in nikke]]}
 
     def get_values(self, range_, unformatted=False):
         return self.tabs[range_]
@@ -195,13 +196,13 @@ def test_waits_silently_until_the_sheet_has_the_row(env):
     assert line == "content: pushed chore/content-2026-12-03"
 
 
-def test_costume_banner_alone_opens_a_pr_once_its_row_exists(env):
+def test_a_costume_alone_opens_no_pr(env):
     store, _ = env
-    entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
-    (store.root / "data" / "banners.json").write_text(json.dumps([entry]))
-    assert "waiting" in content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
-    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet(costume=[["rosanna", "VEILED PEONY"]]))
-    assert line == "content: pushed chore/content-2026-12-03"
+    for typ in (None, "EventPass"):  # gacha or pass: either only nudges roledata
+        entry = {"kind": "costume", "resourceId": "280", "name": "Rosanna", "costume": "Veiled Peony", "start": "2026-12-03", "end": "2999-01-01"}
+        (store.root / "data" / "banners.json").write_text(json.dumps([entry | ({"type": typ} if typ else {})]))
+        assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet()) == "content: nothing new"
+        store.mark("content", "")
 
 
 def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
@@ -212,3 +213,9 @@ def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "", sheets=Sheet())
     assert len(messages) == 1 and "NikkeDatabase Sky" in messages[0]
+
+
+def test_content_pr_runs_from_20_wib_to_the_end_of_the_game_day():
+    at = lambda h, m=0: content_pr.in_window(datetime(2026, 12, 3, h, m))  # noqa: E731
+    assert not at(3) and not at(19, 59)
+    assert at(20) and at(23, 59) and at(2, 59)

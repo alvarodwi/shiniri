@@ -414,6 +414,7 @@ def _check_with_gacha(
     fake_roster,
     fake_costume=lambda api: "CostumeDatabase +0",
     fake_equip=lambda api, database, day: "EquipLog +0",
+    now=datetime(2026, 11, 20, 12, 59, tzinfo=WIB),
 ):
     from shiniri_cli import (
         clear_sheet,
@@ -474,9 +475,7 @@ def _check_with_gacha(
 
     monkeypatch.setattr(costume_sheet, "sync_costume_database", costumes)
     lines = []
-    text = profile._check(
-        store, datetime(2026, 11, 20, 12, 59, tzinfo=WIB), lines.append
-    )
+    text = profile._check(store, now, lines.append)
     return text, lines, apis
 
 
@@ -491,6 +490,20 @@ def test_check_syncs_costume_database(store, monkeypatch):
         store, monkeypatch, lambda api: "n", lambda *a: "r", fake_costume
     )
     assert seen == ["sheets:g"] and lines[-1] == "CostumeDatabase +3"
+
+
+def test_content_pr_is_checked_only_from_20_wib(store, monkeypatch):
+    from shiniri_cli import content_pr
+
+    ran = []
+    monkeypatch.setattr(content_pr, "run_once", lambda *a, **k: ran.append(a[1]) or "content: ran")
+    for hour in (12, 19, 20):
+        _, lines, _ = _check_with_gacha(
+            store, monkeypatch, lambda api: "n", lambda *a: "r",
+            now=datetime(2026, 11, 20, hour, 59, tzinfo=WIB),
+        )
+        assert (lines[-1] == "content: ran") == (hour == 20)
+    assert ran == ["2026-11-20"]
 
 
 def test_costume_exception_is_a_line_not_a_crash(store, monkeypatch):

@@ -11,21 +11,23 @@ from .store import Store, atomic_write
 FIELDS = ("kind", "resourceId", "name", "costume", "start", "end")
 
 
+def _nikke_rows(path: Path) -> list[dict]:
+    """The NIKKE banners of a banners file; [] when it doesn't exist. Costumes stay in data/banners.json (the
+    roledata nudge reads them) but are no site banner."""
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    return [e for e in rows if e.get("kind") == "nikke"]
+
+
 def publish_banners(store: Store, out: Path) -> int:
     """How many banners the file holds now. Nothing is written when there is no data/banners.json."""
     path = store.root / "data" / "banners.json"
     # No data file means nothing was ever fetched; the committed file then stands as it is.
     if not path.exists() and not out.exists():
         raise FileNotFoundError("no data/banners.json: run `banners` in the shell first")
-    found = (
-        [{k: e[k] for k in FIELDS if k in e} for e in json.loads(path.read_text(encoding="utf-8"))]
-        if path.exists()
-        else []
-    )
+    found = [{k: e[k] for k in FIELDS if k in e} for e in _nikke_rows(path)]
     # The committed file holds banners the data file never had (the summary backfill), so it is merged
     # into, never replaced.
-    stored = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
-    rows, _ = merge(stored, found)
+    rows, _ = merge(_nikke_rows(out), found)
     atomic_write(out, json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
     return len(rows)
 
@@ -68,14 +70,11 @@ def publish_news(store: Store, out: Path, *, force: bool = False) -> tuple[int, 
 
 
 def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict]]:
-    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE and
-    costume entries)."""
+    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE entries)."""
     out = dest / "banners.json"
-    before = json.loads(out.read_text(encoding="utf-8")) if out.exists() else []
-    key = lambda e: (e.get("kind"), e.get("resourceId"), e.get("costume"))  # noqa: E731
-    seen = {key(e) for e in before}
+    before = _nikke_rows(out)
+    seen = {e["resourceId"] for e in before}
     after = publish_banners(store, out)
-    rows = json.loads(out.read_text(encoding="utf-8"))
-    fresh = [e for e in rows if e.get("kind") in ("nikke", "costume") and key(e) not in seen]
+    fresh = [e for e in _nikke_rows(out) if e["resourceId"] not in seen]
     written, _ = publish_news(store, dest / "news")
     return after - len(before), written, fresh

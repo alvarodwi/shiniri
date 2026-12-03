@@ -411,7 +411,9 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("RosterLog: no gacha_spreadsheet_id")
             log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
-        if line := content_pr.run_once(store, game_day(now), log, sheets=gacha):
+        if content_pr.in_window(now) and (
+            line := content_pr.run_once(store, game_day(now), log, sheets=gacha)
+        ):
             log(line)
         return text
 
