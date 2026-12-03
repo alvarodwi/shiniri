@@ -103,13 +103,12 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 - Spending: choosing a type prefills both prices from the last purchase of that type (`lastPrices`), and
   the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
   read.
-- Banners (`pages/Banners.vue`, `/gacha/banners`): two sections, character then costume banners, each
-  the `comingUp` list for its kind (`services/banner/banners.ts`: banners whose `end` is not before
+- Banners (`pages/Banners.vue`, `/gacha/banners`): one section, character banners, the
+  `comingUp` list of `nikke` entries (costume entries stay in `banners.json` but are not shown) (`services/banner/banners.ts`: banners whose `end` is not before
   today's game day, running first, then by start), as cards with an image, name, dates and `bannerTag`
-  ("live", "starts tomorrow", "starts in N days"). Images: `bannerImage` takes the CostumeDatabase row
-  matching NIKKE name and costume name for a costume banner, else `nikkeIcon(resourceId)`.
-  `bannersStore` loads `banners.json` and the costumes; it never touches the Event lock, and a missing
-  `banners.json` shows the empty line in both sections.
+  ("live", "starts tomorrow", "starts in N days"). Images: `bannerImage` (still able to use a CostumeDatabase row for a costume entry) falls back to
+  `nikkeIcon(resourceId)`. `bannersStore` loads `banners.json` and the costumes; it never touches the Event lock, and a
+  missing `banners.json` shows the empty line.
 - Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free chip, blank or text
   shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
   `character/mi/<name>.webp`. Cards render 24 at a time.

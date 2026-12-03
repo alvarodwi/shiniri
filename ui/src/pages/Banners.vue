@@ -9,13 +9,8 @@ import { gameDay } from '@/utils/gameDay'
 const store = useBannersStore()
 const today = gameDay()
 const coming = computed(() => comingUp(store.banners, today))
-const SECTIONS = [
-  { kind: 'nikke', title: 'Character banners' },
-  { kind: 'costume', title: 'Costume banners' },
-] as const
-const sections = computed(() =>
-  SECTIONS.map((s) => ({ ...s, items: coming.value.filter((b) => b.kind === s.kind) })),
-)
+// Costume entries (gacha, pass, login) stay in banners.json but are no banner: none is shown here.
+const items = computed(() => coming.value.filter((b) => b.kind === 'nikke'))
 const key = (b: Banner) => `${b.kind}-${b.resourceId}-${b.costume ?? ''}-${b.start}`
 // Cards whose image file is missing; the initial shows instead of a broken image.
 const broken = ref(new Set<string>())
@@ -39,20 +34,14 @@ onMounted(() => store.load())
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-2">{{ store.error }}</p>
 
-    <section
-      v-for="s in sections"
-      :key="s.kind"
-      class="flex flex-col gap-2 pb-6"
-      :aria-label="s.title"
-    >
-      <h3 class="field-label">{{ s.title }}</h3>
-      <p v-if="!s.items.length" class="ink-soft text-sm">
-        No {{ s.kind === 'nikke' ? 'character' : 'costume' }} banners listed yet. The calendar
-        updates on patch day.
+    <section class="flex flex-col gap-2 pb-6" aria-label="Character banners">
+      <h3 class="field-label">Character banners</h3>
+      <p v-if="!items.length" class="ink-soft text-sm">
+        No character banners listed yet. The calendar updates on patch day.
       </p>
       <ul v-else class="flex flex-col gap-2">
         <li
-          v-for="b in s.items"
+          v-for="b in items"
           :key="key(b)"
           class="paper rule flex gap-3 border-2 p-2"
           :class="{ 'opacity-70': b.start > today }"

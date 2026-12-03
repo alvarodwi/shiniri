@@ -8,7 +8,7 @@ from . import news
 from .banners import merge
 from .store import Store, atomic_write
 
-FIELDS = ("kind", "resourceId", "name", "costume", "start", "end")
+FIELDS = ("kind", "resourceId", "name", "costume", "type", "start", "end")
 
 
 def publish_banners(store: Store, out: Path) -> int:
