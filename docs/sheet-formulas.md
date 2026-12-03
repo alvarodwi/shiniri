@@ -297,3 +297,35 @@ level-1 NIKKEs (such as 2B), so their worn pieces never reached `EquipState`. `w
 Earlier check, on the formula before the baseline and before that fix (2026-12-02): 172 NIKKEs in
 `EquipState` (28 `low`, 19 `none` pieces), haul total 905, equipped total 641, and
 `Elysion Attacker Gloves` 21 / 21 / 0. These numbers are stale now.
+
+## Metadata and BoxCalc (journal spreadsheet)
+
+Unlike the sections above, these tabs are in the journal spreadsheet. The Outpost page
+(`ui/src/pages/Outpost.vue`, `docs/state/ui-outpost.md`) reads `Metadata!A:D`. `BoxCalc` is the
+owner's older calculator and the synchro-level work reads the same tabs.
+
+### `Metadata` layout
+
+Row 1 is a title per block and row 2 holds the headers, so data starts on row 3. Level `n` is row
+`n + 2`. Levels 1-800 are filled.
+
+| Columns | Block | Notes |
+| --- | --- | --- |
+| `A:D` | `level, credits_min, data_min, dust_min` | Base per-minute outpost rates, no research bonus. Formulas over `L:W`: `=P{r}/Q{r}/10000*60`, `=R{r}/S{r}/10000*60`, `=V{r}/W{r}/10000*60`. |
+| `F:J` | Tactics Academy | Per research step: name, cost, then the credit, data and dust bonus. Named range `AcademyTable`. |
+| `L:W` | The game's raw table | `id, battle_box_level, main_stage_clear_count, reward_id, credit, time_credit, character_exp1, time_charexp1, user_exp, time_user_exp, character_exp2, time_charexp2`. Credits are `P` (time `Q`), battle data `R` (`S`), core dust `V` (`W`). Not a named range, but the `A:D` formulas read it. |
+| `Y:AB` | Synchro leveling requirements | `level, credit, battledata, coredust`. Named range `LevelTable`. |
+
+`A:D` is the named range `OutpostDefenseTable`. The owner says these three are the only named ranges on the tab.
+Rows for levels 701-800 were added by hand from allyourbase.gg's Outpost calculator, which has no
+values for `L:W` columns `N`, `O`, `T` and `U`, so those are blank on those rows. Its numbers matched
+the older rows exactly at levels 1 and 696-700, and the level-747 rates match the game.
+
+### `BoxCalc`
+
+Reads `OutpostDefenseTable`, `AcademyTable` and `LevelTable` with `MATCH`/`OFFSET`. `C1` is the outpost level,
+typed by hand. The research modifier is `1 + the sum of AcademyTable bonuses` up to the level in `F1`;
+fully researched it is 1.6 credits, 1.45 data, 1.45 dust. A box is `ROUNDDOWN(rate/min × modifier × 60 × hours)`.
+
+Past level 700 it needs the owner to extend `OutpostDefenseTable` to row 802 and to set `C1` to the current
+level (747 at the time of writing). The UI does not write to either.

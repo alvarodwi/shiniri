@@ -6,8 +6,8 @@ the sheet. Code: `ui/src/pages/Outpost.vue`, `ui/src/services/outpost/outpost.ts
 - Rates come from the `Metadata` tab, columns `A:D` (`level`, `credits_min`, `data_min`,
   `dust_min`): base per-minute rates by outpost level, sheet formulas over the game table in
   `L:W`. Row 1 is a title and the headers are on row 2, so `readRates` finds the row whose first
-  cell is `level` and checks the four headers verbatim. Levels 1-800 are filled (701-800 were
-  added by hand on 2026-12-03 from allyourbase.gg's Outpost calculator).
+  cell is `level` and checks the four headers verbatim. Levels 1-800 are filled. Layout and origin of
+  the tab: `docs/sheet-formulas.md`, Metadata and BoxCalc.
 - The level is the newest non-empty `Profile.outpostLevel`, with an override field on the page.
 - Tactics Academy is fixed at maxed: ×1.6 credits, ×1.45 battle data, ×1.45 core dust (`MAXED`). The
   research can't be undone in game, so it isn't read from the sheet.
