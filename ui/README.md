@@ -1,23 +1,44 @@
 # shiniri ui
 
-Live at <https://shiniri.varoa-dwi.workers.dev/>.
+Live at <https://shiniri.varoa-dwi.workers.dev/>. It sits behind Cloudflare Access, so only the
+owner can sign in.
 
-Personal input app for NIKKE farming logs. It writes straight into Google Sheets, and the sheet is
-the only copy of the data. The app keeps no database of its own.
+Personal input app for NIKKE progress. It writes straight into Google Sheets, and the sheet is the
+only copy of the data. The app keeps no database of its own. Phone-first.
 
-Current forms:
+Pages, by header group:
 
-- **Anomaly Interception**: the day's runs, written to the `Anomaly` tab of _NIKKE Progression
-  Journal_.
+- **Journal**: Anomaly (the day's runs and gear drops), Gear, Equip (compare equipment sets), Level
+  (synchro level-ups), Outpost (box and level-up calculators, read-only), Raid (solo raid log and a
+  read-only union raid viewer).
+- **Gacha**: Pulls (six forms: Social, Event, Ordinary, Mold, Exchange, Extra), Costumes, Banners,
+  Spending.
+- **Info**: News (patch and developer notes) and Log (the audit trail of every save).
+- **Facts**: one computed fact at a time, from the logged data.
+- **Stats**: a report of a year (or all time) in nine sections.
+
+How the pages are grouped and what each form writes is in
+[`../docs/state/ui-navigation.md`](../docs/state/ui-navigation.md) and the other `ui-*.md` files
+beside it.
 
 Stack: Vue 3, Vite, UnoCSS, Pinia, TypeScript. Static assets plus one Worker
 route (`GET /api/token`) that mints a service account token. Cloudflare Access is the only access control.
 
+## Try it without a sheet
+
+```sh
+yarn install
+yarn dev:mock
+```
+
+Open the URL Vite prints. The app starts signed in on a fake in-memory sheet, a banner says so, and
+nothing is sent to Google. Everything resets on reload.
+
 ## Google Cloud setup (once)
 
 1. Create a project in Google Cloud console and enable the **Google Sheets API**.
-2. Create a service account (its own, not the CLI's) and a JSON key. Share the real sheet and the
-   copy with its email as Editor.
+2. Create a service account (its own, not the CLI's) and a JSON key. Share the real sheets and the
+   copies with its email as Editor.
 
 ## Local development
 
@@ -31,28 +52,31 @@ yarn install
 yarn dev
 ```
 
-Point `VITE_JOURNAL_SHEET_ID` in `.env.local` at a **copy** of the journal (File > Make a copy). The
-real sheet is live data, so test writes should never land there. A stale copy is fine; it only
+`.env.local` takes two spreadsheet ids: `VITE_JOURNAL_SHEET_ID` (the Progression Journal) and
+`VITE_GACHA_SHEET_ID` (the Nikke Gacha Tracker). Point both at **copies** (File > Make a copy). The
+real sheets are live data, so test writes should never land there. A stale copy is fine; it only
 needs the same tab layout.
 
 ## Audit log tab (once per spreadsheet)
 
-Every save also appends a row to an `AuditLog` tab in the same spreadsheet, and the Log page reads
-it. Create the tab by hand with this header row in A1:D1, in both the real sheet and the copy:
+Every save also appends a row to an `AuditLog` tab in the spreadsheet it wrote to, and the Log page
+reads them. Create the tab by hand with this header row in A1:D1, in each of the two spreadsheets,
+real and copy:
 
 ```
 savedAt | form | ranges | rows
 ```
 
-Without it, every save is refused: a missing tab shows `Sheets API 400: Unable to parse range: 'AuditLog'!A1:D1`, and a wrong header shows a header error. Timestamps are stored as text, `YYYY-MM-DD HH:mm:ss` in WIB.
+Without it, every save to that spreadsheet is refused: a missing tab shows `Sheets API 400: Unable to parse range: 'AuditLog'!A1:D1`, and a wrong header shows a header error. Timestamps are stored as text, `YYYY-MM-DD HH:mm:ss` in WIB.
 
 ## Deploy (Cloudflare)
 
 1. Connect the GitHub repo in the Cloudflare dashboard (Workers & Pages). Production branch: `main`.
 2. Build settings live in the dashboard: root directory `ui`, build command `yarn build`. The
    Worker config is `wrangler.jsonc`.
-3. Build variables (Settings, Build, Build variables and secrets): `VITE_JOURNAL_SHEET_ID` set to the
-   **real** sheet. Vite bakes `VITE_*` values in at build time, so redeploy after changing them.
+3. Build variables (Settings, Build, Build variables and secrets): `VITE_JOURNAL_SHEET_ID` and
+   `VITE_GACHA_SHEET_ID`, both set to the **real** sheets. Vite bakes `VITE_*` values in at build
+   time, so redeploy after changing them.
 4. Worker secret `SERVICE_ACCOUNT_KEY`: the full JSON key. Fill `TEAM_DOMAIN` and `POLICY_AUD` in
    `wrangler.jsonc`.
 5. Zero Trust, Access: create an application on the site's hostname with an email allowlist.
@@ -65,5 +89,8 @@ It starts wrangler on :8788 and Vite together; Vite proxies `/api` to it and the
 Run from `ui/`:
 
 ```sh
-yarn format && yarn lint && yarn check && yarn build && yarn test
+yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test
 ```
+
+Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `check`,
+`lint`, `typecheck` and `test` when a commit touches `ui/`. The release steps are in `CLAUDE.md`.
