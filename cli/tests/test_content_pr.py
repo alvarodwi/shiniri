@@ -111,3 +111,16 @@ def test_compare_link_when_gh_fails(env, monkeypatch):
 
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
     assert "compare/develop...chore/content-2026-12-03" in msgs[0]
+
+
+def test_telegram_failure_after_push_keeps_the_day_done(env, monkeypatch):
+    store, _ = env
+    monkeypatch.setattr(content_pr.telegram, "load_config", lambda store: ("t", 1))
+
+    def boom(self, text):
+        raise OSError("down")
+
+    monkeypatch.setattr(content_pr.telegram.Bot, "send_message", boom)
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "")
+    assert line.startswith("content: pushed chore/content-2026-12-03, telegram OSError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""

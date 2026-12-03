@@ -18,19 +18,19 @@ from .store import Store
 TRIES = 2  # the first check after the reset, then one retry an hour later
 
 
-def _exec(cmd: list[str], cwd: Path, env: dict) -> str:
+def _exec(cmd: list[str], cwd: Path, env: dict, name: str) -> str:
     r = subprocess.run(cmd, cwd=cwd, env={**os.environ, **env}, capture_output=True, text=True, check=False)
     if r.returncode:
-        raise RuntimeError(f"{cmd[0]} {cmd[1]}: {r.stderr.strip() or r.stdout.strip()}")
+        raise RuntimeError(f"{name}: {r.stderr.strip() or r.stdout.strip()}")
     return r.stdout
 
 
 def run_git(args: list[str], cwd: Path, env: dict) -> str:
-    return _exec(["git", "-c", "core.sparseCheckout=false", *args], cwd, env)
+    return _exec(["git", "-c", "core.sparseCheckout=false", *args], cwd, env, f"git {args[0]}")
 
 
 def run_gh(args: list[str], cwd: Path) -> str:
-    return _exec(["gh", *args], cwd, {})
+    return _exec(["gh", *args], cwd, {}, f"gh {args[0]}")
 
 
 def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
@@ -82,7 +82,10 @@ def publish_branch(store: Store, cfg: dict, day: str, run=run_git) -> tuple[str,
         run(["push", "origin", branch], wt, env)
         return (branch, *result)
     finally:
-        run(["worktree", "remove", "--force", str(wt)], root, env)
+        try:
+            run(["worktree", "remove", "--force", str(wt)], root, env)
+        except Exception:
+            pass  # the next run clears a leftover worktree; it must not mask the push result
 
 
 def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetch_fn=fetch, run=run_git, gh=run_gh) -> str:
@@ -111,8 +114,11 @@ def run_once(store: Store, day: str, log: Callable[[str], None] = print, *, fetc
         text = f"banners +{b} / news +{n_}: {link}"
         if fresh:
             text += "\nA new NIKKE: its art (tools/assets.py) is not in the branch."
-        if tg := telegram.load_config(store):
-            telegram.Bot(*tg).send_message(text)
+        try:  # the push is done and marked: a Telegram failure must not read as a failed run
+            if tg := telegram.load_config(store):
+                telegram.Bot(*tg).send_message(text)
+        except Exception as e:
+            return f"content: pushed {branch}, telegram {type(e).__name__}: {e}"
         return f"content: pushed {branch}"
     except Exception as e:
         line = f"content: {type(e).__name__}: {e}"
