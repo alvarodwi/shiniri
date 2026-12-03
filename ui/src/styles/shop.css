@@ -217,6 +217,25 @@ html {
   display: none;
 }
 
+/* A quiet error callout: the error colour as a wash and a hairline, the text stays ink (13:1 on the wash
+   in both themes, since --err swaps with the theme). */
+.err-tint {
+  border: 1px solid color-mix(in srgb, var(--err) 30%, transparent);
+  background: color-mix(in srgb, var(--err) 12%, transparent);
+}
+
+/* A <details> folded to one row: no marker, and the `.fold-caret` in its summary turns when it opens
+   (Outpost: Investment funds; Level-up sim: Edit what you have). */
+.fold > summary {
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold[open] .fold-caret {
+  transform: rotate(180deg);
+}
+
 /* Seal red is too dim on the graphite fascia; focus rings there are brass in both themes. */
 .fascia :focus-visible {
   outline-color: #e3b347;

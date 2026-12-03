@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { caseArt } from '@/components/gear/art'
+import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
+import CountInput from '@/components/outpost/CountInput.vue'
+import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
+import EachHint from '@/components/outpost/EachHint.vue'
 import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
 import {
+  CHALLENGER,
+  CURRENCY,
   HOURS,
+  LABEL,
   MAXED,
   MAX_BOXES,
   MAX_LEVEL,
   RESOURCES,
+  SUPPLY_HOURS,
   boxValue,
   cleanCounts,
+  fundsTotal,
   perHour,
   readLatest,
   readLevelCosts,
@@ -20,19 +29,13 @@ import {
   settle,
   toLevel,
   total,
-  wholeUpTo,
+  type ChallengerOpen,
   type Counts,
   type Latest,
   type Rates,
-  type Resource,
 } from '@/services/outpost/outpost'
 import { sheetsApi } from '@/stores/authStore'
 
-const LABEL: Record<Resource, string> = {
-  credits: 'Credits',
-  battleData: 'Battle Data',
-  coreDust: 'Core Dust',
-}
 // A new key: the old one held one count per box size, shared by every resource.
 const STORAGE_KEY = 'shiniri.outpost.boxes'
 
@@ -80,9 +83,6 @@ watch(counts, (c) => saveLocal(STORAGE_KEY, c), { deep: true })
 
 const rates = computed(() => (level.value === null ? undefined : table.value.get(level.value)))
 
-// An emptied box reads as NaN; it counts as none.
-const setCount = (r: Resource, hours: number, input: HTMLInputElement) =>
-  (counts.value[r][hours] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
 const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.valueAsNumber))
 
 // Arrow keys move between the two tabs, as on the Log page.
@@ -91,6 +91,10 @@ function onTabKey(e: KeyboardEvent) {
   tab.value = tab.value === 'gen' ? 'sim' : 'gen'
   document.getElementById(`outpost-tab-${tab.value}`)?.focus()
 }
+
+// What one growth set gives: a box of each resource at the same hours (only read once rates exist).
+const growthWorth = (hours: number) =>
+  RESOURCES.map((r) => ({ r, each: boxValue(rates.value![r], MAXED[r], hours) }))
 
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 </script>
@@ -197,34 +201,121 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               <template v-for="h in [...HOURS].reverse()" :key="h">
                 <span class="pt-2">{{ h }}H</span>
                 <label v-for="r in RESOURCES" :key="r" class="flex flex-col">
-                  <input
-                    :value="counts[r][h] || ''"
-                    type="number"
-                    inputmode="numeric"
-                    min="0"
+                  <CountInput
+                    v-model="counts[r][h]"
                     :max="MAX_BOXES"
-                    step="1"
-                    placeholder="0"
                     :aria-label="`${h}H ${LABEL[r]} boxes`"
-                    class="input-line w-full"
-                    @input="setCount(r, h, $event.target as HTMLInputElement)"
-                    @change="settle($event.target as HTMLInputElement, counts[r][h])"
                   />
-                  <span class="ink-soft text-xs"
-                    >{{ n(boxValue(rates![r], MAXED[r], h)) }} each</span
-                  >
+                  <EachHint :resource="r" :each="n(boxValue(rates![r], MAXED[r], h))" />
                 </label>
               </template>
+              <!-- Flat boxes, opened as battle data or core dust: a count under each, none for credits (the last column). -->
+              <span class="col-span-full flex items-center gap-2 pt-2">
+                <img :src="challengerArt" alt="" class="size-7 object-contain" />
+                <span class="flex flex-col">
+                  Challenger boxes
+                  <span class="ink-soft text-xs">Each opens as Battle Data or Core Dust.</span>
+                </span>
+              </span>
+              <span aria-hidden="true" />
+              <label
+                v-for="k in Object.keys(CHALLENGER) as ChallengerOpen[]"
+                :key="k"
+                class="flex flex-col"
+              >
+                <CountInput
+                  v-model="counts.challenger[k]"
+                  :max="MAX_BOXES"
+                  :aria-label="`Challenger boxes opened as ${LABEL[k]}`"
+                />
+                <EachHint :resource="k" :each="n(CHALLENGER[k])" />
+              </label>
             </div>
           </section>
 
           <section class="rule flex flex-col gap-1 border-t pt-3 text-sm">
             <span class="field-label">Total from your boxes</span>
             <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
-              <span>{{ LABEL[r] }}</span>
+              <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }}</CurrencyLabel>
               <span>{{ n(total(rates, counts, r)) }}</span>
             </p>
           </section>
+
+          <!-- Kept locked and opened together at a level-up event, so they get their own totals, folded away until wanted. -->
+          <details class="fold rule border-t pt-1 text-sm">
+            <summary class="focus flex min-h-11 cursor-pointer items-center gap-2">
+              <span class="field-label">Investment funds</span>
+              <span class="ink-soft">Locked until a level-up event</span>
+              <span class="fold-caret i-ph-caret-down-bold ink-soft ml-auto" aria-hidden="true" />
+            </summary>
+            <div class="flex flex-col gap-3 pt-2">
+              <!-- A CG supply box opens as one box of a resource, so a count under each. -->
+              <div
+                class="grid grid-cols-[2.5rem_repeat(3,minmax(0,1fr))] items-start gap-x-3 gap-y-2"
+              >
+                <span class="col-span-full flex items-center gap-2">
+                  <img :src="supplyArt" alt="" class="size-7 object-contain" />
+                  <span class="flex flex-col">
+                    CG supply boxes
+                    <span class="ink-soft text-xs">Each opens as one box of a resource.</span>
+                  </span>
+                </span>
+                <span aria-hidden="true" />
+                <label v-for="r in RESOURCES" :key="r" class="flex flex-col">
+                  <span class="ink-soft text-xs">{{ SUPPLY_HOURS[r] }}H {{ LABEL[r] }}</span>
+                  <CountInput
+                    v-model="counts.supply[r]"
+                    :max="MAX_BOXES"
+                    :aria-label="`CG supply boxes opened as ${SUPPLY_HOURS[r]}H ${LABEL[r]}`"
+                  />
+                  <EachHint
+                    :resource="r"
+                    :each="n(boxValue(rates![r], MAXED[r], SUPPLY_HOURS[r]))"
+                  />
+                </label>
+              </div>
+
+              <!-- A growth set gives a box of every resource, so one count per size. -->
+              <div class="flex flex-col gap-2">
+                <span class="flex items-center gap-2">
+                  <img :src="growthArt" alt="" class="size-7 object-contain" />
+                  <span class="flex flex-col">
+                    Growth sets
+                    <span class="ink-soft text-xs">Each gives one box of every resource.</span>
+                  </span>
+                </span>
+                <label
+                  v-for="h in [...HOURS].reverse()"
+                  :key="h"
+                  class="grid grid-cols-[2.5rem_5rem_minmax(0,1fr)] items-center gap-x-3"
+                >
+                  <span>{{ h }}H</span>
+                  <CountInput
+                    v-model="counts.growth[h]"
+                    :max="MAX_BOXES"
+                    :aria-label="`${h}H growth sets`"
+                  />
+                  <span class="ink-soft flex flex-wrap gap-x-2 text-xs">
+                    <CurrencyAmount
+                      v-for="w in growthWorth(h)"
+                      :key="w.r"
+                      :resource="w.r"
+                      :value="n(w.each)"
+                      :alt="LABEL[w.r]"
+                    />
+                  </span>
+                </label>
+              </div>
+
+              <div class="rule flex flex-col gap-1 border-t pt-3">
+                <span class="field-label">Total from investment funds</span>
+                <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
+                  <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }}</CurrencyLabel>
+                  <span>{{ n(fundsTotal(rates, counts, r)) }}</span>
+                </p>
+              </div>
+            </div>
+          </details>
         </template>
       </div>
     </template>

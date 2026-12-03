@@ -3,16 +3,20 @@ import { describe, expect, it } from 'vitest'
 import {
   boxValue,
   cleanCounts,
+  fundsTotal,
   levelUps,
   MAX_BOXES,
   MAXED,
   needFor,
+  oneHourBoxes,
   readLatest,
   readLevelCosts,
   readRates,
+  shortFor,
   toLevel,
   total,
   wholeUpTo,
+  type Counts,
   type Rates,
 } from './outpost'
 
@@ -33,11 +37,51 @@ describe('boxValue', () => {
   })
 })
 
+const NONE: Counts = {
+  credits: {},
+  battleData: {},
+  coreDust: {},
+  challenger: { battleData: 0, coreDust: 0 },
+  supply: { credits: 0, battleData: 0, coreDust: 0 },
+  growth: {},
+}
+
 it('total sums count x box over every box size', () => {
-  expect(
-    total(L700, { credits: { 1: 2, 24: 1 }, battleData: {}, coreDust: { 1: 5 } }, 'credits'),
-  ).toBe(2 * 72486 + 1739686)
-  expect(total(L700, { credits: {}, battleData: {}, coreDust: {} }, 'credits')).toBe(0)
+  expect(total(L700, { ...NONE, credits: { 1: 2, 24: 1 }, coreDust: { 1: 5 } }, 'credits')).toBe(
+    2 * 72486 + 1739686,
+  )
+  expect(total(L700, NONE, 'credits')).toBe(0)
+})
+
+it('total adds challenger boxes to the resource they are opened as, flat', () => {
+  const counts: Counts = {
+    ...NONE,
+    coreDust: { 1: 1 },
+    challenger: { battleData: 2, coreDust: 3 },
+  }
+  expect(total(L700, counts, 'coreDust')).toBe(117 + 3 * 16)
+  expect(total(L700, counts, 'battleData')).toBe(2 * 88458)
+  expect(total(L700, counts, 'credits')).toBe(0)
+})
+
+describe('fundsTotal', () => {
+  it('opens a CG supply box as 3H credits, or 1H battle data or core dust', () => {
+    const counts: Counts = { ...NONE, supply: { credits: 2, battleData: 1, coreDust: 4 } }
+    expect(fundsTotal(L700, counts, 'credits')).toBe(2 * boxValue(L700.credits, MAXED.credits, 3))
+    expect(fundsTotal(L700, counts, 'battleData')).toBe(743627)
+    expect(fundsTotal(L700, counts, 'coreDust')).toBe(4 * 117)
+  })
+  it('gives a growth set one box of every resource at its hours', () => {
+    const counts: Counts = { ...NONE, growth: { 1: 2, 24: 1 } }
+    expect(fundsTotal(L700, counts, 'credits')).toBe(2 * 72486 + 1739686)
+    expect(fundsTotal(L700, counts, 'battleData')).toBe(2 * 743627 + 17847066)
+    expect(fundsTotal(L700, counts, 'coreDust')).toBe(2 * 117 + 2820)
+  })
+  it('stays apart from total, and is nothing with no funds', () => {
+    const counts: Counts = { ...NONE, supply: { credits: 1, battleData: 0, coreDust: 0 } }
+    expect(total(L700, counts, 'credits')).toBe(0)
+    expect(fundsTotal(L700, NONE, 'credits')).toBe(0)
+  })
 })
 
 describe('typed numbers', () => {
@@ -54,11 +98,28 @@ describe('typed numbers', () => {
     expect(toLevel(NaN)).toBeNull()
   })
   it('cleanCounts keeps only sane stored counts', () => {
-    expect(cleanCounts(null)).toEqual({ credits: {}, battleData: {}, coreDust: {} })
-    expect(cleanCounts('x')).toEqual({ credits: {}, battleData: {}, coreDust: {} })
+    expect(cleanCounts(null)).toEqual(NONE)
+    expect(cleanCounts('x')).toEqual(NONE)
     expect(
       cleanCounts({ credits: { 24: 3, 1: -2, 2: 'a', 8: 1e99 }, battleData: null, coreDust: [] }),
-    ).toEqual({ credits: { 24: 3, 8: MAX_BOXES }, battleData: {}, coreDust: {} })
+    ).toEqual({ ...NONE, credits: { 24: 3, 8: MAX_BOXES } })
+  })
+  it('cleanCounts reads challenger counts, and counts saved before them as none', () => {
+    expect(
+      cleanCounts({ challenger: { battleData: 2.9, coreDust: 1e99, other: 4 } }).challenger,
+    ).toEqual({ battleData: 2, coreDust: MAX_BOXES })
+    expect(cleanCounts({ credits: { 1: 1 } }).challenger).toEqual({ battleData: 0, coreDust: 0 })
+  })
+  it('cleanCounts reads investment funds, and counts saved before them as none', () => {
+    const got = cleanCounts({
+      supply: { credits: 3.7, battleData: -1, coreDust: 1e99, other: 4 },
+      growth: { 24: 2, 1: 'a', 3: 5, 8: -2 },
+    })
+    expect(got.supply).toEqual({ credits: 3, battleData: 0, coreDust: MAX_BOXES })
+    expect(got.growth).toEqual({ 24: 2 })
+    const old = cleanCounts({ credits: { 1: 1 } })
+    expect(old.supply).toEqual(NONE.supply)
+    expect(old.growth).toEqual({})
   })
 })
 
@@ -167,5 +228,25 @@ describe('levelUps and needFor', () => {
   it('sums the cost up to the goal, and is null across a gap', () => {
     expect(needFor(costs, 801, 803)).toEqual({ credits: 20, battleData: 10, coreDust: 2 })
     expect(needFor(costs, 801, 805)).toBeNull()
+  })
+})
+
+describe('oneHourBoxes and shortFor', () => {
+  it('rounds the 1H boxes up, and is null with nothing short or a worthless box', () => {
+    // A level 700 1H credits box is 72486.
+    expect(oneHourBoxes(72486, L700, 'credits')).toBe(1)
+    expect(oneHourBoxes(72487, L700, 'credits')).toBe(2)
+    expect(oneHourBoxes(0, L700, 'credits')).toBeNull()
+    expect(oneHourBoxes(-5, L700, 'credits')).toBeNull()
+    expect(oneHourBoxes(10, { credits: 0, battleData: 0, coreDust: 0 }, 'credits')).toBeNull()
+  })
+  it('shortFor gives what the next level-up still lacks, and null with no row', () => {
+    const costs = new Map([[801, { credits: 10, battleData: 5, coreDust: 3 }]])
+    expect(shortFor(costs, 801, { credits: 4, battleData: 9, coreDust: 3 })).toEqual({
+      credits: 6,
+      battleData: 0,
+      coreDust: 0,
+    })
+    expect(shortFor(costs, 802, { credits: 0, battleData: 0, coreDust: 0 })).toBeNull()
   })
 })
