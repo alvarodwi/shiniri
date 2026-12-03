@@ -30,6 +30,12 @@ edits rows (see `../../CLAUDE.md`).
 - Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
   `refresh_reference`.
 - Run scripts: `cli/start.sh` and `cli/stop.sh`.
+- Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
+  `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
+  runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
+  at the 21:59, 22:59 and 23:59 WIB ticks only (`should_remind`). `watch` also starts a daemon thread
+  long-polling for `/union` from the allowed chat id only; it fetches the live season and sends
+  `render` (one offline HTML file) as a document. Errors are logged, never raised.
 
 ## Invariants and rules
 
