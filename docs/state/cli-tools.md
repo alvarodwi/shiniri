@@ -52,7 +52,6 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   is kept and stored entries never change) without the `source` field, and fails when there is no data file. Committed to git;
   the site has it after the next web release. `tests/test_publish_banners.py`.
 - `cdn.py` with no paths prints usage to stderr and exits 2. It makes no network call and checks no URL.
-
 - `icons.py` never writes to the sheet, not even an `AuditLog` row, and is never imported by `watch`.
 - `icons.py` walks the whole calendar reply and takes every object that has both a `module` and a `resource_id`
   (`name` and `reward_type` when present; `skin_index` is ignored). An entry is the pair (module, resource id):
@@ -62,7 +61,7 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   of the json survives a rerun. The seed is merged in on every run.
 - Every entry gets one `HEAD` per run, 8 at a time, and stores `status` and `found`. `found` needs HTTP 200 and an
   `image/*` content type, so a 404 and a 200 page are both misses. A request that fails outright is reported and
-  that entry keeps its earlier `status` and `found` (a new entry has none, and the sheet shows it as not checked).
+  that entry keeps its earlier `status` and `found` (a new entry has none, and the contact sheet shows it as not checked).
 - The calendar is fetched first, with `banners.fetch`. If it fails or answers badly the run raises and writes
   neither `icons.json` nor `icons.html`, so the seed alone is never written as a fresh map.
   `tests/test_icons.py`.

@@ -74,7 +74,7 @@ Each `icon/<path>/<name>` comes from the site's `ICONS_URL({path, name})`.
 | `icon/equip/<resource_id>` | 2026-11-21 | `ItemEquipTable` `resource_id` (e.g. `icn_equipment_head_attacker_t9_3`) |
 | `icon/equip/ie_<resource_id>` | 2026-11-21 | harmony cube `resource_id` (e.g. `ie_10001`) |
 | `icon/favoriteitem/<icon_resource_id>` | 2026-11-21 | favorite item file `icon_resource_id` |
-| `icon/{module}/{resource_id}.webp` | 2026-12-03 | any calendar reward: `module` is the folder (`material`, `consume`, or two-folder `livewallpaper/si`, `profile_sticker/si`) and `resource_id` the file. All 23 rewards in the calendar of that day resolved |
+| `icon/<module>/<resource_id>` | 2026-12-03 | any calendar reward: `module` is the folder (`material`, `consume`, or two-folder `livewallpaper/si`, `profile_sticker/si`) and `resource_id` the file name, as `.webp`. All 23 rewards in the calendar of that day resolved |
 | `icon/material/<resource_id>` | 2026-11-21 | roledata material `resource_id` (e.g. `icn_material_characterskill_b_ssr`). Some ids (`icn_oldtales`) 404 here |
 | `icon/emblem/ig_<resource_id>` | 2026-11-21 | `guild_emblem.json` `resource_id` |
 | `icon/tier/ti_<n>` | 2026-11-21 (105) | arena rank: 001 beginner, 100 bronze .. 105 challenger |
