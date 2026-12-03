@@ -2,12 +2,14 @@
 import { onMounted, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
-import { bossArt } from '@/components/gear/art'
+import { bossArt, rockArt } from '@/components/gear/art'
+import GearPreview from '@/components/gear/GearPreview.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { BOSSES } from '@/types/anomaly'
 import type { Boss } from '@/types/anomaly'
+import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 
 const store = useAnomalyStore()
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadsheetId}/edit`
@@ -38,36 +40,63 @@ watch(
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
-    <section v-else-if="store.locked" aria-label="Logged runs">
-      <p class="ink-soft text-sm">
-        {{ store.loggedRows.length }} rows already logged for {{ store.date }}.
+    <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-5">
+      <p class="ink-soft text-sm tabular-nums">
+        <span class="ink font-semibold">{{ store.loggedRows.length }} runs</span> logged for
+        {{ store.date }} · {{ store.loggedRows.filter((r) => r[3] === 'TRUE').length }} dropped
       </p>
-      <ol>
+      <ol class="flex flex-col gap-3">
         <li
           v-for="(row, i) in store.loggedRows"
           :key="i"
-          class="rule flex flex-col gap-1 border-b py-3"
+          class="rule flex items-center gap-3 border px-3 py-4"
         >
-          <span class="flex items-center gap-2">
-            <img
-              v-if="BOSSES.includes(row[1] as Boss)"
-              :src="bossArt(row[1] as Boss)"
-              alt=""
-              class="size-8 object-cover"
-            />
-            <span v-else class="size-8" />
-            <span class="font-bold">#{{ i + 1 }}</span>
-            <span>
-              {{ row[1] }} · stage {{ row[2] }} · {{ row[3] === 'TRUE' ? 'dropped' : 'no drop' }} ·
-              {{ row[4] }} modules
-              <template v-if="row[5]">· {{ row[5] }} {{ row[6] }}</template></span
+          <img
+            v-if="BOSSES.includes(row[1] as Boss)"
+            :src="bossArt(row[1] as Boss)"
+            alt=""
+            class="rule size-16 shrink-0 border object-cover"
+          />
+          <span v-else class="size-16 shrink-0" />
+          <span class="flex min-w-0 flex-1 flex-col gap-1">
+            <span class="flex items-baseline gap-2">
+              <span class="font-shop text-xl tabular-nums">#{{ i + 1 }}</span>
+              <span class="truncate font-semibold">{{ row[1] }}</span>
+            </span>
+            <span class="ink-soft text-sm tabular-nums">Stage {{ row[2] }}</span>
+            <span
+              class="w-fit border px-2 py-0.5 text-xs font-semibold"
+              :class="row[3] === 'TRUE' ? 'tap-pick' : 'rule ink-soft'"
             >
+              {{ row[3] === 'TRUE' ? 'Dropped' : 'No drop' }}
+            </span>
+            <span v-if="row[8]" class="text-sm">{{ row[8] }}</span>
           </span>
-          <span v-if="row[8]" class="ink-soft pl-12 text-sm">{{ row[8] }}</span>
+          <span v-if="row[5]" class="w-20 shrink-0">
+            <GearPreview
+              :manufacturer="row[6] as Manufacturer"
+              :class-type="row[5] as ClassType"
+              :slot-type="row[7] as Slot"
+            />
+          </span>
+          <!-- Rock icon with the module count as a badge; dimmed at zero. -->
+          <span
+            class="relative size-12 shrink-0"
+            :class="row[4] === '0' && 'opacity-40'"
+            :title="`${row[4]} modules`"
+          >
+            <img :src="rockArt" alt="" class="size-full object-contain" />
+            <span
+              aria-hidden="true"
+              class="tap-on absolute -right-1 -bottom-1 min-w-5 border px-1 text-center text-xs font-semibold tabular-nums"
+              >×{{ row[4] }}</span
+            >
+            <span class="sr-only">{{ row[4] }} modules</span>
+          </span>
         </li>
       </ol>
       <!-- Editing the sheet on a phone is painful, so the fix hint shows on larger screens only. -->
-      <p class="ink-soft hidden py-3 text-sm sm:block">
+      <p class="ink-soft hidden text-sm sm:block">
         Fix mistakes directly in the
         <a :href="sheetUrl" target="_blank" rel="noopener" class="focus underline">sheet</a>.
       </p>
