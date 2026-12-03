@@ -67,3 +67,20 @@ def test_remind_unconfigured(store, monkeypatch):
 def test_render_has_no_external_urls():
     html = render(UnionData({1: {}}, [], {}, None, None), 1)
     assert "http" not in html and "<table" in html
+
+
+def test_poll_replies_when_no_live_season():
+    import threading
+
+    sent, stop = [], threading.Event()
+
+    class B(Bot):
+        def get_updates(self, offset, timeout=25):
+            stop.set()
+            return [{"update_id": 1, "message": {"chat": {"id": 1}, "text": "/union"}}]
+
+        def send_message(self, text):
+            sent.append(text)
+
+    telegram.poll(B("t", 1, httpx.Client()), lambda: None, stop)
+    assert sent == ["no union raid running right now"]

@@ -74,7 +74,7 @@ def anomaly_logged(sheets, day: str) -> bool:
 
 
 def poll(
-    bot: Bot, on_union: Callable[[], tuple[str, bytes]], stop: threading.Event
+    bot: Bot, on_union: Callable[[], tuple[str, bytes] | None], stop: threading.Event
 ) -> None:
     """Long-poll loop for `/union`. Never raises; sleeps on errors so a dead bot costs nothing."""
     offset = 0
@@ -84,8 +84,10 @@ def poll(
             if updates:
                 offset = updates[-1]["update_id"] + 1
             if "/union" in bot.commands(updates):
-                name, html = on_union()
-                bot.send_document(name, html)
+                if doc := on_union():
+                    bot.send_document(*doc)
+                else:
+                    bot.send_message("no union raid running right now")
         except Exception as e:  # bot down, bad token, live fetch failed
             print(f"telegram poll: {type(e).__name__}: {e}", flush=True)
             stop.wait(30)
@@ -97,7 +99,7 @@ def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threadin
     from .union_digest import render
     import time
 
-    def union() -> tuple[str, bytes]:
+    def union() -> tuple[str, bytes] | None:
         async def run():
             async with make_client(load_cookie(store)) as client:
                 await fetch_union(store, client, time.time(), live_only=True)
@@ -105,8 +107,7 @@ def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threadin
         asyncio.run(run())
         u = build_union(store, None, time.time())
         if u.live is None:
-            bot.send_message("no union raid running right now")
-            raise RuntimeError("no live season")
+            return None
         return f"union-s{u.live}.html", render(u, u.live).encode()
 
     stop = threading.Event()
