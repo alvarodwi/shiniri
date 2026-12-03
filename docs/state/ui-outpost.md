@@ -1,14 +1,21 @@
 # Outpost page (`/journal/outpost`)
 
-Read-only calculator for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H). It writes nothing to
-the sheet. Code: `ui/src/pages/Outpost.vue`, `ui/src/services/outpost/outpost.ts`.
+Read-only calculators for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H) and for synchro
+level-ups. It writes nothing to the sheet. Code: `ui/src/pages/Outpost.vue`,
+`ui/src/components/outpost/LevelUpSim.vue`, `ui/src/services/outpost/outpost.ts`.
+
+In-page tabs, **Resource gen** and **Level-up sim**, both kept mounted (`v-show`) so typed values
+survive a switch. `Outpost.vue` owns the outpost level, the box counts and the sheet reads; the sim
+only reads the counts, so boxes set on Resource gen feed it.
+
+## Resource gen
 
 - Rates come from the `Metadata` tab, columns `A:D` (`level`, `credits_min`, `data_min`,
   `dust_min`): base per-minute rates by outpost level, sheet formulas over the game table in
   `L:W`. Row 1 is a title and the headers are on row 2, so `readRates` finds the row whose first
   cell is `level` and checks the four headers verbatim. Levels 1-800 are filled. Layout and origin of
   the tab: `docs/sheet-formulas.md`, Metadata and BoxCalc.
-- The level is the newest non-empty `Profile.outpostLevel`, with an override field on the page.
+- The level is the newest non-empty `Profile.outpostLevel` (`readLatest`), with an override field.
 - Tactics Academy is fixed at maxed: ×1.6 credits, ×1.45 battle data, ×1.45 core dust (`MAXED`). The
   research can't be undone in game, so it isn't read from the sheet.
 - One box is `floor(perMin × mod × 60 × hours)`, rounded per box like BoxCalc's `ROUNDDOWN`, then
@@ -16,5 +23,20 @@ the sheet. Code: `ui/src/pages/Outpost.vue`, `ui/src/services/outpost/outpost.ts
   box gives 2915, the same as the page.
 - The six counts are kept in `localStorage` (`shiniri.outpost.counts`), per device. They are a
   scratchpad, not logged data.
-- Not here: goal level and synchro cost (BoxCalc still has them). Planned as a separate page.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
+
+## Level-up sim
+
+- Costs are `LevelTable`, `Metadata!Y:AB` (`level, credit, battledata, coredust`), read by
+  `readLevelCosts` the same way as the rates (header row found by its `level` cell, headers checked
+  verbatim). Row N is the cost to go from synchro level N to N+1. A bad read shows an error in this
+  tab only. Rows past 1000 are appended by the owner; no code change is needed.
+- In hand: credits, battle data and core dust from the newest Profile row that has all three
+  (`readLatest`), its date shown. The synchro level is the newest non-empty `Profile.synchroLevel`.
+  Every field can be typed over; none of it is saved.
+- `levelUps` walks the table from the synchro level, paying all three resources per level, and stops
+  at the first level it can't pay (`stoppedBy` is that resource) or when the table has no row. It runs
+  twice: on what is in hand, and on that plus the box totals at the outpost level.
+- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor` sums
+  the costs up to it and the page shows need, have and the gap, without and with boxes.
+- Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-802) and a Profile `synchroLevel`.

@@ -302,7 +302,7 @@ Earlier check, on the formula before the baseline and before that fix (2026-12-0
 
 Unlike the sections above, these tabs are in the journal spreadsheet. The Outpost page
 (`ui/src/pages/Outpost.vue`, `docs/state/ui-outpost.md`) reads `Metadata!A:D`. `BoxCalc` is the
-owner's older calculator and the synchro-level work reads the same tabs.
+owner's older calculator. The Level-up sim tab reads `Y:AB` (`docs/state/ui-outpost.md`).
 
 ### `Metadata` layout
 

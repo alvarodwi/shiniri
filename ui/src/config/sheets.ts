@@ -98,6 +98,14 @@ export const OUTPOST_RATES_TAB: TabSpec = {
   headers: ['level', 'credits_min', 'data_min', 'dust_min'],
 }
 
+// Read-only here: the named range LevelTable, Metadata!Y:AB, beside the rates. Row N is what it
+// costs to go from synchro level N to N+1. The owner appends rows past 1000 by hand.
+export const LEVEL_COST_TAB: TabSpec = {
+  spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
+  tab: 'Metadata',
+  headers: ['level', 'credit', 'battledata', 'coredust'],
+}
+
 export const SOLO_RAID_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
   tab: 'SoloRaid',
