@@ -3,14 +3,17 @@ import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import { caseArt } from '@/components/gear/art'
+import CountInput from '@/components/outpost/CountInput.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
+  CURRENCY,
+  LABEL,
   MAX_LEVEL,
-  ICON,
   MAX_STOCK,
   RESOURCES,
   fundsTotal,
   levelUps,
+  mapResources,
   needFor,
   oneHourBoxes,
   readLocal,
@@ -19,11 +22,9 @@ import {
   shortFor,
   toLevel,
   total,
-  wholeUpTo,
   type Counts,
   type Latest,
   type Rates,
-  type Resource,
 } from '@/services/outpost/outpost'
 
 const props = defineProps<{
@@ -34,11 +35,6 @@ const props = defineProps<{
   counts: Counts
 }>()
 
-const LABEL: Record<Resource, string> = {
-  credits: 'Credits',
-  battleData: 'Battle Data',
-  coreDust: 'Core Dust',
-}
 const GOAL_KEY = 'shiniri.outpost.goal'
 // The key predates the funds step, when it held true or false.
 const USE_KEY = 'shiniri.outpost.useBoxes'
@@ -57,11 +53,7 @@ const HAVE_LABEL: Record<Mode, string> = {
 
 // Typed values win over the snapshot, and none of it is logged.
 const synchro = ref<number | null>(props.latest.synchroLevel)
-const hand = ref<Record<Resource, number>>({
-  credits: props.latest.stock?.have.credits ?? 0,
-  battleData: props.latest.stock?.have.battleData ?? 0,
-  coreDust: props.latest.stock?.have.coreDust ?? 0,
-})
+const hand = ref<Rates>(mapResources((r) => props.latest.stock?.have[r] ?? 0))
 // The next milestone (every fifth level) above where you stand, unless you typed one.
 const nextMilestone = (l: number | null) => (l === null ? null : l + 5 - (l % 5))
 const goal = ref<number | null>(
@@ -70,30 +62,26 @@ const goal = ref<number | null>(
 watch(goal, (g) => saveLocal(GOAL_KEY, g))
 // What counts towards what you have; one choice for both results, kept per device. An old `true` meant boxes.
 const stored = readLocal(USE_KEY)
-const use = ref<Mode>(
+const mode = ref<Mode>(
   MODES.find((m) => m.value === stored)?.value ?? (stored === true ? 'boxes' : 'hand'),
 )
-watch(use, (v) => saveLocal(USE_KEY, v))
+watch(mode, (v) => saveLocal(USE_KEY, v))
 
-const boxes = computed<Rates>(() => ({
-  credits: props.rates ? total(props.rates, props.counts, 'credits') : 0,
-  battleData: props.rates ? total(props.rates, props.counts, 'battleData') : 0,
-  coreDust: props.rates ? total(props.rates, props.counts, 'coreDust') : 0,
-}))
-const funds = computed<Rates>(() => ({
-  credits: props.rates ? fundsTotal(props.rates, props.counts, 'credits') : 0,
-  battleData: props.rates ? fundsTotal(props.rates, props.counts, 'battleData') : 0,
-  coreDust: props.rates ? fundsTotal(props.rates, props.counts, 'coreDust') : 0,
-}))
+// What the boxes, or the investment funds, are worth per resource; nothing without rates.
+const worth = (sum: typeof total) =>
+  computed(() => mapResources((r) => (props.rates ? sum(props.rates, props.counts, r) : 0)))
+const boxes = worth(total)
+const funds = worth(fundsTotal)
 
 // What the results spend: the hand, plus the boxes and then the investment funds as far as picked.
-const have = computed<Rates>(() => {
-  const add = (r: Resource) =>
-    hand.value[r] +
-    (use.value === 'hand' ? 0 : boxes.value[r]) +
-    (use.value === 'funds' ? funds.value[r] : 0)
-  return { credits: add('credits'), battleData: add('battleData'), coreDust: add('coreDust') }
-})
+const have = computed(() =>
+  mapResources(
+    (r) =>
+      hand.value[r] +
+      (mode.value === 'hand' ? 0 : boxes.value[r]) +
+      (mode.value === 'funds' ? funds.value[r] : 0),
+  ),
+)
 const run = computed(() =>
   synchro.value === null ? null : levelUps(props.costs, synchro.value, have.value),
 )
@@ -136,15 +124,13 @@ const verdict = computed(() => {
 // Open the editable section from the start when the page has nothing to go on.
 const startOpen = props.latest.synchroLevel === null || props.latest.stock === null
 
-const setHand = (r: Resource, input: HTMLInputElement) =>
-  (hand.value[r] = wholeUpTo(input.valueAsNumber, MAX_STOCK))
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 // Short of the need reads in the error colour; the Short label says it without colour.
 const gapClass = (x: number) => (x < 0 ? 'text-accent-ink font-bold' : '')
 const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
 // The boxes that cover a shortfall, "more" once boxes or funds are already counted; no break inside "1H box".
 const boxWord = (count: number) =>
-  `${use.value === 'hand' ? '' : 'more '}1H\u00a0${plural(count, 'box', 'boxes')}`
+  `${mode.value === 'hand' ? '' : 'more '}1H\u00a0${plural(count, 'box', 'boxes')}`
 </script>
 
 <template>
@@ -175,8 +161,8 @@ const boxWord = (count: number) =>
       <TapGroup
         label="Resources to use"
         :options="MODES"
-        :selected="use"
-        @pick="use = $event as Mode"
+        :selected="mode"
+        @pick="mode = $event as Mode"
       />
       <p v-if="!rates" class="text-accent-ink">
         No outpost rates, so boxes and funds count as nothing and 1H box counts stay hidden. Set the
@@ -197,14 +183,14 @@ const boxWord = (count: number) =>
       <template v-else>
         <p class="font-semibold" aria-live="polite">{{ verdict }}</p>
         <div v-for="t in toGoal" :key="t.r" class="flex flex-col gap-1">
-          <CurrencyLabel :currency="ICON[t.r]">{{ LABEL[t.r] }}</CurrencyLabel>
+          <CurrencyLabel :currency="CURRENCY[t.r]">{{ LABEL[t.r] }}</CurrencyLabel>
           <dl class="flex flex-col tabular-nums">
             <div class="flex justify-between gap-3">
               <dt class="ink-soft">Need</dt>
               <dd>{{ n(t.need) }}</dd>
             </div>
             <div class="flex justify-between gap-3">
-              <dt class="ink-soft">{{ HAVE_LABEL[use] }}</dt>
+              <dt class="ink-soft">{{ HAVE_LABEL[mode] }}</dt>
               <dd>{{ n(t.have) }}</dd>
             </div>
             <div class="flex justify-between gap-3" :class="gapClass(t.gap)">
@@ -241,7 +227,7 @@ const boxWord = (count: number) =>
       <template v-if="nextShort.length">
         <span class="ink-soft mt-1">For one more level-up, short by</span>
         <p v-for="s in nextShort" :key="s.r" class="flex justify-between tabular-nums">
-          <CurrencyLabel :currency="ICON[s.r]">{{ LABEL[s.r] }}</CurrencyLabel>
+          <CurrencyLabel :currency="CURRENCY[s.r]">{{ LABEL[s.r] }}</CurrencyLabel>
           <span>{{ n(s.short) }}</span>
         </p>
       </template>
@@ -276,20 +262,9 @@ const boxWord = (count: number) =>
         </label>
         <label v-for="r in RESOURCES" :key="r" class="flex flex-col gap-1">
           <span class="field-label">
-            <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }} in hand</CurrencyLabel>
+            <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }} in hand</CurrencyLabel>
           </span>
-          <input
-            :value="hand[r] || ''"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :max="MAX_STOCK"
-            step="1"
-            placeholder="0"
-            class="input-line"
-            @input="setHand(r, $event.target as HTMLInputElement)"
-            @change="settle($event.target as HTMLInputElement, hand[r])"
-          />
+          <CountInput v-model="hand[r]" :max="MAX_STOCK" />
         </label>
       </div>
     </details>

@@ -9,12 +9,23 @@ export type Resource = 'credits' | 'battleData' | 'coreDust'
 // The order every list and grid on the page reads in; challenger boxes fill the first two columns.
 export const RESOURCES: Resource[] = ['coreDust', 'battleData', 'credits']
 export type Rates = Record<Resource, number>
-// The currency icon of each resource (`CurrencyLabel`).
-export const ICON = {
+// The in-game currency each resource is, as `CurrencyLabel` and `currencyArt` name it.
+export const CURRENCY = {
   credits: 'credits',
   battleData: 'battle_data',
   coreDust: 'core_dust',
 } as const
+export const LABEL: Record<Resource, string> = {
+  credits: 'Credits',
+  battleData: 'Battle Data',
+  coreDust: 'Core Dust',
+}
+// One number per resource, from a function of the resource.
+export const mapResources = (fn: (r: Resource) => number): Rates => ({
+  credits: fn('credits'),
+  battleData: fn('battleData'),
+  coreDust: fn('coreDust'),
+})
 // Challenger boxes are flat, not by hours: each one is opened as one or the other.
 export const CHALLENGER = { coreDust: 16, battleData: 88458 } as const
 export type ChallengerOpen = keyof typeof CHALLENGER
@@ -179,8 +190,7 @@ export function oneHourBoxes(short: number, rates: Rates, resource: Resource): n
 export function shortFor(costs: Map<number, Rates>, level: number, have: Rates): Rates | null {
   const cost = costs.get(level)
   if (!cost) return null
-  const short = (r: Resource) => Math.max(0, cost[r] - have[r])
-  return { credits: short('credits'), battleData: short('battleData'), coreDust: short('coreDust') }
+  return mapResources((r) => Math.max(0, cost[r] - have[r]))
 }
 
 // Spend `have` on level-ups from `from`, a level at a time, until one can't be paid or the table

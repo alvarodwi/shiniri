@@ -1,3 +1,4 @@
+import type { CURRENCY } from '@/services/outpost/outpost'
 import type { Boss } from '@/types/anomaly'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import type { Weakness } from '@/types/soloRaid'
@@ -22,13 +23,8 @@ export const rockArt = img('items/currencies/custom_modules')
 const CASE_FILE = { credits: 'credit', battleData: 'battle_data', coreDust: 'core_dust' } as const
 export const caseArt = (r: keyof typeof CASE_FILE) => img(`items/cases/${CASE_FILE[r]}_case`)
 // The currency a box pays out, for amounts: the crates above are the boxes themselves.
-const CURRENCY_FILE = {
-  credits: 'credits',
-  battleData: 'battle_data',
-  coreDust: 'core_dust',
-} as const
-export const currencyArt = (r: keyof typeof CURRENCY_FILE) =>
-  img(`items/currencies/${CURRENCY_FILE[r]}`)
+export const currencyArt = (currency: (typeof CURRENCY)[keyof typeof CURRENCY]) =>
+  img(`items/currencies/${currency}`)
 export const challengerArt = img('items/cases/challenger_box')
 // The investment funds: one box opens as a single resource, the other gives a box of each.
 export const supplyArt = img('items/cases/cg_supply_box')

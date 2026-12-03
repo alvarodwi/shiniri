@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { currencyArt } from '@/components/gear/art'
+import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
 import type { Resource } from '@/services/outpost/outpost'
 
 // "N each" under a box count, led by the currency one box pays out. The icon stays with its number
@@ -9,10 +9,7 @@ defineProps<{ resource: Resource; each: string }>()
 
 <template>
   <span class="ink-soft flex flex-wrap items-center gap-x-1 text-xs">
-    <span class="inline-flex items-center gap-1">
-      <img :src="currencyArt(resource)" alt="" class="size-4 object-contain" />
-      {{ each }}
-    </span>
+    <CurrencyAmount :resource="resource" :value="each" />
     <span>each</span>
   </span>
 </template>

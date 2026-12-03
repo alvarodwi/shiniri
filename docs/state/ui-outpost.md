@@ -44,11 +44,17 @@ only reads the counts, so boxes set on Resource gen feed it.
   is the combined view. Both counts live in the same `shiniri.outpost.boxes` key, and saves from
   before them read as none (`cleanCounts`).
 - Both totals ("Total from your boxes", "Total from investment funds") lead each resource with its
-  currency icon (`CurrencyLabel`, `outpost.ts#ICON`, shared with the sim).
+  currency icon (`CurrencyLabel`, `outpost.ts#CURRENCY`, shared with the sim along with `LABEL`, the
+  resource names, and `mapResources`, which builds one number per resource).
 - Every "N each" hint under a count (boxes, Challenger, CG supply) is `EachHint.vue`: the currency
-  icon of what one box pays out, then the number, then "each". The crate icons (`caseArt`) mark the
-  boxes and column heads; amounts carry the currency icon (`currencyArt`). In a narrow column the
-  word drops to its own line, with the icon kept beside its number.
+  icon of what one box pays out, then the number, then "each". The icon and number are
+  `CurrencyAmount.vue`, which the growth-set rows reuse (with the currency name as the icon's alt
+  text). The crate icons (`caseArt`) mark the boxes and column heads; amounts carry the currency
+  icon (`currencyArt`). In a narrow column the word drops to its own line, with the icon kept
+  beside its number.
+- Every count field (box sizes, Challenger, CG supply, growth sets, and the sim's in-hand fields) is
+  `CountInput.vue`: a `v-model` that keeps a whole count up to its `max` and settles the field on
+  blur, so a page binds `counts[r][h]` directly and has no setters.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
 
 ## Inputs
@@ -68,7 +74,8 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
 - In hand: credits, battle data and core dust from the newest Profile row that has all three
   (`readLatest`), its date shown as ISO (the sheet returns a serial; `cellToIsoDate`). The synchro level is the newest non-empty `Profile.synchroLevel`.
   Every field can be typed over; none of it is saved.
-- Order on the tab: goal level (with "From level N"), the Resources to use toggle (`TapGroup`: In
+- Order on the tab: goal level (with "You're at synchro level N.", or a note to type one when none
+  is logged), the Resources to use toggle (`TapGroup`: In
   hand, + Boxes, + Funds, default In hand, kept in `shiniri.outpost.useBoxes`), To reach, Possible
   level-ups, then a collapsed "Edit what you have" holding the synchro level and the three in-hand
   fields. The toggle is a ladder and picks what both results spend: the hand, the hand plus the box

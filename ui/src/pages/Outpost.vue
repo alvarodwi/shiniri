@@ -2,13 +2,16 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
-import { caseArt, challengerArt, currencyArt, growthArt, supplyArt } from '@/components/gear/art'
+import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
+import CountInput from '@/components/outpost/CountInput.vue'
+import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
 import EachHint from '@/components/outpost/EachHint.vue'
 import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
 import {
   CHALLENGER,
+  CURRENCY,
   HOURS,
-  ICON,
+  LABEL,
   MAXED,
   MAX_BOXES,
   MAX_LEVEL,
@@ -26,20 +29,13 @@ import {
   settle,
   toLevel,
   total,
-  wholeUpTo,
   type ChallengerOpen,
   type Counts,
   type Latest,
   type Rates,
-  type Resource,
 } from '@/services/outpost/outpost'
 import { sheetsApi } from '@/stores/authStore'
 
-const LABEL: Record<Resource, string> = {
-  credits: 'Credits',
-  battleData: 'Battle Data',
-  coreDust: 'Core Dust',
-}
 // A new key: the old one held one count per box size, shared by every resource.
 const STORAGE_KEY = 'shiniri.outpost.boxes'
 
@@ -87,15 +83,6 @@ watch(counts, (c) => saveLocal(STORAGE_KEY, c), { deep: true })
 
 const rates = computed(() => (level.value === null ? undefined : table.value.get(level.value)))
 
-// An emptied box reads as NaN; it counts as none.
-const setCount = (r: Resource, hours: number, input: HTMLInputElement) =>
-  (counts.value[r][hours] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
-const setChallenger = (k: ChallengerOpen, input: HTMLInputElement) =>
-  (counts.value.challenger[k] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
-const setSupply = (r: Resource, input: HTMLInputElement) =>
-  (counts.value.supply[r] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
-const setGrowth = (hours: number, input: HTMLInputElement) =>
-  (counts.value.growth[hours] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
 const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.valueAsNumber))
 
 // Arrow keys move between the two tabs, as on the Log page.
@@ -214,18 +201,10 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               <template v-for="h in [...HOURS].reverse()" :key="h">
                 <span class="pt-2">{{ h }}H</span>
                 <label v-for="r in RESOURCES" :key="r" class="flex flex-col">
-                  <input
-                    :value="counts[r][h] || ''"
-                    type="number"
-                    inputmode="numeric"
-                    min="0"
+                  <CountInput
+                    v-model="counts[r][h]"
                     :max="MAX_BOXES"
-                    step="1"
-                    placeholder="0"
                     :aria-label="`${h}H ${LABEL[r]} boxes`"
-                    class="input-line w-full"
-                    @input="setCount(r, h, $event.target as HTMLInputElement)"
-                    @change="settle($event.target as HTMLInputElement, counts[r][h])"
                   />
                   <EachHint :resource="r" :each="n(boxValue(rates![r], MAXED[r], h))" />
                 </label>
@@ -244,18 +223,10 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                 :key="k"
                 class="flex flex-col"
               >
-                <input
-                  :value="counts.challenger[k] || ''"
-                  type="number"
-                  inputmode="numeric"
-                  min="0"
+                <CountInput
+                  v-model="counts.challenger[k]"
                   :max="MAX_BOXES"
-                  step="1"
-                  placeholder="0"
                   :aria-label="`Challenger boxes opened as ${LABEL[k]}`"
-                  class="input-line w-full"
-                  @input="setChallenger(k, $event.target as HTMLInputElement)"
-                  @change="settle($event.target as HTMLInputElement, counts.challenger[k])"
                 />
                 <EachHint :resource="k" :each="n(CHALLENGER[k])" />
               </label>
@@ -265,7 +236,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
           <section class="rule flex flex-col gap-1 border-t pt-3 text-sm">
             <span class="field-label">Total from your boxes</span>
             <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
-              <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }}</CurrencyLabel>
+              <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }}</CurrencyLabel>
               <span>{{ n(total(rates, counts, r)) }}</span>
             </p>
           </section>
@@ -292,18 +263,10 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                 <span aria-hidden="true" />
                 <label v-for="r in RESOURCES" :key="r" class="flex flex-col">
                   <span class="ink-soft text-xs">{{ SUPPLY_HOURS[r] }}H {{ LABEL[r] }}</span>
-                  <input
-                    :value="counts.supply[r] || ''"
-                    type="number"
-                    inputmode="numeric"
-                    min="0"
+                  <CountInput
+                    v-model="counts.supply[r]"
                     :max="MAX_BOXES"
-                    step="1"
-                    placeholder="0"
                     :aria-label="`CG supply boxes opened as ${SUPPLY_HOURS[r]}H ${LABEL[r]}`"
-                    class="input-line w-full"
-                    @input="setSupply(r, $event.target as HTMLInputElement)"
-                    @change="settle($event.target as HTMLInputElement, counts.supply[r])"
                   />
                   <EachHint
                     :resource="r"
@@ -327,32 +290,19 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                   class="grid grid-cols-[2.5rem_5rem_minmax(0,1fr)] items-center gap-x-3"
                 >
                   <span>{{ h }}H</span>
-                  <input
-                    :value="counts.growth[h] || ''"
-                    type="number"
-                    inputmode="numeric"
-                    min="0"
+                  <CountInput
+                    v-model="counts.growth[h]"
                     :max="MAX_BOXES"
-                    step="1"
-                    placeholder="0"
                     :aria-label="`${h}H growth sets`"
-                    class="input-line w-full"
-                    @input="setGrowth(h, $event.target as HTMLInputElement)"
-                    @change="settle($event.target as HTMLInputElement, counts.growth[h])"
                   />
                   <span class="ink-soft flex flex-wrap gap-x-2 text-xs">
-                    <span
+                    <CurrencyAmount
                       v-for="w in growthWorth(h)"
                       :key="w.r"
-                      class="inline-flex items-center gap-1"
-                    >
-                      <img
-                        :src="currencyArt(w.r)"
-                        :alt="LABEL[w.r]"
-                        class="size-4 object-contain"
-                      />
-                      {{ n(w.each) }}
-                    </span>
+                      :resource="w.r"
+                      :value="n(w.each)"
+                      :alt="LABEL[w.r]"
+                    />
                   </span>
                 </label>
               </div>
@@ -360,7 +310,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               <div class="rule flex flex-col gap-1 border-t pt-3">
                 <span class="field-label">Total from investment funds</span>
                 <p v-for="r in RESOURCES" :key="r" class="flex justify-between">
-                  <CurrencyLabel :currency="ICON[r]">{{ LABEL[r] }}</CurrencyLabel>
+                  <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }}</CurrencyLabel>
                   <span>{{ n(fundsTotal(rates, counts, r)) }}</span>
                 </p>
               </div>
