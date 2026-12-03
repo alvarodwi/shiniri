@@ -18,6 +18,7 @@ from .fetch import (
 )
 from .roledata import fetch_roledata, needs_full_refresh
 from .sheets import HttpSheets, SheetsError, service_account_token, write_row
+from . import telegram
 from .store import Store, atomic_write
 
 WIB = timezone(timedelta(hours=7))  # fixed offset, no DST; never the machine's zone
@@ -309,6 +310,8 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
     token = service_account_token(store.config_dir / "service-account.json")
     with httpx.Client() as http:
         sheets = HttpSheets(ids["spreadsheet_id"], token, http)
+        if line := telegram.remind(store, sheets, now.astimezone(WIB), game_day(now)):
+            log(line)
 
         def write(row: list, day: str) -> str | None:
             return write_row(
@@ -423,6 +426,8 @@ def watch(
     def log(msg: str) -> None:
         print(f"{wib_timestamp(clock())} {msg}", flush=True)
 
+    if cfg := telegram.load_config(store):
+        telegram.start_poller(store, telegram.Bot(*cfg), log)
     try:
         while True:
             try:

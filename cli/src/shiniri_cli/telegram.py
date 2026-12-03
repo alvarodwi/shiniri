@@ -1,0 +1,131 @@
+"""Telegram bot: the Anomaly reminder and the `/union` command. Missing config turns it all off."""
+
+import asyncio
+import json
+import os
+import threading
+from collections.abc import Callable
+from datetime import datetime
+
+import httpx
+
+from .sheets import column_a, serial_to_iso
+from .store import Store
+
+API = "https://api.telegram.org/bot{token}/{method}"
+REMIND_HOURS = range(21, 24)  # the :59 tick of 21, 22, 23 WIB; 00-07 stays quiet, 03:00 resets
+ANOMALY_TAB = "Anomaly"
+
+
+def load_config(store: Store) -> tuple[str, int] | None:
+    """(token, chat id) from env or config/telegram.json, else None."""
+    cfg = {}
+    path = store.config_dir / "telegram.json"
+    if path.exists():
+        cfg = json.loads(path.read_text(encoding="utf-8"))
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or cfg.get("bot_token")
+    chat = os.environ.get("TELEGRAM_CHAT_ID") or cfg.get("chat_id")
+    return (token, int(chat)) if token and chat else None
+
+
+class Bot:
+    def __init__(self, token: str, chat_id: int, http: httpx.Client | None = None):
+        self.token, self.chat_id = token, chat_id
+        self.http = http or httpx.Client(timeout=40)
+
+    def _call(self, method: str, **kw) -> dict:
+        r = self.http.post(API.format(token=self.token, method=method), **kw)
+        r.raise_for_status()
+        return r.json()
+
+    def send_message(self, text: str) -> None:
+        self._call("sendMessage", data={"chat_id": self.chat_id, "text": text})
+
+    def send_document(self, name: str, content: bytes, caption: str = "") -> None:
+        self._call(
+            "sendDocument",
+            data={"chat_id": self.chat_id, "caption": caption},
+            files={"document": (name, content, "text/html")},
+        )
+
+    def get_updates(self, offset: int, timeout: int = 25) -> list[dict]:
+        r = self._call(
+            "getUpdates", data={"offset": offset, "timeout": timeout}
+        )
+        return r.get("result", [])
+
+    def commands(self, updates: list[dict]) -> list[str]:
+        """Command texts from the allowed chat only; any other chat is ignored."""
+        return [
+            m["text"].split()[0].split("@")[0]
+            for u in updates
+            if (m := u.get("message"))
+            and m.get("chat", {}).get("id") == self.chat_id
+            and str(m.get("text", "")).startswith("/")
+        ]
+
+
+def should_remind(now: datetime, logged: bool) -> bool:
+    return not logged and now.hour in REMIND_HOURS
+
+
+def anomaly_logged(sheets, day: str) -> bool:
+    return any(serial_to_iso(v) == day for v in column_a(sheets, ANOMALY_TAB))
+
+
+def poll(
+    bot: Bot, on_union: Callable[[], tuple[str, bytes]], stop: threading.Event
+) -> None:
+    """Long-poll loop for `/union`. Never raises; sleeps on errors so a dead bot costs nothing."""
+    offset = 0
+    while not stop.is_set():
+        try:
+            updates = bot.get_updates(offset)
+            if updates:
+                offset = updates[-1]["update_id"] + 1
+            if "/union" in bot.commands(updates):
+                name, html = on_union()
+                bot.send_document(name, html)
+        except Exception as e:  # bot down, bad token, live fetch failed
+            print(f"telegram poll: {type(e).__name__}: {e}", flush=True)
+            stop.wait(30)
+
+
+def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threading.Event:
+    from .fetch import load_cookie, make_client
+    from .union import build_union, fetch_union
+    from .union_digest import render
+    import time
+
+    def union() -> tuple[str, bytes]:
+        async def run():
+            async with make_client(load_cookie(store)) as client:
+                await fetch_union(store, client, time.time(), live_only=True)
+
+        asyncio.run(run())
+        u = build_union(store, None, time.time())
+        if u.live is None:
+            bot.send_message("no union raid running right now")
+            raise RuntimeError("no live season")
+        return f"union-s{u.live}.html", render(u, u.live).encode()
+
+    stop = threading.Event()
+    threading.Thread(target=poll, args=(bot, union, stop), daemon=True).start()
+    log("telegram: listening for /union")
+    return stop
+
+
+def remind(store: Store, sheets, now: datetime, day: str) -> str:
+    """One log line, or '' when off or quiet. Never raises, and reads the sheet only inside the reminder hours."""
+    try:
+        cfg = load_config(store)
+        if not cfg:
+            return ""  # off: silent
+        if now.hour not in REMIND_HOURS:
+            return ""
+        if not should_remind(now, anomaly_logged(sheets, day)):
+            return "telegram: anomaly logged"
+        Bot(*cfg).send_message(f"Anomaly for {day} is not logged yet.")
+        return "telegram: reminded"
+    except Exception as e:
+        return f"telegram: {type(e).__name__}: {e}"
