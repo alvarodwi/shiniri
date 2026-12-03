@@ -8,8 +8,14 @@ export const HOURS = [1, 2, 4, 8, 12, 24] as const
 export type Resource = 'credits' | 'battleData' | 'coreDust'
 export const RESOURCES: Resource[] = ['credits', 'battleData', 'coreDust']
 export type Rates = Record<Resource, number>
+// Challenger boxes are flat, not by hours: each one is opened as one or the other.
+export const CHALLENGER = { battleData: 88458, coreDust: 16 } as const
+export type ChallengerOpen = keyof typeof CHALLENGER
 // Each resource has its own boxes and they are opened separately: boxes held, by resource then hours.
-export type Counts = Record<Resource, Record<number, number>>
+// `challenger` is how many challenger boxes you'd open as each of its two prizes.
+export type Counts = Record<Resource, Record<number, number>> & {
+  challenger: Record<ChallengerOpen, number>
+}
 
 // Bounds for typed numbers. They are far past anything in the game, so they only stop junk (1e999,
 // -5, 2.5) from reaching the sums.
@@ -47,7 +53,14 @@ export function saveLocal(key: string, value: unknown) {
 
 // Whatever was stored, as a valid Counts: junk entries count as none.
 export function cleanCounts(raw: unknown): Counts {
-  const out: Counts = { credits: {}, battleData: {}, coreDust: {} }
+  const out: Counts = {
+    credits: {},
+    battleData: {},
+    coreDust: {},
+    challenger: { battleData: 0, coreDust: 0 },
+  }
+  for (const k of Object.keys(CHALLENGER) as ChallengerOpen[])
+    out.challenger[k] = wholeUpTo(Number((raw as Counts | null)?.challenger?.[k]), MAX_BOXES)
   for (const r of RESOURCES)
     for (const h of HOURS) {
       const v = wholeUpTo(Number((raw as Counts | null)?.[r]?.[h]), MAX_BOXES)
@@ -115,10 +128,27 @@ export const boxValue = (perMin: number, mod: number, hours: number) =>
 export const perHour = (perMin: number, mod: number) => perMin * mod * 60
 
 export function total(rates: Rates, counts: Counts, resource: Resource): number {
+  const challenger = resource === 'credits' ? 0 : counts.challenger[resource] * CHALLENGER[resource]
   return HOURS.reduce(
     (sum, h) => sum + boxValue(rates[resource], MAXED[resource], h) * (counts[resource][h] || 0),
-    0,
+    challenger,
   )
+}
+
+// 1H boxes that cover a shortfall (rounded up); null when the shortfall is none or a 1H box is
+// worth nothing at this level.
+export function oneHourBoxes(short: number, rates: Rates, resource: Resource): number | null {
+  const each = boxValue(rates[resource], MAXED[resource], 1)
+  return short > 0 && each > 0 ? Math.ceil(short / each) : null
+}
+
+// What is still missing for the level-up from `level`, per resource (0 when covered), or null when
+// the table has no row for it.
+export function shortFor(costs: Map<number, Rates>, level: number, have: Rates): Rates | null {
+  const cost = costs.get(level)
+  if (!cost) return null
+  const short = (r: Resource) => Math.max(0, cost[r] - have[r])
+  return { credits: short('credits'), battleData: short('battleData'), coreDust: short('coreDust') }
 }
 
 // Spend `have` on level-ups from `from`, a level at a time, until one can't be paid or the table

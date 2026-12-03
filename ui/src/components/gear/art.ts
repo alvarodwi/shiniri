@@ -21,3 +21,4 @@ export const rockArt = img('items/currencies/custom_modules')
 // Full-colour crates, one per resource: each is opened separately (see the Outpost page).
 const CASE_FILE = { credits: 'credit', battleData: 'battle_data', coreDust: 'core_dust' } as const
 export const caseArt = (r: keyof typeof CASE_FILE) => img(`items/cases/${CASE_FILE[r]}_case`)
+export const challengerArt = img('items/cases/challenger_box')

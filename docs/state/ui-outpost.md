@@ -25,6 +25,10 @@ only reads the counts, so boxes set on Resource gen feed it.
   resources (`Counts`, by resource then hours), not one count per size. Total per resource is the sum
   over sizes. They are kept in `localStorage` (`shiniri.outpost.boxes`), per device. They are a
   scratchpad, not logged data.
+- Challenger boxes are flat, not by hours: each is opened as 88,458 battle data or 16 core dust
+  (`CHALLENGER`), whatever the outpost level. `Counts.challenger` holds how many you'd open as each,
+  entered in a Challenger row of the Boxes grid (battle data and core dust columns, none for
+  credits), and `total` adds them to those two resources. Counts saved before it read as none.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
 
 ## Inputs
@@ -44,10 +48,18 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
 - In hand: credits, battle data and core dust from the newest Profile row that has all three
   (`readLatest`), its date shown as ISO (the sheet returns a serial; `cellToIsoDate`). The synchro level is the newest non-empty `Profile.synchroLevel`.
   Every field can be typed over; none of it is saved.
-- `levelUps` walks the table from the synchro level, paying all three resources per level, and stops
-  at the first level it can't pay (`stoppedBy` is that resource) or when the table has no row. It runs
-  twice: on what is in hand, and on that plus the box totals at the outpost level.
-- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor` sums
-  the costs up to it. Per resource the page shows Need, then the signed gap in hand and with boxes;
-  a shortfall and the resource that stops a run are in the error colour (`LevelUpSim.vue#gapClass`).
+- Order on the tab: goal level (with "From level N"), the Count toggle (`TapGroup`: In hand or
+  + Boxes, default In hand, kept in `shiniri.outpost.useBoxes`), To reach, Possible level-ups, then a
+  collapsed "Edit what you have" holding the synchro level and the three in-hand fields. The one
+  toggle picks what both results spend: the hand, or the hand plus the box totals at the outpost
+  level (boxes count as nothing, with a hint, when there are no rates).
+- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5): `needFor`
+  sums the costs up to it. Per resource the page shows Need, what you'd have, the signed gap (a
+  shortfall is in the error colour, `LevelUpSim.vue#gapClass`) and, when short, the 1H boxes that
+  close it (`oneHourBoxes`, rounded up, on top of any boxes already counted; hidden without rates or
+  when a 1H box is worth 0).
+- Possible level-ups: `levelUps` walks the table from the synchro level, paying all three resources
+  per level, and stops at the first level it can't pay (`stoppedBy` is that resource) or when the
+  table has no row. The tab shows the levels gained, the level reached, what held it back, and
+  (`shortFor`) what the next level-up still lacks, for the resources that are short only.
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-802) and a Profile `synchroLevel`.

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { caseArt } from '@/components/gear/art'
+import { caseArt, challengerArt } from '@/components/gear/art'
 import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
 import {
+  CHALLENGER,
   HOURS,
   MAXED,
   MAX_BOXES,
@@ -21,6 +22,7 @@ import {
   toLevel,
   total,
   wholeUpTo,
+  type ChallengerOpen,
   type Counts,
   type Latest,
   type Rates,
@@ -83,6 +85,8 @@ const rates = computed(() => (level.value === null ? undefined : table.value.get
 // An emptied box reads as NaN; it counts as none.
 const setCount = (r: Resource, hours: number, input: HTMLInputElement) =>
   (counts.value[r][hours] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
+const setChallenger = (k: ChallengerOpen, input: HTMLInputElement) =>
+  (counts.value.challenger[k] = wholeUpTo(input.valueAsNumber, MAX_BOXES))
 const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.valueAsNumber))
 
 // Arrow keys move between the two tabs, as on the Log page.
@@ -215,6 +219,29 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                   >
                 </label>
               </template>
+              <!-- Flat boxes, opened as battle data or core dust: a count under each, none for credits. -->
+              <img :src="challengerArt" alt="" class="mt-2 size-7 object-contain" />
+              <span aria-hidden="true" />
+              <label
+                v-for="k in Object.keys(CHALLENGER) as ChallengerOpen[]"
+                :key="k"
+                class="flex flex-col"
+              >
+                <input
+                  :value="counts.challenger[k] || ''"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  :max="MAX_BOXES"
+                  step="1"
+                  placeholder="0"
+                  :aria-label="`Challenger boxes opened as ${LABEL[k]}`"
+                  class="input-line w-full"
+                  @input="setChallenger(k, $event.target as HTMLInputElement)"
+                  @change="settle($event.target as HTMLInputElement, counts.challenger[k])"
+                />
+                <span class="ink-soft text-xs">{{ n(CHALLENGER[k]) }} each</span>
+              </label>
             </div>
           </section>
 
