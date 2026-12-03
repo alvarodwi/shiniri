@@ -32,6 +32,8 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   in the sheet, because `watch` keys on `nameCode` and never re-appends a renamed row.
 - The closest-match fallback tries a longest-prefix match (`name + " "`) before `difflib`, so a collab
   full name suggests the base name. Tabs missing from the sheet are skipped.
+- `publish_news.py` and `publish_banners.py` are thin wrappers over `shiniri_cli/content.py` (also used by `watch`'s
+  content PR); the notes below describe what that code does.
 - `publish_news.py` (run after the shell's `news`): writes `ui/public/news/<contentId>.md` for each stored patch note
   and developer note not there yet (`--force` rewrites) and always rebuilds `index.json`
   (`{id, title, kind: patch|dev, date, published}`, newest first). `date` is `news.update_date` or

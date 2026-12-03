@@ -1,0 +1,126 @@
+import json
+import subprocess
+
+import pytest
+
+from shiniri_cli import content_pr
+from shiniri_cli.store import Store
+
+ENTRY = {"kind": "nikke", "resourceId": "530", "name": "Sky", "start": "2026-11-19", "end": "2026-12-02"}
+
+
+def git(cwd, *args):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+@pytest.fixture
+def env(tmp_path):
+    seed = tmp_path / "seed"
+    (seed / "ui" / "public").mkdir(parents=True)
+    (seed / "ui" / "public" / "banners.json").write_text("[]\n")
+    (seed / "ui" / "public" / "news").mkdir()
+    (seed / "ui" / "public" / "news" / "index.json").write_text("[]\n")
+    (seed / "cli").mkdir()
+    (seed / "cli" / "keep").write_text("x")
+    git(seed, "init", "-b", "develop")
+    git(seed, "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A")
+    git(seed, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-m", "seed")
+    origin = tmp_path / "origin.git"
+    git(tmp_path, "clone", "--bare", str(seed), str(origin))
+    checkout = tmp_path / "checkout"
+    git(tmp_path, "clone", str(origin), str(checkout))
+    git(checkout, "config", "user.name", "t")
+    git(checkout, "config", "user.email", "t@t")
+    store = Store(checkout / "cli")
+    (store.root / "data").mkdir(exist_ok=True)
+    store.config_dir.mkdir(exist_ok=True)
+    (store.config_dir / "content.json").write_text("{}")
+    (store.root / "data" / "banners.json").write_text(json.dumps([ENTRY]))
+    return store, origin
+
+
+async def no_fetch(store):
+    return "fetched"
+
+
+def test_new_banner_pushes_one_commit_with_only_public_files(env):
+    store, origin = env
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
+    assert line == "content: pushed chore/content-2026-12-03"
+    assert git(origin, "log", "-1", "--format=%s", "chore/content-2026-12-03").strip() == "chore: content 2026-12-03"
+    files = git(origin, "diff", "--name-only", "develop", "chore/content-2026-12-03").split()
+    assert files and all(f.startswith("ui/public/") for f in files)
+    assert not (store.root / "data" / "content-worktree").exists()
+
+
+def test_no_change_makes_no_commit(env):
+    store, origin = env
+    (store.root / "data" / "banners.json").write_text("[]")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == "content: nothing new"
+    assert "chore/content-2026-12-03" not in git(origin, "branch")
+
+
+def test_same_day_rerun_does_nothing(env):
+    store, origin = env
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""
+    assert git(origin, "rev-list", "--count", "develop..chore/content-2026-12-03").strip() == "1"
+
+
+def test_failure_is_a_line_and_one_retry(env):
+    store, _ = env
+    (store.root / "data" / "banners.json").unlink()  # publish fails
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch).startswith("content: FileNotFoundError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch).startswith("content: FileNotFoundError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""  # out of tries
+
+
+def test_off_without_config(env):
+    store, _ = env
+    (store.config_dir / "content.json").unlink()
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""
+
+
+def sent(monkeypatch):
+    msgs = []
+    monkeypatch.setattr(content_pr.telegram, "load_config", lambda store: ("t", 1))
+    monkeypatch.setattr(content_pr.telegram.Bot, "send_message", lambda self, text: msgs.append(text))
+    return msgs
+
+
+def test_pr_url_is_sent_when_gh_works(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+    calls = []
+
+    def gh(args, cwd):
+        calls.append(args[1])
+        return "" if args[1] == "list" else "https://github.com/alvarodwi/shiniri/pull/9\n"
+
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
+    assert calls == ["list", "create"]
+    assert "pull/9" in msgs[0]
+
+
+def test_compare_link_when_gh_fails(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+
+    def gh(args, cwd):
+        raise FileNotFoundError("gh")
+
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=gh)
+    assert "compare/develop...chore/content-2026-12-03" in msgs[0]
+
+
+def test_telegram_failure_after_push_keeps_the_day_done(env, monkeypatch):
+    store, _ = env
+    monkeypatch.setattr(content_pr.telegram, "load_config", lambda store: ("t", 1))
+
+    def boom(self, text):
+        raise OSError("down")
+
+    monkeypatch.setattr(content_pr.telegram.Bot, "send_message", boom)
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch, gh=lambda a, c: "")
+    assert line.startswith("content: pushed chore/content-2026-12-03, telegram OSError")
+    assert content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch) == ""

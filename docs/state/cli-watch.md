@@ -30,6 +30,12 @@ edits rows (see `../../CLAUDE.md`).
 - Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
   `refresh_reference`.
 - Run scripts: `cli/start.sh` and `cli/stop.sh`.
+- Content PR (`content_pr.py`, last step of `_check`): off without `config/content.json` (`deploy_key` path, optional
+  `repo`). Once per game day (`state.json` `content` = day done, `content_try` = `day|n`, 2 tries, so one retry an
+  hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
+  `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
+  `ui/public/**`, push, then `gh pr create` (or the open PR's URL) via `gh` on the server; Telegram sends the PR URL, or the compare link when `gh` is missing or fails. No change: nothing pushed. A failure is one log line; the final
+  failed try also notifies. Never touches `develop`/`main`; art (`tools/assets.py`) is not covered.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
@@ -81,7 +87,7 @@ edits rows (see `../../CLAUDE.md`).
   `logs/watch-<stamp>.log` (newest 5 kept, `watch.log` links the latest), `raw/json/` reference and
   clear files.
 - `cli/config/` (gitignored): `cookie.txt`, `sheets.json` (`spreadsheet_id`, optional
-  `gacha_spreadsheet_id`), `service-account.json`. Optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
+  `gacha_spreadsheet_id`), `service-account.json`. Optional `content.json` (`deploy_key`, `repo`; turns the content PR on; `gh` on the server opens the PR), optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
   paths on the CDN).
 - Deployment: the homeserver sparse-clones `cli/` and tracks `develop` (see `cli/CLAUDE.md`).
 
