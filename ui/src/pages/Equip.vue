@@ -132,7 +132,7 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
           Rows the grid cannot place. Fix the manufacturer, class or slot text in EquipCompare.
         </p>
         <ul class="text-sm tabular-nums">
-          <li v-for="r in unplaced" :key="`${r.manufacturer}-${r.class}-${r.slot}`">
+          <li v-for="(r, i) in unplaced" :key="i">
             {{ r.manufacturer || '(blank)' }} / {{ r.class || '(blank)' }} /
             {{ r.slot || '(blank)' }}: worn {{ r.equipped }} / haul {{ r.haul }}
           </li>
