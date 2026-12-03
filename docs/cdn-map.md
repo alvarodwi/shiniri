@@ -47,6 +47,8 @@ both `.png` and `.webp`. `cli/tools/assets.py` keeps the CDN webp for `si`, and 
 login; the `fetch.py` headers). The site itself POSTs `{}`; GET gives the same answer, and no query or body field (date, range, month) changes it (2026-12-02), so history can't be asked for. `data.character_gacha.items[]` (banners: `characters[]`, unix
 `start_time`/`end_time`) and `data.skin_gacha.items[]` (`type`: `BoxGachaEvent` costume gacha, `EventPass` and `SeasonPass` pass costumes, `LoginEvent` login reward; `resource_id` is the NIKKE). It lists what is
 running or coming, never past banners. The `banners` command reads it. Not seen yet: a Pilgrim banner in it.
+Rewards (`module`, `name`, `resource_id`, `reward_type`, `skin_index`) sit at any depth of the reply (event
+blocks, simulation room); `cli/tools/icons.py` collects them (see Item icons below).
 
 ## Id templates (JSON)
 
@@ -72,6 +74,7 @@ Each `icon/<path>/<name>` comes from the site's `ICONS_URL({path, name})`.
 | `icon/equip/<resource_id>` | 2026-11-21 | `ItemEquipTable` `resource_id` (e.g. `icn_equipment_head_attacker_t9_3`) |
 | `icon/equip/ie_<resource_id>` | 2026-11-21 | harmony cube `resource_id` (e.g. `ie_10001`) |
 | `icon/favoriteitem/<icon_resource_id>` | 2026-11-21 | favorite item file `icon_resource_id` |
+| `icon/{module}/{resource_id}.webp` | 2026-12-03 | any calendar reward: `module` is the folder (`material`, `consume`, or two-folder `livewallpaper/si`, `profile_sticker/si`) and `resource_id` the file. All 23 rewards in the calendar of that day resolved |
 | `icon/material/<resource_id>` | 2026-11-21 | roledata material `resource_id` (e.g. `icn_material_characterskill_b_ssr`). Some ids (`icn_oldtales`) 404 here |
 | `icon/emblem/ig_<resource_id>` | 2026-11-21 | `guild_emblem.json` `resource_id` |
 | `icon/tier/ti_<n>` | 2026-11-21 (105) | arena rank: 001 beginner, 100 bronze .. 105 challenger |
@@ -89,6 +92,24 @@ Each `icon/<path>/<name>` comes from the site's `ICONS_URL({path, name})`.
 | `background/<path>/<name>` | no | `BG_URL({path, name})` |
 | `voice/<cv_lang>/<speech_id>.<format or wav>` | no | voice lines |
 | `spine/...` | no (spine scheme) | live2d, out of scope |
+
+## Item icons
+
+Currencies, boxes, vouchers, event items, live wallpapers and profile backgrounds. Checked 2026-12-03.
+
+- **`im_` ids are currency art** (gems, credits, vouchers, mileage chips), all under `material`. A probe of
+  `im_{1..9}001` to `020` found 22: `im_1001`..`1016` except `1003`, `im_3001`..`3006` except `3003`,
+  `im_6001`, `im_9001`. None is a mold.
+- **`icn_` ids are plain names, not numbers**, so they cannot be probed, and no CDN JSON lists them. The
+  calendar is the one place that names them, and only for events running or announced. 11.5k guessed mold names
+  under `material` and `consume` matched nothing.
+- **The module is part of the path.** `icn_consume_selectbox` is byte-identical under `material` and
+  `consume`, but a made-up folder, or `consume/im_3002`, returns 404.
+- **The shiftyspad "materials" panel is only 8 currencies** (`currencies` in `GetUserProfileBasicInfo`), so it
+  supplies no item ids.
+- **The CDN serves images with no `Referer` header**, so a page opened from disk can show them. A miss is HTTP
+  404 with `application/xml`.
+- `cli/tools/icons.py` keeps the map and a contact sheet (`docs/state/cli-tools.md`).
 
 ## Site assets (not CDN)
 
