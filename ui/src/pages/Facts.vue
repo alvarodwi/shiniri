@@ -5,6 +5,7 @@ import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
 import FilterSheet from '@/components/stats/FilterSheet.vue'
 import PickSheet from '@/components/stats/PickSheet.vue'
+import PinStrip from '@/components/stats/PinStrip.vue'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { fillQuestion } from '@/services/stats/facts'
@@ -12,10 +13,12 @@ import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
 import { sheetsApi } from '@/stores/authStore'
 import { usePickerStore } from '@/stores/pickerStore'
+import { usePinStore } from '@/stores/pinStore'
 import { useStatsStore } from '@/stores/statsStore'
 
 const store = useStatsStore()
 const picker = usePickerStore()
+const pinStore = usePinStore()
 const base = import.meta.env.BASE_URL
 // The sheet tabs a fact reads, so Solo Raid and Union Raid facts can't be mistaken for each other.
 // The Nikke and costume lists are lookups, so they show only when nothing else is read.
@@ -34,6 +37,13 @@ onUnmounted(() => {
   store.reset()
   picker.reset()
 })
+
+// A card can be pinned once it has an answer, or none, for its current filters.
+const pin = computed(() => {
+  const c = store.card
+  return c.status === 'ready' || c.status === 'empty' ? { id: c.fact.id, values: c.values } : null
+})
+const pinned = computed(() => !!pin.value && pinStore.has(pin.value))
 
 const chip = (f: Filter) => {
   const v = 'values' in store.card ? store.card.values[f.id] : undefined
@@ -97,6 +107,7 @@ function closeNikke() {
 <template>
   <main class="flex w-full max-w-xl flex-1 flex-col gap-4 px-4">
     <h2 class="page-title pt-4">Facts</h2>
+    <PinStrip />
     <div class="grid grid-cols-2 gap-3">
       <button type="button" class="btn-line paper" @click="picker.roll()">
         <span
@@ -184,6 +195,24 @@ function closeNikke() {
             aria-hidden="true"
           />Randomize
         </button>
+        <div v-if="pin" class="flex flex-wrap items-center justify-end gap-2">
+          <span v-if="pinStore.full && !pinned" class="ink-soft text-xs">
+            Pins are full. Unpin one first.
+          </span>
+          <button
+            type="button"
+            class="btn-line paper"
+            :disabled="pinStore.full && !pinned"
+            :aria-pressed="pinned"
+            @click="pinStore.toggle(pin)"
+          >
+            <span
+              :class="pinned ? 'i-ph-push-pin-fill' : 'i-ph-push-pin-bold'"
+              class="mr-1 inline-block align-[-0.15em]"
+              aria-hidden="true"
+            />{{ pinned ? 'Unpin' : 'Pin' }}
+          </button>
+        </div>
         <p v-if="store.card.status === 'loading'" class="ink-soft py-2">Reading…</p>
         <p
           v-else-if="store.card.status === 'ready'"

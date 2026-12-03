@@ -45,3 +45,7 @@ A first (small, reused by B's curated list as "pin all of these"), then B.
 
 Pins survive a reload and a new device shows none; the recap for 2026 renders from sheet data in
 mock mode and on the real sheet.
+
+## Outcome
+
+Part A shipped on `feat/pins-and-recap`. Part B (recap) dropped: `/stats` with a year period already covers it.
