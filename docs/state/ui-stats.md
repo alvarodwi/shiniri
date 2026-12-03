@@ -84,7 +84,7 @@ A new tab or header is a sheet change the owner makes by hand. Say so when a fac
   name, then reads that column (`'Tab'!C:C`). It uses `UNFORMATTED_VALUE`.
 - The cache is a `Map` inside the store, keyed on `spreadsheetId!range`, holding the read's
   promise. It lives in memory for the session, so concurrent asks share one read. A failed read is
-  evicted so Retry refetches. Nothing is stored in `localStorage` or IndexedDB.
+  evicted so Retry refetches. Sheet data is never stored in `localStorage` or IndexedDB; only pins are (below).
 - `setFilter` re-runs `show` against the cache, so changing a filter makes no new read.
 
 ## Filter text and the Date range

@@ -19,6 +19,11 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold) and pins
   any option `isAny` reads (`/^any\b/`) as one wide tile on top. The route is `/facts` (see `ui-navigation.md`).
 
+## Pins
+
+- `stores/pinStore.ts` (`usePinStore`) holds up to `PIN_CAP` (6) pins, each `{ id, values }` (the fact and the filter values it was pinned under), in `localStorage` under `PIN_KEY` (`services/stats/pins.ts`). This browser only: no server copy, so a new device has none. `readPins` drops ids missing from `FACTS`, malformed entries and anything past the cap, and reads nothing when storage is blocked.
+- The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` sits under the Facts title and answers each pin through `statsStore.load` (shared cache), one at a time. Tests: `pins.test.ts`, `pinStore.test.ts`.
+
 ## Card states
 
 `card` is one of `idle`, `loading`, `pending`, `ready`, `empty`, `error`.
