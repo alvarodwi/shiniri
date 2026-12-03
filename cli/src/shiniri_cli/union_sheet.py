@@ -172,7 +172,7 @@ async def sync_union(
         notes.append(f"fetch: cookie rejected: {e}")
     except httpx.HTTPError as e:
         notes.append(f"fetch: {type(e).__name__}")
-    except Exception as e:  # UnionError, a corrupt season file and the like
+    except Exception as e:  # UnionError, a corrupt season file and the like  # noqa: BLE001
         notes.append(f"fetch: {type(e).__name__}: {e}")
     note = f" ({'; '.join(notes)})" if notes else ""
     parts = []
@@ -184,7 +184,7 @@ async def sync_union(
             "roster": {n: roster_rows(u, n) for n in done},
             "season": {n: season_rows(u, n) for n in done},
         }
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"Union: {type(e).__name__}: {e}{note}"
     for kind, tab in TABS.items():
         try:
@@ -194,6 +194,6 @@ async def sync_union(
             parts.append(f"{tab} +{written}{f' (held {held})' if held else ''}{note}")
         except SheetsError as e:
             parts.append(f"{tab}: {e}{note}")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             parts.append(f"{tab}: {type(e).__name__}: {e}{note}")
     return " · ".join(parts)

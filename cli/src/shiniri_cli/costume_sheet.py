@@ -101,7 +101,7 @@ async def _add_release_dates(store: Store, rows: list[list]) -> str:
         for r in rows:
             r[-1] = dates.get(r[0], ("", ""))[0]
         return ""
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f" (no release dates: {type(e).__name__}: {e})"
 
 
@@ -139,5 +139,5 @@ async def sync_costume_database(
         )
     except SheetsError as e:
         return f"{TAB}: {e}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"{TAB}: {type(e).__name__}: {e}"

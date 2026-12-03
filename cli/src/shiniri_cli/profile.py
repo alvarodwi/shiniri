@@ -268,9 +268,8 @@ async def _run_clears(clears: Callable[[], Awaitable[str]] | None) -> str:
         return ""
     try:
         return " · " + await clears()
-    except (
-        Exception
-    ) as e:  # the profile row is already safe; tomorrow's run picks up missed clears
+    # the profile row is already safe; tomorrow's run picks up missed clears
+    except Exception as e:  # noqa: BLE001
         return f" · clears: {type(e).__name__}: {e}"
 
 
@@ -286,9 +285,9 @@ async def refresh_reference(store: Store, now: datetime | None = None) -> str:
                 roledata_line = await fetch_roledata(
                     store, cdn, force=needs_full_refresh(store, game_day(now))
                 )
-            except Exception as e:  # reference files are fine without it
+            except Exception as e:  # reference files are fine without it  # noqa: BLE001
                 roledata_line = f"roledata: {type(e).__name__}: {e}"
-    except Exception as e:  # a missing or bad sources.json and the like
+    except Exception as e:  # a missing or bad sources.json and the like  # noqa: BLE001
         return f"sync: {type(e).__name__}: {e}"
     if any(not s.startswith("failed") for s in results.values()):
         store.mark("sync")  # same rule as the shell's sync command
@@ -371,9 +370,8 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
 
             try:
                 log(asyncio.run(roster()))
-            except (
-                Exception
-            ) as e:  # client setup or teardown; sync_roster_log itself never raises
+            # client setup or teardown; sync_roster_log itself never raises
+            except Exception as e:  # noqa: BLE001
                 log(f"RosterLog: {type(e).__name__}: {e}")
 
             async def equip() -> str:
@@ -389,7 +387,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
 
             try:
                 log(asyncio.run(equip()))
-            except Exception as e:  # same as RosterLog above
+            except Exception as e:  # same as RosterLog above  # noqa: BLE001
                 log(f"EquipLog: {type(e).__name__}: {e}")
 
             async def costumes() -> str:
@@ -404,7 +402,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
 
             try:
                 log(asyncio.run(costumes()))
-            except Exception as e:  # same as RosterLog above
+            except Exception as e:  # same as RosterLog above  # noqa: BLE001
                 log(f"CostumeDatabase: {type(e).__name__}: {e}")
         else:
             log("NikkeDatabase: no gacha_spreadsheet_id")
@@ -437,9 +435,8 @@ def watch(
         while True:
             try:
                 msg = _check(store, clock(), log)
-            except (
-                Exception
-            ) as e:  # missing config, bad key file, anything: log it and try next hour
+            # missing config, bad key file, anything: log it and try next hour
+            except Exception as e:  # noqa: BLE001
                 msg = f"check failed: {type(e).__name__}: {e}"
             log(msg)
             if once:

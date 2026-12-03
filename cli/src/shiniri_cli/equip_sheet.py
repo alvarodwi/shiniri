@@ -126,5 +126,5 @@ async def sync_equip_log(
         )
     except SheetsError as e:
         return f"{TAB}: {e}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"{TAB}: {type(e).__name__}: {e}"

@@ -185,7 +185,7 @@ def test_sync_one_changed_slot_writes_one_row():
         ["2026-12-01", 5011, "Rapi", *(10, 0) * 4],
         ["2026-12-01", 5075, "Noah", *(10, 0) * 4],
     ]
-    line, api = _sync(
+    line, _ = _sync(
         [CHARS, _details(detail(5011), detail(5075, leg=(9, 0)))],
         {**HEAD, "'EquipLog'!A:A": [[r[0]] for r in last], "'EquipLog'!A:K": last},
     )

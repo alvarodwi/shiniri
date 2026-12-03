@@ -48,6 +48,7 @@ def cwebp(data: bytes, args: tuple[str, ...]) -> bytes:
             ["cwebp", "-quiet", *args, str(src), "-o", str(out)],
             capture_output=True,
             text=True,
+            check=False,
         )
         if done.returncode != 0:
             raise RuntimeError(f"cwebp: {done.stderr.strip() or done.returncode}")
@@ -163,22 +164,22 @@ async def main_async(
             f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first"
         )
         return 1
-    async with client or httpx.AsyncClient() as client:
+    async with client or httpx.AsyncClient() as http:
         try:
-            resp = await client.get(
+            resp = await http.get(
                 cdn_url(NIKKE_LIST), headers=CDN_HEADERS, timeout=30.0
             )
             resp.raise_for_status()
             nikkes = resp.json()
             if not isinstance(nikkes, list):
-                raise ValueError(f"expected a list, got {type(nikkes).__name__}")
-        except (httpx.HTTPError, ValueError) as e:
+                raise TypeError(f"expected a list, got {type(nikkes).__name__}")
+        except (httpx.HTTPError, TypeError, ValueError) as e:
             print(
                 f"nikke list failed: {NIKKE_LIST}: {reason(e)} (site may have changed its URL scheme)"
             )
             return 1
         jobs, bad = nikke_jobs(nikkes, root)
-        out = await run(client, jobs + costume_jobs(store, root))
+        out = await run(http, jobs + costume_jobs(store, root))
     failed = [f"{dest.relative_to(root)}: {why}" for dest, why in out["failed"]] + bad
     print(f"new {len(out['new'])}, skipped {len(out['skipped'])}, failed {len(failed)}")
     for line in failed:

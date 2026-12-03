@@ -25,7 +25,6 @@ from shiniri_cli.profile import (
 )
 from shiniri_cli.sheets import SheetsError
 
-UTC = UTC
 BASIC = PROFILE_FIXTURE["basic"]["data"]["basic_info"]
 OUTPOST = PROFILE_FIXTURE["outpost"]["data"]["outpost_info"]
 STAGES = {6050044: "50-36", 7050044: "50-36", 8050044: "50-36"}
@@ -515,7 +514,7 @@ def test_costume_exception_is_a_line_not_a_crash(store, monkeypatch):
     def boom(api):
         raise RuntimeError("client died")
 
-    text, lines, _ = _check_with_gacha(
+    _, lines, _ = _check_with_gacha(
         store, monkeypatch, lambda api: "n", lambda *a: "r", boom
     )
     assert lines[-1] == "CostumeDatabase: RuntimeError: client died"

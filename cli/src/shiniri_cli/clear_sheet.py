@@ -129,7 +129,7 @@ async def sync_clears(
             fetch_note = f" (fetch: cookie rejected: {e})"
         except httpx.HTTPError as e:
             fetch_note = f" (fetch: {type(e).__name__})"
-        except Exception as e:  # a corrupt *_clears.json and the like: this tab only
+        except Exception as e:  # a corrupt *_clears.json and the like: this tab only  # noqa: BLE001
             fetch_note = f" (fetch: {type(e).__name__}: {e})"
         try:
             rows = clear_rows(store.build_clears((source,)), source)
@@ -141,8 +141,7 @@ async def sync_clears(
             )
         except SheetsError as e:
             parts.append(f"{tab}: {e}{fetch_note}")
-        except (
-            Exception
-        ) as e:  # e.g. a corrupt *_clears.json: report it, keep the other tab going
+        # e.g. a corrupt *_clears.json: report it, keep the other tab going
+        except Exception as e:  # noqa: BLE001
             parts.append(f"{tab}: {type(e).__name__}: {e}{fetch_note}")
     return " · ".join(parts)

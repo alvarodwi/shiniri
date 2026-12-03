@@ -25,7 +25,20 @@ HEADERS = {
 }
 LABELS = ((308, 494), (309, 496), (309, 892))  # IMPORTANT, NEWS, NOTICE
 PAGE = 50
-MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+MONTHS = [
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "may",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "oct",
+    "nov",
+    "dec",
+]
 # Full or short: "January", "Jan", "Jan.", "Sept"
 MONTH = (
     r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"

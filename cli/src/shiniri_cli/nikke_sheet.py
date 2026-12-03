@@ -95,5 +95,5 @@ def sync_nikke_database(store: Store, api: SheetsApi, *, timestamp: str) -> str:
         return line + (f" (skipped {', '.join(notes)})" if notes else "")
     except SheetsError as e:
         return f"{TAB}: {e}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"{TAB}: {type(e).__name__}: {e}"

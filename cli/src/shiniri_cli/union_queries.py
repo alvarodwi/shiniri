@@ -205,17 +205,16 @@ def hits(u: UnionData, n: int, filters: list[str]) -> Result:
         if fl in ("normal", "hard"):
             keep.append(lambda h, m=fl: h["mode"] == m)
         elif m := re.fullmatch(r"lv(\d+)", fl):
-            keep.append(lambda h, lv=int(m.group(1)): h["level"] == lv)
+            lv = int(m.group(1))
+            keep.append(lambda h, lv=lv: h["level"] == lv)
         elif m := re.fullmatch(r"d(\d+)", fl):
-            keep.append(lambda h, d=int(m.group(1)): h["day"] == d)
-        elif fl.upper() in CODES:
-            keep.append(lambda h, c=fl.upper(): h["code"] == c)
+            day = int(m.group(1))
+            keep.append(lambda h, d=day: h["day"] == d)
+        elif (code := fl.upper()) in CODES:
+            keep.append(lambda h, c=code: h["code"] == c)
         else:
-            keep.append(
-                lambda h, o=f if f in u.names else resolve_member(u, f): (
-                    h["openid"] == o
-                )
-            )
+            who = f if f in u.names else resolve_member(u, f)
+            keep.append(lambda h, o=who: h["openid"] == o)
     found = sorted(
         (h for h in _season_hits(u, n) if all(k(h) for k in keep)),
         key=lambda h: -h["damage"],

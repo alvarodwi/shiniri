@@ -95,13 +95,13 @@ async def fetch_roledata(
                 resp.raise_for_status()
                 data = resp.json()
                 if not isinstance(data, dict):
-                    raise ValueError("not an object")
+                    raise TypeError("not an object")
                 old = store.load_raw(raw_name(rid))
                 if old == data:
                     return "same"
                 store.save_raw(raw_name(rid), data)
                 return "new" if old is None else "changed"
-            except httpx.HTTPError, ValueError, OSError:
+            except httpx.HTTPError, TypeError, ValueError, OSError:
                 return None
 
     done = await asyncio.gather(*(one(r) for r in ids))

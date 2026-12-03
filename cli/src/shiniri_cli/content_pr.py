@@ -2,6 +2,7 @@
 Off without config/content.json. Never touches the checkout `watch` runs from, `develop` or `main`."""
 
 import asyncio
+import contextlib
 import json
 import os
 import shutil
@@ -88,7 +89,7 @@ def open_pr(gh, root: Path, repo: str, branch: str, day: str) -> str | None:
                 .splitlines()[-1]
             )
         return url
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 
@@ -133,7 +134,7 @@ def open_content_pr(gh, root: Path, repo: str) -> str | None:
             root,
         )
         return out.strip().splitlines()[0] if out.strip() else None
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None
 
 
@@ -200,10 +201,9 @@ def publish_branch(
         run(["push", "origin", branch], wt, env)
         return branch, b, n_
     finally:
-        try:
+        # the next run clears a leftover worktree; it must not mask the push result
+        with contextlib.suppress(Exception):
             run(["worktree", "remove", "--force", str(wt)], root, env)
-        except Exception:
-            pass  # the next run clears a leftover worktree; it must not mask the push result
 
 
 WAIT_ALERT = 24 * 3600
@@ -227,7 +227,7 @@ def wait_notice(store: Store, lack: str) -> str:
             telegram.Bot(*tg).send_message(
                 f"Content PR has waited over 24h for the sheet: {lack}"
             )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f", telegram {type(e).__name__}: {e}"
     store.mark("content_wait_told", since)
     return ", told telegram"
@@ -283,7 +283,7 @@ def run_once(
                     telegram.Bot(*tg).send_message(
                         f"A new NIKKE is confirmed, but {url} is still open. Merge it first."
                     )
-            except Exception as te:
+            except Exception as te:  # noqa: BLE001
                 return f"{line}, telegram {type(te).__name__}: {te}"
             return line
         store.mark("content", day)
@@ -300,14 +300,12 @@ def run_once(
         try:  # the push is done and marked: a Telegram failure must not read as a failed run
             if tg := telegram.load_config(store):
                 telegram.Bot(*tg).send_message(text)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             return f"content: pushed {branch}, telegram {type(e).__name__}: {e}"
         return f"content: pushed {branch}"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         line = f"content: {type(e).__name__}: {e}"
         if tries == TRIES and (tg := telegram.load_config(store)):
-            try:
+            with contextlib.suppress(Exception):
                 telegram.Bot(*tg).send_message(line)
-            except Exception:
-                pass
         return line

@@ -274,7 +274,7 @@ class App:
             )
         except KeyboardInterrupt:
             self.out.print("[yellow]cancelled[/]")
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self.out.print(f"[red]{type(e).__name__}: {e}[/]")
         return True
 

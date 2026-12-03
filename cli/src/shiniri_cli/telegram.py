@@ -95,7 +95,7 @@ def poll(
                 except Exception as e:  # tell the owner, not only the log
                     bot.send_message(f"/union failed: {e}")
                     raise
-        except Exception as e:  # bot down, bad token, live fetch failed
+        except Exception as e:  # bot down, bad token, live fetch failed  # noqa: BLE001
             print(f"telegram poll: {type(e).__name__}: {e}", flush=True)
             stop.wait(30)
 
@@ -136,5 +136,5 @@ def remind(store: Store, sheets, now: datetime, day: str) -> str:
             return "telegram: anomaly logged"
         Bot(*cfg).send_message(f"Anomaly for {day} is not logged yet.")
         return "telegram: reminded"
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"telegram: {type(e).__name__}: {e}"
