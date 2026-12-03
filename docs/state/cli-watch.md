@@ -87,7 +87,7 @@ edits rows (see `../../CLAUDE.md`).
   `logs/watch-<stamp>.log` (newest 5 kept, `watch.log` links the latest), `raw/json/` reference and
   clear files.
 - `cli/config/` (gitignored): `cookie.txt`, `sheets.json` (`spreadsheet_id`, optional
-  `gacha_spreadsheet_id`), `service-account.json`. Optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
+  `gacha_spreadsheet_id`), `service-account.json`. Optional `content.json` (`deploy_key`, `repo`; turns the content PR on; `gh` on the server opens the PR), optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
   paths on the CDN).
 - Deployment: the homeserver sparse-clones `cli/` and tracks `develop` (see `cli/CLAUDE.md`).
 
