@@ -278,12 +278,14 @@ class App:
             self.out.print(f"[red]{type(e).__name__}: {e}[/]")
         return True
 
-    def _show(self, scope: str, name: str, args: list[str], force: bool, run) -> None:
-        """Serve the search from its export file, or run it and write one."""
+    def _show(
+        self, scope: str, name: str, args: list[str], force: bool, run, cache=True
+    ) -> None:
+        """Serve the search from its export file, or run it and write one. `cache=False` (live data) does neither."""
         path = self.store.export_path(scope, export_name(name, args))
-        cached = None if force else self.store.read_export(path)
+        cached = None if force or not cache else self.store.read_export(path)
         result = cached or run()
-        if not cached:
+        if not cached and cache:
             self.store.write_export(path, result)
         self.render(result)
         rel = path.relative_to(self.store.root)
@@ -351,7 +353,10 @@ class App:
         return uq.resolve_member(self.union, name)
 
     def union_search(self, cmd: Command) -> None:
+        if self.union.live:  # watch refreshes the running season's file while the shell is open
+            self._load_union()
         u, a, name = self.union, cmd.args, cmd.name
+        n = None
         if not u.seasons:
             raise QueryError("no union data yet — run sync, then union fetch")
         season_arg = (
@@ -409,7 +414,9 @@ class App:
             if len(a) != 1:
                 raise QueryError("usage: " + UNION_COMMANDS["boss"][0])
             key, run = a, lambda: uq.boss(u, a[0])
-        self._show("union", name, key, cmd.force, run)
+        # a query over the running season is never cached; ended seasons keep their export files
+        live = u.live is not None and (n is None or n == u.live)
+        self._show("union", name, key, cmd.force, run, cache=not live)
 
     u_season = u_hits = u_missed = u_normal = u_top = u_member = u_members = (
         u_growth

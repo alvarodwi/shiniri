@@ -39,6 +39,16 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   a final file is never overwritten (`is_final`). A download with fewer hits than the stored one is
   rejected (`failed: fewer hits than stored`). A failed or "not in guild" answer (code 1303028) never
   replaces a file. `test_union.py`.
+- The running season (`start_ts <= now <= end_ts`) uses other endpoints: `GetUnionRaidLevelInfo` and
+  `GetUnionRaidData`, body `{guild_id, nikke_area_id, intl_open_id}` (the `game_openid` cookie, read from
+  the client). They take no season id and answer for the current season, so `manager_info.id` must equal
+  the `raid_list` id (else `failed: live season mismatch`, nothing stored). The stored file keeps the
+  old shape; `banned_result` and `contents_open_result` are dropped. A live file is overwritten on every
+  fetch: no fewer-hits guard (`_fetch_live`). Ended seasons keep the old per-season endpoints. `/union`
+  (Telegram) is live-only, so it only uses the new pair.
+- Shell union queries over the running season (its `sN`, no season arg, or any all-season query) reload
+  the season files first and skip the export cache both ways; ended seasons stay cached.
+  `test_cli.py` (`test_live_season_queries_skip_the_export_cache`).
 - The guild roster is fetched with each season (`members` key) and used for the season's roster only
   while it is within `SIZE_TRUST` (7 days) of the season's end, because the roster is today's.
   The newest stored season is never replaced by an older one.

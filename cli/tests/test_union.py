@@ -92,11 +92,17 @@ MEMBERS_OK = {
 }
 
 
-def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK):
+def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"):
     def handler(req):
         name = req.url.path.rsplit("/", 1)[-1]
         body = json.loads(req.content)
         seen.append((name, body.get("season_id")))
+        if name == "GetUnionRaidLevelInfo":
+            seen.append(body)
+            return httpx.Response(200, json={"code": 0, "data": {"level_info": []}})
+        if name == "GetUnionRaidData":
+            data = {"manager_info": {"id": live_id}, "participate_data": []}
+            return httpx.Response(200, json={"code": 0, "data": data})
         if name == "GetMyGuildInfo":
             return httpx.Response(200, json=guild)
         if name == "GetGuildMembers":
@@ -105,7 +111,9 @@ def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK):
             return httpx.Response(200, json={"code": 0, "data": {"level_info": []}})
         return httpx.Response(200, json=raid(body))
 
-    return httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    return httpx.AsyncClient(
+        transport=httpx.MockTransport(handler), cookies={"game_openid": "oid"}
+    )
 
 
 def _run(store, client, now, **kw):
@@ -204,6 +212,13 @@ def test_live_only(union_store):
     )  # stored earlier in the live week
     seen = []
     assert _run(union_store, _client(seen), 350, live_only=True) == {46: "saved"}
+    assert [s[0] for s in seen if isinstance(s, tuple)][1:] == [
+        "GetUnionRaidLevelInfo",
+        "GetUnionRaidData",
+        "GetGuildMembers",
+    ]
+    assert {"guild_id": "1", "nikke_area_id": 85, "intl_open_id": "oid"} in seen
+    assert union_store.load_raw("union/1000046")["raid"]["participate_data"] == []
     assert _run(union_store, _client([]), 1000, live_only=True) == {}
 
 
@@ -365,3 +380,17 @@ def test_members_without_id_are_dropped(union_store):
     assert (
         union_store.load_raw("union/1000047")["members"] == MEMBERS_OK["data"]["items"]
     )
+
+
+def test_live_season_mismatch_stores_nothing(union_store):
+    before = union_store.load_raw("union/1000046")
+    out = _run(union_store, _client([], live_id="1000099"), 350, live_only=True)
+    assert out[46].startswith("failed: live season mismatch")
+    assert union_store.load_raw("union/1000046") == before
+
+
+def test_live_needs_openid(union_store):
+    client = _client([])
+    client.cookies.clear()
+    with pytest.raises(UnionError, match="game_openid"):
+        _run(union_store, client, 350, live_only=True)

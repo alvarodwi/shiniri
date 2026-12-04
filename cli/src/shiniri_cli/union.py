@@ -151,6 +151,36 @@ async def _members(client: httpx.AsyncClient, guild_id: str) -> list[dict] | Non
     return kept or None
 
 
+async def _fetch_live(store, client, card, season, stored, now) -> str:
+    """The running season comes from the live endpoints, which take no season id and always answer
+    for the current one. Always overwritten: no locking and no fewer-hits guard."""
+    sid = str(season["id"])
+    openid = client.cookies.get("game_openid")
+    if not openid:
+        raise UnionError("cookie is missing game_openid")
+    body = {
+        "guild_id": str(card["guild_id"]),
+        "nikke_area_id": AREA_ID,
+        "intl_open_id": openid,
+    }
+    level = await api_call(client, "GetUnionRaidLevelInfo", body)
+    raid = await api_call(client, "GetUnionRaidData", body) if _ok(level) else level
+    if not (_ok(level) and _ok(raid)):
+        return f"failed: {raid.get('msg') or level.get('msg') or 'no data'}"
+    live_id = str((raid["data"].get("manager_info") or {}).get("id"))
+    if live_id != sid:  # raid_list lagging the game: never file one season under another's name
+        return f"failed: live season mismatch ({live_id} ≠ {sid})"
+    members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")
+    fresh = {
+        "guild": card,
+        "level": level["data"],
+        "raid": raid["data"],
+        "fetched_ts": int(now),
+    }
+    store.save_raw(f"union/{sid}", {**fresh, "members": members} if members else fresh)
+    return "saved"
+
+
 async def fetch_union(
     store: Store,
     client: httpx.AsyncClient,
@@ -179,6 +209,10 @@ async def fetch_union(
             continue
         n, sid = season_number(season["id"]), str(season["id"])
         stored = store.load_raw(f"union/{sid}")
+        if now <= season.get("end_ts", 0):
+            out[n] = await _fetch_live(store, client, card, season, stored, now)
+            await asyncio.sleep(random.uniform(*delay))
+            continue
         other = stored and str((stored.get("guild") or {}).get("guild_id")) != str(
             card["guild_id"]
         )

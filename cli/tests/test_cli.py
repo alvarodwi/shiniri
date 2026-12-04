@@ -122,6 +122,19 @@ def test_union_parse():
     assert parse_command("member bravo two", UNION_COMMANDS).args == ["bravo two"]
 
 
+def test_live_season_queries_skip_the_export_cache(union_store):
+    seasons = union_store.load_raw("raid_list")
+    union_store.save_raw(
+        "raid_list", [{**x, "end_ts": 2**40} if x["id"] == 1000046 else x for x in seasons]
+    )
+    app, out = make_app(union_store)
+    app.execute("union missed")
+    assert app.union.live == 46
+    assert not union_store.export_path("union", "missed__s46").exists()
+    app.execute("union missed")
+    assert "cached" not in out.export_text()
+
+
 def test_union_export_names_season(union_store):
     app, _ = make_app(union_store)
     app.execute("union missed")
