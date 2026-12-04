@@ -77,6 +77,12 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
   No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
   load of Event, Ordinary and Exchange (`readMileages`), with no cache.
+- Gems and vouchers (`stockBalance`, same read as mileage): the latest dated `Profile` row (`paidGems` +
+  `freeGems`; `advRecruitVouchers` on Event; `recruitVouchers` on Ordinary), minus `gems`/`tickets` of
+  `Event` and `Ordinary` rows dated after its game day (gems from both tabs; Event vouchers from Event only,
+  Ordinary vouchers from Ordinary only). Income and `Spending` purchases aren't logged, so the balance only
+  falls between snapshots. The preview subtracts the typed entry and warns, never blocks, below 0.
+
 - HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
   bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
   load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off

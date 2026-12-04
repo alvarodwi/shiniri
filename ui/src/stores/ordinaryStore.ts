@@ -34,6 +34,9 @@ export const useOrdinaryStore = defineStore('ordinary', {
     remark: null as string | null,
     // The silver mileage balance before this entry; null when unknown.
     mileage: null as Mileage | null,
+    // The gem and recruit voucher balances before this entry; null when unknown.
+    gems: null as Mileage | null,
+    tix: null as Mileage | null,
   }),
 
   getters: {
@@ -44,6 +47,9 @@ export const useOrdinaryStore = defineStore('ordinary', {
     mileageAfter: (state) =>
       state.mileage &&
       state.mileage.balance + (pulls({ gems: state.entry.gems, tix: state.entry.tix })?.times ?? 0),
+    // The typed gems and tix leave the balances.
+    gemsAfter: (state) => state.gems && state.gems.balance - (pulls(state.entry)?.gems ?? 0),
+    tixAfter: (state) => state.tix && state.tix.balance - (pulls(state.entry)?.tix ?? 0),
     canSave(): boolean {
       return (
         this.row !== null &&
@@ -66,7 +72,10 @@ export const useOrdinaryStore = defineStore('ordinary', {
       try {
         this.nikkes = await readNikkes(api)
         // The preview is a nicety: a failed read hides it and never blocks Save.
-        this.mileage = (await readMileages(api).catch(() => null))?.silver ?? null
+        const read = await readMileages(api).catch(() => null)
+        this.mileage = read?.silver ?? null
+        this.gems = read?.gems ?? null
+        this.tix = read?.vouchers ?? null
         this.status = 'idle'
         return true
       } catch (e) {

@@ -45,6 +45,9 @@ export const useEventStore = defineStore('event', {
     remark: null as string | null,
     // The gold mileage balance before this entry; null when unknown.
     mileage: null as Mileage | null,
+    // The gem and advanced voucher balances before this entry; null when unknown.
+    gems: null as Mileage | null,
+    tix: null as Mileage | null,
   }),
 
   getters: {
@@ -79,6 +82,9 @@ export const useEventStore = defineStore('event', {
     mileageAfter: (state) =>
       state.mileage &&
       state.mileage.balance + (pulls({ gems: state.entry.gems, tix: state.entry.tix })?.times ?? 0),
+    // The typed gems and tix leave the balances.
+    gemsAfter: (state) => state.gems && state.gems.balance - (pulls(state.entry)?.gems ?? 0),
+    tixAfter: (state) => state.tix && state.tix.balance - (pulls(state.entry)?.tix ?? 0),
     canSave(): boolean {
       return (
         this.row !== null &&
@@ -106,7 +112,10 @@ export const useEventStore = defineStore('event', {
       try {
         this.nikkes = await readNikkes(api)
         // The preview is a nicety: a failed read hides it and never blocks Save.
-        this.mileage = (await readMileages(api).catch(() => null))?.gold ?? null
+        const read = await readMileages(api).catch(() => null)
+        this.mileage = read?.gold ?? null
+        this.gems = read?.gems ?? null
+        this.tix = read?.advVouchers ?? null
         this.banners = await readBanner() // never throws: no file is no lock
         this.autofill()
         this.status = 'idle'

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { mileageBalance } from './mileage'
+import { mileageBalance, stockBalance } from './mileage'
 
 import { PROFILE_TAB } from '@/config/sheets'
 import { HQ_SHARDS_AT, hqShardsOf } from '@/services/molds/moldRows'
@@ -72,5 +72,37 @@ describe('hqShardsOf', () => {
     ]
     expect(hqShardsOf(rows)).toBe(HQ_SHARDS_AT.shards + 7 * 12 - 50)
     expect(hqShardsOf([H])).toBe(HQ_SHARDS_AT.shards)
+  })
+})
+
+describe('stockBalance', () => {
+  const row = (date: string, paid: unknown, free: unknown, voucher: unknown, adv: unknown) =>
+    PROFILE_TAB.headers.map((h) =>
+      h === 'date'
+        ? date
+        : h === 'paidGems'
+          ? paid
+          : h === 'freeGems'
+            ? free
+            : h === 'recruitVouchers'
+              ? voucher
+              : h === 'advRecruitVouchers'
+                ? adv
+                : '',
+    )
+  const profile = [H, row('2026-11-19', 1000, 500, 20, 7)]
+  const ordinary = [H, ['2026-11-19', 600, 9], ['2026-11-20', 900, 3]]
+
+  it('takes later Event and Ordinary spend off gems, and each page its own vouchers', () => {
+    expect(stockBalance(profile, EVENT, ordinary, 'gems')).toEqual({
+      balance: 1500 - 3000 - 900,
+      since: '2026-11-19',
+    })
+    expect(stockBalance(profile, EVENT, ordinary, 'advVouchers')?.balance).toBe(7 - 40 - 20)
+    expect(stockBalance(profile, EVENT, ordinary, 'vouchers')?.balance).toBe(20 - 3)
+  })
+
+  it('is null without a snapshot holding a number', () => {
+    expect(stockBalance([H, row('2026-11-19', '', '', '', '')], EVENT, ordinary, 'gems')).toBeNull()
   })
 })

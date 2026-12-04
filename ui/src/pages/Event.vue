@@ -8,6 +8,7 @@ import PullSpend from '@/components/PullSpend.vue'
 import SavedStamp from '@/components/SavedStamp.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { GEMS_PER_PULL } from '@/services/gacha/pulls'
 import { SPARK } from '@/services/mileage/mileage'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
@@ -75,6 +76,28 @@ onMounted(() => store.load())
         v-model:gems="store.entry.gems"
         v-model:tix="store.entry.tix"
         tix-icon="adv_recruit_voucher"
+      />
+
+      <SideEffectPreview
+        v-if="store.gems && store.gemsAfter !== null"
+        label="Gems"
+        currency="gems"
+        :before="store.gems.balance"
+        :after="store.gemsAfter"
+        :step="GEMS_PER_PULL"
+        ready="{n} pulls ready"
+        :since="store.gems.since"
+        short="Not enough gems left since the last Profile snapshot."
+      />
+      <SideEffectPreview
+        v-if="store.tix && store.tixAfter !== null"
+        label="Advanced vouchers"
+        currency="adv_recruit_voucher"
+        :before="store.tix.balance"
+        :after="store.tixAfter"
+        :step="1"
+        ready="{n} pulls ready"
+        short="Not enough vouchers left since the last Profile snapshot."
       />
 
       <SideEffectPreview

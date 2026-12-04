@@ -4,10 +4,10 @@ import { computed } from 'vue'
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
 
 // What this entry does to a balance the form can't see: before → after, a bar toward the next
-// `step`, and how many steps are ready. A negative after is a warning, never a block.
+// `step` (none for a step of 1), and how many steps are ready. A negative after is a warning, never a block.
 const props = defineProps<{
   label: string
-  currency?: 'gold_mileage' | 'silver_mileage'
+  currency?: 'gold_mileage' | 'silver_mileage' | 'gems' | 'recruit_voucher' | 'adv_recruit_voucher'
   before: number
   after: number
   step: number
@@ -38,7 +38,7 @@ const fill = computed(() => (Math.max(props.after, 0) % props.step) / props.step
       </span>
     </p>
     <div
-      v-if="after >= 0"
+      v-if="after >= 0 && step > 1"
       class="h-1.5 w-full bg-[var(--well)]"
       role="progressbar"
       :aria-label="`${label} toward the next ${step}`"
@@ -53,7 +53,7 @@ const fill = computed(() => (Math.max(props.after, 0) % props.step) / props.step
       />
     </div>
     <p
-      v-else-if="short"
+      v-else-if="after < 0 && short"
       role="status"
       class="border-gold flex items-start gap-2 border-2 px-3 py-2 text-sm"
     >
