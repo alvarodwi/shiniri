@@ -81,8 +81,8 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
   `freeGems`; `advRecruitVouchers` on Event; `recruitVouchers` on Ordinary), minus `gems`/`tickets` of
   `Event` and `Ordinary` rows dated after its game day (gems from both tabs; Event vouchers from Event only,
   Ordinary vouchers from Ordinary only). Income and `Spending` purchases aren't logged, so the balance only
-  falls between snapshots. The preview subtracts the typed entry and warns, never blocks, below 0.
-
+  falls between snapshots. The preview subtracts the typed entry and warns, never blocks, below 0. On Event and Ordinary the
+  gems and voucher previews sit above the mileage one.
 - HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
   bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
   load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
