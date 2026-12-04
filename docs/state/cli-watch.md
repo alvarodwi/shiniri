@@ -39,7 +39,7 @@ edits rows (see `../../CLAUDE.md`).
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
   at the 21:59, 22:59 and 23:59 WIB ticks only (`should_remind`). `watch` also starts a daemon thread
-  long-polling for `/union` from the allowed chat id only; it fetches the live season and sends
+  long-polling for `/union` from the allowed chat id only; it fetches the live season (live endpoints, see `cli-shell.md`) and sends
   `render` (one offline HTML file) as a document. Commands queued while `watch` was down are skipped at
   startup. A failed `/union` replies with the error and logs it; nothing is raised.
 
