@@ -41,7 +41,7 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   replaces a file. `test_union.py`.
 - The running season (`start_ts <= now <= end_ts`) uses other endpoints: `GetUnionRaidLevelInfo` and
   `GetUnionRaidData`, body `{guild_id, nikke_area_id, intl_open_id}` (the `game_openid` cookie, read from
-  the client). They take no season id and answer for the current season, so `manager_info.id` must equal
+  the client). They take no season id and answer for the current season, so `manager_info.id` of the level answer (`GetUnionRaidData` has none) must equal
   the `raid_list` id (else `failed: live season mismatch`, nothing stored). The stored file keeps the
   old shape; `banned_result` and `contents_open_result` are dropped. A live file is overwritten on every
   fetch: no fewer-hits guard (`_fetch_live`). Ended seasons keep the old per-season endpoints. `/union`

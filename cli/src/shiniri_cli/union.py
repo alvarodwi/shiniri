@@ -167,7 +167,7 @@ async def _fetch_live(store, client, card, season, stored, now) -> str:
     raid = await api_call(client, "GetUnionRaidData", body) if _ok(level) else level
     if not (_ok(level) and _ok(raid)):
         return f"failed: {raid.get('msg') or level.get('msg') or 'no data'}"
-    live_id = str((raid["data"].get("manager_info") or {}).get("id"))
+    live_id = str((level["data"].get("manager_info") or {}).get("id"))
     if live_id != sid:  # raid_list lagging the game: never file one season under another's name
         return f"failed: live season mismatch ({live_id} ≠ {sid})"
     members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")

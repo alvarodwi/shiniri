@@ -99,9 +99,10 @@ def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id
         seen.append((name, body.get("season_id")))
         if name == "GetUnionRaidLevelInfo":
             seen.append(body)
-            return httpx.Response(200, json={"code": 0, "data": {"level_info": []}})
-        if name == "GetUnionRaidData":
-            data = {"manager_info": {"id": live_id}, "participate_data": []}
+            data = {"level_info": [], "manager_info": {"id": live_id}}
+            return httpx.Response(200, json={"code": 0, "data": data})
+        if name == "GetUnionRaidData":  # no manager_info here, only the level answer carries it
+            data = {"participate_data": []}
             return httpx.Response(200, json={"code": 0, "data": data})
         if name == "GetMyGuildInfo":
             return httpx.Response(200, json=guild)
