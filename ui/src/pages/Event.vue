@@ -13,11 +13,6 @@ import { SPARK } from '@/services/mileage/mileage'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
 
-// Short labels on the note; the value stays the sheet's text.
-const RATE_UP_OPTIONS = RATE_UP_TYPES.map((t) => ({
-  value: t,
-  label: t.replace(' Limited', '').replace('Collaboration', 'Collabo'),
-}))
 // Shown only while a banner is live on the date: its rate-up, or every Nikke.
 const POOL_OPTIONS = [
   { value: 'live', label: 'Live banner' },
@@ -51,15 +46,15 @@ onMounted(() => store.load())
           class="input-line w-full"
           @input="store.setDate(($event.target as HTMLInputElement).value)"
         />
-        <span class="field-label pt-2">Banner type</span>
-        <TapGroup
-          label="Banner type"
-          variant="box"
-          :options="RATE_UP_OPTIONS"
-          :selected="store.entry.rateUpType"
-          :cols="3"
-          @pick="store.setRateUpType($event as (typeof RATE_UP_TYPES)[number])"
-        />
+        <label for="event-type" class="field-label pt-2">Banner type</label>
+        <select
+          id="event-type"
+          :value="store.entry.rateUpType"
+          class="input-line w-full"
+          @change="store.setRateUpType(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="t in RATE_UP_TYPES" :key="t" :value="t">{{ t }}</option>
+        </select>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Rate-up and spend">

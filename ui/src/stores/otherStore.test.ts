@@ -103,7 +103,7 @@ describe('otherStore', () => {
     expect(data[0]).toEqual({ range: "'Extra'!A3:I4", rows: [row, row] })
     expect(data).toHaveLength(2)
     expect(data[1].rows[0][1]).toBe('Extra')
-    expect(store.entry.sourceType).toBe('')
+    expect(store.entry.sourceType).toBe('Welfare Unit')
     expect(store.status).toBe('saved')
     expect(store.lastSaved).toBe("'Extra'!A3:I4")
   })

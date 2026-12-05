@@ -10,7 +10,6 @@ import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 
-const TYPE_OPTIONS = OTHER_TYPES.map((t) => ({ value: t, label: t }))
 // Free Pulls, as on Event: shown only while a banner is live on the date.
 const POOL_OPTIONS = [
   { value: 'live', label: 'Live banner' },
@@ -44,20 +43,19 @@ onMounted(() => store.load())
           class="input-line w-full"
           @input="store.setDate(($event.target as HTMLInputElement).value)"
         />
-        <span class="field-label pt-2">Type</span>
-        <TapGroup
-          label="Type"
-          variant="box"
-          :options="TYPE_OPTIONS"
-          :selected="store.entry.sourceType"
-          :cols="2"
-          @pick="store.setSourceType($event as (typeof OTHER_TYPES)[number])"
-        />
+        <label for="other-type" class="field-label pt-2">Type</label>
+        <select
+          id="other-type"
+          :value="store.entry.sourceType"
+          class="input-line w-full"
+          @change="store.setSourceType(($event.target as HTMLSelectElement).value)"
+        >
+          <option v-for="t in OTHER_TYPES" :key="t" :value="t">{{ t }}</option>
+        </select>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Details">
-        <p v-if="!store.entry.sourceType" class="ink-soft pt-1 text-sm">Pick a type first.</p>
-        <template v-else-if="store.entry.sourceType === FREE_PULLS">
+        <template v-if="store.entry.sourceType === FREE_PULLS">
           <div class="flex items-center justify-between gap-3 pt-1">
             <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
             <TapGroup
@@ -155,7 +153,7 @@ onMounted(() => store.load())
             @update:model-value="store.entry.names = $event"
           />
         </template>
-        <template v-else-if="store.entry.sourceType">
+        <template v-else>
           <h3 class="field-label pt-1">NIKKE</h3>
           <NikkePicker
             single
@@ -165,12 +163,7 @@ onMounted(() => store.load())
           />
         </template>
 
-        <label
-          for="other-notes"
-          class="field-label"
-          :class="store.entry.sourceType ? 'pt-2' : 'pt-1'"
-          >Notes</label
-        >
+        <label for="other-notes" class="field-label pt-2">Notes</label>
         <input
           id="other-notes"
           v-model="store.entry.notes"

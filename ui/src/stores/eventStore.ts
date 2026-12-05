@@ -15,7 +15,7 @@ import { isAbnormal, ssrPool } from '@/services/nikke/nikkePool'
 import { checkOvercores } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
-import { COLLAB_TYPE } from '@/types/event'
+import { COLLAB_TYPE, RATE_UP_TYPES } from '@/types/event'
 import type { EventEntry } from '@/types/event'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
@@ -23,7 +23,7 @@ import { gameDay } from '@/utils/gameDay'
 const newEntry = (): EventEntry => ({
   date: gameDay(),
   rateUpName: '',
-  rateUpType: '',
+  rateUpType: RATE_UP_TYPES[0],
   gems: '',
   tix: '',
   names: [],

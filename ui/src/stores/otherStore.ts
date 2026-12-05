@@ -11,14 +11,14 @@ import { otherPool, toRows } from '@/services/other/otherRows'
 import { checkOvercores } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
-import { FREE_PULLS, GUARANTEED } from '@/types/other'
+import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 import type { OtherEntry } from '@/types/other'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (): OtherEntry => ({
   date: gameDay(),
-  sourceType: '',
+  sourceType: OTHER_TYPES[0],
   sourceInfo: '',
   rateUpName: '',
   gems: '',

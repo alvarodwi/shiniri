@@ -125,7 +125,7 @@ describe('eventStore', () => {
     })
     expect(data[1].rows[0][1]).toBe('Event')
     expect(store.entry.names).toEqual([])
-    expect(store.entry.rateUpType).toBe('')
+    expect(store.entry.rateUpType).toBe('Regular')
     expect(store.status).toBe('saved')
     expect(store.lastSaved).toBe("'Event'!A3:I3")
   })

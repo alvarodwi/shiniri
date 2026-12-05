@@ -11,13 +11,14 @@ import { checkOvercores, findOvercores, readCopyStarts } from '@/services/overco
 import type { Overcore } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
+import { EXCHANGE_SOURCES } from '@/types/exchange'
 import type { ExchangeEntry } from '@/types/exchange'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (): ExchangeEntry => ({
   date: gameDay(),
-  source: '',
+  source: EXCHANGE_SOURCES[0],
   target: '',
   copies: '1',
   notes: '',

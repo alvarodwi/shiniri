@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import CurrencyLabel from '@/components/CurrencyLabel.vue'
-import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { parseCopies } from '@/services/exchange/exchangeRows'
 import { SPARK } from '@/services/mileage/mileage'
@@ -16,8 +13,6 @@ import { useExchangeStore } from '@/stores/exchangeStore'
 import { EXCHANGE_SOURCES } from '@/types/exchange'
 import type { ExchangeSource } from '@/types/exchange'
 
-// The currency icons are already coloured, so they must never invert.
-const SOURCE_OPTIONS = EXCHANGE_SOURCES.map((s) => ({ value: s, label: s, color: true }))
 const SOURCE_ICON = {
   'Gold Mileage': 'gold_mileage',
   'Silver Mileage': 'silver_mileage',
@@ -25,6 +20,7 @@ const SOURCE_ICON = {
 } as const
 
 const store = useExchangeStore()
+const base = import.meta.env.BASE_URL
 
 onMounted(() => store.load())
 </script>
@@ -50,23 +46,23 @@ onMounted(() => store.load())
           type="date"
           class="input-line w-full"
         />
-        <span class="field-label pt-2">Source</span>
-        <TapGroup
-          label="Source"
-          variant="box"
-          :options="SOURCE_OPTIONS"
-          :selected="store.entry.source"
-          :cols="2"
-          @pick="store.setSource($event as ExchangeSource)"
-        >
-          <template #label="{ option }">
-            <CurrencyLabel
-              class="whitespace-nowrap"
-              :currency="SOURCE_ICON[option.value as ExchangeSource]"
-              ><GlossText :text="option.label" hover
-            /></CurrencyLabel>
-          </template>
-        </TapGroup>
+        <label for="exchange-source" class="field-label pt-2">Source</label>
+        <!-- A native select can't hold images, so the picked source's icon sits inside the field. -->
+        <div class="relative">
+          <img
+            :src="`${base}img/items/currencies/${SOURCE_ICON[store.entry.source as ExchangeSource]}.webp`"
+            alt=""
+            class="pointer-events-none absolute top-1/2 left-2 size-6 -translate-y-1/2"
+          />
+          <select
+            id="exchange-source"
+            :value="store.entry.source"
+            class="input-line w-full pl-10"
+            @change="store.setSource(($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="s in EXCHANGE_SOURCES" :key="s" :value="s">{{ s }}</option>
+          </select>
+        </div>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Copies">
@@ -102,13 +98,11 @@ onMounted(() => store.load())
       <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="Target">
         <h3 class="field-label pt-1">Target</h3>
         <NikkePicker
-          v-if="store.entry.source"
           single
           :nikkes="store.pool"
           :model-value="store.entry.target ? [store.entry.target] : []"
           @update:model-value="store.entry.target = $event[0] ?? ''"
         />
-        <p v-else class="ink-soft text-sm">Pick a source first.</p>
         <p
           v-if="store.outcome"
           class="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums"

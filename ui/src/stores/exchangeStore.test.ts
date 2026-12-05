@@ -50,10 +50,11 @@ function fakeApi() {
 beforeEach(() => setActivePinia(createPinia()))
 
 describe('exchangeStore', () => {
-  it('has an empty pool until a source is set', async () => {
+  it('starts on the first source and follows a new one', async () => {
     const store = useExchangeStore()
     await store.load(fakeApi())
-    expect(store.pool).toEqual([])
+    expect(store.entry.source).toBe('Gold Mileage')
+    expect(store.pool.length).toBeGreaterThan(0)
     store.setSource('Union Chip')
     expect(store.pool.map((n) => n.name)).toEqual(['Sin'])
   })

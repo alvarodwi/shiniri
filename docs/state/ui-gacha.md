@@ -9,18 +9,18 @@ Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pul
 Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then three
 `StickyNote`s in page colour order: yellow says when (and what kind), pink says how much, mint holds
 the Nikke picker and notes. Social: the date; pulls and the social-points hint; the SSR picker, its
-count and notes. Event: the date and banner type (pencil `box`, short labels such as `Collabo` over
-the sheet's verbatim values, in the order Regular, Pilgrim, Collabo, Summer, Winter, Summer
-Pilgrim); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
+count and notes. Event: the date and banner type (a select of the sheet's verbatim values, Regular first and by
+default); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
 side-effect previews; the SSR picker, its count and notes. Ordinary: the date; the pull spend and
 its side-effect previews; the SSR picker, its count and notes. Mold: the date, the maker `glyph`s, HQ
 or Purple and Normal or Perfect (pencil `box`); opens and the shard previews; the SSR picker, its
-count, its warnings and notes. Exchange: the date and source (pencil `box`, two to a row); copies and
+count, its warnings and notes. Exchange: the date and source (a select, Gold Mileage by default, with the picked currency's icon
+inside the field); copies and
 the mileage preview; the target, the stage outcome, the Overcore warning and notes. Extra: the date
-and type (pencil `box`, two to a row); "Pick a type first." until a type is picked, then Info plus
+and type (a select, Welfare Unit by default); Info plus
 gems and pulls (Guaranteed SSR) or copies (Welfare), or for Free Pulls the rate-up with its Live
 banner / All Nikke `underline` toggle; the SSR picker and count (Guaranteed), the one hit (Free
-Pulls) or the Nikke (Welfare), and notes, which show from the start. The last save is a pencilled apricot note and the Overcore
+Pulls) or the Nikke (Welfare), and notes. The last save is a pencilled apricot note and the Overcore
 remark a pencilled blue one.
 
 ## Public surface
