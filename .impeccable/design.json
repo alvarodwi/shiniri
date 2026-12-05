@@ -1,244 +1,219 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-28T13:08:47.423726+00:00",
+  "generatedAt": "2026-12-05T03:37:15.285011+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
-      "glass": {
+      "page": {
         "role": "neutral",
-        "displayName": "Glass White",
-        "canonical": "#f3f6f8",
-        "tonalRamp": [
-          "#342b19",
-          "#6b511c",
-          "#997528",
-          "#c79835",
-          "#d5b061",
-          "#e1c78f",
-          "#eddebd",
-          "#f7f4ee"
-        ]
+        "displayName": "Page",
+        "canonical": "#f7f3ea"
       },
-      "graphite": {
+      "page-night": {
         "role": "neutral",
-        "displayName": "Graphite Ink",
-        "canonical": "#151a20",
-        "tonalRamp": [
-          "#2b2123",
-          "#523539",
-          "#764b52",
-          "#99626b",
-          "#b1858c",
-          "#c8a8ad",
-          "#decccf",
-          "#f4f1f1"
-        ]
+        "displayName": "Page Night",
+        "canonical": "#1e1a16"
       },
-      "fascia": {
+      "ink": {
         "role": "neutral",
-        "displayName": "Fascia Graphite",
-        "canonical": "#161b21",
-        "tonalRamp": [
-          "#2d2022",
-          "#563138",
-          "#7b4650",
-          "#a15b69",
-          "#b77f8a",
-          "#cca4ac",
-          "#e1c9ce",
-          "#f4f0f1"
-        ]
+        "displayName": "Ink",
+        "canonical": "#2a241e"
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Ink Night",
+        "canonical": "#e8dcc6"
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#6f6250"
+      },
+      "pencil-night": {
+        "role": "neutral",
+        "displayName": "Pencil Night",
+        "canonical": "#a3957f"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "#ddd3c2"
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Rule Night",
+        "canonical": "#3a322a"
       },
       "seal": {
         "role": "primary",
-        "displayName": "Vermilion Seal",
-        "canonical": "#c23a24",
-        "tonalRamp": [
-          "#361b16",
-          "#722215",
-          "#a3311e",
-          "#d43f27",
-          "#e06956",
-          "#e99587",
-          "#f2c0b8",
-          "#f8eeed"
-        ]
-      },
-      "seal-edge": {
-        "role": "primary",
-        "displayName": "Seal Edge",
-        "canonical": "#8e2514",
-        "tonalRamp": [
-          "#381a15",
-          "#761f11",
-          "#a92c18",
-          "#dc391f",
-          "#e6644f",
-          "#ed9182",
-          "#f5beb6",
-          "#f8eeec"
-        ]
+        "displayName": "Seal",
+        "canonical": "#c23a24"
       },
       "seal-text": {
         "role": "primary",
-        "displayName": "Seal Ink",
-        "canonical": "#fff6e6",
-        "tonalRamp": [
-          "#3d2d0f",
-          "#875600",
-          "#c17c00",
-          "#fba100",
-          "#ffb737",
-          "#ffcc71",
-          "#ffe1ab",
-          "#faf4eb"
-        ]
+        "displayName": "Seal Text",
+        "canonical": "#fff6e6"
       },
-      "gold-on-paper": {
-        "role": "secondary",
-        "displayName": "Brass Gold (on paper)",
-        "canonical": "#8f6410",
-        "tonalRamp": [
-          "#392c14",
-          "#79550e",
-          "#ae7913",
-          "#e29e19",
-          "#ebb54b",
-          "#f1ca7f",
-          "#f7e0b4",
-          "#f8f4ec"
-        ]
+      "seal-night": {
+        "role": "primary",
+        "displayName": "Seal Night",
+        "canonical": "#dc6a50"
       },
-      "gold-on-graphite": {
-        "role": "secondary",
-        "displayName": "Brass Gold (on graphite)",
-        "canonical": "#e3b347",
-        "tonalRamp": [
-          "#372d15",
-          "#755612",
-          "#a87c1a",
-          "#daa121",
-          "#e5b751",
-          "#eccc84",
-          "#f4e1b6",
-          "#f8f4ed"
-        ]
+      "seal-night-text": {
+        "role": "primary",
+        "displayName": "Seal Night Text",
+        "canonical": "#1e1a16"
       },
-      "error-on-paper": {
+      "note-ink": {
+        "role": "note",
+        "displayName": "Note Ink",
+        "canonical": "#231e18"
+      },
+      "note-yellow": {
+        "role": "note",
+        "displayName": "Note Yellow",
+        "canonical": "#f4dc7a"
+      },
+      "note-pink": {
+        "role": "note",
+        "displayName": "Note Pink",
+        "canonical": "#f2b8c6"
+      },
+      "note-mint": {
+        "role": "note",
+        "displayName": "Note Mint",
+        "canonical": "#a9d8c4"
+      },
+      "note-blue": {
+        "role": "note",
+        "displayName": "Note Blue",
+        "canonical": "#b9cdf0"
+      },
+      "note-apricot": {
+        "role": "note",
+        "displayName": "Note Apricot",
+        "canonical": "#f6c79a"
+      },
+      "note-yellow-night": {
+        "role": "note",
+        "displayName": "Note Yellow Night",
+        "canonical": "#c9b46a"
+      },
+      "note-pink-night": {
+        "role": "note",
+        "displayName": "Note Pink Night",
+        "canonical": "#c99aa6"
+      },
+      "note-mint-night": {
+        "role": "note",
+        "displayName": "Note Mint Night",
+        "canonical": "#9fc2b0"
+      },
+      "note-blue-night": {
+        "role": "note",
+        "displayName": "Note Blue Night",
+        "canonical": "#9fb0cc"
+      },
+      "note-apricot-night": {
+        "role": "note",
+        "displayName": "Note Apricot Night",
+        "canonical": "#c9a07a"
+      },
+      "ruby": {
         "role": "neutral",
-        "displayName": "Error (on paper)",
-        "canonical": "#b3301c",
-        "tonalRamp": [
-          "#371a16",
-          "#751f12",
-          "#a72d1a",
-          "#d93a22",
-          "#e46552",
-          "#ec9284",
-          "#f4bfb7",
-          "#f8eeed"
-        ]
+        "displayName": "Ruby",
+        "canonical": "#8a7a62"
       },
-      "error-on-graphite": {
+      "ruby-night": {
         "role": "neutral",
-        "displayName": "Error (on graphite)",
-        "canonical": "#ff9078",
-        "tonalRamp": [
-          "#3d170f",
-          "#871800",
-          "#c12200",
-          "#fb2d00",
-          "#ff5a37",
-          "#ff8a71",
-          "#ffbaab",
-          "#faedeb"
-        ]
+        "displayName": "Ruby Night",
+        "canonical": "#b39a76"
       },
-      "accent": {
-        "role": "secondary",
-        "displayName": "Salmon Fill",
-        "canonical": "#d48275",
-        "tonalRamp": [
-          "#321e1a",
-          "#672a20",
-          "#933c2e",
-          "#c04e3c",
-          "#cf7566",
-          "#dd9d93",
-          "#ebc5bf",
-          "#f6efee"
-        ]
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#b3301c"
       },
-      "pick-on-paper": {
-        "role": "secondary",
-        "displayName": "Brass Pick (paper)",
-        "canonical": "#8f6410",
-        "tonalRamp": [
-          "#392c14",
-          "#79550e",
-          "#ae7913",
-          "#e29e19",
-          "#ebb54b",
-          "#f1ca7f",
-          "#f7e0b4",
-          "#f8f4ec"
-        ]
+      "error-night": {
+        "role": "error",
+        "displayName": "Error Night",
+        "canonical": "#ff9078"
       },
-      "pick-on-graphite": {
-        "role": "secondary",
-        "displayName": "Brass Pick (graphite)",
-        "canonical": "#e3b347",
-        "tonalRamp": [
-          "#392c14",
-          "#79550e",
-          "#ae7913",
-          "#e29e19",
-          "#ebb54b",
-          "#f1ca7f",
-          "#f7e0b4",
-          "#f8f4ec"
-        ]
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "#958468"
+      },
+      "line-night": {
+        "role": "neutral",
+        "displayName": "Line Night",
+        "canonical": "#76674f"
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Page titles with a brass rule."
+      "chapter": {
+        "displayName": "Chapter",
+        "purpose": "Page titles, centered, with an optional ruby line."
       },
       "wordmark": {
         "displayName": "Wordmark",
-        "purpose": "Shiniri in the header."
+        "purpose": "Shiniri in the toolbar."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Inputs, labels and rows."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Section labels."
+        "purpose": "Inputs, taps and text."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Hints and grid headers."
+        "purpose": "Italic field labels above inputs."
+      },
+      "running-head": {
+        "displayName": "Running Head",
+        "purpose": "Group name and date above the chapter."
+      },
+      "hand": {
+        "displayName": "Hand",
+        "purpose": "Margin remarks the app writes (last save, Overcore)."
       }
     },
-    "shadows": [],
+    "shadows": [
+      {
+        "name": "paper",
+        "value": "0 4px 10px rgba(42,36,30,.2)",
+        "purpose": "Sticky notes and stickers by day."
+      },
+      {
+        "name": "paper-night",
+        "value": "0 4px 10px rgba(0,0,0,.35)",
+        "purpose": "Sticky notes and stickers at night."
+      },
+      {
+        "name": "sticker-keyline",
+        "value": "drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)",
+        "purpose": "Die-cut outline from the image's alpha; #e8dcc6 at night."
+      }
+    ],
     "motion": [
       {
         "name": "seal-press",
-        "value": "150ms transform, border-bottom 5px to 2px",
-        "purpose": "Seal pressed on click."
+        "value": "150ms transform, translateY 1px",
+        "purpose": "Save pressed."
       },
       {
-        "name": "stamp-in",
-        "value": "380ms cubic-bezier(0.16, 1, 0.3, 1), scale 1.6 to 1, rotate -8deg to -4deg",
-        "purpose": "The Saved line. Skipped under prefers-reduced-motion."
+        "name": "stick-on",
+        "value": "320ms cubic-bezier(0.16, 1, 0.3, 1), scale 1.04 to 1",
+        "purpose": "The last-save note updating. Skipped under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
       {
         "name": "sm",
         "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Street backdrop and column side rules appear."
       }
     ]
   },
@@ -248,109 +223,128 @@
       "kind": "button",
       "refersTo": "button-seal",
       "description": "The one primary action: Save, Sign in.",
-      "html": "<button class=\"ds-seal\">Save session</button>",
-      "css": ".ds-seal{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;width:100%;min-height:48px;background:#c23a24;color:#fff6e6;border:2px solid #8e2514;border-bottom-width:5px;border-radius:6px;font-weight:700;letter-spacing:.04em;font-size:14px;transition:transform .15s}.ds-seal:active{border-bottom-width:2px;transform:translateY(3px)}.ds-seal:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+      "html": "<button class=\"ds-seal\">Save the run</button>",
+      "css": ".ds-seal{font-family:Literata,serif;width:100%;min-height:48px;background:#c23a24;color:#fff6e6;border:0;border-radius:6px;font-weight:600;font-size:18px;transition:transform .15s}.ds-seal:active{transform:translateY(1px)}.ds-seal:disabled{opacity:.45}.ds-seal:focus-visible{outline:2px solid #2a241e;outline-offset:2px}"
     },
     {
-      "name": "Coin Label",
-      "kind": "custom",
-      "refersTo": "coin-icon",
-      "description": "Gold-ringed coin icon before a field label.",
-      "html": "<span class=\"ds-label\"><span class=\"ds-coin\">★</span>Rate-up</span>",
-      "css": ".ds-label{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:#151a20}.ds-coin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;border:1.5px solid #8f6410;color:#8f6410}"
+      "name": "Sticky Note",
+      "kind": "card",
+      "refersTo": "note-yellow",
+      "description": "A group of related fields pressed onto the page.",
+      "html": "<section class=\"ds-note\"><span class=\"ds-lbl\">Modules</span><div class=\"ds-taps\"><button>0</button><button>1</button><button class=\"on\">2</button><button>3</button></div></section>",
+      "css": ".ds-note{font-family:Literata,serif;position:relative;background:#f4dc7a;color:#231e18;padding:10px 12px 12px;transform:rotate(-.8deg);box-shadow:0 4px 10px rgba(42,36,30,.2)}.ds-note:before{content:'';position:absolute;inset:0 0 auto;height:12px;background:rgba(0,0,0,.05)}.ds-lbl{display:block;font-style:italic;font-size:15px;margin:2px 0 4px}.ds-taps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ds-taps button{font-family:Literata,serif;height:44px;border:1px solid rgba(35,30,24,.62);border-radius:3px;background:rgba(255,255,255,.25);color:#231e18;font-size:16px}.ds-taps button.on{background:#231e18;color:#f7f3ea;font-weight:600}"
     },
     {
-      "name": "Text Input",
-      "kind": "input",
-      "description": "Square, paper fill, 70% ink border.",
-      "html": "<label class=\"ds-field\">Gems<input class=\"ds-input\" value=\"300\"></label>",
-      "css": ".ds-field{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#151a20}.ds-input{min-height:44px;width:112px;padding:0 8px;background:#f3f6f8;border:1px solid rgba(21,26,32,.7);border-radius:0;font:inherit;font-variant-numeric:tabular-nums}.ds-input:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
-    },
-    {
-      "name": "Header Nav",
-      "kind": "nav",
-      "description": "Paper band, brass rule; bordered 44px group taps, brass-filled when active.",
-      "html": "<nav class=\"ds-nav\"><a class=\"on\">Journal</a><a>Gacha</a><a>Log</a><a>Stats</a></nav>",
-      "css": ".ds-nav{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f3f6f8;border-bottom:2px solid #8f6410;padding:0 16px 4px}.ds-nav a{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#151a20;border:1px solid rgba(21,26,32,.2)}.ds-nav a.on{background:#8f6410;border-color:#8f6410;color:#fff;font-weight:700}"
-    },
-    {
-      "name": "Selected Tap",
-      "kind": "chip",
-      "refersTo": "tap-selected",
-      "description": "44px square tap; selected fills brass.",
-      "html": "<button class=\"ds-tap\">Tetra</button><button class=\"ds-tap on\">Pilgrim</button>",
-      "css": ".ds-tap{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;margin-right:8px;background:#f3f6f8;color:#151a20;border:1px solid rgba(21,26,32,.7);font-weight:700;font-size:14px}.ds-tap.on{background:#8f6410;border-color:#8f6410;color:#fff}.ds-tap:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
-    },
-    {
-      "name": "Outlined Button",
+      "name": "Sticker Tap",
       "kind": "button",
-      "refersTo": "btn-line",
-      "description": "Secondary 44px action: square, 70% ink border, no fill.",
-      "html": "<button class=\"ds-line\">Refresh</button>",
-      "css": ".ds-line{font-family:'Zen Kaku Gothic New',system-ui,sans-serif;min-height:44px;padding:0 12px;background:transparent;color:#151a20;border:1px solid rgba(21,26,32,.7);font-size:14px}.ds-line:focus-visible{outline:2px solid #c23a24;outline-offset:2px}"
+      "refersTo": "tap",
+      "description": "An art choice: die-cut sticker at its own tilt, spilling past the tile, label upright on top.",
+      "html": "<button class=\"ds-stk-tap\"><span class=\"ds-stk\"></span><b>Kraken</b></button>",
+      "css": ".ds-stk-tap{font-family:Literata,serif;position:relative;width:72px;height:68px;margin-top:16px;border:1px solid #958468;border-radius:3px;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;overflow:visible;color:#2a241e;font-size:13px}.ds-stk-tap b{font-weight:400;position:relative;z-index:2}.ds-stk{position:absolute;top:-18px;left:9px;width:54px;height:54px;border-radius:40% 55% 45% 50%;background:#5b6470;transform:rotate(-14deg) translateX(-6px);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 5px rgba(42,36,30,.25))}"
+    },
+    {
+      "name": "Tap",
+      "kind": "button",
+      "refersTo": "tap-picked",
+      "description": "A text choice on the page; picked fills with ink.",
+      "html": "<div class=\"ds-row\"><button>Kraken</button><button class=\"on\">Mirror</button><button>Ultra</button></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.ds-row button{font-family:Literata,serif;height:44px;border:1px solid #958468;border-radius:3px;background:transparent;color:#2a241e;font-size:16px}.ds-row button.on{background:#2a241e;color:#f7f3ea;border-color:#2a241e;font-weight:600}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labeled field: italic pencil label above, 44px box.",
+      "html": "<label class=\"ds-field\"><span>Date</span><input value=\"2026-12-05\"></label>",
+      "css": ".ds-field{font-family:Literata,serif;display:flex;flex-direction:column;gap:4px}.ds-field span{font-style:italic;font-size:15px;color:#6f6250}.ds-field input{font-family:Literata,serif;height:44px;border:1px solid #958468;border-radius:3px;background:#f7f3ea;color:#2a241e;font-size:16px;padding:0 10px;font-variant-numeric:tabular-nums lining-nums}.ds-field input:focus-visible{outline:2px solid #2a241e;outline-offset:2px}"
+    },
+    {
+      "name": "Chapter Head",
+      "kind": "heading",
+      "refersTo": "chapter",
+      "description": "Running head, ruby line and mincho chapter title.",
+      "html": "<header class=\"ds-ch\"><p><span>Journal</span><span>Sat 5 Dec</span></p><h1><ruby>Anomaly<rt>the third run</rt></ruby></h1></header>",
+      "css": ".ds-ch{font-family:Literata,serif;color:#2a241e}.ds-ch p{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6f6250;margin:0}.ds-ch h1{font:600 32px/1.2 'Zen Old Mincho',serif;text-align:center;margin:12px 0 0}.ds-ch rt{font:400 12px Literata,serif;letter-spacing:.2em;color:#8a7a62}"
+    },
+    {
+      "name": "Margin Note",
+      "kind": "card",
+      "refersTo": "note-yellow",
+      "description": "The last save, handwritten on an apricot note.",
+      "html": "<p class=\"ds-last\">last: Kraken 9<br>12:04 · logged</p>",
+      "css": ".ds-last{font:600 14px/1.35 'Klee One',serif;display:inline-block;background:#f6c79a;color:#231e18;padding:8px 10px;transform:rotate(3deg);box-shadow:0 4px 10px rgba(42,36,30,.2)}"
     }
   ],
   "narrative": {
-    "northStar": "The Storefront",
-    "overview": "Shiniri is the front of a shop in Yan's mall. Yan runs the biggest modern mall and market street in the game, and the shell is her shopfront: the header sits on the same paper as the page, ruled in brass, with Yan at the left corner. Pages are glass-white in light mode (the plaza by day) and graphite in dark mode (the same mall after sunset), ruled in brass. Every save is a vermilion shop-sign button pressed down. The name is Yan's word for the player, 新入り (rookie), and the tag sits beside the wordmark.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom of the screen. The world enters through color, type, icons and one signature move (the shop-sign button), never through layout or controls.\n\nYan is a binding brand commitment (PRODUCT.md). She appears as a bust-up portrait in the header and as the smiling banner on the sign-in screen. The wider `yan-burst` art is reserved for a future view-only mode.",
+    "northStar": "The Annotated Paperback",
+    "overview": "Every page of Shiniri is a page of a pocket paperback (a bunko) that the owner keeps marking up: a running head and a chapter title in mincho, field groups written on pastel sticky notes pressed onto the page, and the game's art stuck all over it as die-cut stickers, each at its own careless angle. Light mode is a cream page; dark mode is the same book read at night, warm sepia rather than black. Every save is one vermilion button.\n\nIt replaces \"The Storefront\" (Nov 2026). The owner reads novels on a phone and always picks the serif option, so the whole app is set in serif, body text included. The sticky notes came from a kakeibo attempt that was dropped because ruled lines need too much spacing work: notes give the handmade feel without lines to fit.\n\nThe app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom. The world enters through type, palette, the notes and the stickers, never through the controls: taps, inputs, checkboxes and selects stay ordinary and upright.\n\nYan is a binding brand commitment (PRODUCT.md), and she has exactly three places: the toolbar avatar, the sign-in screen and the Facts page. Inner pages go without her.",
     "keyCharacteristics": [
-      "Glass-white (or graphite) pages and header, brass rules and selections, one vermilion shop-sign button.",
-      "Zen Maru Gothic (bold) for display only; Zen Kaku Gothic New for everything people read and type.",
-      "Light and dark are both first-class, switched by a header button; dark is the mall after sunset.",
-      "Icons sit on gold-ringed coins beside short labels; the text stays for screen readers.",
-      "Outlined, square 44px taps; brass marks what is picked, vermilion stays for Save.",
-      "Phone-first single column, `max-w-xl` centered on desktop."
+      "Serif everywhere: Literata for everything people read and type, Zen Old Mincho for chapter titles, Klee One only for handwritten margin notes.",
+      "Cream page by day, sepia page by night; ink and pencil tones, no greys.",
+      "Field groups sit on pastel sticky notes with a slight tilt and a soft shadow; night mode dims the pastels.",
+      "Every transparent image (bosses, Nikkes, items, costumes, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile.",
+      "Controls stay upright and ordinary; a picked tap fills with ink.",
+      "One vermilion Save per screen.",
+      "Phone-first single column, `max-w-xl` centered on desktop over the street backdrop."
     ],
     "rules": [
       {
-        "name": "The Sign Is The Action Rule",
-        "body": "Vermilion marks the one primary action. Selection is brass, never vermilion. If two vermilion things compete on a screen, one of them is wrong.",
+        "name": "The Seal Rule",
+        "body": "Vermilion marks the one primary action. Selection is ink, never vermilion; nav underlines are ink.",
         "section": "colors"
       },
       {
-        "name": "The Brass Is Structure Rule",
-        "body": "Gold draws rules, rings and the active item. It is never a text fill for body copy.",
+        "name": "The Note Ink Rule",
+        "body": "Anything on a note uses note ink, in both themes. Do not put page ink or night ink on a pastel.",
         "section": "colors"
       },
       {
-        "name": "The Swap Rule",
-        "body": "Dark mode swaps glass and graphite through the `paper` / `ink` shortcuts and flips `--gold` and `--err`. It adds no third page color. The header is on the page color in both themes.",
+        "name": "The Night Book Rule",
+        "body": "Dark mode is the same book at night: sepia page, cream ink, dimmed pastels. No pure black, no grey, no extra page colour.",
         "section": "colors"
       },
       {
-        "name": "The Signboard Rule",
-        "body": "Zen Maru Gothic names things (the app, a page). It never sets a label, an input or a sentence.",
+        "name": "The Serif Rule",
+        "body": "Every word is serif. No sans-serif fallback is ever the intended face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Pencil Rule",
+        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark). Never a label, an input or a button.",
         "section": "typography"
       },
       {
         "name": "The Tabular Rule",
-        "body": "Numeric inputs use tabular figures so columns of counts line up.",
+        "body": "Numbers use tabular lining figures (`tabular-nums lining-nums`), so counts line up.",
         "section": "typography"
       },
       {
-        "name": "The Chop Rule",
-        "body": "Weight comes from a thicker border edge, never from a drop shadow. No blur, no hard offset shadow.",
-        "section": "elevation"
+        "name": "The Full Row Rule",
+        "body": "Every input, select and picker button fills its row; a related pair splits it evenly (`grid grid-cols-2`).",
+        "section": "layout"
       },
       {
-        "name": "The Full Row Rule",
-        "body": "Every input, select and picker button fills its row, however short its value: no fixed widths like `w-24`. A related pair (Gems and Pulls, IDR and USD) splits the row evenly with `grid grid-cols-2`, and an input sharing a row with a `TapGroup` takes the rest of it (`flex-1`). The date beside the page title is page context, not a field, and is exempt.",
+        "name": "The Upright Control Rule",
+        "body": "Tilt belongs to notes and stickers. A control's own box and its label are never rotated beyond the note's tilt, and a sticker never covers a control or its label.",
         "section": "layout"
       }
     ],
     "dos": [
-      "Do use the `paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar` and `page-title` shortcuts from `uno.config.ts`, and `TapGroup` for any row of choices.",
-      "Do keep touch targets at 44px or more and Save at 48px.",
-      "Do keep pages sparse: one column, labels above inputs.",
-      "Do honor `prefers-reduced-motion`, and keep text beside every icon in the markup.",
-      "Do check any new color in both themes; gold and error have separate light and dark values."
+      "set every word in serif: Literata, Zen Old Mincho for chapters, Klee One for margin remarks only.",
+      "put related fields on one sticky note and give every transparent image the sticker treatment with its own tilt.",
+      "use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.",
+      "keep touch targets at 44px or more and Save at 48px.",
+      "check every colour on both the cream page and the sepia page, and on its note.",
+      "honor `prefers-reduced-motion`."
     ],
     "donts": [
-      "Don't use Zen Maru Gothic for labels, inputs or running text.",
-      "Don't add drop shadows, blur or gradients for depth; use a border edge.",
-      "Don't use vermilion as decoration, for a selected state, or on more than one primary action per screen.",
-      "Don't introduce a third page color in dark mode.",
-      "Don't list logged history on form pages; that belongs to a future dashboard."
+      "use a sans-serif face anywhere.",
+      "draw ruled lines across the page or notes; no per-line ruling.",
+      "rotate a control or its label beyond its note's tilt, or let a sticker cover one.",
+      "use vermilion for selection, underlines or decoration, or on more than one action per screen.",
+      "put Yan on inner pages; her places are the toolbar, sign-in and Facts.",
+      "pick tilts at random at runtime; use the fixed lists.",
+      "list logged history on form pages; that belongs to a future dashboard."
     ]
   }
 }

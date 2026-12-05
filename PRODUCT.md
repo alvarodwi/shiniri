@@ -34,6 +34,8 @@ A personal, backend-less logger: browser OAuth writes straight to the owner's ow
 ## Brand Commitments
 
 - The mascot Yan (`ui/public/img/yan-*.webp`) is part of the app's identity.
+- Yan appears in three places only: the toolbar avatar, the sign-in screen and the Facts page. Inner form pages go without her.
+- Serif type throughout, body included: the owner reads on a phone and prefers serif.
 - NIKKE item, boss and costume art is used as data imagery.
 
 ## Evidence on Hand
