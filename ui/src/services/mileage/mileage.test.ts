@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { mileageBalance, stockBalance } from './mileage'
+import { balanceTrack, mileageBalance, stockBalance } from './mileage'
 
 import { PROFILE_TAB } from '@/config/sheets'
 import { HQ_SHARDS_AT, hqShardsOf } from '@/services/molds/moldRows'
@@ -104,5 +104,28 @@ describe('stockBalance', () => {
 
   it('is null without a snapshot holding a number', () => {
     expect(stockBalance([H, row('2026-11-19', '', '', '', '')], EVENT, ordinary, 'gems')).toBeNull()
+  })
+})
+
+describe('balanceTrack', () => {
+  it('hatches a spend against what the balance had, so a bigger spend hatches more', () => {
+    expect(balanceTrack(27450, 27150, 300)).toMatchObject({ lo: 27150 / 27450, hi: 1, gain: false })
+    expect(balanceTrack(27450, 150, 300)).toMatchObject({ lo: 150 / 27450, hi: 1, gain: false })
+    expect(balanceTrack(13, 3, 1)).toMatchObject({ lo: 3 / 13, hi: 1, now: 3, max: 13 })
+  })
+  it('shows a gain inside the step it lands in, starting at 0 when it crosses one', () => {
+    expect(balanceTrack(50, 150, 200)).toEqual({
+      lo: 0.25,
+      hi: 0.75,
+      gain: true,
+      now: 150,
+      max: 200,
+    })
+    expect(balanceTrack(150, 350, 200)).toEqual({ lo: 0, hi: 0.75, gain: true, now: 150, max: 200 })
+  })
+  it('has no bar when nothing changes, a gain has no step, or the balance goes negative', () => {
+    expect(balanceTrack(165, 165, 200)).toBeNull()
+    expect(balanceTrack(3, 5, 1)).toBeNull()
+    expect(balanceTrack(165, -35, 200)).toBeNull()
   })
 })

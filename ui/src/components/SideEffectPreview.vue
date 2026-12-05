@@ -2,9 +2,10 @@
 import { computed } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
+import { balanceTrack } from '@/services/mileage/mileage'
 
 // What this entry does to the balances the form can't see, as one tally: per balance before → after,
-// a bar toward the next `step` (none for a step of 1) and how many steps are ready. A negative after
+// a bar for what this save changes (`balanceTrack`) and how many steps are ready. A negative after
 // is a warning on its row, never a block. Falsy rows are skipped, so a page can list them with `&&`.
 export type Effect = {
   label: string
@@ -29,7 +30,7 @@ const list = computed(() =>
         ...r,
         steps,
         crossed: steps > Math.floor(Math.max(r.before, 0) / r.step),
-        fill: (left % r.step) / r.step,
+        track: balanceTrack(r.before, r.after, r.step),
       }
     }),
 )
@@ -44,22 +45,9 @@ const sinces = computed(() => {
 <template>
   <section v-if="list.length" class="flex flex-col gap-2 text-sm" aria-live="polite">
     <h4 class="field-label">After this save</h4>
-    <ul class="flex flex-col gap-1.5">
+    <ul class="flex flex-col gap-2.5">
       <li v-for="r in list" :key="r.label">
-        <!-- The way to the next step is a highlighter swipe behind the row, as long as the progress. -->
-        <p
-          class="relative isolate -mx-1 flex flex-wrap items-center gap-x-2 px-1 py-0.5 tabular-nums"
-        >
-          <span
-            v-if="r.after >= 0 && r.step > 1"
-            class="highlight-mark"
-            :style="{ width: `${r.fill * 100}%` }"
-            role="progressbar"
-            :aria-label="`${r.label} toward the next ${r.step}`"
-            :aria-valuenow="Math.max(r.after, 0) % r.step"
-            aria-valuemin="0"
-            :aria-valuemax="r.step"
-          />
+        <p class="flex flex-wrap items-center gap-x-2 tabular-nums">
           <CurrencyLabel v-if="r.currency" :currency="r.currency" class="ink-soft">{{
             r.label
           }}</CurrencyLabel>
@@ -72,6 +60,24 @@ const sinces = computed(() => {
             · {{ r.ready.replace('{n}', fmt(r.steps)) }}
           </span>
         </p>
+        <!-- Only when the save changes the balance: kept in pencil, then gained in ink or spent hatched. -->
+        <div
+          v-if="r.track"
+          class="step-track mt-1"
+          role="progressbar"
+          :aria-label="
+            r.track.gain ? `${r.label} toward the next ${r.step}` : `${r.label} left of ${r.before}`
+          "
+          :aria-valuenow="r.track.now"
+          aria-valuemin="0"
+          :aria-valuemax="r.track.max"
+        >
+          <span class="step-kept" :style="{ width: `${r.track.lo * 100}%` }" />
+          <span
+            :class="r.track.gain ? 'step-gain' : 'step-spent'"
+            :style="{ left: `${r.track.lo * 100}%`, width: `${(r.track.hi - r.track.lo) * 100}%` }"
+          />
+        </div>
         <p v-if="r.after < 0 && r.short" role="status" class="flex items-baseline gap-2 pl-0.5">
           <span class="emoji-sticker -rotate-8 text-base" aria-hidden="true">⚠️</span>
           <span>{{ r.short }}</span>

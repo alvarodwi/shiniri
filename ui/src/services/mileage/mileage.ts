@@ -7,6 +7,19 @@ import { readTab } from '@/services/overcore/overcore'
 // One pull earns 1 mileage; one exchanged copy costs SPARK.
 export const SPARK = 200
 
+// The bar under a balance in the after-this-save tally, as 0-1 positions: kept up to lo, then the
+// change up to hi. A spend is measured against what the balance had, so a bigger spend hatches more.
+// A gain is measured inside the step `after` lands in (a step of 1 has none to show); crossing a step
+// starts the new one at 0. Null when nothing changes or the balance goes negative.
+export function balanceTrack(before: number, after: number, step: number) {
+  if (after === before || after < 0) return null
+  if (after < before) return { lo: after / before, hi: 1, gain: false, now: after, max: before }
+  if (step <= 1) return null
+  const start = Math.floor(after / step) * step
+  const at = (n: number) => Math.min(Math.max(n - start, 0), step) / step
+  return { lo: at(before), hi: at(after), gain: true, now: after - start, max: step }
+}
+
 export type MileageKind = 'gold' | 'silver'
 export type StockKind = 'gems' | 'advVouchers' | 'vouchers'
 const STOCKS: Record<StockKind, string[]> = {

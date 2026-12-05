@@ -367,7 +367,7 @@
       "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.",
       "Do make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).",
       "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.",
-      "gather what a save does to unseen balances into one \"After this save\" tally with highlighter progress and one pencilled \"since Profile\" remark.",
+      "gather what a save does to unseen balances into one \"After this save\" tally with a kept / gained / spent step track and one pencilled \"since Profile\" remark.",
       "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes."
     ],
     "donts": [

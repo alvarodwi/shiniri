@@ -38,8 +38,9 @@ remark a pencilled blue one.
 - Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
 - Side-effect previews: `components/SideEffectPreview.vue`, one "After this save" tally per form
   taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
-  and `hqShardsOf` in `services/molds/moldRows.ts`. Progress toward the next step is a highlighter
-  swipe behind the row (`.highlight-mark`); the "since Profile" remark prints once per distinct
+  and `hqShardsOf` in `services/molds/moldRows.ts`. A row the save changes gets a dotted pencil track
+  (`.step-track`, from `balanceTrack`): a spend is hatched against what the balance had, a gain is
+  inked inside the step toward the next pull or spark; an unchanged row has none; the "since Profile" remark prints once per distinct
   snapshot date, naming the rows only when dates differ.
 
 ## Invariants and rules
