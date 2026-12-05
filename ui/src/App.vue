@@ -20,7 +20,9 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
 </script>
 
 <template>
-  <div class="paper ink rule mx-auto flex min-h-dvh max-w-xl flex-col md:border-x">
+  <div class="book paper ink rule mx-auto flex min-h-dvh max-w-xl flex-col md:border-x">
+    <!-- Desktop: the book's ribbon, peeking out above the top edge (DESIGN.md, the desk). -->
+    <span class="book-ribbon" aria-hidden="true" />
     <header class="paper ink rule border-b">
       <div class="flex h-14 items-center gap-2.5 pr-1 pl-3">
         <!-- Yan's toolbar avatar, a die-cut head sticker: one of her three places (DESIGN.md). -->

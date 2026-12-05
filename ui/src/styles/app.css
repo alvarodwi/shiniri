@@ -119,6 +119,7 @@
   --note-blue: #b9cdf0;
   --note-apricot: #f6c79a;
   --well: #ebe4d6; /* a filled preview well */
+  --desk: #e6ddcb; /* desktop margin: the desk the book lies on */
   /* Fixed in both themes: note ink, and the sepia a lifted print sits over. */
   --note-ink: #231e18;
   --sepia: #1e1a16;
@@ -137,6 +138,7 @@
   --err: #ff9078;
   --keyline: #e8dcc6;
   --paper-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+  --desk: #15120f;
   /* Pastels pulled down so they don't glare on the sepia page. */
   --note-yellow: #c9b46a;
   --note-pink: #c99aa6;
@@ -590,9 +592,105 @@
 }
 
 body {
-  background: var(--page); /* desktop too: plain paper beside the column */
+  background: var(--page);
   font-family: Literata, serif;
   font-variant-numeric: lining-nums;
+}
+/* Desktop: the column is a book lying on a darker desk, a gap of desk above it, its page block
+   stepping out to the bottom right, taped down at the top corners, a ribbon peeking out on top. */
+.book-ribbon {
+  display: none;
+}
+@media (min-width: 768px) {
+  body {
+    background: var(--desk);
+  }
+  .book {
+    position: relative;
+    margin-top: 40px;
+    min-height: calc(100dvh - 40px);
+    border-top-width: 1px;
+    box-shadow:
+      2px 2px 0 var(--page),
+      3px 3px 0 var(--rule),
+      5px 5px 0 var(--page),
+      6px 6px 0 var(--rule),
+      8px 8px 0 var(--page),
+      9px 9px 0 var(--rule),
+      14px 18px 28px rgb(0 0 0 / 0.14);
+  }
+  /* Washi tape across each top corner, overlapping the page only in the empty corner. */
+  .book::before,
+  .book::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    z-index: 1;
+    width: 92px;
+    height: 26px;
+    background:
+      linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.25),
+        transparent 30%,
+        transparent 70%,
+        rgb(255 255 255 / 0.18)
+      ),
+      var(--note-yellow);
+    opacity: 0.78;
+    pointer-events: none;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      calc(100% - 4px) 20%,
+      100% 40%,
+      calc(100% - 3px) 60%,
+      100% 80%,
+      calc(100% - 4px) 100%,
+      0 100%,
+      4px 80%,
+      0 60%,
+      3px 40%,
+      0 20%
+    );
+  }
+  .book::before {
+    left: -58px;
+    rotate: -38deg;
+  }
+  .book::after {
+    right: -58px;
+    rotate: 38deg;
+    background:
+      linear-gradient(
+        90deg,
+        rgb(255 255 255 / 0.25),
+        transparent 30%,
+        transparent 70%,
+        rgb(255 255 255 / 0.18)
+      ),
+      var(--note-mint);
+  }
+  /* The ribbon is tucked under the page; only the end with its V-cut shows above the top edge. */
+  .book-ribbon {
+    display: block;
+    position: absolute;
+    top: -36px;
+    right: 120px;
+    z-index: -1;
+    width: 18px;
+    height: 48px;
+    background:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.14) 0 1px, transparent 1px 3px),
+      var(--note-pink);
+    box-shadow: 1px 2px 3px rgb(0 0 0 / 0.18);
+    rotate: 8deg;
+    clip-path: polygon(0 0, 50% 9px, 100% 0, 100% 100%, 0 100%);
+  }
+  :root.dark .book::before,
+  :root.dark .book::after {
+    opacity: 0.6;
+  }
 }
 ::selection {
   background: var(--note-yellow);

@@ -40,13 +40,13 @@ export default defineConfig({
       'transition-transform duration-150 ease-out active:translate-y-px motion-reduce:transition-none',
     // A selected tap or toggle: ink fill (note ink on a note).
     'tap-pick': 'bg-[var(--pick)] text-[var(--pick-ink)] border-[var(--pick)]',
-    // The vermilion seal that every Save and sign-in uses.
+    // The vermilion seal that every Save and sign-in uses. Disabled, it's the seal's dashed outline, not yet stamped.
     'btn-save':
-      'focus mx-auto block min-h-12 w-full max-w-xl rounded-md bg-seal text-lg font-semibold text-[var(--seal-text)] transition-transform duration-150 active:translate-y-px disabled:opacity-45 motion-reduce:transition-none',
+      'focus mx-auto block min-h-12 w-full max-w-xl rounded-md border-2 border-seal bg-seal text-lg font-semibold text-[var(--seal-text)] transition-transform duration-150 active:translate-y-px disabled:border-dashed disabled:bg-transparent disabled:text-seal motion-reduce:transition-none',
     'page-title': 'font-display text-[2rem] font-semibold leading-tight',
     // Running head: group name and date above a chapter title.
     'running-head': 'ink-soft text-xs uppercase tracking-[0.14em]',
-    savebar: 'paper fixed inset-x-0 bottom-0 mx-auto max-w-xl px-4 py-3',
+    savebar: 'paper rule fixed inset-x-0 bottom-0 mx-auto max-w-xl px-4 py-3 md:border-x',
     // Note pastels, in page order (DESIGN.md, Colors: Notes). Use them through StickyNote.
     'note-yellow': 'bg-[var(--note-yellow)]',
     'note-pink': 'bg-[var(--note-pink)]',
