@@ -28,7 +28,11 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
   Selection Box, Arms Furnace) under a "Manufacturer source" label; the row still writes the full
   `GEAR_SOURCES` string.
-- Level chart: `components/level/LevelChart.vue`.
+- Level (`pages/Level.vue`): running head and chapter title, the unframed `LevelChart`
+  (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a dot per day, the daily
+  pace pencilled in the caption, and a dashed pencil line to the target the form would save (only
+  while it can save); date, level and notes on one yellow note, and the last save as an apricot
+  note.
 
 ## Invariants and rules
 

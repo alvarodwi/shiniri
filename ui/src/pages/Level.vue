@@ -2,7 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
-import SavedStamp from '@/components/SavedStamp.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
 import { useLevelStore } from '@/stores/levelStore'
 
@@ -36,35 +36,48 @@ function setTarget(input: HTMLInputElement) {
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <div class="flex flex-wrap items-center gap-3 pt-4">
-      <h2 class="page-title">Level</h2>
-      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
-    </div>
+  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
+    <header class="flex flex-col gap-1 pt-4">
+      <p class="running-head flex justify-between tabular-nums">
+        <span>Journal</span><span>{{ store.date }}</span>
+      </p>
+      <h2 class="page-title text-center">Level</h2>
+    </header>
 
-    <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
+    <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
     <template v-else>
-      <LevelChart :points="store.history" />
+      <LevelChart
+        :points="store.history"
+        :target="store.steps.length ? store.target : null"
+        :date="store.date"
+        class="pt-5"
+      />
 
-      <label class="flex flex-col gap-1 text-sm">
-        <span class="field-label">Level reached</span>
+      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
+        <label for="level-date" class="field-label pt-1">Date</label>
+        <input id="level-date" v-model="store.date" type="date" class="input-line w-full" />
+        <label for="level-target" class="field-label pt-2">Level reached</label>
         <input
+          id="level-target"
           :value="store.target ?? ''"
           type="number"
           inputmode="numeric"
           :step="LEVEL_STEP"
           :min="LEVEL_STEP"
-          class="input-line"
+          class="input-line w-full tabular-nums"
           @input="setTarget($event.target as HTMLInputElement)"
         />
-      </label>
+        <label for="level-note" class="field-label pt-2">Notes</label>
+        <input
+          id="level-note"
+          v-model="store.note"
+          type="text"
+          class="input-line w-full"
+          placeholder="Optional"
+        />
+      </StickyNote>
 
-      <label class="flex flex-col gap-1 text-sm">
-        <span class="field-label">Notes</span>
-        <input v-model="store.note" type="text" class="input-line" placeholder="Optional" />
-      </label>
-
-      <div class="ink-soft min-h-10 text-sm" aria-live="polite">
+      <div class="ink-soft min-h-10 pt-4 text-sm tabular-nums" aria-live="polite">
         <p>{{ logged }}</p>
         <p class="line-clamp-1">{{ hint }}</p>
       </div>
@@ -72,9 +85,19 @@ function setTarget(input: HTMLInputElement) {
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <SavedStamp v-if="store.lastSaved" :key="store.lastSaved.updatedRange"
-      >Saved {{ rows(store.lastSaved.count) }} to {{ store.lastSaved.updatedRange }}.</SavedStamp
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved"
+      :key="store.lastSaved.updatedRange"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-6 self-start text-sm"
     >
+      <p class="pt-1">
+        Saved {{ rows(store.lastSaved.count) }} to {{ store.lastSaved.updatedRange }}.
+      </p>
+    </StickyNote>
 
     <div class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">

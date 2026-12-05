@@ -175,7 +175,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 ### Named Rules
 **The Serif Rule.** Every word is serif. No sans-serif fallback is ever the intended face.
-**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark). Never a label, an input or a button.
+**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target). Never a label, an input or a button.
 **The Tabular Rule.** Numbers use tabular lining figures (`tabular-nums lining-nums`), so counts line up.
 
 ## Layout
@@ -235,6 +235,13 @@ One shared component for every row of choices. On the page: line border, transpa
 - **Glyph (display icon):** a game icon that is shown, not picked (Equip's manufacturer and class, the Gear picker's locked manufacturer), is a 24px `.glyph-sticker` tilted half of `stickerStyle(index)`, so neighbouring icons sit at different angles. Never flat ink and never the old graphite tile.
 - **Worn / haul (Equip):** one `StickyNote` per manufacturer, rendered as `<details>`: the summary holds its Glyph, name and worn / haul totals; open, a class × slot grid with no ruled lines and italic pencil slot names. Worn over haul is marked like a proofreader would, a bold wavy ink underline (`.eq-over`), never vermilion, so it holds on every note.
 - Never a frosted or white well behind the art.
+
+### Chart (`LevelChart`)
+Straight on the paper: no frame, no gridlines, no axis rules; only the first and last dates under it in pencil.
+- **Ink line:** the logged history as two ink strokes (2.25px, and a 1px one at 45% a hair off it), each segment nudged by a fixed wobble list so it reads hand-drawn and never shifts between renders. A small ink dot per logged day, a larger one on the last; dots are HTML so the stretched viewBox cannot squash them.
+- **Pencil preview:** while the form can save, a dashed pencil line (`--pencil`, 1.5px) runs from the last ink point to the target on the form's date, ending in a dashed ring and the target in Klee One with a question mark ("785?"). It fades in per new target, skipped under reduced motion. When nothing can be saved, the last level is pencilled beside the last dot instead.
+- **Caption:** "Level over time", with the daily pace pencilled on the right.
+- No remarks on the curve itself: month gains crowded the line on a phone and were taken out.
 
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.

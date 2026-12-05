@@ -122,7 +122,7 @@ Rules:
 - The Note Ink Rule. Anything on a sticky note uses note ink #231e18, in both themes.
 - The Night Book Rule. Dark mode is the same book at night: sepia page, cream ink, dimmed pastels; no black, no grey.
 - The Serif Rule. Every word is serif.
-- The Pencil Rule. Klee One only for remarks the app writes in the margin (last save, Overcore remark).
+- The Pencil Rule. Klee One only for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pencilled pace and target).
 - The Tabular Rule. Numbers use tabular lining figures.
 - The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly.
 - The Upright Control Rule. Tilt belongs to notes (±1° when holding controls, ±5° for remarks) and stickers (±20°); a sticker never covers a control or its label.
@@ -141,6 +141,7 @@ Do:
 - Do use `TapGroup` for any row of choices, `StickyNote` for a field group, `.sticker` with `stickerStyle(i)` (`src/utils/sticker.ts`) for art, and the shortcuts from `uno.config.ts` (`paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar`, `page-title`, `running-head`). Colours are CSS variables in `src/styles/app.css`; never hardcode a hex in a page.
 - Do prefer `TapGroup` `ring` / `box` (pencil marks) over boxed ink-fill taps for text and number choices, and `glyph` for icon choices.
 - Do show a gear piece with `GearPreview`: art and `.glyph-sticker` badges as stickers straight on the paper, no well; a dashed outline only while empty. A game icon shown outside a tap (`Glyph`) is a `.glyph-sticker` at a fixed tilt, and a count on art is a pastel `.count-sticker` label: never flat ink, never a printed chip.
+- Do draw a chart straight on the paper (`LevelChart`): hand-inked history, no frame or gridlines, and what the form is about to save as a dashed pencil line; never notes crowding the curve.
 - Do keep touch targets at 44px or more and Save at 48px; a control's edge uses `--line` (3:1), never `--rule`.
 - Do check every colour on both pages and on its note; honor `prefers-reduced-motion`.
 - Do keep every element inside the column on desktop: `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`).
