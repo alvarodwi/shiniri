@@ -310,6 +310,14 @@
       "description": "A read-only calendar entry (Banners): a photo print in the margin with a roman act numeral on a pastel label at its corner, the name in bold, dotted leaders to the date at the right edge, and an italic pencil line under it, wavy-underlined in ink when a day or less is left.",
       "html": "<div class=\"ds-bill\"><span class=\"ds-bp\"><span class=\"ds-act\">I</span></span><span><span class=\"ds-bl\"><b>Rapi: Red Hood</b><i></i><time>Dec 18</time></span><em><u>ends tomorrow</u></em></span></div>",
       "css": ".ds-bill{font-family:Literata,serif;color:#2a241e;display:grid;grid-template-columns:4rem 1fr;gap:14px;align-items:center}.ds-bp{position:relative;display:block;width:64px;aspect-ratio:3/4;background:linear-gradient(160deg,#c9b8a6,#6f6250);border:2px solid #fff;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(-2.4deg)}.ds-act{position:absolute;right:-10px;bottom:-8px;min-width:28px;height:24px;display:grid;place-items:center;background:#f2b8c6;color:#231e18;font:600 14px/1 'Zen Old Mincho',serif;rotate:1deg;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.25))}.ds-bl{display:flex;align-items:last baseline;gap:6px;font-size:17px;line-height:1.35}.ds-bl b{font-weight:700}.ds-bl i{flex:1;min-width:16px;border-bottom:2px dotted #958468;translate:0 -.3em}.ds-bl time{white-space:nowrap;font-variant-numeric:tabular-nums}.ds-bill em{display:block;font-size:14px;color:#6f6250;margin-top:2px}.ds-bill u{color:#2a241e;text-decoration:underline wavy 1.5px;text-underline-offset:4px}"
+    },
+    {
+      "name": "Diary Entry",
+      "kind": "custom",
+      "refersTo": "running-head",
+      "description": "A read-only history (Log): a centred running head per day, then each save as a contents line (the form in bold, dotted leaders to the time at the right edge) with its row count and ranges in italic pencil under it. No rules between entries.",
+      "html": "<div class=\"ds-diary\"><h3>— Wed, 18 Nov 2026 —</h3><p class=\"ds-dl\"><b>Anomaly</b><i></i><time>20:55</time></p><em>2 rows · 'Anomaly'!A4:I5</em></div>",
+      "css": ".ds-diary{font-family:Literata,serif;color:#2a241e}.ds-diary h3{margin:0 0 4px;text-align:center;font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:#6f6250}.ds-dl{display:flex;align-items:last baseline;gap:6px;margin:10px 0 0;font-size:17px;line-height:1.35}.ds-dl b{font-weight:700}.ds-dl i{flex:1;min-width:16px;border-bottom:2px dotted #958468;translate:0 -.3em}.ds-dl time{white-space:nowrap;font-variant-numeric:tabular-nums}.ds-diary em{display:block;font-size:14px;color:#6f6250;word-break:break-all}"
     }
   ],
   "narrative": {
@@ -394,6 +402,7 @@
       "draw a chart straight on the paper in hand-inked lines, what the form will save as a dashed pencil line.",
       "answer a calculator goal first on one note: the goal in the mincho, a bold verdict, then only the short rows.",
       "show a collection as an album of photo prints under a running head per month, a tapped print lifting into a native dialog.",
+      "set a history as a diary (Log): a running head per day, each save a contents line with dotted leaders to the time, rows and ranges in pencil under it.",
       "set a read-only calendar as a playbill: contents lines with dotted leaders, a print in the margin, a roman act numeral on a pastel label.",
       "lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.",
       "keep every element inside the column on desktop; `fixed` offsets from the column edge."
