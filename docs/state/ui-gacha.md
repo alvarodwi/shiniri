@@ -6,7 +6,7 @@ The Gacha-group forms: the six pull forms on the Pulls page, Overcore, Spending,
 Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
 `ui-navigation.md`. All paths are under `ui/src/`.
 
-Paperback layout (DESIGN.md), Social, Event, Ordinary, Mold and Exchange so far: centred chapter title, then `StickyNote`s in
+Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then `StickyNote`s in
 page colour order. Social: the date, pulls and the social-points hint on yellow; the SSR picker, its
 count and notes on pink. Event: the date, banner type (pencil `box`, short labels such as `Collabo`
 over the sheet's verbatim values, in the order Regular, Pilgrim, Collabo, Summer, Winter, Summer
@@ -16,8 +16,11 @@ previews on yellow; the SSR picker, its count and notes on pink. Mold: the date,
 Purple and Normal or Perfect (pencil `box`) on yellow; opens and the shard previews on pink; the SSR
 picker, its count, its warnings and notes on mint. Exchange: the date, source (pencil `box`, two to a
 row) and target on yellow; copies, the stage outcome, the Overcore warning, the mileage preview and
-notes on pink. The last save is a pencilled apricot note and the Overcore remark a pencilled blue one.
-Extra still uses the old layout.
+notes on pink. Extra: the date, type (pencil `box`, two to a row), then Info, or for Free Pulls the
+rate-up with its Live banner / All Nikke `underline` toggle, on yellow; once a type is picked, the
+pulls (Guaranteed SSR: gems, pulls, the SSR picker and count; Free Pulls: the one hit; Welfare: the
+Nikke and copies) and notes on pink. The last save is a pencilled apricot note and the Overcore
+remark a pencilled blue one.
 
 ## Public surface
 
