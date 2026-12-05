@@ -21,8 +21,10 @@ Shared pieces:
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`).
 - Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip`, `text`, or the pencil `ring`, `box`,
-  `glyph`; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls);
-  `SavedStamp` is the line after a save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
+  `glyph`; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls;
+  past one line it splits evenly over two); `SavedStamp` is the line after a save on pages not yet
+  paperback (paperback pages use an apricot remark `StickyNote`); `OvercoreRemark` is the pencilled
+  blue note for an Overcore save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a
   term once per text). `vite.config.ts` lets the dev server read the repo root for it.

@@ -175,7 +175,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 ### Named Rules
 **The Serif Rule.** Every word is serif. No sans-serif fallback is ever the intended face.
-**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target). Never a label, an input or a button.
+**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: "Overcore" small, the joke line larger beneath it.
 **The Tabular Rule.** Numbers use tabular lining figures (`tabular-nums lining-nums`), so counts line up.
 
 ## Layout
@@ -236,7 +236,7 @@ A read-only ranking, straight on the paper, no ruled lines.
 - **Modes:** Normal before Hard, in season order (Normal opens on day 1, Hard follows from day 2).
 
 ### Chapter tabs (`ChapterTabs`)
-The sub-pages of one page (Outpost's Resource gen / Level-up sim, Raid's Solo / Union, the six Pulls forms) are chapters, listed as a contents line under the running head: bare names in 0.9375rem Literata, centred, 16px apart, wrapping onto centred lines when they don't fit (Pulls breaks four over two at phone width). Unpicked names in ink at 72%; the open chapter in ink at 600 with a hand-drawn pencil underline (1.6px, drawn in over 420ms, none under reduced motion). No boxes, no rule across the page, never vermilion. They are tabs, not a `TapGroup`: `role="tablist"`, the open tab alone in the tab order, arrows step round and Home/End jump (each step picks, and the page may refuse it for unsaved input). Tab ids are `<id>-tab-<value>`, panels `<id>-panel-<value>`. 44px tall.
+The sub-pages of one page (Outpost's Resource gen / Level-up sim, Raid's Solo / Union, the six Pulls forms) are chapters, listed as a contents line under the running head: bare names in 0.9375rem Literata, centred, 16px apart, split evenly over two centred lines when they don't fit (Pulls goes three over three at phone width, never five over one). The split is measured (`useResizeObserver` sums the tab widths), not `text-wrap: balance`, which some phone browsers ignore. Unpicked names in ink at 72%; the open chapter in ink at 600 with a hand-drawn pencil underline (1.6px, drawn in over 420ms, none under reduced motion). No boxes, no rule across the page, never vermilion. They are tabs, not a `TapGroup`: `role="tablist"`, the open tab alone in the tab order, arrows step round and Home/End jump (each step picks, and the page may refuse it for unsaved input). Tab ids are `<id>-tab-<value>`, panels `<id>-panel-<value>`. 44px tall.
 
 ### Taps (`TapGroup`)
 One shared component for every row of choices. On the page: line border, transparent fill. On a note the same shortcuts pick up note ink, because `.note` re-points the variables. Picked: fills with ink (note ink on a note) and flips the text to the page colour. 44px tall. Art taps put a sticker above the label.

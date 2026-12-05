@@ -13,7 +13,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
-- Pulls page: `ui/src/pages/Pulls.vue`, `ChapterTabs` over `PULL_FORMS`
+- Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming

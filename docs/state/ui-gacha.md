@@ -6,6 +6,11 @@ The Gacha-group forms: the six pull forms on the Pulls page, Overcore, Spending,
 Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
 `ui-navigation.md`. All paths are under `ui/src/`.
 
+Paperback layout (DESIGN.md), Social only so far: centred chapter title, then the date, pulls and the
+social-points hint on a yellow `StickyNote`, and the SSR picker, its count and notes on a pink one. The
+last save is a pencilled apricot note and the Overcore remark a pencilled blue one. The other five
+forms still use the old layout.
+
 ## Public surface
 
 | Form | Tab(s) written |
