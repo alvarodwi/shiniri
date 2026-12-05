@@ -365,7 +365,10 @@
       "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.",
       "show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.",
       "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.",
-      "Do make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes)."
+      "Do make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).",
+      "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.",
+      "gather what a save does to unseen balances into one \"After this save\" tally with highlighter progress and one pencilled \"since Profile\" remark.",
+      "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes."
     ],
     "donts": [
       "use a sans-serif face anywhere.",

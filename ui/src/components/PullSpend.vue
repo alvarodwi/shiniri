@@ -62,27 +62,32 @@ const field = 'input-line w-full min-w-0 tabular-nums'
         @input="push(times, digits($event))"
       />
     </div>
+    <!-- A tape shortcut that names what it will do: all tix, or back to all gems once it has. -->
     <button
       type="button"
-      class="btn-line"
-      :class="times && tix === times && 'tap-pick font-semibold'"
-      :aria-pressed="!!times && tix === times"
+      class="btn-tape focus min-w-31 disabled:opacity-45"
       :disabled="!times"
       @click="allTix"
     >
-      All tix
+      <template v-if="times && tix === times">
+        <span class="tape-emoji -rotate-8" aria-hidden="true">💎</span>All gems
+      </template>
+      <template v-else>
+        <span class="tape-emoji rotate-10" aria-hidden="true">🎟️</span>All tix
+      </template>
     </button>
   </div>
   <p :id="`${props.id}-spend`" class="ink-soft text-sm tabular-nums" aria-live="polite">
     <template v-if="spend">
       {{ spend.times }} pulls = {{ spend.gems.toLocaleString('en-US') }}
-      <CurrencyIcon currency="gems" alt="gems" /> + {{ spend.tix }}
-      <CurrencyIcon :currency="props.tixIcon" alt="tix" />
+      <CurrencyIcon currency="gems" alt="gems" class="sticker-sm" /> + {{ spend.tix }}
+      <CurrencyIcon :currency="props.tixIcon" alt="tix" class="sticker-sm" />
     </template>
     <template v-else-if="gems || tix">Under 1 pull</template>
     <template v-else>
-      1 pull = {{ GEMS_PER_PULL }} <CurrencyIcon currency="gems" alt="gems" /> = 1
-      <CurrencyIcon :currency="props.tixIcon" alt="tix" />
+      1 pull = {{ GEMS_PER_PULL }} <CurrencyIcon currency="gems" alt="gems" class="sticker-sm" /> =
+      1
+      <CurrencyIcon :currency="props.tixIcon" alt="tix" class="sticker-sm" />
     </template>
   </p>
 </template>

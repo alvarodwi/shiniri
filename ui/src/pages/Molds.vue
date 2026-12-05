@@ -108,22 +108,26 @@ onMounted(() => store.load())
         </div>
 
         <SideEffectPreview
-          v-if="store.shards !== null && store.shardsAfter !== null"
-          label="HQ Perfect shards"
-          :before="store.shards"
-          :after="store.shardsAfter"
-          :step="SHARDS_PER_PERFECT"
-          ready="{n} HQ Perfect ready"
-          short="Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works."
-        />
-        <SideEffectPreview
-          v-if="store.tower"
-          :label="`${store.entry.moldType.replace(' Mold', '')} shards`"
-          :before="store.tower.before"
-          :after="store.tower.after"
-          :step="SHARDS_PER_PERFECT"
-          ready="{n} ready to open"
-          short="Not enough shards for this, as far as the sheet knows. Save still works."
+          :rows="[
+            store.shards !== null &&
+              store.shardsAfter !== null && {
+                label: 'HQ Perfect shards',
+                before: store.shards,
+                after: store.shardsAfter,
+                step: SHARDS_PER_PERFECT,
+                ready: '{n} HQ Perfect ready',
+                short:
+                  'Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works.',
+              },
+            store.tower && {
+              label: `${store.entry.moldType.replace(' Mold', '')} shards`,
+              before: store.tower.before,
+              after: store.tower.after,
+              step: SHARDS_PER_PERFECT,
+              ready: '{n} ready to open',
+              short: 'Not enough shards for this, as far as the sheet knows. Save still works.',
+            },
+          ]"
         />
       </StickyNote>
 

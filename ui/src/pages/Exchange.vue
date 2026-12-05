@@ -83,15 +83,18 @@ onMounted(() => store.load())
         </div>
 
         <SideEffectPreview
-          v-if="store.spend"
-          :label="store.entry.source"
-          :currency="store.spend.kind === 'gold' ? 'gold_mileage' : 'silver_mileage'"
-          :before="store.spend.before.balance"
-          :after="store.spend.after"
-          :step="SPARK"
-          ready="{n} sparks left"
-          :since="store.spend.before.since"
-          short="Not enough mileage for this, as far as the sheet knows. Save still works."
+          :rows="[
+            store.spend && {
+              label: store.entry.source,
+              currency: store.spend.kind === 'gold' ? 'gold_mileage' : 'silver_mileage',
+              before: store.spend.before.balance,
+              after: store.spend.after,
+              step: SPARK,
+              ready: '{n} sparks left',
+              since: store.spend.before.since,
+              short: 'Not enough mileage for this, as far as the sheet knows. Save still works.',
+            },
+          ]"
         />
       </StickyNote>
 
@@ -116,17 +119,18 @@ onMounted(() => store.load())
             stageOf(store.outcome.to)
           }}</span>
         </p>
+        <!-- A heads-up in the note's own ink: a ⚠️ sticker and the count under a proofreader's wavy line. -->
         <p
           v-if="store.outcome?.overcores.length"
           role="status"
-          class="border-gold flex items-start gap-2 border-2 px-3 py-2 text-sm"
+          class="flex items-baseline gap-2 text-sm leading-relaxed"
         >
-          <span
-            class="i-ph-warning-diamond-duotone text-gold mt-0.5 shrink-0 text-lg"
-            aria-hidden="true"
-          />
+          <span class="emoji-sticker -rotate-8" aria-hidden="true">⚠️</span>
           <span>
-            <b>{{ store.outcome.overcores.length }} of {{ parseCopies(store.entry.copies) }}</b>
+            <b
+              class="tabular-nums underline decoration-wavy decoration-[1.5px] underline-offset-[4px]"
+              >{{ store.outcome.overcores.length }} of {{ parseCopies(store.entry.copies) }}</b
+            >
             {{ store.outcome.overcores.length === 1 ? 'copy goes' : 'copies go' }} past C7 and
             {{ store.outcome.overcores.length === 1 ? 'is' : 'are' }} logged as Overcore.
           </span>

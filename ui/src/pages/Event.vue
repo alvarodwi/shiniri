@@ -87,35 +87,40 @@ onMounted(() => store.load())
         </div>
 
         <SideEffectPreview
-          v-if="store.gems && store.gemsAfter !== null"
-          label="Gems"
-          currency="gems"
-          :before="store.gems.balance"
-          :after="store.gemsAfter"
-          :step="GEMS_PER_PULL"
-          ready="{n} pulls ready"
-          :since="store.gems.since"
-          short="Not enough gems left since the last Profile snapshot."
-        />
-        <SideEffectPreview
-          v-if="store.tix && store.tixAfter !== null"
-          label="Advanced vouchers"
-          currency="adv_recruit_voucher"
-          :before="store.tix.balance"
-          :after="store.tixAfter"
-          :step="1"
-          ready="{n} pulls ready"
-          short="Not enough vouchers left since the last Profile snapshot."
-        />
-        <SideEffectPreview
-          v-if="store.mileage && store.mileageAfter !== null"
-          label="Gold mileage"
-          currency="gold_mileage"
-          :before="store.mileage.balance"
-          :after="store.mileageAfter"
-          :step="SPARK"
-          ready="{n} sparks ready"
-          :since="store.mileage.since"
+          :rows="[
+            store.gems &&
+              store.gemsAfter !== null && {
+                label: 'Gems',
+                currency: 'gems',
+                before: store.gems.balance,
+                after: store.gemsAfter,
+                step: GEMS_PER_PULL,
+                ready: '{n} pulls ready',
+                since: store.gems.since,
+                short: 'Not enough gems left since the last Profile snapshot.',
+              },
+            store.tix &&
+              store.tixAfter !== null && {
+                label: 'Advanced vouchers',
+                currency: 'adv_recruit_voucher',
+                before: store.tix.balance,
+                after: store.tixAfter,
+                step: 1,
+                ready: '{n} pulls ready',
+                since: store.tix.since,
+                short: 'Not enough vouchers left since the last Profile snapshot.',
+              },
+            store.mileage &&
+              store.mileageAfter !== null && {
+                label: 'Gold mileage',
+                currency: 'gold_mileage',
+                before: store.mileage.balance,
+                after: store.mileageAfter,
+                step: SPARK,
+                ready: '{n} sparks ready',
+                since: store.mileage.since,
+              },
+          ]"
         />
       </StickyNote>
 

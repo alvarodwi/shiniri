@@ -274,6 +274,15 @@ One note answers "can I reach this level?", goal first.
 - **Rows:** only short resources: currency label and the missing amount (600), then the crate sticker with "≈ 280 1H boxes". Covered resources share one pencil line. No error colour; the verdict carries it.
 - **Working:** a "Show the working" fold with a Need / have table.
 
+### Tape action (`.btn-tape`)
+A secondary action on a note (open a picker, a one-tap shortcut) is a strip of paper tape torn at both ends: `--keyline` paper at 88% with a soft sheen, a ragged `clip-path` on both short edges, note ink at 15px/600 in both themes, 44px tall, tilted -0.6° (+0.5° for a second strip beside it), nudged down 1px on press. Its icon is an emoji worn as a small sticker (`.tape-emoji`, 1px keyline and a soft shadow), tilted, never a Phosphor glyph: 🎴 Pick Nikke, 📌 the rate-up, 🎟️ All tix / 💎 All gems in `PullSpend`. A shortcut that undoes itself names what the next tap does (All tix, then All gems) rather than showing a pressed state. Disabled tape fades to 45%.
+
+### After-this-save tally (`SideEffectPreview`)
+One block per form, on the note that holds the amount, under an "After this save" field label: per balance a line of label (with its currency sticker), before → after in tabular semibold, and an italic "· {n} pulls ready" when a step is ready (semibold once this save crosses one). Progress toward the next step is `.highlight-mark`: an ink highlighter swipe at 16% behind the row, as wide as the progress, slightly irregular corners, tilted -0.4°; a step of 1 has none. The "since Profile {date}" remark prints once, in Klee One at 13px, tilted -1.5°, naming the rows only when their snapshot dates differ. Currency icons in running text (PullSpend's hint and total) wear `.sticker-sm`.
+
+### Warnings on a note
+A heads-up (a balance running short, Exchange's Overcore copies) is a plain line in the note's ink led by a ⚠️ `.emoji-sticker` tilted -8°, never a bordered box or a Phosphor glyph. A count that needs the eye gets the proofreader's wavy ink underline, with relaxed leading so the wave clears the next line. Vermilion stays off it.
+
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. A select is the same `input-line`, full row, with the browser's own arrow and the sheet's verbatim strings as options. Options can't hold images, so where the picked option has an icon (exchange source currency), a 24px icon sits inside the field at the left (`pl-10`), decorative, showing the current pick. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.
 
@@ -303,6 +312,9 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** honor `prefers-reduced-motion`.
 - **Do** show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.
 - **Do** count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.
+- **Do** make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.
+- **Do** gather what a save does to unseen balances into one "After this save" tally with highlighter progress and one pencilled "since Profile" remark.
+- **Do** lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes.
 
 ### Don't:
 - **Don't** use a sans-serif face anywhere.

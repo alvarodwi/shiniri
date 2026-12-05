@@ -36,8 +36,11 @@ remark a pencilled blue one.
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
   `config/overcoreLines.ts`.
 - Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
-- Side-effect previews: `components/SideEffectPreview.vue`, fed by `readMileages` in
-  `services/mileage/mileage.ts` and `hqShardsOf` in `services/molds/moldRows.ts`.
+- Side-effect previews: `components/SideEffectPreview.vue`, one "After this save" tally per form
+  taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
+  and `hqShardsOf` in `services/molds/moldRows.ts`. Progress toward the next step is a highlighter
+  swipe behind the row (`.highlight-mark`); the "since Profile" remark prints once per distinct
+  snapshot date, naming the rows only when dates differ.
 
 ## Invariants and rules
 
@@ -72,8 +75,8 @@ remark a pencilled blue one.
   `overspec`. Changing the rate-up, type or date prunes picks, by the unit's own flags, so an unloaded
   database wipes nothing.
 - `PullSpend` turns pulls and tix into the gems/tix strings the stores already hold via `splitPulls`:
-  tix first, capped at the total, gems pay the rest, so the written rows are unchanged. "All tix" sets
-  tix to the whole count.
+  tix first, capped at the total, gems pay the rest, so the written rows are unchanged. A tape button sets
+  tix to the whole count ("All tix"), then reads "All gems" and puts it back on gems.
 - `pulls()` (`services/gacha/pulls.ts`, shared by Event, Ordinary and Other): a blank currency is 0, gems
   must be a multiple of `GEMS_PER_PULL` (300), and under 1 pull is `null`. Molds: `toRow` is `null` when
   names exceed the amount, and a Perfect mold needs names equal to the amount (`moldRows.ts`).
