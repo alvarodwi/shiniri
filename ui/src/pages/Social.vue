@@ -34,7 +34,10 @@ const points = computed(() => {
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
         <label for="social-date" class="field-label pt-1">Date</label>
         <input id="social-date" v-model="store.entry.date" type="date" class="input-line w-full" />
-        <label for="social-times" class="field-label pt-2">Pulls</label>
+      </StickyNote>
+
+      <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Pulls">
+        <label for="social-times" class="field-label pt-1">Pulls</label>
         <input
           id="social-times"
           v-model="store.entry.times"
@@ -53,7 +56,7 @@ const points = computed(() => {
         /></span>
       </StickyNote>
 
-      <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="SSR pulled">
+      <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="SSR pulled">
         <h3 class="field-label pt-1">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.ssrNikkes"

@@ -6,20 +6,21 @@ The Gacha-group forms: the six pull forms on the Pulls page, Overcore, Spending,
 Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
 `ui-navigation.md`. All paths are under `ui/src/`.
 
-Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then `StickyNote`s in
-page colour order. Social: the date, pulls and the social-points hint on yellow; the SSR picker, its
-count and notes on pink. Event: the date, banner type (pencil `box`, short labels such as `Collabo`
-over the sheet's verbatim values, in the order Regular, Pilgrim, Collabo, Summer, Winter, Summer
-Pilgrim) and the rate-up with its Live banner / All Nikke `underline` toggle on yellow; the pull spend
-and its side-effect previews on pink; the SSR picker, its count and notes on mint. Ordinary: the date, the pull spend and its side-effect
-previews on yellow; the SSR picker, its count and notes on pink. Mold: the date, the maker `glyph`s, HQ or
-Purple and Normal or Perfect (pencil `box`) on yellow; opens and the shard previews on pink; the SSR
-picker, its count, its warnings and notes on mint. Exchange: the date, source (pencil `box`, two to a
-row) and target on yellow; copies, the stage outcome, the Overcore warning, the mileage preview and
-notes on pink. Extra: the date, type (pencil `box`, two to a row), then Info, or for Free Pulls the
-rate-up with its Live banner / All Nikke `underline` toggle, on yellow; once a type is picked, the
-pulls (Guaranteed SSR: gems, pulls, the SSR picker and count; Free Pulls: the one hit; Welfare: the
-Nikke and copies) and notes on pink. The last save is a pencilled apricot note and the Overcore
+Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then three
+`StickyNote`s in page colour order: yellow says when (and what kind), pink says how much, mint holds
+the Nikke picker and notes. Social: the date; pulls and the social-points hint; the SSR picker, its
+count and notes. Event: the date and banner type (pencil `box`, short labels such as `Collabo` over
+the sheet's verbatim values, in the order Regular, Pilgrim, Collabo, Summer, Winter, Summer
+Pilgrim); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
+side-effect previews; the SSR picker, its count and notes. Ordinary: the date; the pull spend and
+its side-effect previews; the SSR picker, its count and notes. Mold: the date, the maker `glyph`s, HQ
+or Purple and Normal or Perfect (pencil `box`); opens and the shard previews; the SSR picker, its
+count, its warnings and notes. Exchange: the date and source (pencil `box`, two to a row); copies and
+the mileage preview; the target, the stage outcome, the Overcore warning and notes. Extra: the date
+and type (pencil `box`, two to a row); "Pick a type first." until a type is picked, then Info plus
+gems and pulls (Guaranteed SSR) or copies (Welfare), or for Free Pulls the rate-up with its Live
+banner / All Nikke `underline` toggle; the SSR picker and count (Guaranteed), the one hit (Free
+Pulls) or the Nikke (Welfare), and notes, which show from the start. The last save is a pencilled apricot note and the Overcore
 remark a pencilled blue one.
 
 ## Public surface

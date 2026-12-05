@@ -60,26 +60,28 @@ onMounted(() => store.load())
           :cols="3"
           @pick="store.setRateUpType($event as (typeof RATE_UP_TYPES)[number])"
         />
-        <div class="flex items-center justify-between gap-3 pt-2">
-          <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
-          <TapGroup
-            v-if="store.locked || store.showAll"
-            label="Rate-up pool"
-            variant="underline"
-            :options="POOL_OPTIONS"
-            :selected="store.showAll ? 'all' : 'live'"
-            @pick="store.showAll = $event === 'all'"
-          />
-        </div>
-        <NikkePicker
-          single
-          :nikkes="store.pool"
-          :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
-          @update:model-value="store.setRateUpName($event[0] ?? '')"
-        />
       </StickyNote>
 
-      <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Spend">
+      <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Rate-up and spend">
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
+            <TapGroup
+              v-if="store.locked || store.showAll"
+              label="Rate-up pool"
+              variant="underline"
+              :options="POOL_OPTIONS"
+              :selected="store.showAll ? 'all' : 'live'"
+              @pick="store.showAll = $event === 'all'"
+            />
+          </div>
+          <NikkePicker
+            single
+            :nikkes="store.pool"
+            :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
+            @update:model-value="store.setRateUpName($event[0] ?? '')"
+          />
+        </div>
         <div class="flex flex-col gap-1 pt-1">
           <PullSpend
             id="event"

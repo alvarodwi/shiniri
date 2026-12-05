@@ -53,19 +53,12 @@ onMounted(() => store.load())
           :cols="2"
           @pick="store.setSourceType($event as (typeof OTHER_TYPES)[number])"
         />
-        <template v-if="store.entry.sourceType && store.entry.sourceType !== FREE_PULLS">
-          <label for="other-info" class="field-label pt-2">Info</label>
-          <input
-            id="other-info"
-            v-model="store.entry.sourceInfo"
-            type="text"
-            placeholder="3.5 Anniv, Step Up 2026, Tutorial"
-            autocomplete="off"
-            class="input-line w-full"
-          />
-        </template>
-        <template v-if="store.entry.sourceType === FREE_PULLS">
-          <div class="flex items-center justify-between gap-3 pt-2">
+      </StickyNote>
+
+      <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Details">
+        <p v-if="!store.entry.sourceType" class="ink-soft pt-1 text-sm">Pick a type first.</p>
+        <template v-else-if="store.entry.sourceType === FREE_PULLS">
+          <div class="flex items-center justify-between gap-3 pt-1">
             <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
             <TapGroup
               v-if="store.locked || store.showAll"
@@ -83,16 +76,17 @@ onMounted(() => store.load())
             @update:model-value="store.setRateUpName($event[0] ?? '')"
           />
         </template>
-      </StickyNote>
-
-      <StickyNote
-        v-if="store.entry.sourceType"
-        :index="1"
-        class="mt-5 flex flex-col gap-2"
-        aria-label="Pulled"
-      >
-        <template v-if="store.entry.sourceType === GUARANTEED">
-          <div class="grid grid-cols-2 gap-3">
+        <template v-else>
+          <label for="other-info" class="field-label pt-1">Info</label>
+          <input
+            id="other-info"
+            v-model="store.entry.sourceInfo"
+            type="text"
+            placeholder="3.5 Anniv, Step Up 2026, Tutorial"
+            autocomplete="off"
+            class="input-line w-full"
+          />
+          <div v-if="store.entry.sourceType === GUARANTEED" class="grid grid-cols-2 gap-3 pt-1">
             <div class="flex flex-col gap-2">
               <label for="other-gems" class="field-label pt-1">Gems</label>
               <input
@@ -117,7 +111,27 @@ onMounted(() => store.load())
               />
             </div>
           </div>
-          <h3 class="field-label pt-2">SSR pulled</h3>
+          <template v-else>
+            <label for="other-copies" class="field-label pt-2">Copies</label>
+            <input
+              id="other-copies"
+              v-model="store.entry.copies"
+              aria-describedby="other-copies-hint"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              class="input-line w-full"
+            />
+            <p id="other-copies-hint" class="ink-soft text-sm">
+              1 to {{ MAX_COPIES }} copies, one row each.
+            </p>
+          </template>
+        </template>
+      </StickyNote>
+
+      <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="Pulled">
+        <template v-if="store.entry.sourceType === GUARANTEED">
+          <h3 class="field-label pt-1">SSR pulled</h3>
           <NikkePicker
             :nikkes="store.pool"
             :model-value="store.entry.names"
@@ -141,7 +155,7 @@ onMounted(() => store.load())
             @update:model-value="store.entry.names = $event"
           />
         </template>
-        <template v-else>
+        <template v-else-if="store.entry.sourceType">
           <h3 class="field-label pt-1">NIKKE</h3>
           <NikkePicker
             single
@@ -149,22 +163,14 @@ onMounted(() => store.load())
             :model-value="store.entry.names"
             @update:model-value="store.entry.names = $event"
           />
-          <label for="other-copies" class="field-label pt-2">Copies</label>
-          <input
-            id="other-copies"
-            v-model="store.entry.copies"
-            aria-describedby="other-copies-hint"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            class="input-line w-full"
-          />
-          <p id="other-copies-hint" class="ink-soft text-sm">
-            1 to {{ MAX_COPIES }} copies, one row each.
-          </p>
         </template>
 
-        <label for="other-notes" class="field-label pt-2">Notes</label>
+        <label
+          for="other-notes"
+          class="field-label"
+          :class="store.entry.sourceType ? 'pt-2' : 'pt-1'"
+          >Notes</label
+        >
         <input
           id="other-notes"
           v-model="store.entry.notes"

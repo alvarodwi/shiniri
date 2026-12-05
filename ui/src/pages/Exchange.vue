@@ -67,15 +67,6 @@ onMounted(() => store.load())
             /></CurrencyLabel>
           </template>
         </TapGroup>
-        <h3 class="field-label pt-2">Target</h3>
-        <NikkePicker
-          v-if="store.entry.source"
-          single
-          :nikkes="store.pool"
-          :model-value="store.entry.target ? [store.entry.target] : []"
-          @update:model-value="store.entry.target = $event[0] ?? ''"
-        />
-        <p v-else class="ink-soft text-sm">Pick a source first.</p>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Copies">
@@ -93,23 +84,44 @@ onMounted(() => store.load())
           <p id="exchange-copies-hint" class="ink-soft text-sm">
             1 to {{ MAX_COPIES }} copies, one row each.
           </p>
-          <p
-            v-if="store.outcome"
-            class="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums"
-            aria-live="polite"
-          >
-            <span class="ink-soft">{{ store.entry.target }}</span>
-            <span class="font-semibold">{{ stageOf(store.outcome.from) }}</span>
-            <span class="i-ph-arrow-right ink-soft self-center" aria-hidden="true" />
-            <span class="sr-only">to</span>
-            <span
-              class="font-semibold"
-              :class="store.outcome.overcores.length ? 'text-gold' : ''"
-              >{{ stageOf(store.outcome.to) }}</span
-            >
-          </p>
         </div>
 
+        <SideEffectPreview
+          v-if="store.spend"
+          :label="store.entry.source"
+          :currency="store.spend.kind === 'gold' ? 'gold_mileage' : 'silver_mileage'"
+          :before="store.spend.before.balance"
+          :after="store.spend.after"
+          :step="SPARK"
+          ready="{n} sparks left"
+          :since="store.spend.before.since"
+          short="Not enough mileage for this, as far as the sheet knows. Save still works."
+        />
+      </StickyNote>
+
+      <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="Target">
+        <h3 class="field-label pt-1">Target</h3>
+        <NikkePicker
+          v-if="store.entry.source"
+          single
+          :nikkes="store.pool"
+          :model-value="store.entry.target ? [store.entry.target] : []"
+          @update:model-value="store.entry.target = $event[0] ?? ''"
+        />
+        <p v-else class="ink-soft text-sm">Pick a source first.</p>
+        <p
+          v-if="store.outcome"
+          class="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums"
+          aria-live="polite"
+        >
+          <span class="ink-soft">{{ store.entry.target }}</span>
+          <span class="font-semibold">{{ stageOf(store.outcome.from) }}</span>
+          <span class="i-ph-arrow-right ink-soft self-center" aria-hidden="true" />
+          <span class="sr-only">to</span>
+          <span class="font-semibold" :class="store.outcome.overcores.length ? 'text-gold' : ''">{{
+            stageOf(store.outcome.to)
+          }}</span>
+        </p>
         <p
           v-if="store.outcome?.overcores.length"
           role="status"
@@ -125,29 +137,14 @@ onMounted(() => store.load())
             {{ store.outcome.overcores.length === 1 ? 'is' : 'are' }} logged as Overcore.
           </span>
         </p>
-
-        <SideEffectPreview
-          v-if="store.spend"
-          :label="store.entry.source"
-          :currency="store.spend.kind === 'gold' ? 'gold_mileage' : 'silver_mileage'"
-          :before="store.spend.before.balance"
-          :after="store.spend.after"
-          :step="SPARK"
-          ready="{n} sparks left"
-          :since="store.spend.before.since"
-          short="Not enough mileage for this, as far as the sheet knows. Save still works."
+        <label for="exchange-notes" class="field-label pt-2">Notes</label>
+        <input
+          id="exchange-notes"
+          v-model="store.entry.notes"
+          type="text"
+          placeholder="Optional"
+          class="input-line w-full"
         />
-
-        <div class="flex flex-col gap-2">
-          <label for="exchange-notes" class="field-label pt-1">Notes</label>
-          <input
-            id="exchange-notes"
-            v-model="store.entry.notes"
-            type="text"
-            placeholder="Optional"
-            class="input-line w-full"
-          />
-        </div>
       </StickyNote>
     </template>
 

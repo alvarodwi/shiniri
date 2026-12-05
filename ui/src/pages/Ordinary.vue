@@ -28,16 +28,17 @@ onMounted(() => store.load())
       Reading the sheet…
     </p>
     <template v-else>
-      <StickyNote :index="0" class="mt-5 flex flex-col gap-3" aria-label="Session">
-        <div class="flex flex-col gap-2">
-          <label for="ordinary-date" class="field-label pt-1">Date</label>
-          <input
-            id="ordinary-date"
-            v-model="store.entry.date"
-            type="date"
-            class="input-line w-full"
-          />
-        </div>
+      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
+        <label for="ordinary-date" class="field-label pt-1">Date</label>
+        <input
+          id="ordinary-date"
+          v-model="store.entry.date"
+          type="date"
+          class="input-line w-full"
+        />
+      </StickyNote>
+
+      <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Spend">
         <div class="flex flex-col gap-1 pt-1">
           <PullSpend
             id="ordinary"
@@ -80,7 +81,7 @@ onMounted(() => store.load())
         />
       </StickyNote>
 
-      <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="SSR pulled">
+      <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="SSR pulled">
         <h3 class="field-label pt-1">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.pool"
