@@ -18,7 +18,7 @@ const base = import.meta.env.BASE_URL
 
 <template>
   <span class="inline-flex items-center gap-1.5">
-    <img :src="`${base}img/items/currencies/${currency}.webp`" alt="" class="size-6" />
+    <img :src="`${base}img/items/currencies/${currency}.webp`" alt="" class="sticker-sm size-6" />
     <span><slot /></span>
   </span>
 </template>

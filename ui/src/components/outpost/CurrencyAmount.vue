@@ -9,7 +9,11 @@ defineProps<{ resource: Resource; value: string; alt?: string }>()
 
 <template>
   <span class="inline-flex items-center gap-1">
-    <img :src="currencyArt(CURRENCY[resource])" :alt="alt ?? ''" class="size-4 object-contain" />
+    <img
+      :src="currencyArt(CURRENCY[resource])"
+      :alt="alt ?? ''"
+      class="sticker-sm size-4 object-contain"
+    />
     {{ value }}
   </span>
 </template>

@@ -9,6 +9,14 @@ In-page tabs, **Resource gen** and **Level-up sim**, both kept mounted (`v-show`
 survive a switch. `Outpost.vue` owns the outpost level, the box counts and the sheet reads; the sim
 only reads the counts, so boxes set on Resource gen feed it.
 
+Paperback layout (DESIGN.md): running head and chapter title, the tabs as centred text tabs with a
+1.5px ink underline. Field groups sit on `StickyNote`s in page order: on Resource gen the level and
+per-hour rates (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
+is the `<details>`) and the Total (apricot); on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
+the goal answer (pink) and "Edit what you have" (mint, also the `<details>`), the reach line
+inside the goal note. A 🎯 emoji sticker sits beside the goal number. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
+are `sticker-sm`.
+
 ## Resource gen
 
 - Rates come from the `Metadata` tab, columns `A:D` (`level`, `credits_min`, `data_min`,
@@ -35,18 +43,18 @@ only reads the counts, so boxes set on Resource gen feed it.
   entered in a Challenger row of the Boxes grid (the label on its own line, then inputs under the
   core dust and battle data columns, none for credits), and `total` adds them to those two
   resources. Counts saved before it read as none.
-- Investment funds are their own section under the totals, folded shut until opened (a `.fold`
+- Investment funds are their own note under the Challenger boxes, folded shut until opened (a `.fold`
   `<details>` like the sim's "Edit what you have", style in `styles/app.css`): the boxes kept locked
   and opened together at a level-up event. Each opens into regular boxes, so a box from them is worth the matching case
   (same rate, same Tactics Academy modifier, no new constants). `Counts.supply` is how many CG supply
   boxes you'd open as each resource, entered under core dust, battle data and credits like the
   Challenger row: 1H core dust, 1H battle data or 3H credits (`SUPPLY_HOURS`). `Counts.growth` is how
   many growth sets of each size, one count per size, since a set gives one box of every resource at
-  those hours; each row shows what one set gives per resource, led by the currency icon. The section has its own totals
-  (`fundsTotal`), and `total` does not include them. There is no grand total: the sim's + Funds step
-  is the combined view. Both counts live in the same `shiniri.outpost.boxes` key, and saves from
+  those hours; each row shows what one set gives per resource, led by the currency icon. Their worth is
+  `fundsTotal`; `total` does not include it. Both counts live in the same `shiniri.outpost.boxes` key, and saves from
   before them read as none (`cleanCounts`).
-- Both totals ("Total from your boxes", "Total from investment funds") lead each resource with its
+- One Total note closes the tab, with a `TapGroup` `box` toggle, Boxes or + Funds (not kept; starts
+  on Boxes): `total`, or `total` plus `fundsTotal` (`Outpost.vue#grandTotal`). Each resource leads with its
   currency icon (`CurrencyLabel`, `outpost.ts#CURRENCY`, shared with the sim along with `LABEL`, the
   resource names, and `mapResources`, which builds one number per resource).
 - Every "N each" hint under a count (boxes, Challenger, CG supply) is `EachHint.vue`: the currency
@@ -79,27 +87,28 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   Every field can be typed over; none of it is saved.
 - Order on the tab: goal level (with "You're at synchro level N.", or a note to type one when none
   is logged), the Resources to use toggle (`TapGroup`: In
-  hand, + Boxes, + Funds, default In hand, kept in `shiniri.outpost.useBoxes`), To reach, Possible
-  level-ups, then a collapsed "Edit what you have" holding the synchro level and the three in-hand
-  fields. The toggle is a ladder and picks what both results spend: the hand, the hand plus the box
+  hand, + Boxes, + Funds, default In hand, kept in `shiniri.outpost.useBoxes`), the goal note, the
+  reach remark, then a collapsed "Edit what you have" holding the synchro level and the three in-hand
+  fields. The toggle is a ladder and picks what the goal note and the reach remark spend: the hand, the hand plus the box
   totals, or those plus the investment funds, all at the outpost level (boxes and funds count as
   nothing, with a hint, when there are no rates). The key once held `true` or `false`; a stored
   `true` reads as + Boxes.
 - Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5 above the
   synchro level, `LevelUpSim.vue#nextMilestone`): `needFor`
-  sums the costs up to it. A verdict line says whether it is within reach and which resources are
-  short. Per resource, rows of Need, what you'd have, and Short or Spare (a shortfall is in the error
-  colour, `LevelUpSim.vue#gapClass`), then, when short, one sentence under them with the 1H boxes that
-  close it, on a quiet error wash (`.err-tint` in `styles/app.css`: the theme's `--err` at 12% with a
-  30% hairline, text left as ink): the resource's crate icon (`caseArt`), then "**× 13** 1H boxes
-  needed to cover it" with the figure a step larger and semibold, and "more" before "1H boxes" once
-  boxes or funds are already counted (`oneHourBoxes`, rounded up; hidden without rates or when a 1H
-  box is worth 0). Rows, not columns, so 13-digit figures stay on one line at 320px.
+  sums the costs up to it. One note answers it, goal first (pink, `LevelUpSim.vue`): "Level N" (the number in the mincho at
+  chapter-title scale), a bold verdict ("Short on all three.", "Short on Battle Data.", "You have
+  enough."; a shortfall gets a wavy ink underline, like Equip's "unlogged"), then one row per
+  short resource only: the missing amount, and under it the resource's crate sticker (`caseArt`)
+  with "≈ 13 1H boxes" ("more 1H boxes" once boxes or funds are already counted; `oneHourBoxes`,
+  rounded up, hidden without rates or when a 1H box is worth 0). Covered resources share one line
+  ("Credits covered.", or the spare amounts when all three are). No error colour: the verdict says
+  short. "Show the working" folds a Need / have table (the have column is labelled by the mode).
 - "Edit what you have" starts open when there is no synchro level or no full snapshot.
-- Possible level-ups: `levelUps` walks the table from the synchro level, paying all three resources
-  per level, and stops at the first level it can't pay (`stoppedBy` is that resource) or when the
-  table has no row. The tab shows the levels gained, the level reached, what held it back, and
-  (`shortFor`) what the next level-up still lacks, for the resources that are short only.
+- Reach line: `levelUps` walks the table from the synchro level, paying all three resources
+  per level, and stops at the first level it can't pay (`stoppedBy`) or when the table has no row.
+  It sits in the goal note under the verdict (also under the goal note's empty states): two lines,
+  where you stop ("What you have now gets you to level 810 (+7)." or "…leaves you at level 803.")
+  and why ("Credits runs out first.", the name kept unbroken, or "The level table ends there.").
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.
 
 ## Gotchas and gaps

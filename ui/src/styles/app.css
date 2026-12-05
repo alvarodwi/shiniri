@@ -316,6 +316,12 @@
     drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg));
 }
+/* An inline currency icon (16-24px) beside its figure: the same die-cut, a 1px keyline, upright. */
+.sticker-sm {
+  filter: drop-shadow(1px 0 0 var(--keyline)) drop-shadow(-1px 0 0 var(--keyline))
+    drop-shadow(0 1px 0 var(--keyline)) drop-shadow(0 -1px 0 var(--keyline))
+    drop-shadow(0 1.5px 1.5px rgb(0 0 0 / 0.25));
+}
 
 body {
   font-family: Literata, serif;

@@ -4,6 +4,7 @@ import { computed, ref, watch } from 'vue'
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import { caseArt } from '@/components/gear/art'
 import CountInput from '@/components/outpost/CountInput.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   CURRENCY,
@@ -19,13 +20,14 @@ import {
   readLocal,
   saveLocal,
   settle,
-  shortFor,
   toLevel,
   total,
   type Counts,
   type Latest,
   type Rates,
+  type Resource,
 } from '@/services/outpost/outpost'
+import { stickerStyle } from '@/utils/sticker'
 
 const props = defineProps<{
   latest: Latest
@@ -85,14 +87,6 @@ const have = computed(() =>
 const run = computed(() =>
   synchro.value === null ? null : levelUps(props.costs, synchro.value, have.value),
 )
-// What the next level-up still lacks, only for the resources that are short; null once the table ends.
-const nextShort = computed(() => {
-  const short =
-    run.value && synchro.value !== null
-      ? shortFor(props.costs, synchro.value + run.value.levels, run.value.left)
-      : null
-  return short ? RESOURCES.filter((r) => short[r] > 0).map((r) => ({ r, short: short[r] })) : []
-})
 const need = computed(() =>
   synchro.value !== null && goal.value !== null
     ? needFor(props.costs, synchro.value, goal.value)
@@ -115,18 +109,44 @@ const toGoal = computed(() =>
 )
 
 // One line on whether the goal is within reach, so the figures below read as its evidence.
+// The goal note shows its answer only for a goal above you that the table can price.
+const ready = computed(
+  () => goal.value !== null && synchro.value !== null && goal.value > synchro.value && !!need.value,
+)
+const shortRows = computed(() => toGoal.value.filter((t) => t.gap < 0))
+const coveredRows = computed(() => toGoal.value.filter((t) => t.gap >= 0))
+const list = (rows: { r: Resource }[]) =>
+  new Intl.ListFormat('en').format(rows.map((t) => LABEL[t.r]))
 const verdict = computed(() => {
-  const short = toGoal.value.filter((t) => t.gap < 0).map((t) => LABEL[t.r])
-  return short.length
-    ? `Not enough yet. Short on ${new Intl.ListFormat('en').format(short)}.`
-    : `Enough to reach level ${goal.value}.`
+  const k = shortRows.value.length
+  if (!k) return 'You have enough.'
+  return k === RESOURCES.length ? 'Short on all three.' : `Short on ${list(shortRows.value)}.`
+})
+// Covered resources need no row of their own; one line names them with what's left over.
+const covered = computed(() =>
+  coveredRows.value.length === RESOURCES.length
+    ? `All covered, with ${coveredRows.value.map((t) => `${n(t.gap)} ${LABEL[t.r]}`).join(', ')} to spare.`
+    : `${list(coveredRows.value)} covered.`,
+)
+// Where spending everything, a level at a time, stops, and why: two sentences, one line each.
+const reach = computed(() => {
+  if (!run.value || synchro.value === null) return null
+  const to = synchro.value + run.value.levels
+  return {
+    where: run.value.levels
+      ? `What you have now gets you to level ${to} (+${run.value.levels}).`
+      : `What you have now leaves you at level ${to}.`,
+    // A resource name never breaks across lines.
+    why:
+      run.value.stoppedBy === 'table'
+        ? 'The level table ends there.'
+        : `${LABEL[run.value.stoppedBy].replace(' ', '\u00a0')} runs out first.`,
+  }
 })
 // Open the editable section from the start when the page has nothing to go on.
 const startOpen = props.latest.synchroLevel === null || props.latest.stock === null
 
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
-// Short of the need reads in the error colour; the Short label says it without colour.
-const gapClass = (x: number) => (x < 0 ? 'text-accent-ink font-bold' : '')
 const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
 // The boxes that cover a shortfall, "more" once boxes or funds are already counted; no break inside "1H box".
 const boxWord = (count: number) =>
@@ -134,32 +154,29 @@ const boxWord = (count: number) =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <section class="flex flex-col gap-1 text-sm">
-      <label class="flex flex-col gap-1">
-        <span class="field-label">Goal level</span>
-        <input
-          :value="goal ?? ''"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          :max="MAX_LEVEL"
-          step="1"
-          class="input-line"
-          @input="goal = toLevel(($event.target as HTMLInputElement).valueAsNumber)"
-          @change="settle($event.target as HTMLInputElement, goal)"
-        />
-      </label>
-      <span v-if="synchro !== null" class="ink-soft">You're at synchro level {{ synchro }}.</span>
+  <div class="flex flex-col gap-6">
+    <StickyNote :index="0" class="flex flex-col gap-1 text-sm" aria-label="Goal">
+      <label for="sim-goal" class="field-label pt-1">Goal level</label>
+      <input
+        id="sim-goal"
+        :value="goal ?? ''"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        :max="MAX_LEVEL"
+        step="1"
+        class="input-line w-full"
+        @input="goal = toLevel(($event.target as HTMLInputElement).valueAsNumber)"
+        @change="settle($event.target as HTMLInputElement, goal)"
+      />
+      <span v-if="synchro !== null">You're at synchro level {{ synchro }}.</span>
       <p v-else class="text-accent-ink">
         No synchro level logged in Profile. Type one under Edit what you have.
       </p>
-    </section>
-
-    <section class="flex flex-col gap-1 text-sm">
-      <span class="field-label">Resources to use</span>
+      <span class="field-label pt-3">Resources to use</span>
       <TapGroup
         label="Resources to use"
+        variant="box"
         :options="MODES"
         :selected="mode"
         @pick="mode = $event as Mode"
@@ -168,82 +185,104 @@ const boxWord = (count: number) =>
         No outpost rates, so boxes and funds count as nothing and 1H box counts stay hidden. Set the
         outpost level on Resource gen.
       </p>
-    </section>
+    </StickyNote>
 
-    <section v-if="synchro !== null" class="rule flex flex-col gap-3 border-t pt-3 text-sm">
-      <span class="field-label">{{
-        goal === null ? 'To reach your goal' : `To reach level ${goal}`
-      }}</span>
-      <p v-if="goal === null" class="ink-soft">Type a goal level above.</p>
-      <p v-else-if="goal <= synchro" class="ink-soft">Already at level {{ synchro }}.</p>
-      <p v-else-if="!need" class="text-accent-ink">
+    <!-- One answer, led by the goal: what is missing and the 1H boxes that cover it; the working folds away. -->
+    <StickyNote
+      v-if="synchro !== null"
+      :index="1"
+      class="flex flex-col gap-3 text-sm"
+      aria-label="Goal"
+    >
+      <p v-if="goal === null" class="pt-1">Type a goal level above.</p>
+      <p v-else-if="goal <= synchro" class="pt-1">Already at level {{ synchro }}.</p>
+      <p v-else-if="!need" role="alert" class="text-accent-ink pt-1">
         The level table has no cost row for every level before {{ goal }}, so the total can't be
         worked out.
       </p>
-      <template v-else>
-        <p class="font-semibold" aria-live="polite">{{ verdict }}</p>
-        <div v-for="t in toGoal" :key="t.r" class="flex flex-col gap-1">
-          <CurrencyLabel :currency="CURRENCY[t.r]">{{ LABEL[t.r] }}</CurrencyLabel>
-          <dl class="flex flex-col tabular-nums">
-            <div class="flex justify-between gap-3">
-              <dt class="ink-soft">Need</dt>
-              <dd>{{ n(t.need) }}</dd>
-            </div>
-            <div class="flex justify-between gap-3">
-              <dt class="ink-soft">{{ HAVE_LABEL[mode] }}</dt>
-              <dd>{{ n(t.have) }}</dd>
-            </div>
-            <div class="flex justify-between gap-3" :class="gapClass(t.gap)">
-              <dt :class="t.gap < 0 ? '' : 'ink-soft font-normal'">
-                {{ t.gap < 0 ? 'Short' : 'Spare' }}
-              </dt>
-              <dd>{{ n(Math.abs(t.gap)) }}</dd>
-            </div>
-          </dl>
-          <!-- What closes the Short row, as one sentence led by its figure. The crate is the box itself, so it is clear which one is meant; the error wash ties it to the shortfall above. -->
-          <p v-if="t.boxes !== null" class="err-tint -mx-2 flex items-center gap-2 px-2 py-1">
-            <img :src="caseArt(t.r)" alt="" class="size-6 shrink-0 object-contain" />
-            <span class="text-pretty">
-              <b class="text-base font-semibold">×&nbsp;{{ n(t.boxes) }}</b>
-              {{ boxWord(t.boxes) }} needed to cover it
-            </span>
+      <!-- The goal at chapter-title scale; a shortfall gets the proofreader's wavy ink underline (as Equip's "unlogged"). -->
+      <h3 v-else class="flex flex-col gap-1.5 pt-1">
+        <span class="font-shop flex items-baseline gap-2 leading-none font-semibold">
+          <span class="text-2xl">Level</span>
+          <span class="text-5xl tabular-nums">{{ goal }}</span>
+          <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
+          <span
+            class="sticker ms-auto inline-block text-4xl leading-none"
+            :style="stickerStyle(3)"
+            aria-hidden="true"
+            >🎯</span
+          >
+        </span>
+        <span
+          class="text-lg font-bold"
+          :class="
+            shortRows.length > 0 &&
+            'underline decoration-wavy decoration-[1.5px] underline-offset-[5px]'
+          "
+          aria-live="polite"
+          >{{ verdict }}</span
+        >
+      </h3>
+      <!-- How far what you have goes today, under the verdict so the head reads goal, verdict, reach. -->
+      <p v-if="reach" class="-mt-1 flex flex-col" aria-live="polite">
+        <span>{{ reach.where }}</span>
+        <span>{{ reach.why }}</span>
+      </p>
+      <template v-if="ready">
+        <div v-for="(t, i) in shortRows" :key="t.r" class="flex flex-col gap-1">
+          <p class="flex items-center justify-between gap-3 tabular-nums">
+            <CurrencyLabel :currency="CURRENCY[t.r]">{{ LABEL[t.r] }}</CurrencyLabel>
+            <span class="text-base font-semibold">{{ n(-t.gap) }}</span>
+          </p>
+          <p v-if="t.boxes !== null" class="flex items-center gap-3 ps-1 pt-1 tabular-nums">
+            <img
+              :src="caseArt(t.r)"
+              alt=""
+              class="sticker size-6 shrink-0 object-contain"
+              :style="stickerStyle(i + 1)"
+            />
+            <span>≈ {{ n(t.boxes) }} {{ boxWord(t.boxes) }}</span>
           </p>
         </div>
-      </template>
-    </section>
-
-    <section v-if="run" class="rule flex flex-col gap-1 border-t pt-3 text-sm">
-      <span class="field-label">Possible level-ups</span>
-      <p class="text-lg font-semibold tabular-nums">
-        +{{ run.levels }} {{ plural(run.levels, 'level-up', 'level-ups') }} → level
-        {{ synchro! + run.levels }}
-      </p>
-      <p class="flex justify-between">
-        <span>Held back by</span>
-        <span :class="run.stoppedBy === 'table' ? '' : 'text-accent-ink font-bold'">{{
-          run.stoppedBy === 'table' ? 'No more levels in the table' : LABEL[run.stoppedBy]
-        }}</span>
-      </p>
-      <template v-if="nextShort.length">
-        <span class="ink-soft mt-1">For one more level-up, short by</span>
-        <p v-for="s in nextShort" :key="s.r" class="flex justify-between tabular-nums">
-          <CurrencyLabel :currency="CURRENCY[s.r]">{{ LABEL[s.r] }}</CurrencyLabel>
-          <span>{{ n(s.short) }}</span>
+        <p v-if="coveredRows.length" class="ink-soft">
+          {{ covered }}
         </p>
+        <details class="fold">
+          <summary class="focus flex min-h-11 cursor-pointer items-center gap-2">
+            <span class="field-label">Show the working</span>
+            <span class="fold-caret i-ph-caret-down-bold ml-auto" aria-hidden="true" />
+          </summary>
+          <table class="w-full text-xs tabular-nums">
+            <thead>
+              <tr class="field-label text-left">
+                <th scope="col"><span class="sr-only">Resource</span></th>
+                <th scope="col" class="text-right font-normal">Need</th>
+                <th scope="col" class="text-right font-normal">{{ HAVE_LABEL[mode] }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="t in toGoal" :key="t.r">
+                <th scope="row" class="py-1 text-left font-normal">{{ LABEL[t.r] }}</th>
+                <td class="py-1 text-right">{{ n(t.need) }}</td>
+                <td class="py-1 text-right">{{ n(t.have) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </details>
       </template>
-    </section>
+    </StickyNote>
 
-    <details :open="startOpen" class="fold rule border-t pt-1 text-sm">
-      <summary class="focus flex min-h-11 cursor-pointer items-center gap-2">
+    <StickyNote :index="2" tag="details" :open="startOpen" class="fold text-sm">
+      <summary class="focus flex min-h-11 cursor-pointer items-center gap-2 pt-1">
         <span class="field-label">Edit what you have</span>
-        <span class="ink-soft">
+        <span class="text-xs">
           {{
             latest.stock
               ? `Profile snapshot, ${latest.stock.date}`
               : 'No snapshot has all three currencies'
           }}
         </span>
-        <span class="fold-caret i-ph-caret-down-bold ink-soft ml-auto" aria-hidden="true" />
+        <span class="fold-caret i-ph-caret-down-bold ml-auto" aria-hidden="true" />
       </summary>
       <div class="flex flex-col gap-3 pt-2">
         <label class="flex flex-col gap-1">
@@ -255,7 +294,7 @@ const boxWord = (count: number) =>
             min="1"
             :max="MAX_LEVEL"
             step="1"
-            class="input-line"
+            class="input-line w-full"
             @input="synchro = toLevel(($event.target as HTMLInputElement).valueAsNumber)"
             @change="settle($event.target as HTMLInputElement, synchro)"
           />
@@ -267,6 +306,6 @@ const boxWord = (count: number) =>
           <CountInput v-model="hand[r]" :max="MAX_STOCK" />
         </label>
       </div>
-    </details>
+    </StickyNote>
   </div>
 </template>

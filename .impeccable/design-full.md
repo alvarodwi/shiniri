@@ -213,6 +213,8 @@ Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are sq
 - **Use:** `<img class="sticker" :style="stickerStyle(i)">` from `src/utils/sticker.ts`; it sets `--tilt`, `--dx`, `--dy`. The keyline colour is `--keyline` (white, cream at night).
 - **Keyline:** the image's own alpha outlined in white (night: cream #e8dcc6) by four 2px `drop-shadow`s, plus the soft shadow. Use the asset's real contour, never a box or circle.
 - **Placement:** each sticker takes its own tilt (-20° to +20°) and offset from a fixed per-index list and may spill past its tile's edge by up to a third of its size. Its tile keeps `overflow: visible`.
+- **Small (`sticker-sm`):** an inline currency icon (16-24px) beside its figure gets the same die-cut with a 1px keyline, upright; a 2px keyline swamps an icon that small.
+- **Emoji:** an emoji may stand in for missing art as a `sticker` (keyline from its own glyph, fixed tilt), decoration only (Outpost's 🎯 by the goal level). Controls keep Phosphor icons, which take ink and the night theme.
 - **Order:** the label stays upright and above the sticker (`z-index`); the sticker never covers another control.
 - **Strays:** a page may scatter one or two loose stickers in the margins or beside a lone control, never over the nav or a field.
 - **Cost:** stacked drop-shadows are paint-heavy. Large grids (the Nikke picker, costumes) measure scrolling on the phone; if it stutters, drop the soft shadow layer or use a pre-baked outlined asset for that grid.
@@ -242,6 +244,13 @@ Straight on the paper: no frame, no gridlines, no axis rules; only the first and
 - **Pencil preview:** while the form can save, a dashed pencil line (`--pencil`, 1.5px) runs from the last ink point to the target on the form's date, ending in a dashed ring and the target in Klee One with a question mark ("785?"). It fades in per new target, skipped under reduced motion. When nothing can be saved, the last level is pencilled beside the last dot instead.
 - **Caption:** "Level over time", with the daily pace pencilled on the right.
 - No remarks on the curve itself: month gains crowded the line on a phone and were taken out.
+
+### Answer note (Outpost `LevelUpSim`)
+One note answers "can I reach this level?", goal first.
+- **Head:** "Level" at 1.5rem and the goal at 3rem in Zen Old Mincho 600 on one baseline, a 🎯 emoji sticker at the far right. Under it the verdict in Literata 700 at 1.125rem ("Short on all three.", "Short on Battle Data.", "You have enough."); a shortfall gets a 1.5px wavy ink underline, as Equip's "unlogged".
+- **Reach:** where spending everything stops, in two plain body lines: where ("What you have now leaves you at level 803.") and why ("Battle Data runs out first."), the resource name unbroken. Not pencil: under a bold head it read as a stray.
+- **Rows:** only short resources: currency label and the missing amount (600), then the crate sticker with "≈ 280 1H boxes". Covered resources share one pencil line. No error colour; the verdict carries it.
+- **Working:** a "Show the working" fold with a Need / have table.
 
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.

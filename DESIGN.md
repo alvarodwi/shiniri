@@ -142,6 +142,7 @@ Do:
 - Do prefer `TapGroup` `ring` / `box` (pencil marks) over boxed ink-fill taps for text and number choices, and `glyph` for icon choices.
 - Do show a gear piece with `GearPreview`: art and `.glyph-sticker` badges as stickers straight on the paper, no well; a dashed outline only while empty. A game icon shown outside a tap (`Glyph`) is a `.glyph-sticker` at a fixed tilt, and a count on art is a pastel `.count-sticker` label: never flat ink, never a printed chip.
 - Do draw a chart straight on the paper (`LevelChart`): hand-inked history, no frame or gridlines, and what the form is about to save as a dashed pencil line; never notes crowding the curve.
+- Do answer a calculator goal first on one note (Outpost's Level-up sim): the goal at chapter-title scale in the mincho, a bold verdict (a shortfall gets a wavy ink underline, never vermilion), where you stop today in two plain lines, then only the short rows; the working folds away. An emoji may stand in for missing art as a `sticker`, decoration only; controls keep Phosphor icons.
 - Do keep touch targets at 44px or more and Save at 48px; a control's edge uses `--line` (3:1), never `--rule`.
 - Do check every colour on both pages and on its note; honor `prefers-reduced-motion`.
 - Do keep every element inside the column on desktop: `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`).
