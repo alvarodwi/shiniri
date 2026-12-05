@@ -10,7 +10,7 @@
     "check": "prettier . --check",
     "typecheck": "vue-tsc -b",
     "dev": "vite",
-    "dev:mock": "vite --mode mock",
+    "dev:mock": "vite --mode mock --port 5199 --strictPort",
     "dev:full": "sh -c 'trap \"kill 0\" EXIT; wrangler dev & vite'",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview",

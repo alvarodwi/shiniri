@@ -65,8 +65,10 @@ dashboard), label every input, and hide sheet links on small screens.
 
 ## Reviewing the UI
 
-- Run `yarn dev:mock` and open `http://localhost:5173/#/journal/anomaly` (or the port Vite prints, if 5173 is
-  taken). The app starts signed in on a fake
+- The mock server always lives on port 5199 (`--strictPort`; `dev:full` stays on 5173). First
+  `curl -s -o /dev/null localhost:5199`. If it answers, the owner's mock server is already running,
+  so use it and leave it running. Otherwise start `yarn dev:mock` yourself in the background. Then open
+  `http://localhost:5199/#/journal/anomaly`. The app starts signed in on a fake
   in-memory sheet (`src/services/mock/`); nothing is sent to Google, and a banner says so.
 - Saves land in the fake sheet, so follow-up screens update. Everything resets on reload.
 - Use it to check how pages look and behave. Real sheet behaviour (formats, formulas, headers) is
@@ -82,4 +84,4 @@ dashboard), label every input, and hide sheet links on small screens.
      `Noah C8` and ending `And she's overspec.`
   3. The mock AllPulls is static, so repeats show C8 again; reload to reset.
 - Headless check without a browser tool:
-  `google-chrome --headless=new --virtual-time-budget=5000 --dump-dom http://localhost:5173/#/journal/level`.
+  `google-chrome --headless=new --virtual-time-budget=5000 --dump-dom http://localhost:5199/#/journal/level`.
