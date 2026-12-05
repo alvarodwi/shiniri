@@ -5,8 +5,8 @@ import ManufacturerTaps from '@/components/gear/ManufacturerTaps.vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
-import SavedStamp from '@/components/SavedStamp.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   MOLD_MAKERS,
@@ -64,19 +64,22 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <div class="flex flex-wrap items-center gap-3 pt-4">
-      <h2 class="page-title">Mold</h2>
-      <input v-model="store.entry.date" type="date" aria-label="Date" class="input-line" />
-    </div>
+  <div class="flex w-full max-w-xl flex-col px-4 pb-32">
+    <h2 class="page-title pt-2 text-center">Mold</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
-    <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
+    <p
+      v-if="store.status === 'loading' && !store.nikkes.length"
+      role="status"
+      class="ink-soft py-8"
+    >
       Reading the sheet…
     </p>
     <template v-else>
-      <div class="flex flex-col gap-1 text-sm">
-        <span id="mold-family" class="field-label"><GlossText text="Mold" hover /></span>
+      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Mold">
+        <label for="molds-date" class="field-label pt-1">Date</label>
+        <input id="molds-date" v-model="store.entry.date" type="date" class="input-line w-full" />
+        <span class="field-label pt-2"><GlossText text="Mold" hover /></span>
         <ManufacturerTaps
           :model-value="maker"
           label="Manufacturer mold"
@@ -85,80 +88,92 @@ onMounted(() => store.load())
         />
         <TapGroup
           label="HQ or Purple"
+          variant="box"
           :options="OTHER_OPTIONS"
           :selected="family"
           @pick="pickMold($event, keepPerfect($event))"
         />
+        <span class="field-label pt-2">Variant</span>
         <TapGroup
-          class="mt-2"
           label="Variant"
+          variant="box"
           :options="variants"
           :selected="family ? (perfect ? 'Perfect' : 'Normal') : null"
           @pick="pickMold(family, $event === 'Perfect')"
         />
-      </div>
+      </StickyNote>
 
-      <div class="flex flex-col gap-3">
-        <div class="flex flex-col gap-1 text-sm">
-          <label for="molds-amount" class="field-label">Opens</label>
+      <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Opens">
+        <div class="flex flex-col gap-2">
+          <label for="molds-amount" class="field-label pt-1">Opens</label>
           <input
             id="molds-amount"
             v-model="store.entry.amount"
             type="text"
             inputmode="numeric"
             autocomplete="off"
-            class="input-line"
+            class="input-line w-full"
           />
         </div>
-      </div>
 
-      <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-        <h3 class="field-label">SSR pulled</h3>
+        <SideEffectPreview
+          v-if="store.shards !== null && store.shardsAfter !== null"
+          label="HQ Perfect shards"
+          :before="store.shards"
+          :after="store.shardsAfter"
+          :step="SHARDS_PER_PERFECT"
+          ready="{n} HQ Perfect ready"
+          short="Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works."
+        />
+        <SideEffectPreview
+          v-if="store.tower"
+          :label="`${store.entry.moldType.replace(' Mold', '')} shards`"
+          :before="store.tower.before"
+          :after="store.tower.after"
+          :step="SHARDS_PER_PERFECT"
+          ready="{n} ready to open"
+          short="Not enough shards for this, as far as the sheet knows. Save still works."
+        />
+      </StickyNote>
+
+      <StickyNote :index="2" class="mt-5 flex flex-col gap-2" aria-label="SSR pulled">
+        <h3 class="field-label pt-1">SSR pulled</h3>
         <NikkePicker
           :nikkes="store.pool"
           :model-value="store.entry.names"
           @update:model-value="store.entry.names = $event"
         />
-        <p aria-live="polite">
+        <p class="ink-soft text-sm tabular-nums" aria-live="polite">
           SSR: {{ store.entry.names.length }} / {{ store.entry.amount.trim() || '?' }}
         </p>
-        <p v-if="tooMany" class="text-accent-ink">More SSRs than molds opened.</p>
-        <p v-else-if="short" class="text-accent-ink">
+        <p v-if="tooMany" class="text-accent-ink text-sm">More SSRs than molds opened.</p>
+        <p v-else-if="short" class="text-accent-ink text-sm">
           Perfect molds always give an SSR: pick one per mold.
         </p>
-      </section>
-
-      <SideEffectPreview
-        v-if="store.shards !== null && store.shardsAfter !== null"
-        label="HQ Perfect shards"
-        :before="store.shards"
-        :after="store.shardsAfter"
-        :step="SHARDS_PER_PERFECT"
-        ready="{n} HQ Perfect ready"
-        short="Not enough HQ Perfect shards for this, as far as the sheet knows. Save still works."
-      />
-
-      <SideEffectPreview
-        v-if="store.tower"
-        :label="`${store.entry.moldType.replace(' Mold', '')} shards`"
-        :before="store.tower.before"
-        :after="store.tower.after"
-        :step="SHARDS_PER_PERFECT"
-        ready="{n} ready to open"
-        short="Not enough shards for this, as far as the sheet knows. Save still works."
-      />
-
-      <label class="flex flex-col gap-1 text-sm">
-        <span class="field-label">Notes</span>
-        <input v-model="store.entry.notes" type="text" placeholder="Optional" class="input-line" />
-      </label>
+        <label for="molds-notes" class="field-label pt-2">Notes</label>
+        <input
+          id="molds-notes"
+          v-model="store.entry.notes"
+          type="text"
+          placeholder="Optional"
+          class="input-line w-full"
+        />
+      </StickyNote>
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <SavedStamp v-if="store.lastSaved" :key="store.lastSaved"
-      >Saved to {{ store.lastSaved }}.</SavedStamp
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved"
+      :key="store.lastSaved"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-6 self-start text-sm"
     >
-    <OvercoreRemark v-if="store.remark" :text="store.remark" />
+      <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
+    </StickyNote>
+    <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
