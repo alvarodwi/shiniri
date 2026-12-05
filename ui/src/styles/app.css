@@ -298,6 +298,16 @@
   }
 }
 
+/* A gear stack's count as a small pastel label sticker: keyline edge, paper shadow, note ink. */
+.count-sticker {
+  background: var(--note-yellow);
+  color: #231e18;
+  border: 2px solid var(--keyline);
+  border-radius: 6px;
+  box-shadow: 0 3px 4px rgb(0 0 0 / 0.25);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
 /* A die-cut sticker: the image's own alpha outlined by four drop-shadows, then the paper shadow.
    Tilt and offset come from --tilt / --dx / --dy (utils/sticker.ts), never from Math.random. */
 .sticker {

@@ -4,6 +4,7 @@ import { computed, onMounted } from 'vue'
 import { classArt, corpArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import Glyph from '@/components/gear/Glyph.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { isPlaced } from '@/services/equip/equipCompare'
 import type { EquipRow } from '@/services/equip/equipCompare'
 import { useEquipStore } from '@/stores/equipStore'
@@ -44,20 +45,23 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Equip</h2>
-    <p class="ink-soft text-sm">
-      Gear haul against what your NIKKEs wear. Unused is the spare stock; red marks gear worn but
-      never logged.
+  <main class="flex w-full max-w-xl flex-col px-4 pb-24">
+    <header class="flex flex-col gap-1 pt-4">
+      <p class="running-head"><span>Journal</span></p>
+      <h2 class="page-title text-center">Equip</h2>
+    </header>
+    <p class="ink-soft pt-3 text-sm">
+      Gear haul against what your NIKKEs wear. Unused is the spare stock; a wavy underline marks
+      gear worn but never logged.
     </p>
 
     <p v-if="store.status === 'loading'" class="ink-soft py-8">Reading the sheet…</p>
     <p v-else-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <p v-else-if="store.loaded && !store.rows.length" class="ink-soft py-8">Nothing logged yet.</p>
     <template v-else-if="store.rows.length">
-      <section class="flex flex-col gap-2">
+      <section class="flex flex-col gap-3 pt-6">
         <h3 class="field-label">Unused</h3>
-        <ul v-if="inventory.length" class="grid grid-cols-4 gap-2 sm:grid-cols-6">
+        <ul v-if="inventory.length" class="grid grid-cols-4 gap-3 sm:grid-cols-6">
           <li v-for="g in inventory" :key="`${g.manufacturer}-${g.class}-${g.slot}`">
             <GearPreview
               :manufacturer="g.manufacturer as Manufacturer"
@@ -70,47 +74,46 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
         <p v-else class="ink-soft text-sm">Every logged piece is worn.</p>
       </section>
 
-      <section class="mt-2 flex flex-col gap-2">
+      <section class="flex flex-col gap-5 pt-8">
         <!-- Named in the order the numbers read, so the heading is also the legend. -->
         <h3 class="field-label">Worn / haul</h3>
-        <details v-for="m in makers" :key="m" class="rule border">
-          <summary
-            class="eq-sum focus flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm"
-          >
-            <Glyph :src="corpArt(m)" />
-            <span class="font-bold">{{ m }}</span>
-            <span v-if="makerOver(m)" class="text-accent-ink text-xs font-bold">unlogged</span>
+        <!-- One note per manufacturer; folded, it shows the totals, open, the class × slot grid. -->
+        <StickyNote v-for="(m, i) in makers" :key="m" :index="i" tag="details">
+          <summary class="eq-sum focus flex min-h-11 cursor-pointer items-center gap-2">
+            <Glyph :src="corpArt(m)" :index="i" />
+            <span class="font-semibold">{{ m }}</span>
+            <span v-if="makerOver(m)" class="eq-over text-sm italic">unlogged</span>
             <span class="ml-auto tabular-nums"
               >{{ total(m, 'equipped')
-              }}<span class="ink-soft text-xs"> / {{ total(m, 'haul') }}</span></span
+              }}<span class="ink-soft text-sm"> / {{ total(m, 'haul') }}</span></span
             >
             <span class="eq-caret i-ph-caret-down-bold ink-soft" aria-hidden="true" />
           </summary>
-          <table class="rule w-full table-fixed border-t text-sm tabular-nums">
-            <thead class="ink-soft text-xs">
+          <table class="mt-1 w-full table-fixed text-sm tabular-nums">
+            <thead>
               <tr>
-                <th scope="col" class="w-11 py-1"><span class="sr-only">Class</span></th>
+                <th scope="col" class="w-9 py-1"><span class="sr-only">Class</span></th>
                 <th
                   v-for="s in SLOTS"
                   :key="s"
                   scope="col"
-                  class="py-1 pr-2 text-right font-normal"
+                  class="field-label py-1 text-right text-sm"
                 >
                   {{ s }}
                 </th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="c in CLASS_TYPES" :key="c" class="rule border-t">
-                <th scope="row" class="py-1.5 pl-2 text-left">
-                  <Glyph :src="classArt(c)" :title="c" />
+              <tr v-for="(c, ci) in CLASS_TYPES" :key="c">
+                <th scope="row" class="py-1.5 text-left">
+                  <Glyph :src="classArt(c)" :title="c" :index="ci + i + 1" />
                   <span class="sr-only">{{ c }}</span>
                 </th>
                 <td
                   v-for="s in SLOTS"
                   :key="s"
-                  class="py-1.5 pr-2 text-right"
-                  :class="{ 'text-accent-ink font-bold': isOver(at(m, c, s)) }"
+                  class="py-1.5 text-right"
+                  :class="{ 'eq-over': isOver(at(m, c, s)) }"
                 >
                   <template v-if="at(m, c, s)"
                     >{{ at(m, c, s)!.equipped
@@ -123,10 +126,10 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
               </tr>
             </tbody>
           </table>
-        </details>
+        </StickyNote>
       </section>
 
-      <section v-if="unplaced.length" class="flex flex-col gap-2">
+      <section v-if="unplaced.length" class="flex flex-col gap-2 pt-8">
         <h3 class="field-label">Unplaced ({{ unplaced.length }})</h3>
         <p class="ink-soft text-sm">
           Rows the grid cannot place. Fix the manufacturer, class or slot text in EquipCompare.
@@ -151,5 +154,12 @@ const makerOver = (m: string) => store.rows.some((r) => r.manufacturer === m && 
 }
 details[open] .eq-caret {
   transform: rotate(180deg);
+}
+/* Worn but never logged: an ink proofreader's squiggle, not colour, so it holds on every note. */
+.eq-over {
+  font-weight: 700;
+  text-decoration: underline wavy;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
 }
 </style>

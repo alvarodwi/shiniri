@@ -7,7 +7,7 @@ import { stickerStyle } from '@/utils/sticker'
 
 // The piece as an inventory tile: the art as a die-cut sticker straight on the paper (no well), with manufacturer and
 // class as two badges down its left edge. Empty, it is a dashed pencil outline. In the picker each
-// badge shows as soon as its half is picked; with `count` it is a stack in the Equip inventory.
+// badge shows as soon as its half is picked; with `count` it is a stack in the Equip inventory, the count on a label sticker.
 const props = defineProps<{
   manufacturer: Manufacturer | null
   classType: ClassType | null
@@ -58,7 +58,8 @@ const name = () =>
     </div>
     <span
       v-if="count !== undefined"
-      class="tap-pick absolute -right-1 -bottom-1 rounded-[3px] border px-1.5 text-sm font-semibold tabular-nums"
+      class="count-sticker absolute -right-1.5 -bottom-1.5 px-1.5 text-sm font-semibold"
+      :style="{ rotate: slotType && SLOTS.indexOf(slotType) % 2 ? '5deg' : '-6deg' }"
       aria-hidden="true"
       >×{{ count }}</span
     >

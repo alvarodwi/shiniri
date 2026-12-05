@@ -231,8 +231,10 @@ One shared component for every row of choices. On the page: line border, transpa
 - **Picker:** the preview heads it, with the picker's label in italic pencil and the piece's name in 600 beside it, or "Pick the slot, manufacturer and class." while halves are missing. Below, labelled rows: Slot (`box`, hidden when the boss fixes it), Manufacturer and Class (`glyph`). 12px between rows, 4px from label to row.
 - **Preview, empty:** a 2px dashed `--rule` square with a 3px radius: the spot the sticker goes.
 - **Preview, picked:** no well, no border. The gear art is a die-cut `sticker` straight on the paper, tilted by slot so a piece always sits the same way, right-aligned (68% of the tile) to clear the badge column. Manufacturer and class sit down the left edge as `.glyph-sticker` badges (25% of the tile, at -8° and 6°), sized with `object-contain` so tall marks (Missilis) fit.
-- **Stack (Equip):** with `count`, an ink chip (`tap-pick`, 3px radius) at the bottom-right corner.
-- Never a frosted or white well behind the art, and never the old graphite `Glyph` tiles as badges.
+- **Stack (Equip):** with `count`, a yellow label sticker (`.count-sticker`: keyline edge, paper shadow, note ink, tilted) at the bottom-right corner.
+- **Glyph (display icon):** a game icon that is shown, not picked (Equip's manufacturer and class, the Gear picker's locked manufacturer), is a 24px `.glyph-sticker` tilted half of `stickerStyle(index)`, so neighbouring icons sit at different angles. Never flat ink and never the old graphite tile.
+- **Worn / haul (Equip):** one `StickyNote` per manufacturer, rendered as `<details>`: the summary holds its Glyph, name and worn / haul totals; open, a class × slot grid with no ruled lines and italic pencil slot names. Worn over haul is marked like a proofreader would, a bold wavy ink underline (`.eq-over`), never vermilion, so it holds on every note.
+- Never a frosted or white well behind the art.
 
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.
