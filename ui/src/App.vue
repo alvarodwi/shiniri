@@ -22,20 +22,15 @@ const group = computed(() => groupOf(route.path))
   <div class="paper ink rule mx-auto flex min-h-dvh max-w-xl flex-col md:border-x">
     <header class="paper ink rule border-b">
       <div class="flex h-14 items-center gap-2.5 pr-1 pl-3">
-        <!-- Yan's toolbar avatar: one of her three places (DESIGN.md, Toolbar and Yan). -->
-        <span
+        <!-- Yan's toolbar avatar, a die-cut head sticker: one of her three places (DESIGN.md). -->
+        <img
           v-if="auth.signedIn"
-          class="relative size-10 shrink-0 overflow-hidden rounded-full bg-[var(--well)]"
-          aria-hidden="true"
-        >
-          <img
-            :src="`${base}img/yan-default.webp`"
-            alt=""
-            width="3196"
-            height="2576"
-            class="pointer-events-none absolute top-[-3px] left-[-44px] w-[118px] max-w-none select-none"
-          />
-        </span>
+          :src="`${base}img/yan-head.webp`"
+          alt=""
+          width="200"
+          height="192"
+          class="sticker toolbar-yan"
+        />
         <h1 class="text-xl leading-none font-semibold">Shiniri</h1>
         <span class="font-shop ink-soft text-sm" lang="ja">新入り</span>
         <span class="ink-soft hidden text-xs tabular-nums sm:inline">v{{ version }}</span>
@@ -105,25 +100,23 @@ const group = computed(() => groupOf(route.path))
 
     <RouterView v-if="auth.signedIn" />
 
-    <main v-else class="flex flex-1 flex-col justify-center gap-6 px-4 py-8">
+    <main v-else class="signin">
       <img
         :src="`${base}img/yan-burst-smile.webp`"
         alt="Yan, the merchant, smiling behind her red fan"
         width="5607"
         height="2874"
-        class="sticker mx-auto w-full max-w-md"
-        style="--tilt: -4deg"
+        class="sticker signin-art"
       />
-      <div class="pb-[env(safe-area-inset-bottom)]">
-        <p class="font-shop text-center text-[2rem] leading-snug">
-          Welcome,
-          <span lang="ja"
-            >「<ruby
-              >新入り<rt class="ink-soft font-[Literata] text-sm tracking-wide">rookie</rt></ruby
+      <div class="signin-title">
+        <p class="font-shop">
+          <span class="signin-welcome ink-soft">Welcome,</span>
+          <span class="signin-kanji" lang="ja"
+            >「<ruby>新入り<rt>rookie</rt></ruby
             >」</span
           >
         </p>
-        <button class="btn-save mt-5" :disabled="auth.busy" @click="auth.signIn()">
+        <button class="btn-save mt-6" :disabled="auth.busy" @click="auth.signIn()">
           {{ auth.busy ? 'Signing in…' : 'Enter' }}
         </button>
         <p v-if="auth.error" role="alert" class="text-accent-ink mt-3">{{ auth.error }}</p>

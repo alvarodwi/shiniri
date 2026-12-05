@@ -104,8 +104,8 @@ components:
     rounded: "{rounded.tap}"
     height: "44px"
   avatar:
-    rounded: "{rounded.avatar}"
-    size: "40px"
+    width: "54px"
+    treatment: "die-cut head sticker (yan-head.webp), keyline, -9deg"
 ---
 
 # Design System: Shiniri

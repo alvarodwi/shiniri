@@ -104,8 +104,8 @@ components:
     rounded: "{rounded.tap}"
     height: "44px"
   avatar:
-    rounded: "{rounded.avatar}"
-    size: "40px"
+    width: "54px"
+    treatment: "die-cut head sticker (yan-head.webp), keyline, -9deg"
 ---
 
 # Design System: Shiniri
@@ -198,7 +198,7 @@ Paper on paper. Notes and stickers carry a soft offset shadow (`0 4px 10px`, ink
 
 ## Shapes
 
-Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are square-cornered with a faint 12px darker band at the top (the glue strip). Save has a 6px radius. The avatar is round.
+Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are square-cornered with a faint 12px darker band at the top (the glue strip). Save has a 6px radius. Coins are round; the avatar is not, it is cut to Yan's own outline.
 
 ## Components
 
@@ -227,8 +227,8 @@ One shared component for every row of choices. On the page: line border, transpa
 Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. Press nudges it 1px down; disabled is 45% opacity. The saved confirmation is the last-save note updating, with a short stick-on animation (scale from 1.04 and settle), skipped under reduced motion.
 
 ### Toolbar and Yan
-- **Avatar:** a 40px round crop of `yan-default.webp` at the toolbar's left, decorative (`alt=""`).
-- **Sign-in:** `yan-burst-smile.webp` as a large sticker over the page, the welcome line in mincho, Save-style sign-in button.
+- **Avatar:** `yan-head.webp`, a die-cut head sticker (braid loops, ribbons and grin cut from `yan-default.webp`'s own alpha, a curved cut under the chin), 54px wide with the `sticker` keyline, tilted -9° and nudged -2px/+1px (`.toolbar-yan` in `shop.css`). It stays inside the 56px toolbar row so it never covers the nav. Decorative (`alt=""`). Never a circle crop on a grey well: that reads as a generic chat avatar.
+- **Sign-in:** `yan-burst-smile.webp` oversized (145% of the column) and bleeding off the left edge at -8°, slapped on with a 560ms tilt-and-settle entrance (skipped under reduced motion). Below it, "Welcome," in italic Literata 1.5rem, pencil, then 「新入り」 in mincho at display size (`clamp(4rem, 21vw, 6rem)`, 600) with the opening bracket hung and "rookie" as ruby in Literata, then the Save-style Enter button (`.signin*` in `shop.css`).
 - **Facts:** `yan-burst.webp` as a sticker, as Facts already places it.
 - Nowhere else.
 
