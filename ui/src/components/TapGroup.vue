@@ -3,10 +3,10 @@
 // says what is on (one value or several) and `pick` reports a tap; toggling is the parent's call.
 //   icon  the icon alone at 44px (a class)
 //   text  the label alone, bold when on
-//   ring  a bare numeral; the picked one gets a pencil circle drawn round it (a short count)
-//   box   a bare word; the picked one gets a pencil box drawn round it (names too long for a ring)
+//   box   a bare word or numeral; the picked one is stuck on as an ink label sticker
 //   underline  a bare word underlined in pencil when picked: no room needed round it (a label line)
-//   glyph a bare icon in ink; the picked one peels up as a die-cut sticker (gear maker and class)
+//   glyph a faded die-cut icon sticker lying flat; the picked one peels up in full ink (gear maker and class)
+// `box` and `glyph` pack tight from the left (or into `cols` columns); the rest share the row evenly.
 // Game glyphs are white, so they invert on paper and again on the selected fill in dark mode;
 // A `label` slot (given the option) replaces the text, for a label that carries its own icon.
 // `color` marks an icon that is already coloured and must never invert.
@@ -40,13 +40,14 @@ const BASE: Record<string, string> = {
   icon: 'rule grid min-h-11 place-items-center',
   text: 'rule grid min-h-11 place-items-center text-sm',
 }
-// Pencil variants: no box until picked, then a hand-drawn mark (SVG below).
+// Paper variants: bare until picked, then a label sticker, a pencil underline or a lifted glyph.
 const PENCIL: Record<string, string> = {
-  box: 'tap-pencil tap-box',
-  underline: 'tap-pencil tap-box',
+  box: 'tap-pencil tap-word tap-label-cell',
+  underline: 'tap-pencil tap-word',
   glyph: 'tap-pencil tap-glyph-cell',
 }
 const iconOnly = ['icon', 'glyph'].includes(props.variant)
+const packed = ['box', 'glyph'].includes(props.variant)
 const cell = (o: TapOption) =>
   PENCIL[props.variant]
     ? ['focus', PENCIL[props.variant], o.dim && !isOn(o.value) ? 'opacity-35' : '']
@@ -68,11 +69,22 @@ const boxed = (o: TapOption) => [
   <div
     role="group"
     :aria-label="label"
-    :class="variant === 'underline' ? 'grid gap-x-4' : 'grid gap-1'"
-    :style="{
-      // Words keep their own width (a long one never wraps); the rest share the row evenly.
-      gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' || variant === 'underline' ? 'auto' : 'minmax(0, 1fr)'})`,
-    }"
+    :class="
+      packed && !cols
+        ? 'flex flex-wrap gap-1'
+        : variant === 'underline'
+          ? 'grid gap-x-4'
+          : 'grid gap-1'
+    "
+    :style="
+      packed && !cols
+        ? undefined
+        : {
+            // Words keep their own width (a long one never wraps); the rest share the row evenly.
+            gridTemplateColumns: `repeat(${cols ?? options.length}, ${packed || variant === 'underline' ? 'auto' : 'minmax(0, 1fr)'})`,
+            justifyContent: 'start',
+          }
+    "
   >
     <button
       v-for="(o, i) in options"
@@ -95,16 +107,10 @@ const boxed = (o: TapOption) => [
         ]"
         :style="variant === 'glyph' ? stickerStyle(i) : undefined"
       />
+      <span v-else-if="variant === 'box'" class="tap-label" :style="stickerStyle(i)">
+        <slot name="label" :option="o">{{ o.label }}</slot>
+      </span>
       <slot v-else name="label" :option="o">{{ o.label }}</slot>
-      <svg
-        v-if="variant === 'box' && isOn(o.value)"
-        class="tap-mark tap-box-mark"
-        viewBox="0 0 100 40"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M6 4 C30 2 70 3 96 5 C98 15 97 27 95 37 C68 39 32 38 4 36 C2 26 3 14 5 3 L14 2" />
-      </svg>
       <svg
         v-if="variant === 'underline' && isOn(o.value)"
         class="tap-mark chapter-mark"
