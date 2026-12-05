@@ -228,6 +228,13 @@ NIKKE portraits (`nikkeIcon`) are head-and-shoulders crops cut flat at the top a
 
 **The Print Rule.** Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.
 
+### Album (Costumes)
+A read-only collection, straight on the paper, sorted by release date.
+- **Note:** search, the owned count with the total spent, and a 🔄 Refresh `.btn-tape` on one yellow note.
+- **Months:** a centred running head per release month with its count ("NOVEMBER 2026 · 3"), newest first, "Undated" last.
+- **Prints:** two columns of 2:3 `.photo-sticker` prints cropped from the top of the 1:2 art, the even column dropped 2.25rem like prints pasted by hand, each tilted by `stickerStyle(costumeId)` so it keeps its tilt under search. Name at 600, costume in italic pencil under it; the price a `.count-sticker` leaning on the print's corner. Hover and focus lift the print. Missing art is a dashed `.photo-slot` with the initial.
+- **Viewer:** a tapped print opens a native `<dialog>`: the whole 1:2 print over a graphite backdrop (80%), date, grade, source and price on a yellow note with a Close tape; tap anywhere or Esc closes. The print lifts in once (360ms ease-out, none under reduced motion).
+
 ### Ledger (Union Raid)
 A read-only ranking, straight on the paper, no ruled lines.
 - **Season head:** the prev/next carets either side of "Season N" in Zen Old Mincho 600 at 1.6rem, dates and the season summary in pencil under it.

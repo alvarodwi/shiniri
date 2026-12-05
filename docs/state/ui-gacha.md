@@ -137,9 +137,16 @@ remark a pencilled blue one.
   ("live", "starts tomorrow", "starts in N days"). Images: `nikkeIcon(resourceId)`.
   `bannersStore` loads `banners.json` only (no sheet read, no costumes: the site's file has none); it never touches
   the Event lock, and a missing `banners.json` shows the empty line.
-- Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free chip, blank or text
-  shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
-  `character/mi/<name>.webp`. Cards render 24 at a time.
+- Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free sticker, blank or
+  text shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
+  `character/mi/<name>.webp`. Paperback album: search, the owned count with the total spent, and a
+  Refresh tape on a yellow note; then owned costumes sorted by `newestReleaseFirst` (newest release
+  first, undated last, equal dates keep newest-id first) and grouped by `byReleaseMonth` under a
+  running head per month ("NOVEMBER 2026 · 3", "Undated"). The sort runs before the 24-at-a-time
+  slice, so a later batch never holds a newer costume. Each costume is a 2:3 `.photo-sticker` print in
+  two columns (the even one dropped), tilted by `stickerStyle(costumeId)` so a print keeps its tilt
+  under search. Tapping a print opens a native `<dialog>` with the whole 1:2 art and its date, grade,
+  source and price on a yellow note; tap, Esc or the Close tape put it back.
 
 ## Gotchas
 
