@@ -1,6 +1,6 @@
 ---
 name: Shiniri
-description: A paperback full of sticky notes for logging NIKKE progress: serif pages (sepia after dark), field groups on pastel notes, every image a die-cut sticker at its own tilt, and one vermilion Save.
+description: "A paperback full of sticky notes for logging NIKKE progress: serif pages (sepia after dark), field groups on pastel notes, every image a die-cut sticker or a photo print at its own tilt, and one vermilion Save."
 colors:
   page: "#f7f3ea"
   page-night: "#1e1a16"
@@ -126,8 +126,8 @@ Yan is a binding brand commitment (PRODUCT.md), and she has exactly three places
 - Serif everywhere: Literata for everything people read and type, Zen Old Mincho for chapter titles, Klee One only for handwritten margin notes.
 - Cream page by day, sepia page by night; ink and pencil tones, no greys.
 - Field groups sit on pastel sticky notes with a slight tilt and a soft shadow; night mode dims the pastels.
-- Every transparent image (bosses, Nikkes, items, costumes, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile.
-- Controls stay upright and ordinary; a picked tap fills with ink.
+- Every transparent image with a whole outline (bosses, gear, items, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile; a cropped NIKKE portrait or costume is a photo print at a fifth of that tilt.
+- Controls stay upright and ordinary; a picked word or number gets a hand-drawn pencil mark, a picked icon peels up as a sticker.
 - One vermilion Save per screen.
 - Phone-first single column, `max-w-xl` centered on desktop over the street backdrop.
 
@@ -175,7 +175,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 ### Named Rules
 **The Serif Rule.** Every word is serif. No sans-serif fallback is ever the intended face.
-**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: "Overcore" small, the joke line larger beneath it.
+**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: "Overcore" small, the joke line larger beneath it.
 **The Tabular Rule.** Numbers use tabular lining figures (`tabular-nums lining-nums`), so counts line up.
 
 ## Layout
@@ -224,7 +224,8 @@ NIKKE portraits (`nikkeIcon`) are head-and-shoulders crops cut flat at the top a
 - **Squad (`SquadIcons`):** five 40px prints in a row, 4px apart, tilted by slot. A name with no icon shows as small text in its place, so no squad member is hidden.
 - **Picker (`NikkePicker`, `NikkeSheet`):** in the sheet's grid a portrait is a flat `.photo-print` until picked, then peels up; missing art is a dashed `.photo-slot` with the initial.
 - **Peel-off (`.photo-peel` in a `.peel-off` button):** a picked print is its own remove button (`Remove {name}`). Its top-right corner is dog-eared: cut away by `clip-path`, with the print's `--keyline` back folded over and shaded toward the fold. The fold is `--peel`, a registered percentage: 20% at rest, 32% on hover and focus, 44% pressed, 220ms ease-out, none under reduced motion. The shadow is a `drop-shadow` on the wrapper so it follows the cut. No separate X tab (it drew a stray line at some desktop zooms), and 📌 means pin, never remove.
-- **Next:** Banners still show plain `object-cover` tiles and move to the print.
+- **Bill (Banners):** 64px 3:4 prints cropped toward the face, one per contents line in the margin, tilted by the Nikke's id so a print keeps its tilt whatever else is on the bill.
+- **Album (Costumes):** tall 2:3 prints, tilted by the costume's id (below).
 
 **The Print Rule.** Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.
 
@@ -234,6 +235,14 @@ A read-only collection, straight on the paper, sorted by release date.
 - **Months:** a centred running head per release month with its count ("NOVEMBER 2026 · 3"), newest first, "Undated" last.
 - **Prints:** two columns of 2:3 `.photo-sticker` prints cropped from the top of the 1:2 art, the even column dropped 2.25rem like prints pasted by hand, each tilted by `stickerStyle(costumeId)` so it keeps its tilt under search. Name at 600, costume in italic pencil under it; the price a `.count-sticker` leaning on the print's corner. Hover and focus lift the print. Missing art is a dashed `.photo-slot` with the initial.
 - **Viewer:** a tapped print opens a native `<dialog>`: the whole 1:2 print over a graphite backdrop (80%), date, grade, source and price on a yellow note with a Close tape; tap anywhere or Esc closes. The print lifts in once (360ms ease-out, none under reduced motion).
+
+### Playbill (Banners)
+A read-only calendar, set as a theatre programme straight on the paper. No notes: the page title with a 🔄 Refresh `.btn-tape` beside it.
+- **Parts:** two centred running heads between em dashes, "Now showing" then "Coming soon". When every live banner shares one window, one Klee One remark under the first head names it ("Dec 4 → Dec 18, both").
+- **Lines:** each banner a contents line at 1.0625rem: the name in Literata 700, dotted `--line` leaders (2px) on the name's last line, and at the right edge the day it ends (now showing) or starts (coming soon), tabular. Under it one italic pencil line: how long it has left or how soon it opens, plus "· until" its end for an announced one. A day or less left gets the proofreader's wavy ink underline, never vermilion.
+- **Prints:** the banner's portrait as a `.photo-sticker` print in a 4rem margin column; missing art is a dashed `.photo-slot` with the initial.
+- **Acts:** a roman numeral in Zen Old Mincho 600 on a pastel `.count-sticker` at the print's bottom-right corner, leaning against the tilt. Acts are numbered straight across both parts, and the pastels follow the act (pink, mint, blue, apricot, yellow, then round again).
+- **Nothing announced:** the next act is left blank: a dashed `?` slot, its numeral on a dashed page-coloured label, and "to be announced" in italic pencil with leaders to a `?`. A Klee One remark, tilted -3° at the right, says "the calendar updates on patch day". With nothing live, "nothing running right now" in Klee One under the first head.
 
 ### Ledger (Union Raid)
 A read-only ranking, straight on the paper, no ruled lines.
@@ -256,7 +265,7 @@ One shared component for every row of choices. On the page: line border, transpa
 - `underline`: the same words, 16px apart, with the Chapter tabs' pencil underline under the picked one instead of a box. For a short pair riding a label line, where a box has no room round it (Solo Raid's Top % / Place beside Rank).
 - `glyph` (`.tap-glyph-cell`): bare game icons (white art) at 28px in cells 52px tall, inverted to full ink on paper and on notes, cream on the night page; never faded. The picked one becomes an ink glyph sticker (`.glyph-sticker`: 1.5px keyline from its alpha plus the soft shadow), scaled 1.2 and tilted and offset by its index via `stickerStyle(i)`, easing in over 240ms (instant under reduced motion). No pencil mark. For gear manufacturer and class. A coloured icon (`color`, Solo Raid's elements) keeps its colour: flat as-is, and the picked one gets the same keyline, lift and tilt without inking.
 
-**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
+**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
 
 ### Gear piece (`GearPicker`, `GearPreview`)
 - **Picker:** the preview heads it, with the picker's label in italic pencil and the piece's name in 600 beside it, or "Pick the slot, manufacturer and class." while halves are missing. Below, labelled rows: Slot (`box`, hidden when the boss fixes it), Manufacturer and Class (`glyph`). 12px between rows, 4px from label to row.
@@ -282,7 +291,7 @@ One note answers "can I reach this level?", goal first.
 - **Working:** a "Show the working" fold with a Need / have table.
 
 ### Tape action (`.btn-tape`)
-A secondary action on a note (open a picker, a one-tap shortcut) is a strip of paper tape torn at both ends: `--keyline` paper at 88% with a soft sheen, a ragged `clip-path` on both short edges, note ink at 15px/600 in both themes, 44px tall, tilted -0.6° (+0.5° for a second strip beside it), nudged down 1px on press. Its icon is an emoji worn as a small sticker (`.tape-emoji`, 1px keyline and a soft shadow), tilted, never a Phosphor glyph: 🎴 Pick Nikke, 📌 the rate-up, 🎟️ All tix / 💎 All gems in `PullSpend`. A shortcut that undoes itself names what the next tap does (All tix, then All gems) rather than showing a pressed state. Disabled tape fades to 45%.
+A secondary action on a note (open a picker, a one-tap shortcut) is a strip of paper tape torn at both ends: `--keyline` paper at 88% with a soft sheen, a ragged `clip-path` on both short edges, note ink at 15px/600 in both themes, 44px tall, tilted -0.6° (+0.5° for a second strip beside it), nudged down 1px on press. Its icon is an emoji worn as a small sticker (`.tape-emoji`, 1px keyline and a soft shadow), tilted, never a Phosphor glyph: 🎴 Pick Nikke, 📌 the rate-up, 🎟️ All tix / 💎 All gems in `PullSpend`, 🗑️ Clear all and 🧹 Clear filters in `NikkeSheet`, 🔄 Refresh on Costumes and Banners. A shortcut that undoes itself names what the next tap does (All tix, then All gems) rather than showing a pressed state. Disabled tape fades to 45%.
 
 ### After-this-save tally (`SideEffectPreview`)
 One block per form, on the note that holds the amount, under an "After this save" field label: per balance a line of label (with its currency sticker), before → after in tabular semibold, and an italic "· {n} pulls ready" when a step is ready (semibold once this save crosses one). Only a row this save changes gets a bar, under it on `.step-track`: a dotted pencil track (`--line` dots every 7px) ending in a 1.5px ink tick. The bar's scale follows the direction (`balanceTrack` in `services/mileage/mileage.ts`). A spend is measured against what the balance had: what is left is a 3px pencil stroke, what this save spends a 50% hatch at the right end, so 1 pull hatches a sliver and 91 hatch nearly all. A gain is measured inside the step it lands in, toward the next spark or pull: what was there in pencil, what this save adds in 3px ink; crossing a step starts again from 0 and the ready count turns semibold. A gain with a step of 1, an unchanged row and a negative balance have no bar (the last gets its warning). The "since Profile {date}" remark prints once, in Klee One at 13px, tilted -1.5°, naming the rows only when their snapshot dates differ. Currency icons in running text (PullSpend's hint and total) wear `.sticker-sm`.
@@ -322,6 +331,13 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.
 - **Do** gather what a save does to unseen balances into one "After this save" tally with a kept / gained / spent step track and one pencilled "since Profile" remark.
 - **Do** lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes.
+- **Do** let a picked print peel back off: the whole print is the remove button, its corner dog-eared; no separate X.
+- **Do** draw a chart straight on the paper in hand-inked lines, what the form will save as a dashed pencil line.
+- **Do** answer a calculator goal first on one note: the goal in the mincho, a bold verdict, then only the short rows.
+- **Do** show a collection as an album of photo prints under a running head per month, a tapped print lifting into a native dialog.
+- **Do** set a read-only calendar as a playbill: contents lines with dotted leaders, a print in the margin, a roman act numeral on a pastel label.
+- **Do** lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.
+- **Do** keep every element inside the column on desktop; `fixed` offsets from the column edge.
 
 ### Don't:
 - **Don't** use a sans-serif face anywhere.

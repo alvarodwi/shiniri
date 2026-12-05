@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T14:52:26+00:00",
+  "generatedAt": "2026-12-05T15:22:32+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -173,7 +173,7 @@
       },
       "hand": {
         "displayName": "Hand",
-        "purpose": "Margin remarks the app writes (last save, Overcore)."
+        "purpose": "Margin remarks the app writes (last save, Overcore, the Level chart's pace and target, Banners' window and patch-day remarks)."
       }
     },
     "shadows": [
@@ -203,6 +203,11 @@
         "name": "stick-on",
         "value": "320ms cubic-bezier(0.16, 1, 0.3, 1), scale 1.04 to 1",
         "purpose": "The last-save note updating. Skipped under prefers-reduced-motion."
+      },
+      {
+        "name": "lift-in",
+        "value": "360ms cubic-bezier(0.16, 1, 0.3, 1), from translateY 18px scale .92 and no tilt",
+        "purpose": "A Costumes print lifting into its viewer. None under prefers-reduced-motion."
       }
     ],
     "breakpoints": [
@@ -297,6 +302,14 @@
       "description": "A secondary action (open a picker, a one-tap shortcut, clear): a strip of paper tape torn at both ends, note ink in both themes, with a small emoji sticker.",
       "html": "<button class=\"ds-tape\"><span class=\"ds-tape-emoji\">🗑️</span>Clear all</button>",
       "css": ".ds-tape{position:relative;isolation:isolate;display:inline-flex;min-height:44px;align-items:center;gap:8px;padding:0 18px;border:0;background:none;color:#231e18;font:600 15px Literata,serif;rotate:-.6deg;transition:transform .15s ease-out;cursor:pointer}.ds-tape::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent 28%,transparent 72%,rgba(255,255,255,.16)),var(--keyline,#fffaf0);opacity:.88;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,100% 28%,calc(100% - 3px) 43%,100% 57%,calc(100% - 4px) 71%,100% 86%,calc(100% - 2px) 100%,0 100%,4px 86%,0 71%,3px 57%,0 43%,4px 28%,0 14%)}.ds-tape:hover::before,.ds-tape:active::before{opacity:1}.ds-tape:active{transform:translateY(1px)}.ds-tape:focus-visible{outline:2px solid #2a241e;outline-offset:2px}.ds-tape-emoji{font-size:20px;line-height:1;rotate:8deg;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.25))}"
+    },
+    {
+      "name": "Playbill Line",
+      "kind": "custom",
+      "refersTo": "photo-sticker",
+      "description": "A read-only calendar entry (Banners): a photo print in the margin with a roman act numeral on a pastel label at its corner, the name in bold, dotted leaders to the date at the right edge, and an italic pencil line under it, wavy-underlined in ink when a day or less is left.",
+      "html": "<div class=\"ds-bill\"><span class=\"ds-bp\"><span class=\"ds-act\">I</span></span><span><span class=\"ds-bl\"><b>Rapi: Red Hood</b><i></i><time>Dec 18</time></span><em><u>ends tomorrow</u></em></span></div>",
+      "css": ".ds-bill{font-family:Literata,serif;color:#2a241e;display:grid;grid-template-columns:4rem 1fr;gap:14px;align-items:center}.ds-bp{position:relative;display:block;width:64px;aspect-ratio:3/4;background:linear-gradient(160deg,#c9b8a6,#6f6250);border:2px solid #fff;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(-2.4deg)}.ds-act{position:absolute;right:-10px;bottom:-8px;min-width:28px;height:24px;display:grid;place-items:center;background:#f2b8c6;color:#231e18;font:600 14px/1 'Zen Old Mincho',serif;rotate:1deg;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 2px 2px rgba(0,0,0,.25))}.ds-bl{display:flex;align-items:last baseline;gap:6px;font-size:17px;line-height:1.35}.ds-bl b{font-weight:700}.ds-bl i{flex:1;min-width:16px;border-bottom:2px dotted #958468;translate:0 -.3em}.ds-bl time{white-space:nowrap;font-variant-numeric:tabular-nums}.ds-bill em{display:block;font-size:14px;color:#6f6250;margin-top:2px}.ds-bill u{color:#2a241e;text-decoration:underline wavy 1.5px;text-underline-offset:4px}"
     }
   ],
   "narrative": {
@@ -306,8 +319,8 @@
       "Serif everywhere: Literata for everything people read and type, Zen Old Mincho for chapter titles, Klee One only for handwritten margin notes.",
       "Cream page by day, sepia page by night; ink and pencil tones, no greys.",
       "Field groups sit on pastel sticky notes with a slight tilt and a soft shadow; night mode dims the pastels.",
-      "Every transparent image (bosses, Nikkes, items, costumes, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile.",
-      "Controls stay upright and ordinary; a picked tap fills with ink.",
+      "Every transparent image with a whole outline (bosses, gear, items, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile; a cropped NIKKE portrait or costume is a photo print at a fifth of that tilt.",
+      "Controls stay upright and ordinary; a picked word or number gets a hand-drawn pencil mark, a picked icon peels up as a sticker.",
       "One vermilion Save per screen.",
       "Phone-first single column, `max-w-xl` centered on desktop over the street backdrop."
     ],
@@ -334,7 +347,7 @@
       },
       {
         "name": "The Pencil Rule",
-        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark). Never a label, an input or a button.",
+        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: \"Overcore\" small, the joke line larger beneath it.",
         "section": "typography"
       },
       {
@@ -353,30 +366,37 @@
         "section": "layout"
       },
       {
-        "name": "The Pencil Mark Rule",
-        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
+        "name": "The Print Rule",
+        "body": "Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.",
         "section": "components"
       },
       {
-        "name": "The Print Rule",
-        "body": "Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.",
-        "section": "elevation"
+        "name": "The Pencil Mark Rule",
+        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
+        "section": "components"
       }
     ],
     "dos": [
       "set every word in serif: Literata, Zen Old Mincho for chapters, Klee One for margin remarks only.",
       "put related fields on one sticky note and give every transparent image the sticker treatment with its own tilt.",
       "use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.",
+      "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.",
+      "make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).",
       "keep touch targets at 44px or more and Save at 48px.",
       "check every colour on both the cream page and the sepia page, and on its note.",
       "honor `prefers-reduced-motion`.",
-      "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.",
       "show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.",
       "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.",
-      "Do make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).",
-      "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal; NikkeSheet's Clear all (🗑️) and Clear filters (🧹) are tape too.",
+      "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.",
       "gather what a save does to unseen balances into one \"After this save\" tally with a kept / gained / spent step track and one pencilled \"since Profile\" remark.",
-      "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes."
+      "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes.",
+      "let a picked print peel back off: the whole print is the remove button, its corner dog-eared; no separate X.",
+      "draw a chart straight on the paper in hand-inked lines, what the form will save as a dashed pencil line.",
+      "answer a calculator goal first on one note: the goal in the mincho, a bold verdict, then only the short rows.",
+      "show a collection as an album of photo prints under a running head per month, a tapped print lifting into a native dialog.",
+      "set a read-only calendar as a playbill: contents lines with dotted leaders, a print in the margin, a roman act numeral on a pastel label.",
+      "lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.",
+      "keep every element inside the column on desktop; `fixed` offsets from the column edge."
     ],
     "donts": [
       "use a sans-serif face anywhere.",
