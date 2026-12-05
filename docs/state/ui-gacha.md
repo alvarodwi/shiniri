@@ -6,10 +6,14 @@ The Gacha-group forms: the six pull forms on the Pulls page, Overcore, Spending,
 Banners. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
 `ui-navigation.md`. All paths are under `ui/src/`.
 
-Paperback layout (DESIGN.md), Social only so far: centred chapter title, then the date, pulls and the
-social-points hint on a yellow `StickyNote`, and the SSR picker, its count and notes on a pink one. The
-last save is a pencilled apricot note and the Overcore remark a pencilled blue one. The other five
-forms still use the old layout.
+Paperback layout (DESIGN.md), Social and Event so far: centred chapter title, then `StickyNote`s in
+page colour order. Social: the date, pulls and the social-points hint on yellow; the SSR picker, its
+count and notes on pink. Event: the date, banner type (pencil `box`, short labels such as `Collabo`
+over the sheet's verbatim values, in the order Regular, Pilgrim, Collabo, Summer, Winter, Summer
+Pilgrim) and the rate-up with its Live banner / All Nikke `underline` toggle on yellow; the pull spend
+and its side-effect previews on pink; the SSR picker, its count and notes on mint. The last save is a
+pencilled apricot note and the Overcore remark a pencilled blue one. The other four forms still use
+the old layout.
 
 ## Public surface
 
