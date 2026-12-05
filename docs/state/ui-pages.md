@@ -20,7 +20,7 @@ Shared pieces:
   `NikkeDatabase` tab and caches nothing. `Nikke.limited` and `Nikke.overspec` are true only for a `TRUE` cell.
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`).
-- Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip`, `text`, or the pencil `box`,
+- Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip`, `text`, or the `box` ink label,
   `glyph`; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls;
   past one line it splits evenly over two); every page shows the last save as an apricot remark
   `StickyNote` (`SavedStamp` is no longer used); `OvercoreRemark` is the pencilled

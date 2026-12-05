@@ -379,8 +379,8 @@
         "section": "components"
       },
       {
-        "name": "The Pencil Mark Rule",
-        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `box` boxes the pick, word or numeral alike (Anomaly modules and boss); there is no circled variant. The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a box is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
+        "name": "The Sticker Pick Rule",
+        "body": "A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
         "section": "components"
       }
     ],
@@ -388,7 +388,7 @@
       "set every word in serif: Literata, Zen Old Mincho for chapters, Klee One for margin remarks only.",
       "put related fields on one sticky note and give every transparent image the sticker treatment with its own tilt.",
       "use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.",
-      "mark a picked word or number with a pencil (`TapGroup` `box`) rather than an ink-filled box.",
+      "stick a picked word or number on as an ink label (`TapGroup` `box`) rather than filling a boxed tap.",
       "make a form's type field a full-row select starting on its first entry, and give every pull form and Spending its three notes (when, how much, Nikke or package + notes).",
       "keep touch targets at 44px or more and Save at 48px.",
       "check every colour on both the cream page and the sepia page, and on its note.",
