@@ -260,8 +260,14 @@
   font-size: 0.9375rem;
 }
 /* ChapterTabs: a contents line. The open chapter is in full ink with a pencil underline. */
+.chapter-line {
+  text-align: center;
+}
 .chapter-tab {
   position: relative;
+  display: inline-block;
+  vertical-align: top;
+  margin-inline: 8px;
   min-height: 2.75rem;
   padding-inline: 4px;
   border-radius: 3px;

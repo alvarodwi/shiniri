@@ -67,14 +67,16 @@ function pick(key: PullFormKey) {
 
 <template>
   <main>
-    <ChapterTabs
-      id="pulls"
-      class="mx-auto max-w-xl px-4 pt-4"
-      label="Pull form"
-      :options="FORM_OPTIONS"
-      :selected="current"
-      @pick="pick($event as PullFormKey)"
-    />
+    <header class="mx-auto flex max-w-xl flex-col px-4 pt-4">
+      <p class="running-head">Gacha</p>
+      <ChapterTabs
+        id="pulls"
+        label="Pull form"
+        :options="FORM_OPTIONS"
+        :selected="current"
+        @pick="pick($event as PullFormKey)"
+      />
+    </header>
     <div :id="`pulls-panel-${current}`" role="tabpanel" :aria-labelledby="`pulls-tab-${current}`">
       <KeepAlive>
         <component :is="pages[current]" />
