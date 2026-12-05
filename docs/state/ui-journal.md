@@ -13,7 +13,7 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Gear (`gearStore`) | `Gear`, plus `Furnace` |
 | Level (`levelStore`) | `LevelLog` |
 | Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer on its own `StickyNote` rendered as `<details>` (class × slot grid inside, no ruled lines; a wavy ink underline where worn exceeds haul); rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
-| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a mint note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the last in column A + 1 (`nextSeason`), and the form is hidden when that isn't a number. Boss (an empty art slot with its initial, until boss art is matched by name) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
+| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a mint note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the highest season in column A + 1 (`nextSeason`, so a tab sorted by hand can't reopen a logged one), and the form is hidden when the last filled cell isn't a number. Boss (an empty art slot with its initial, until boss art is matched by name) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
 
 - Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) heads with
   a 64px `GearPreview.vue` beside the picker's label (led by the card's `#n`, passed in the default
@@ -42,8 +42,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 - Duplicate guards re-read the sheet at save time, because another device may have logged:
   - Anomaly: any row for the game date locks the day (`loggedRows`, `locked`). Rows are always the
     full daily limit (5, or 10 on a double day).
-  - Solo Raid: refuses a season already in column A (`isLogged`). `load` reads `A:G` once and resets
-    the season every time, so a season logged on another device moves the form on.
+  - Solo Raid: refuses a season already in column A (`isLogged`). `load` reads `A:G` once, formatted (the
+    season stepper and `nextSeason` both use it), while `isLogged` reads column A unformatted at save time.
+    `load` resets the season every time, so a season logged on another device moves the form on.
   - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
     Rejects a date before the last logged date.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.

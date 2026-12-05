@@ -12,8 +12,8 @@ the Nikke picker and notes. Social: the date; pulls and the social-points hint; 
 count and notes. Event: the date and banner type (a select of the sheet's verbatim values, Regular first and by
 default); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
 side-effect previews; the SSR picker, its count and notes. Ordinary: the date; the pull spend and
-its side-effect previews; the SSR picker, its count and notes. Mold: the date, the mold (a select of Elysion,
-Missilis, Tetra, Pilgrim, HQ, Purple; Elysion Mold by default) and Normal or Perfect (`box` label taps;
+its side-effect previews; the SSR picker, its count and notes. Mold: the date, the mold (a select of Purple,
+HQ, Elysion, Missilis, Tetra, Pilgrim (`MOLD_FAMILIES`); Purple Mold, the first, by default) and Normal or Perfect (`box` label taps;
 Perfect is disabled on Purple, and moving to Purple falls back to Normal); opens and the shard previews; the SSR picker, its
 count, its warnings and notes. Exchange: the date and source (a select, Gold Mileage by default, with the picked currency's icon
 inside the field); copies and
@@ -24,8 +24,9 @@ banner / All Nikke `underline` toggle; the SSR picker and count (Guaranteed), th
 Pulls) or the Nikke (Welfare), and notes. The last save is a pencilled apricot note and the Overcore
 remark a pencilled blue one.
 
-Spending has the same three notes for every purchase type: the date and type (a select; `load`
-starts it on `Monthly Pass`, prefilling its prices); both prices and Platform (`box` label taps); the
+Spending has the same three notes for every purchase type: the date and type (a select that
+starts on a disabled "Pick a type" and stays there after a save, so a stray Save can't log a purchase;
+picking prefills its prices); both prices and Platform (`box` label taps); the
 type's own fields (SSR, Month or Package name; none for Monthly Pass), Notes and the package-name
 line. The last save is the apricot note.
 
