@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import TapGroup from '@/components/TapGroup.vue'
 import { ANY_PERIOD, RANGE_PRESETS, customRange, dateFields } from '@/services/stats/ranges'
 import { gameDay } from '@/utils/gameDay'
 
@@ -24,26 +25,20 @@ const groups = computed(() =>
   ].filter((g) => g.options.length),
 )
 
-const head = 'ink-soft text-xs font-semibold uppercase tracking-wide'
+const head = 'running-head'
+const tap = (list: string[]) => list.map((o) => ({ value: o, label: o }))
 const field = 'input-line w-full'
 </script>
 
 <template>
   <div v-for="g in groups" :key="g.label" class="flex flex-col gap-1">
     <p v-if="g.label" :class="head">{{ g.label }}</p>
-    <div class="grid gap-2" :class="g.label && 'grid-cols-2'">
-      <button
-        v-for="o in g.options"
-        :key="o"
-        type="button"
-        class="btn-line"
-        :class="o === value && 'tap-pick font-bold'"
-        :aria-pressed="o === value"
-        @click="emit('pick', o)"
-      >
-        {{ o }}
-      </button>
-    </div>
+    <TapGroup
+      :options="tap(g.options)"
+      :selected="value ?? null"
+      :label="g.label || 'Period'"
+      @pick="(o) => emit('pick', o)"
+    />
   </div>
   <form
     class="flex flex-col gap-1"
@@ -58,8 +53,12 @@ const field = 'input-line w-full'
         >To<input v-model="to" type="date" :max="today" :class="field"
       /></label>
     </div>
-    <button type="submit" class="btn-line disabled:opacity-45" :disabled="!customOk">
-      Use these dates
+    <button
+      type="submit"
+      class="btn-tape focus self-start disabled:opacity-45"
+      :disabled="!customOk"
+    >
+      <span class="tape-emoji rotate-6" aria-hidden="true">📅</span>Use these dates
     </button>
   </form>
 </template>

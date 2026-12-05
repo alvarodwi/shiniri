@@ -112,6 +112,7 @@
   --pick: var(--ink); /* a picked tap fills with ink */
   --pick-ink: var(--page);
   --keyline: #fff; /* a sticker's die-cut edge */
+  --tape: var(--note-yellow); /* a tape action on the bare page: yellow washi, white would vanish */
   --paper-shadow: 0 4px 10px rgb(42 36 30 / 0.2);
   --note-yellow: #f4dc7a;
   --note-pink: #f2b8c6;
@@ -137,6 +138,7 @@
   --ruby: #b39a76;
   --err: #ff9078;
   --keyline: #e8dcc6;
+  --tape: var(--keyline);
   --paper-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
   --desk: #15120f;
   /* Pastels pulled down so they don't glare on the sepia page. */
@@ -151,6 +153,7 @@
 /* A sticky note: note ink on a pastel in both themes (The Note Ink Rule). It re-points the page
    variables, so shortcuts inside it (ink, rule-ink, tap-pick, input-line) draw in note ink. */
 .note {
+  --tape: var(--keyline); /* white tape on a pastel */
   --ink: var(--note-ink);
   --pencil: var(--note-ink);
   --line: rgb(35 30 24 / 0.62);
@@ -502,7 +505,7 @@
       transparent 72%,
       rgb(255 255 255 / 0.16)
     ),
-    var(--keyline);
+    var(--tape);
   opacity: 0.88;
   clip-path: polygon(
     0 0,

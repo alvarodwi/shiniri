@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import TapGroup, { type TapOption } from '@/components/TapGroup.vue'
 import { isAny, optionArt } from '@/services/stats/optionArt'
 
-// Tiles for a list of options, picked like the NIKKE grid: a selected tile takes the brass fill.
-// Options with an icon sit in a three-column run with their name under the glyph; the rest are
-// two-column text tiles. `pinAny` lifts the "any …" option out of the list into one wide tile on top.
+// A list of options as TapGroups: options with an icon are `glyph` stickers (the name on hover and
+// to screen readers), the rest `box` words, one per line with `rows`. `pinAny` lifts the "any …"
+// option out of the list onto its own line on top.
 // Over about 12 options a search box comes first.
 const props = defineProps<{
   options: string[]
@@ -31,11 +32,12 @@ function onEnter(e: KeyboardEvent) {
   if (!e.isComposing && query.value.trim() && matches.value.length) emit('pick', matches.value[0])
 }
 
-const tile = 'focus press rule border text-left text-sm'
-const state = (o: string) => (o === props.selected ? 'tap-pick font-bold' : 'paper')
-// Attribute glyphs are white: inverted on paper, and again on the selected fill in dark mode.
-const glyph = (o: string) =>
-  optionArt(o)?.mono ? (o === props.selected ? 'dark:invert' : 'invert dark:invert-0') : ''
+const tap = (list: string[]): TapOption[] =>
+  list.map((o) => {
+    const art = optionArt(o)
+    return { value: o, label: o, icon: art?.src, color: art ? !art.mono : undefined }
+  })
+const on = computed(() => props.selected ?? null)
 </script>
 
 <template>
@@ -50,43 +52,29 @@ const glyph = (o: string) =>
     @keydown.enter="onEnter"
     @keydown.esc="query && $event.stopPropagation()"
   />
-  <button
+  <TapGroup
     v-if="anyOption"
-    type="button"
-    :class="[tile, state(anyOption), 'min-h-11 w-full px-3 first-letter:uppercase']"
-    :aria-pressed="selected === undefined ? undefined : anyOption === selected"
-    @click="emit('pick', anyOption)"
-  >
-    {{ anyOption }}
-  </button>
-  <div v-if="iconic.length" class="grid grid-cols-3 gap-2">
-    <button
-      v-for="o in iconic"
-      :key="o"
-      type="button"
-      :class="[
-        tile,
-        state(o),
-        'flex min-h-20 flex-col items-center justify-center gap-1 px-1 py-2 text-center',
-      ]"
-      :aria-pressed="selected === undefined ? undefined : o === selected"
-      @click="emit('pick', o)"
-    >
-      <img :src="optionArt(o)!.src" alt="" class="size-9 object-contain" :class="glyph(o)" />
-      <span class="leading-tight">{{ o }}</span>
-    </button>
-  </div>
-  <div v-if="plain.length" class="grid gap-2" :class="rows ? '' : 'grid-cols-2'">
-    <button
-      v-for="o in plain"
-      :key="o"
-      type="button"
-      :class="[tile, state(o), 'min-h-11 px-3']"
-      :aria-pressed="selected === undefined ? undefined : o === selected"
-      @click="emit('pick', o)"
-    >
-      {{ o }}
-    </button>
-  </div>
+    :options="tap([anyOption])"
+    :selected="on"
+    :label="label"
+    @pick="(o) => emit('pick', o)"
+  />
+  <TapGroup
+    v-if="iconic.length"
+    variant="glyph"
+    :options="tap(iconic)"
+    :selected="on"
+    :label="label"
+    @pick="(o) => emit('pick', o)"
+  />
+  <TapGroup
+    v-if="plain.length"
+    :options="tap(plain)"
+    :selected="on"
+    :label="label"
+    :cols="rows ? 1 : undefined"
+    :class="rows && 'justify-items-start'"
+    @pick="(o) => emit('pick', o)"
+  />
   <p v-if="!matches.length" class="ink-soft text-sm">No match.</p>
 </template>

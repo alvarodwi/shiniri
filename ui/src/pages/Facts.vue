@@ -122,7 +122,6 @@ function closeNikke() {
     <h2 class="page-title flex items-center gap-3 pt-4">
       Facts
       <span class="emoji-sticker inline-block rotate-12 text-[1.75rem]" aria-hidden="true">🎲</span>
-      <span class="emoji-sticker -ml-1 inline-block -rotate-10 text-xl" aria-hidden="true">✨</span>
     </h2>
     <div class="flex flex-wrap gap-3">
       <button type="button" class="btn-tape focus" @click="picker.roll()">

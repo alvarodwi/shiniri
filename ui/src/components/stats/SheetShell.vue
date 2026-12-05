@@ -41,7 +41,7 @@ defineExpose({ dialog })
         class="sheet-panel paper ink relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
         @keydown.esc="emit('close')"
       >
-        <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-3">
           <h3 class="font-display text-xl">{{ title }}</h3>
           <div class="flex gap-3"><slot name="actions" /></div>
         </div>
