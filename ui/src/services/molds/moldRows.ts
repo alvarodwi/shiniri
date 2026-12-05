@@ -105,8 +105,8 @@ export function towerShardsOf(
 // What the picker offers. Yellow Mold is retired: it stays in MOLD_TYPES for old rows and stats, but
 // is no longer pickable.
 export const MOLD_MAKERS = ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const // gear picker order
-export const MOLD_OTHERS = ['HQ', 'Purple'] as const
-export const MOLD_FAMILIES = [...MOLD_MAKERS, ...MOLD_OTHERS] as const
+export const MOLD_OTHERS = ['Purple', 'HQ'] as const
+export const MOLD_FAMILIES = [...MOLD_OTHERS, ...MOLD_MAKERS] as const
 
 // The sheet string for a family and variant, or null when that mold doesn't exist (Purple Perfect).
 export function moldType(family: string, perfect: boolean): MoldType | null {
