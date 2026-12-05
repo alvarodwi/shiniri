@@ -14,6 +14,7 @@ const targets = [
   '/gacha/costumes',
   '/info/news',
   '/info/log',
+  '/stats/random',
 ]
 const router = createRouter({
   history: createMemoryHistory(),
@@ -48,6 +49,9 @@ describe('REDIRECTS', () => {
   it('sends every old form path to Pulls with its own form', async () => {
     for (const p of ['social', 'event', 'ordinary', 'mold', 'exchange', 'extra'])
       expect(await land(`/${p}`)).toBe(`/gacha/pulls?form=${p}`)
+  })
+  it('sends the old Facts page to Random', async () => {
+    expect(await land('/facts')).toBe('/stats/random')
   })
   it('sends the removed Special page to Anomaly', async () => {
     expect(await land('/special')).toBe('/journal/anomaly')

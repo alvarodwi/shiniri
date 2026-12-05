@@ -2,6 +2,8 @@
 import { reactive, watch } from 'vue'
 
 import GlossText from '@/components/GlossText.vue'
+import StickyNote from '@/components/StickyNote.vue'
+import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
 import { FACTS, fillQuestion } from '@/services/stats/facts'
 import { pinKey } from '@/services/stats/pins'
 import { sheetsApi } from '@/stores/authStore'
@@ -36,31 +38,39 @@ watch(
 </script>
 
 <template>
-  <section v-if="pins.pins.length" aria-label="Pinned facts" class="grid grid-cols-2 gap-3">
-    <article
-      v-for="p in pins.pins"
-      :key="pinKey(p)"
-      class="paper rule-ink flex flex-col gap-1 border p-3"
-    >
-      <template v-for="fact in [FACTS.find((f) => f.id === p.id)!]" :key="fact.id">
-        <h3 class="text-sm leading-tight font-semibold text-balance">
+  <section v-if="pins.pins.length" aria-label="Pinned facts" class="grid grid-cols-2 gap-4 pt-2">
+    <template v-for="(p, i) in pins.pins" :key="pinKey(p)">
+      <StickyNote
+        v-for="fact in [FACTS.find((f) => f.id === p.id)!]"
+        :key="fact.id"
+        tag="article"
+        :index="i"
+        :color="CATEGORY_LOOK[fact.category].color"
+        class="flex flex-col gap-1 !pt-4"
+      >
+        <span
+          class="emoji-sticker pointer-events-none absolute -top-3 -right-1 rotate-12 text-2xl"
+          aria-hidden="true"
+          >{{ CATEGORY_LOOK[fact.category].emoji }}</span
+        >
+        <h3 class="pr-5 text-sm leading-tight font-semibold text-balance">
           <GlossText :text="fact.title" />
         </h3>
-        <p class="ink-soft text-xs leading-snug text-pretty">
+        <p class="text-xs leading-snug text-pretty italic">
           <GlossText :text="fillQuestion(fact, p.values)" />
         </p>
-        <p class="text-xl leading-tight font-semibold break-words tabular-nums">
+        <p class="font-shop pt-1 text-xl leading-tight font-semibold break-words tabular-nums">
           {{ answers[pinKey(p)] ?? 'Unavailable' }}
         </p>
         <button
           type="button"
-          class="btn-line paper mt-1 self-end text-xs"
+          class="btn-tape focus mt-auto self-end !px-3 text-xs"
           :aria-label="`Unpin ${fact.title}`"
           @click="pins.toggle(p)"
         >
-          Unpin
+          <span class="tape-emoji !text-base" aria-hidden="true">👋</span>Unpin
         </button>
-      </template>
-    </article>
+      </StickyNote>
+    </template>
   </section>
 </template>

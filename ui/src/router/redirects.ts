@@ -17,6 +17,7 @@ export const REDIRECTS: Record<string, string> = {
   '/log': '/info/log',
   '/info': '/info/news',
   '/special': '/journal/anomaly',
+  '/facts': '/stats/random',
 }
 
 // Any other hash path lands on the default page instead of rendering blank.

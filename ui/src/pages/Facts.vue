@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
 import FilterSheet from '@/components/stats/FilterSheet.vue'
 import PickSheet from '@/components/stats/PickSheet.vue'
-import PinStrip from '@/components/stats/PinStrip.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
+import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
 import { fillQuestion } from '@/services/stats/facts'
 import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
@@ -15,11 +16,11 @@ import { sheetsApi } from '@/stores/authStore'
 import { usePickerStore } from '@/stores/pickerStore'
 import { usePinStore } from '@/stores/pinStore'
 import { useStatsStore } from '@/stores/statsStore'
+import { NOTE_COLORS } from '@/utils/sticker'
 
 const store = useStatsStore()
 const picker = usePickerStore()
 const pinStore = usePinStore()
-const base = import.meta.env.BASE_URL
 // The sheet tabs a fact reads, so Solo Raid and Union Raid facts can't be mistaken for each other.
 // The Nikke and costume lists are lookups, so they show only when nothing else is read.
 // The category adds nothing when it is the tab's own name (Gear on Gear).
@@ -32,11 +33,23 @@ const sources = (fact: Fact) => {
   const own = tabs.filter((t) => !t.endsWith('Database'))
   return (own.length ? own : tabs).join(' + ')
 }
+// No idle state: the page opens on a random fact.
+onMounted(() => {
+  if (store.card.status === 'idle') picker.roll()
+})
 // The page keeps nothing between visits.
 onUnmounted(() => {
   store.reset()
   picker.reset()
 })
+
+// The card is its category's note; the answer's highlighter and the filter values take the other pastels.
+const look = computed(() =>
+  store.card.status === 'idle' ? null : CATEGORY_LOOK[store.card.fact.category],
+)
+const others = computed(() => NOTE_COLORS.filter((c) => c !== look.value?.color))
+const marker = computed(() => `var(--note-${others.value[1]})`)
+const CHIP_TILT = [-2, 1.5, -1, 2] as const
 
 // A card can be pinned once it has an answer, or none, for its current filters.
 const pin = computed(() => {
@@ -105,147 +118,144 @@ function closeNikke() {
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-1 flex-col gap-4 px-4">
-    <h2 class="page-title pt-4">Facts</h2>
-    <PinStrip />
-    <div class="grid grid-cols-2 gap-3">
-      <button type="button" class="btn-line paper" @click="picker.roll()">
-        <span
-          class="i-ph-shuffle-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Shuffle
+  <main class="flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pb-10">
+    <h2 class="page-title flex items-center gap-3 pt-4">
+      Facts
+      <span class="emoji-sticker inline-block rotate-12 text-[1.75rem]" aria-hidden="true">🎲</span>
+      <span class="emoji-sticker -ml-1 inline-block -rotate-10 text-xl" aria-hidden="true">✨</span>
+    </h2>
+    <div class="flex flex-wrap gap-3">
+      <button type="button" class="btn-tape focus" @click="picker.roll()">
+        <span class="tape-emoji -rotate-12" aria-hidden="true">🎲</span>Shuffle
       </button>
-      <button type="button" class="btn-line paper" @click="picker.openPicker()">
-        <span
-          class="i-ph-list-magnifying-glass-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Pick a fact
+      <button type="button" class="btn-tape focus" @click="picker.openPicker()">
+        <span class="tape-emoji rotate-8" aria-hidden="true">🔍</span>Pick a fact
       </button>
     </div>
 
-    <!-- Yan sits at her desk in every state: idle, she speaks a dialogue line; then she hands the card across. -->
-    <div
-      class="-mx-4 flex flex-1 flex-col overflow-x-clip px-4 pt-4"
-      style="background: color-mix(in oklab, var(--stage) 40%, transparent)"
+    <p v-if="!look" class="ink-soft py-10 text-center">
+      <span class="emoji-sticker mr-2 inline-block -rotate-6" aria-hidden="true">📖</span>Opening
+      the book…
+    </p>
+    <StickyNote
+      v-else-if="store.card.status !== 'idle'"
+      :color="look.color"
+      :index="1"
+      aria-live="polite"
+      class="mt-3 flex flex-col gap-3 !px-4 !pt-6 !pb-4"
     >
-      <img
-        :src="`${base}img/yan-burst.webp`"
-        alt=""
-        width="1200"
-        height="614"
-        class="border-gold relative w-full max-w-none self-center border-b-3"
-      />
-      <p
-        v-if="store.card.status === 'idle'"
-        class="paper rule-ink !border-b-gold relative z-1 -mt-5 border border-b-3 px-4 pt-5 pb-7 text-[1.0625rem] leading-relaxed"
+      <span
+        class="emoji-sticker pointer-events-none absolute -top-5 -right-2 rotate-14 text-[2.5rem]"
+        aria-hidden="true"
+        >{{ look.emoji }}</span
       >
-        <span
-          class="font-shop tap-pick absolute top-0 left-3 -translate-y-[55%] px-3 py-0.5 tracking-wide"
-          >Yan</span
-        >
-        What do you want to <span class="text-gold">know?</span>
-        <span
-          class="dialogue-cue i-ph-caret-down-fill text-gold absolute right-3 bottom-2 inline-block"
-          aria-hidden="true"
-        />
+      <p class="running-head pr-10">
+        {{ sources(store.card.fact) }}
+        <template v-if="showCategory(store.card.fact)"> · {{ store.card.fact.category }}</template>
       </p>
-      <section
-        v-if="store.card.status !== 'idle'"
-        aria-live="polite"
-        class="paper rule-ink !border-b-gold relative z-1 mx-2 -mt-7 flex flex-col gap-3 border border-b-3 p-4"
+      <div>
+        <h3 class="font-shop text-[1.375rem] leading-tight font-semibold text-balance">
+          <GlossText :text="store.card.fact.title" />
+        </h3>
+        <p class="mt-1 text-base leading-snug text-pretty">
+          <GlossText :text="fillQuestion(store.card.fact, store.card.values)" />
+        </p>
+      </div>
+
+      <div
+        v-if="store.card.fact.filters && 'options' in store.card"
+        ref="chips"
+        class="flex flex-wrap gap-x-2 gap-y-1"
       >
-        <div>
-          <h3 class="text-xl leading-tight font-semibold text-balance">
-            <GlossText :text="store.card.fact.title" />
-          </h3>
-          <p class="ink-soft mt-1 text-base leading-snug text-pretty">
-            <GlossText :text="fillQuestion(store.card.fact, store.card.values)" />
-          </p>
-        </div>
-        <div
-          v-if="store.card.fact.filters && 'options' in store.card"
-          ref="chips"
-          class="flex flex-wrap gap-2"
-        >
-          <button
-            v-for="f in store.card.fact.filters"
-            :key="f.id"
-            type="button"
-            class="btn-line paper"
-            :class="
-              'values' in store.card &&
-              store.card.values[f.id] === undefined &&
-              'border-gold border-2'
-            "
-            :data-id="f.id"
-            @click="picker.toggleFilter(f.id)"
-          >
-            <span class="ink-soft">{{ f.label }}</span> {{ chip(f) }}
-          </button>
-        </div>
         <button
-          v-if="store.card.fact.filters && 'options' in store.card"
+          v-for="(f, i) in store.card.fact.filters"
+          :key="f.id"
           type="button"
-          class="btn-line paper self-end"
-          aria-label="Randomize every filter"
-          @click="picker.rollFilters()"
+          class="focus press flex min-h-11 items-center gap-1.5 rounded-[3px] px-1 text-sm"
+          :data-id="f.id"
+          @click="picker.toggleFilter(f.id)"
         >
+          <span class="field-label">{{ f.label }}</span>
           <span
-            class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />Randomize
-        </button>
-        <div v-if="pin" class="flex flex-wrap items-center justify-end gap-2">
-          <span v-if="pinStore.full && !pinned" class="ink-soft text-xs">
-            Pins are full. Unpin one first.
-          </span>
-          <button
-            type="button"
-            class="btn-line paper"
-            :disabled="pinStore.full && !pinned"
-            :aria-pressed="pinned"
-            @click="pinStore.toggle(pin)"
+            v-if="store.card.values[f.id] !== undefined"
+            class="count-sticker px-2 py-0.5 font-semibold"
+            :style="{
+              background: `var(--note-${others[i % others.length]})`,
+              rotate: `${CHIP_TILT[i % CHIP_TILT.length]}deg`,
+            }"
+            >{{ chip(f) }}</span
           >
-            <span
-              :class="pinned ? 'i-ph-push-pin-fill' : 'i-ph-push-pin-bold'"
-              class="mr-1 inline-block align-[-0.15em]"
-              aria-hidden="true"
-            />{{ pinned ? 'Unpin' : 'Pin' }}
-          </button>
-        </div>
-        <p v-if="store.card.status === 'loading'" class="ink-soft py-2">Reading…</p>
+          <span v-else class="pick-me font-semibold">pick ✏️</span>
+        </button>
+      </div>
+
+      <div class="min-h-14">
+        <p v-if="store.card.status === 'loading'" class="py-2">
+          <span class="emoji-sticker mr-2 inline-block -rotate-6" aria-hidden="true">📖</span
+          >Reading…
+        </p>
         <p
           v-else-if="store.card.status === 'ready'"
-          class="rule border-t pt-3 text-3xl leading-tight font-semibold text-balance break-words tabular-nums"
+          class="font-shop pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
         >
-          {{ store.card.answer }}
+          <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
         </p>
         <p
           v-else-if="store.card.status === 'empty'"
-          class="rule border-t pt-3 text-2xl leading-tight font-semibold"
+          class="font-shop pt-1 text-[1.75rem] leading-tight font-semibold"
         >
-          No answer<span class="text-gold">.</span>
-          <span class="ink-soft block pt-1 text-sm font-normal">
+          No answer
+          <span class="emoji-sticker ml-1 inline-block rotate-8" aria-hidden="true">🤷</span>
+          <span class="block pt-1 font-[Literata] text-sm font-normal italic">
             Nothing in the sheet matches this combination.
           </span>
         </p>
-        <p v-else-if="store.card.status === 'pending'" class="ink-soft py-2 text-sm">
-          Pick the highlighted filter to see the answer.
+        <p v-else-if="store.card.status === 'pending'" class="py-2 text-sm italic">
+          <span class="emoji-sticker mr-1 inline-block -rotate-8" aria-hidden="true">👆</span>
+          Pick the empty filter to see the answer.
         </p>
-        <p v-else-if="store.card.status === 'error'" role="alert" class="text-accent-ink">
-          {{ store.card.error }}
-          <button type="button" class="btn-line ml-2" @click="store.retry()">Retry</button>
+        <p
+          v-else-if="store.card.status === 'error'"
+          role="alert"
+          class="flex flex-wrap items-center gap-2 text-sm"
+        >
+          <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.card.error }}
+          <button type="button" class="btn-tape focus" @click="store.retry()">
+            <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
+          </button>
         </p>
-        <p class="ink-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span class="rule-ink inline-flex items-center gap-1 border px-2 py-1 font-semibold">
-            <span class="i-ph-table-bold inline-block" aria-hidden="true" />{{
-              sources(store.card.fact)
-            }}
-          </span>
-          <span v-if="showCategory(store.card.fact)">{{ store.card.fact.category }}</span>
-        </p>
-      </section>
-    </div>
+      </div>
+
+      <div
+        v-if="(store.card.fact.filters && 'options' in store.card) || pin"
+        class="flex flex-wrap items-center justify-end gap-3"
+      >
+        <span v-if="pinStore.full && !pinned" class="mr-auto text-xs italic">
+          Pins are full. Unpin one first.
+        </span>
+        <button
+          v-if="store.card.fact.filters && 'options' in store.card"
+          type="button"
+          class="btn-tape focus"
+          aria-label="Randomize every filter"
+          @click="picker.rollFilters()"
+        >
+          <span class="tape-emoji -rotate-12" aria-hidden="true">🎲</span>Randomize
+        </button>
+        <button
+          v-if="pin"
+          type="button"
+          class="btn-tape focus disabled:opacity-45"
+          :disabled="pinStore.full && !pinned"
+          :aria-pressed="pinned"
+          @click="pinStore.toggle(pin)"
+        >
+          <span class="tape-emoji rotate-8" aria-hidden="true">{{ pinned ? '👋' : '📌' }}</span>{{
+            pinned ? 'Unpin' : 'Pin'
+          }}
+        </button>
+      </div>
+    </StickyNote>
 
     <PickSheet />
     <template v-if="open && 'options' in store.card">
@@ -271,3 +281,18 @@ function closeNikke() {
     </template>
   </main>
 </template>
+
+<style scoped>
+/* The answer, swiped with a highlighter in another pastel. */
+.answer-mark {
+  background: linear-gradient(transparent 52%, var(--mark) 52%, var(--mark) 92%, transparent 92%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.15em;
+}
+/* An unchosen filter wants the eye: the wavy ink underline. */
+.pick-me {
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+</style>

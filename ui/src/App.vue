@@ -2,7 +2,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { NAV, groupOf } from '@/router/nav'
+import { NAV, groupOf, linkOf } from '@/router/nav'
 import { useAuthStore } from '@/stores/authStore'
 import { useTheme } from '@/utils/theme'
 
@@ -16,6 +16,7 @@ const MockBanner = __MOCK__
   ? defineAsyncComponent(() => import('@/components/MockBanner.vue'))
   : null
 const group = computed(() => groupOf(route.path))
+const openLink = computed(() => group.value && linkOf(group.value, route.path))
 </script>
 
 <template>
@@ -87,7 +88,7 @@ const group = computed(() => groupOf(route.path))
           :to="link.to"
           class="focus flex min-h-11 items-center border-b-[1.5px] text-[0.9375rem] whitespace-nowrap"
           :class="
-            route.path === link.to
+            openLink === link
               ? 'ink border-[var(--ink)] font-semibold'
               : 'ink-soft border-transparent'
           "

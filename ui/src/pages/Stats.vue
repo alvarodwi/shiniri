@@ -4,7 +4,9 @@ import { onMounted } from 'vue'
 import GlossText from '@/components/GlossText.vue'
 import GroupBody from '@/components/report/GroupBody.vue'
 import PeriodPicker from '@/components/report/PeriodPicker.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { GROUPS, HERO } from '@/services/report'
+import { REPORT_LOOK } from '@/services/stats/categoryLook'
 import { useReportStore } from '@/stores/reportStore'
 
 const store = useReportStore()
@@ -14,21 +16,33 @@ onMounted(() => store.show(HERO.id))
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-1 flex-col gap-4 px-4 pb-8">
-    <div class="flex items-center justify-between gap-3 py-4">
-      <h2 class="page-title">Stats</h2>
+  <main class="flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pb-10">
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+      <h2 class="page-title flex items-center gap-3">
+        Report
+        <span class="emoji-sticker inline-block -rotate-8 text-[1.75rem]" aria-hidden="true"
+          >📒</span
+        >
+      </h2>
       <PeriodPicker />
     </div>
     <section aria-label="Overview"><GroupBody :id="HERO.id" grid /></section>
-    <nav aria-label="Sections" class="flex flex-col">
-      <RouterLink
-        v-for="g in GROUPS"
+    <nav aria-label="Sections" class="grid grid-cols-2 gap-4 pt-1">
+      <StickyNote
+        v-for="(g, i) in GROUPS"
         :key="g.id"
+        tag="RouterLink"
         :to="`/stats/${g.id}`"
-        class="border-b border-dotted py-3 text-lg font-semibold"
+        :index="i"
+        :color="REPORT_LOOK[g.id]?.color"
+        class="focus press flex min-h-16 items-center gap-3 !py-4 text-base font-semibold"
       >
-        <GlossText :text="g.title" hover />
-      </RouterLink>
+        <span
+          class="emoji-sticker !text-2xl"
+          :class="i % 2 ? 'rotate-10' : '-rotate-8'"
+          aria-hidden="true"
+          >{{ REPORT_LOOK[g.id]?.emoji }}</span><GlossText :text="g.title" />
+      </StickyNote>
     </nav>
   </main>
 </template>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { NAV, groupOf } from './nav'
+import { NAV, groupOf, linkOf } from './nav'
 
 describe('groupOf', () => {
   it('finds the group from the path', () => {
@@ -12,19 +12,25 @@ describe('groupOf', () => {
   it('returns null for an unknown path', () => {
     expect(groupOf('/nowhere')).toBeNull()
   })
-  it('puts Info, Facts, Stats last; Facts and Stats have no sub links', () => {
+  it('puts Info, Stats last; Stats holds Random, Pinned and the Report', () => {
     const keys = NAV.map((g) => g.key)
-    expect(keys.slice(-3)).toEqual(['info', 'facts', 'stats'])
-    expect(NAV.find((g) => g.key === 'facts')?.links).toEqual([])
-    expect(NAV.find((g) => g.key === 'stats')?.links).toEqual([])
-    expect(groupOf('/facts')?.key).toBe('facts')
+    expect(keys.slice(-2)).toEqual(['info', 'stats'])
     expect(groupOf('/stats')?.key).toBe('stats')
+    expect(groupOf('/stats/random')?.key).toBe('stats')
     expect(groupOf('/stats/pulls')?.key).toBe('stats')
+  })
+  it('marks the open sub-page, a Report section under Report', () => {
+    const stats = NAV.find((g) => g.key === 'stats')!
+    expect(linkOf(stats, '/stats/random')?.label).toBe('Random')
+    expect(linkOf(stats, '/stats/pinned')?.label).toBe('Pinned')
+    expect(linkOf(stats, '/stats')?.label).toBe('Report')
+    expect(linkOf(stats, '/stats/pulls')?.label).toBe('Report')
   })
   it('gives each group its sub links', () => {
     const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
     expect(links('info')).toEqual(['News', 'Log'])
     expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Level', 'Outpost', 'Raid'])
     expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
+    expect(links('stats')).toEqual(['Random', 'Pinned', 'Report'])
   })
 })

@@ -8,10 +8,10 @@ const periods = periodOptions(gameDay(new Date()))
 </script>
 
 <template>
-  <label class="flex items-center gap-2 text-sm">
-    <span class="ink-soft">Period</span>
+  <label class="flex items-center gap-2">
+    <span class="field-label">Period</span>
     <select
-      class="btn-line paper"
+      class="input-line w-auto tabular-nums"
       :value="store.period"
       @change="store.setPeriod(($event.target as HTMLSelectElement).value)"
     >

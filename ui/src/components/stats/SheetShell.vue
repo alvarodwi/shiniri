@@ -3,8 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
 
-// The bottom sheet every Stats picker sits in, the same shell as the NIKKE picker: scrim, brass top
-// edge, a title row with room for actions, a body that scrolls on its own, and one Close at the foot.
+// The bottom sheet every Stats picker sits in, the same shell as the NIKKE picker: scrim, paper, a title row with room for actions, a body that scrolls on its own, and one Close at the foot.
 defineProps<{ title: string; label?: string }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -30,7 +29,7 @@ defineExpose({ dialog })
 <template>
   <Teleport to="body">
     <div
-      class="sheet-scrim fixed inset-0 z-50 flex items-end bg-black/50"
+      class="sheet-scrim bg-graphite/60 fixed inset-0 z-50 flex items-end"
       @click.self="emit('close')"
     >
       <div
@@ -39,21 +38,21 @@ defineExpose({ dialog })
         role="dialog"
         aria-modal="true"
         :aria-label="label ?? title"
-        class="sheet-panel paper ink border-gold relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col border-t-2 outline-none"
+        class="sheet-panel paper ink relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
         @keydown.esc="emit('close')"
       >
-        <div class="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
-          <h3 class="font-shop text-lg tracking-wide">{{ title }}</h3>
-          <div class="flex gap-2"><slot name="actions" /></div>
+        <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
+          <h3 class="font-shop text-xl">{{ title }}</h3>
+          <div class="flex gap-3"><slot name="actions" /></div>
         </div>
         <div
           ref="scroller"
-          class="rule-ink flex min-h-0 grow flex-col gap-3 overflow-y-auto border-t-2 p-4"
+          class="rule flex min-h-0 grow flex-col gap-3 overflow-y-auto border-t p-4"
         >
           <slot />
         </div>
         <BackToTop :scroller="scroller" />
-        <div class="rule-ink border-t-2 px-4 py-2">
+        <div class="rule border-t px-4 py-2">
           <button type="button" class="btn-save" @click="emit('close')">Close</button>
         </div>
       </div>

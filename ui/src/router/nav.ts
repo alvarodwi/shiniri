@@ -1,5 +1,5 @@
 export type NavGroup = {
-  key: 'journal' | 'gacha' | 'info' | 'facts' | 'stats'
+  key: 'journal' | 'gacha' | 'info' | 'stats'
   label: string
   to: string
   icon: string
@@ -43,9 +43,22 @@ export const NAV: NavGroup[] = [
       { to: '/info/log', label: 'Log', icon: 'i-ph-scroll-duotone' },
     ],
   },
-  { key: 'facts', label: 'Facts', icon: 'i-ph-lightbulb-duotone', to: '/facts', links: [] },
-  { key: 'stats', label: 'Stats', icon: 'i-ph-chart-bar-duotone', to: '/stats', links: [] },
+  {
+    key: 'stats',
+    label: 'Stats',
+    icon: 'i-ph-chart-bar-duotone',
+    to: '/stats/random',
+    links: [
+      { to: '/stats/random', label: 'Random', icon: 'i-ph-lightbulb-duotone' },
+      { to: '/stats/pinned', label: 'Pinned', icon: 'i-ph-push-pin-duotone' },
+      { to: '/stats', label: 'Report', icon: 'i-ph-chart-bar-duotone' },
+    ],
+  },
 ]
 
 export const groupOf = (path: string): NavGroup | null =>
-  NAV.find((g) => path === g.to || path.startsWith(`/${g.key}/`)) ?? null
+  NAV.find((g) => path === g.to || path === `/${g.key}` || path.startsWith(`/${g.key}/`)) ?? null
+
+// The open sub-page: its own path, else the link the path sits under (a Report section under /stats).
+export const linkOf = (group: NavGroup, path: string) =>
+  group.links.find((l) => l.to === path) ?? group.links.find((l) => path.startsWith(`${l.to}/`))

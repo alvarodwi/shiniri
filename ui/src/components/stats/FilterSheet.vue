@@ -12,11 +12,8 @@ const emit = defineEmits<{ pick: [value?: string]; close: [] }>()
 <template>
   <SheetShell :title="filter.label" :label="`Choose ${filter.label}`" @close="emit('close')">
     <template #actions>
-      <button type="button" class="btn-line" @click="emit('pick')">
-        <span
-          class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Random
+      <button type="button" class="btn-tape focus" @click="emit('pick')">
+        <span class="tape-emoji -rotate-12" aria-hidden="true">🎲</span>Random
       </button>
     </template>
     <DateRangeInput

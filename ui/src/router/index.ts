@@ -12,6 +12,7 @@ import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
 import News from '@/pages/News.vue'
 import Outpost from '@/pages/Outpost.vue'
+import Pinned from '@/pages/Pinned.vue'
 import Pulls from '@/pages/Pulls.vue'
 import Raid from '@/pages/Raid.vue'
 import SpendingPage from '@/pages/Spending.vue'
@@ -32,7 +33,8 @@ export const router = createRouter({
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },
     { path: '/gacha/banners', component: Banners },
-    { path: '/facts', component: Facts },
+    { path: '/stats/random', component: Facts },
+    { path: '/stats/pinned', component: Pinned },
     { path: '/stats', component: Stats },
     { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },

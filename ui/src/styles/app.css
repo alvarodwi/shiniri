@@ -120,9 +120,6 @@
   --note-blue: #b9cdf0;
   --note-apricot: #f6c79a;
   --banner: var(--page);
-  --stage: var(--note-yellow); /* Facts and Stats stage behind Yan */
-  --stage-ink: #231e18;
-  --stage-accent: #6f6250;
   --well: #ebe4d6; /* a filled preview well */
 }
 /* The `dark` class is set on <html> by index.html before first paint and by utils/theme.ts. */
@@ -666,17 +663,6 @@ html {
   from {
     scale: 1.04;
     opacity: 0.6;
-  }
-}
-/* Facts idle: the dialogue box's "more to come" caret. */
-@media (prefers-reduced-motion: no-preference) {
-  .dialogue-cue {
-    animation: dialogue-cue 1.2s ease-in-out infinite;
-  }
-}
-@keyframes dialogue-cue {
-  50% {
-    translate: 0 3px;
   }
 }
 @keyframes stamp-in {

@@ -3,6 +3,8 @@ import { computed } from 'vue'
 
 import SearchList from '@/components/stats/SearchList.vue'
 import SheetShell from '@/components/stats/SheetShell.vue'
+import StickyNote from '@/components/StickyNote.vue'
+import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
 import { CATEGORIES, FACTS } from '@/services/stats/facts'
 import { usePickerStore } from '@/stores/pickerStore'
 import { useStatsStore } from '@/stores/statsStore'
@@ -26,37 +28,40 @@ const loading = computed(() => stats.card.status === 'loading')
       <button
         v-if="store.sheet.step === 'fact'"
         type="button"
-        class="btn-line"
+        class="btn-tape focus"
         @click="store.openPicker()"
       >
-        <span
-          class="i-ph-caret-left-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Categories
+        <span class="tape-emoji rotate-6" aria-hidden="true">👈</span>Categories
       </button>
       <button
         v-if="!loading"
         type="button"
-        class="btn-line"
+        class="btn-tape focus"
         @click="store.sheet.step === 'category' ? store.pickCategory() : store.pickFact()"
       >
-        <span
-          class="i-ph-dice-five-bold mr-1 inline-block align-[-0.15em]"
-          aria-hidden="true"
-        />Random
+        <span class="tape-emoji -rotate-12" aria-hidden="true">🎲</span>Random
       </button>
     </template>
-    <p v-if="loading" class="ink-soft py-2">Reading…</p>
-    <div v-else-if="store.sheet.step === 'category'" class="grid grid-cols-2 gap-2">
-      <button
-        v-for="c in categories"
+    <p v-if="loading" class="ink-soft py-2">
+      <span class="emoji-sticker mr-2 inline-block -rotate-6" aria-hidden="true">📖</span>Reading…
+    </p>
+    <div v-else-if="store.sheet.step === 'category'" class="grid grid-cols-2 gap-4 pt-2 pb-2">
+      <StickyNote
+        v-for="(c, i) in categories"
         :key="c"
+        tag="button"
         type="button"
-        class="btn-line paper text-left"
+        :index="i"
+        :color="CATEGORY_LOOK[c].color"
+        class="focus press flex min-h-16 items-center gap-3 !py-4 text-left text-base font-semibold"
         @click="store.pickCategory(c)"
       >
-        {{ c }}
-      </button>
+        <span
+          class="emoji-sticker !text-2xl"
+          :class="i % 2 ? 'rotate-10' : '-rotate-8'"
+          aria-hidden="true"
+          >{{ CATEGORY_LOOK[c].emoji }}</span>{{ c }}
+      </StickyNote>
     </div>
     <SearchList v-else rows :options="facts.map((f) => f.title)" label="facts" @pick="pickTitle" />
   </SheetShell>
