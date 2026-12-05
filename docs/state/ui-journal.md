@@ -16,9 +16,12 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a mint note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the last in column A + 1 (`nextSeason`), and the form is hidden when that isn't a number. Boss (an empty art slot with its initial, until boss art is matched by name) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
 
 - Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) heads with
-  `GearPreview.vue` beside the picker's label and the piece's name (or what is still missing), then
-  labelled Slot (`TapGroup` `box`, hidden when the boss fixes it), Manufacturer and Class rows
-  (`TapGroup` `glyph`); Furnace results lock the manufacturer to the target, and the furnace Target
+  a 64px `GearPreview.vue` beside the picker's label (led by the card's `#n`, passed in the default
+  slot) and the piece's name (or what is still missing), then labelled Slot (`TapGroup` `box`, hidden
+  when the boss fixes it), Manufacturer and Class rows (`TapGroup` `glyph`), each label sharing its
+  row's line when the taps fit beside it (flex-wrap; Manufacturer's five glyphs drop below it on a
+  phone). Anomaly's Modules taps sit on their label's line the same way, and its Stage is a native
+  range styled as a pencilled ruler (`.ruler`, ink tab thumb; `.ruler-marks` ticks and numerals); Furnace results lock the manufacturer to the target, and the furnace Target
   row (`ManufacturerTaps`, also on Molds) is `glyph` too. `GearPreview` is the inventory tile: a
   dashed outline when empty, else the art as a die-cut sticker straight on the paper (tilt fixed by slot),
   manufacturer and class as small ink glyph stickers (`.glyph-sticker`, the picked-tap look) down
