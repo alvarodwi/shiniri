@@ -235,10 +235,21 @@
     drop-shadow(0 1.5px 0 var(--keyline)) drop-shadow(0 -1.5px 0 var(--keyline))
     drop-shadow(0 3px 4px rgb(0 0 0 / 0.3));
 }
+/* A colour icon (an element) keeps its colour: the same die-cut and lift, no inking. */
+.tap-glyph-cell .tap-color {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tap-glyph-cell[aria-pressed='true'] .tap-color {
+  filter: drop-shadow(1.5px 0 0 var(--keyline)) drop-shadow(-1.5px 0 0 var(--keyline))
+    drop-shadow(0 1.5px 0 var(--keyline)) drop-shadow(0 -1.5px 0 var(--keyline))
+    drop-shadow(0 3px 4px rgb(0 0 0 / 0.3));
+}
+.tap-glyph-cell[aria-pressed='true'] .tap-color,
 .tap-glyph-cell[aria-pressed='true'] .tap-glyph {
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg)) scale(1.2);
 }
 @media (prefers-reduced-motion: reduce) {
+  .tap-glyph-cell .tap-color,
   .tap-glyph-cell .tap-glyph {
     transition: none;
   }
@@ -247,6 +258,33 @@
   min-height: 2.75rem;
   padding-inline: 4px;
   font-size: 0.9375rem;
+}
+/* ChapterTabs: a contents line. The open chapter is in full ink with a pencil underline. */
+.chapter-tab {
+  position: relative;
+  min-height: 2.75rem;
+  padding-inline: 4px;
+  border-radius: 3px;
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.chapter-tab[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.chapter-mark {
+  inset: auto 0 6px;
+  width: 100%;
+  height: 6px;
+}
+.chapter-mark path {
+  stroke-width: 1.6;
+  stroke-dasharray: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-mark path {
+    animation: tap-box-draw 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 .tap-mark {
   position: absolute;

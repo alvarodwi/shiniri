@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import TapGroup from '@/components/TapGroup.vue'
+import ChapterTabs from '@/components/ChapterTabs.vue'
 import SoloRaid from '@/pages/SoloRaid.vue'
 import UnionRaid from '@/pages/UnionRaid.vue'
 import { allowSwitch } from '@/services/gacha/pullForms'
@@ -37,16 +37,21 @@ function pick(key: RaidViewKey) {
 
 <template>
   <main>
-    <TapGroup
-      class="mx-auto max-w-xl px-4 pt-4"
-      label="Raid"
-      :options="OPTIONS"
-      :selected="current"
-      @pick="pick($event as RaidViewKey)"
-    />
-    <KeepAlive>
-      <SoloRaid v-if="current === 'solo'" />
-      <UnionRaid v-else />
-    </KeepAlive>
+    <header class="flex flex-col px-4 pt-4">
+      <p class="running-head">Journal</p>
+      <ChapterTabs
+        id="raid"
+        label="Raid"
+        :options="OPTIONS"
+        :selected="current"
+        @pick="pick($event as RaidViewKey)"
+      />
+    </header>
+    <div :id="`raid-panel-${current}`" role="tabpanel" :aria-labelledby="`raid-tab-${current}`">
+      <KeepAlive>
+        <SoloRaid v-if="current === 'solo'" />
+        <UnionRaid v-else />
+      </KeepAlive>
+    </div>
   </main>
 </template>

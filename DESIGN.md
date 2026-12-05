@@ -124,9 +124,9 @@ Rules:
 - The Serif Rule. Every word is serif.
 - The Pencil Rule. Klee One only for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pencilled pace and target).
 - The Tabular Rule. Numbers use tabular lining figures.
-- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly.
+- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly, unless one is a short number (Solo Raid's season, 80px) beside a long name.
 - The Upright Control Rule. Tilt belongs to notes (±1° when holding controls, ±5° for remarks) and stickers (±20°); a sticker never covers a control or its label.
-- The Pencil Mark Rule. A picked word or number gets a hand-drawn ink mark, no boxes (`TapGroup` `ring` for numerals, `box` for words); a picked icon (`glyph`) peels up as a die-cut sticker instead, the rest stay flat in full ink; filter chips stay boxed for now.
+- The Pencil Mark Rule. A picked word or number gets a hand-drawn ink mark, no boxes (`TapGroup` `ring` for numerals, `box` for words, `underline` for a short word pair on a label line); a picked icon (`glyph`) peels up as a die-cut sticker instead, the rest stay flat in full ink; filter chips stay boxed for now. Sub-pages are `ChapterTabs`, a centred contents line with a pencil underline on the open chapter.
 Don't:
 - Don't use a sans-serif face anywhere.
 - Don't draw ruled lines across the page or notes.
@@ -138,7 +138,7 @@ Don't:
 Do:
 - Do put related fields on one `StickyNote` (pastels in page order: yellow, pink, mint, blue, apricot; the last-save note is apricot).
 - Do give every transparent image the `sticker` treatment: white keyline from its own alpha, its own tilt and offset, spilling past its tile.
-- Do use `TapGroup` for any row of choices, `StickyNote` for a field group, `.sticker` with `stickerStyle(i)` (`src/utils/sticker.ts`) for art, and the shortcuts from `uno.config.ts` (`paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar`, `page-title`, `running-head`). Colours are CSS variables in `src/styles/app.css`; never hardcode a hex in a page.
+- Do use `TapGroup` for any row of choices, `ChapterTabs` to switch a page's sub-pages, `StickyNote` for a field group, `.sticker` with `stickerStyle(i)` (`src/utils/sticker.ts`) for art, and the shortcuts from `uno.config.ts` (`paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar`, `page-title`, `running-head`). Colours are CSS variables in `src/styles/app.css`; never hardcode a hex in a page.
 - Do prefer `TapGroup` `ring` / `box` (pencil marks) over boxed ink-fill taps for text and number choices, and `glyph` for icon choices.
 - Do show a gear piece with `GearPreview`: art and `.glyph-sticker` badges as stickers straight on the paper, no well; a dashed outline only while empty. A game icon shown outside a tap (`Glyph`) is a `.glyph-sticker` at a fixed tilt, and a count on art is a pastel `.count-sticker` label: never flat ink, never a printed chip.
 - Do draw a chart straight on the paper (`LevelChart`): hand-inked history, no frame or gridlines, and what the form is about to save as a dashed pencil line; never notes crowding the curve.

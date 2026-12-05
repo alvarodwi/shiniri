@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import TapGroup from '@/components/TapGroup.vue'
+import ChapterTabs from '@/components/ChapterTabs.vue'
 import EventPage from '@/pages/Event.vue'
 import ExchangePage from '@/pages/Exchange.vue'
 import MoldsPage from '@/pages/Molds.vue'
@@ -67,16 +67,18 @@ function pick(key: PullFormKey) {
 
 <template>
   <main>
-    <TapGroup
+    <ChapterTabs
+      id="pulls"
       class="mx-auto max-w-xl px-4 pt-4"
       label="Pull form"
       :options="FORM_OPTIONS"
       :selected="current"
-      :cols="3"
       @pick="pick($event as PullFormKey)"
     />
-    <KeepAlive>
-      <component :is="pages[current]" />
-    </KeepAlive>
+    <div :id="`pulls-panel-${current}`" role="tabpanel" :aria-labelledby="`pulls-tab-${current}`">
+      <KeepAlive>
+        <component :is="pages[current]" />
+      </KeepAlive>
+    </div>
   </main>
 </template>

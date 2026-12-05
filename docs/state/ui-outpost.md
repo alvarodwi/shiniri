@@ -9,8 +9,8 @@ In-page tabs, **Resource gen** and **Level-up sim**, both kept mounted (`v-show`
 survive a switch. `Outpost.vue` owns the outpost level, the box counts and the sheet reads; the sim
 only reads the counts, so boxes set on Resource gen feed it.
 
-Paperback layout (DESIGN.md): running head and chapter title, the tabs as centred text tabs with a
-1.5px ink underline. Field groups sit on `StickyNote`s in page order: on Resource gen the level and
+Paperback layout (DESIGN.md): running head and chapter title, the tabs as `ChapterTabs` (a centred contents
+line with a pencil underline). Field groups sit on `StickyNote`s in page order: on Resource gen the level and
 per-hour rates (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
 is the `<details>`) and the Total (apricot); on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
 the goal answer (pink) and "Edit what you have" (mint, also the `<details>`), the reach line

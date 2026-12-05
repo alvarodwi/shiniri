@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import SquadIcons from '@/components/union/SquadIcons.vue'
 import { formatLarge } from '@/services/stats/format'
@@ -65,7 +66,7 @@ const full = (n: number) => n.toLocaleString('en-US')
 
 <template>
   <main class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <h2 class="page-title pt-4">Union Raid</h2>
+    <h2 class="page-title pt-2 text-center">Union Raid</h2>
 
     <p v-if="store.status === 'loading' || store.status === 'idle'" class="ink-soft py-8">
       Reading the sheet…
@@ -76,46 +77,62 @@ const full = (n: number) => n.toLocaleString('en-US')
     </template>
     <p v-else-if="season === null" class="ink-soft py-8">No finished season in the sheet yet.</p>
     <template v-else>
-      <div class="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          class="focus press rule grid size-11 place-items-center border disabled:opacity-45"
-          aria-label="Previous season"
-          :disabled="seasons.indexOf(season) === 0"
-          @click="step(-1)"
-        >
-          <span class="i-ph-caret-left-bold" aria-hidden="true" />
-        </button>
-        <span class="text-lg font-bold" aria-live="polite">Season {{ season }}</span>
-        <button
-          type="button"
-          class="focus press rule grid size-11 place-items-center border disabled:opacity-45"
-          aria-label="Next season"
-          :disabled="seasons.indexOf(season) === seasons.length - 1"
-          @click="step(1)"
-        >
-          <span class="i-ph-caret-right-bold" aria-hidden="true" />
-        </button>
-      </div>
-      <p v-if="progress" class="ink-soft text-sm">
-        {{ progress.start }} → {{ progress.end }} · {{ summary(progress) }}
-      </p>
+      <StickyNote :index="0" class="mt-1 flex flex-col gap-2" aria-label="Season">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            class="focus press grid size-11 place-items-center disabled:opacity-35"
+            aria-label="Previous season"
+            :disabled="seasons.indexOf(season) === 0"
+            @click="step(-1)"
+          >
+            <span class="i-ph-caret-left-bold" aria-hidden="true" />
+          </button>
+          <span class="text-lg font-semibold tabular-nums" aria-live="polite"
+            >Season {{ season }}</span
+          >
+          <button
+            type="button"
+            class="focus press grid size-11 place-items-center disabled:opacity-35"
+            aria-label="Next season"
+            :disabled="seasons.indexOf(season) === seasons.length - 1"
+            @click="step(1)"
+          >
+            <span class="i-ph-caret-right-bold" aria-hidden="true" />
+          </button>
+        </div>
+        <p v-if="progress" class="ink-soft text-center text-sm tabular-nums">
+          {{ progress.start }} → {{ progress.end }} · {{ summary(progress) }}
+        </p>
 
-      <div class="flex gap-2">
-        <div class="flex flex-1 flex-col gap-1">
-          <span class="field-label">Mode</span>
-          <TapGroup label="Mode" :options="MODES" :selected="mode" @pick="setMode" />
+        <div class="flex gap-3 pt-1">
+          <div class="flex flex-1 flex-col gap-1">
+            <span class="field-label">Mode</span>
+            <TapGroup
+              variant="box"
+              label="Mode"
+              :options="MODES"
+              :selected="mode"
+              @pick="setMode"
+            />
+          </div>
+          <div class="flex flex-1 flex-col gap-1">
+            <span class="field-label">Group by</span>
+            <TapGroup
+              variant="box"
+              label="Group by"
+              :options="VIEWS"
+              :selected="view"
+              @pick="setView"
+            />
+          </div>
         </div>
-        <div class="flex flex-1 flex-col gap-1">
-          <span class="field-label">Group by</span>
-          <TapGroup label="Group by" :options="VIEWS" :selected="view" @pick="setView" />
-        </div>
-      </div>
+      </StickyNote>
 
       <p v-if="!members.length" class="ink-soft py-6">No {{ mode }} hits this season.</p>
 
-      <ul v-else-if="view === 'members'" class="flex flex-col">
-        <li v-for="(m, i) in members" :key="m.memberId" class="rule border-b">
+      <ul v-else-if="view === 'members'" class="flex flex-col pt-1">
+        <li v-for="(m, i) in members" :key="m.memberId">
           <button
             type="button"
             class="focus press flex min-h-11 w-full items-baseline gap-2 py-2 text-left"
@@ -144,8 +161,8 @@ const full = (n: number) => n.toLocaleString('en-US')
         </li>
       </ul>
 
-      <ul v-else class="flex flex-col">
-        <li v-for="b in bosses" :key="b.key" class="rule border-b">
+      <ul v-else class="flex flex-col pt-1">
+        <li v-for="b in bosses" :key="b.key">
           <button
             type="button"
             class="focus press flex min-h-11 w-full items-baseline gap-2 py-2 text-left"

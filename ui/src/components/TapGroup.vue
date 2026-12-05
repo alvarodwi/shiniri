@@ -6,6 +6,7 @@
 //   text  the label alone, bold when on
 //   ring  a bare numeral; the picked one gets a pencil circle drawn round it (a short count)
 //   box   a bare word; the picked one gets a pencil box drawn round it (names too long for a ring)
+//   underline  a bare word underlined in pencil when picked: no room needed round it (a label line)
 //   glyph a bare icon in ink; the picked one peels up as a die-cut sticker (gear maker and class)
 // Game glyphs are white, so they invert on paper and again on the selected fill in dark mode;
 // A `label` slot (given the option) replaces the text, for a label that carries its own icon.
@@ -26,7 +27,7 @@ const props = withDefaults(
     options: readonly TapOption[]
     selected: string | readonly string[] | null
     label: string
-    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box' | 'glyph'
+    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box' | 'underline' | 'glyph'
     cols?: number
   }>(),
   { variant: 'text', cols: undefined },
@@ -45,6 +46,7 @@ const BASE: Record<string, string> = {
 const PENCIL: Record<string, string> = {
   ring: 'tap-pencil tap-ring',
   box: 'tap-pencil tap-box',
+  underline: 'tap-pencil tap-box',
   glyph: 'tap-pencil tap-glyph-cell',
 }
 const iconOnly = ['icon', 'chip', 'glyph'].includes(props.variant)
@@ -69,13 +71,15 @@ const boxed = (o: TapOption) => [
   <div
     role="group"
     :aria-label="label"
-    :class="variant === 'chip' ? 'flex gap-1' : 'grid gap-1'"
+    :class="
+      variant === 'chip' ? 'flex gap-1' : variant === 'underline' ? 'grid gap-x-4' : 'grid gap-1'
+    "
     :style="
       variant === 'chip'
         ? undefined
         : {
             // Words keep their own width (a long one never wraps); the rest share the row evenly.
-            gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' ? 'auto' : 'minmax(0, 1fr)'})`,
+            gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' || variant === 'underline' ? 'auto' : 'minmax(0, 1fr)'})`,
           }
     "
   >
@@ -100,7 +104,7 @@ const boxed = (o: TapOption) => [
             : variant === 'glyph'
               ? 'size-7 object-contain'
               : 'size-6 object-contain',
-          !o.color && 'tap-glyph',
+          o.color ? variant === 'glyph' && 'tap-color' : 'tap-glyph',
         ]"
         :style="variant === 'glyph' ? stickerStyle(i) : undefined"
       />
@@ -122,6 +126,15 @@ const boxed = (o: TapOption) => [
         aria-hidden="true"
       >
         <path d="M6 4 C30 2 70 3 96 5 C98 15 97 27 95 37 C68 39 32 38 4 36 C2 26 3 14 5 3 L14 2" />
+      </svg>
+      <svg
+        v-if="variant === 'underline' && isOn(o.value)"
+        class="tap-mark chapter-mark"
+        viewBox="0 0 100 8"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M3 5 C18 3 38 6 58 4.5 C74 3.5 88 5.5 97 3" />
       </svg>
     </button>
   </div>

@@ -20,7 +20,8 @@ Shared pieces:
   `NikkeDatabase` tab and caches nothing. `Nikke.limited` and `Nikke.overspec` are true only for a `TRUE` cell.
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`).
-- Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip` or `text`; the parent owns the state);
+- Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip`, `text`, or the pencil `ring`, `box`,
+  `glyph`; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls);
   `SavedStamp` is the line after a save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a

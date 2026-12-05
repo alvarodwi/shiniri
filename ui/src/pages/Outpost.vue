@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import ChapterTabs from '@/components/ChapterTabs.vue'
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
 import CountInput from '@/components/outpost/CountInput.vue'
@@ -56,8 +57,8 @@ const costs = ref(new Map<number, Rates>())
 const costsError = ref('')
 const tab = ref<'gen' | 'sim'>('gen')
 const TABS = [
-  { id: 'gen', label: 'Resource gen' },
-  { id: 'sim', label: 'Level-up sim' },
+  { value: 'gen', label: 'Resource gen' },
+  { value: 'sim', label: 'Level-up sim' },
 ] as const
 const level = ref<number | null>(null)
 const counts = ref<Counts>(readCounts())
@@ -89,13 +90,6 @@ const rates = computed(() => (level.value === null ? undefined : table.value.get
 
 const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.valueAsNumber))
 
-// Arrow keys move between the two tabs, as on the Log page.
-function onTabKey(e: KeyboardEvent) {
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-  tab.value = tab.value === 'gen' ? 'sim' : 'gen'
-  document.getElementById(`outpost-tab-${tab.value}`)?.focus()
-}
-
 // What one growth set gives: a box of each resource at the same hours (only read once rates exist).
 const growthWorth = (hours: number) =>
   RESOURCES.map((r) => ({ r, each: boxValue(rates.value![r], MAXED[r], hours) }))
@@ -124,24 +118,13 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
     <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
     <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
     <template v-else>
-      <div role="tablist" aria-label="Outpost" class="flex justify-center gap-x-6 pt-3">
-        <button
-          v-for="t in TABS"
-          :id="`outpost-tab-${t.id}`"
-          :key="t.id"
-          type="button"
-          role="tab"
-          :aria-selected="t.id === tab"
-          :tabindex="t.id === tab ? 0 : -1"
-          :aria-controls="`outpost-panel-${t.id}`"
-          class="focus flex min-h-11 items-center border-b-[1.5px] px-1"
-          :class="t.id === tab ? 'ink border-current font-semibold' : 'ink-soft border-transparent'"
-          @click="tab = t.id"
-          @keydown="onTabKey"
-        >
-          {{ t.label }}
-        </button>
-      </div>
+      <ChapterTabs
+        id="outpost"
+        label="Outpost"
+        :options="TABS"
+        :selected="tab"
+        @pick="tab = $event as 'gen' | 'sim'"
+      />
 
       <!-- v-show, so what you typed in one tab survives a look at the other. -->
       <div

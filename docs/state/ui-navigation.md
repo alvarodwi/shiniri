@@ -13,15 +13,17 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
-- Pulls page: `ui/src/pages/Pulls.vue`, a `TapGroup` over `PULL_FORMS`
+- Pulls page: `ui/src/pages/Pulls.vue`, `ChapterTabs` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
-- Raid page: `ui/src/pages/Raid.vue`, a Solo | Union `TapGroup` (`services/unionRaid/raidView.ts`, remembered in
+- Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
   calls `discard()`. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
   `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
+  Paperback: season stepper, dates and Mode / Group by (`TapGroup` `box`) on one yellow note; the hit list stays
+  on the paper with no ruled lines.
 - Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
   `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
