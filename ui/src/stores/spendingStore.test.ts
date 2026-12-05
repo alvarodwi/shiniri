@@ -132,6 +132,15 @@ describe('spendingStore', () => {
       rows: [['2026-11-22', "'30-day supply", 'Monthly Pass', 79000, 4.99, 'RazerGold', '']],
     })
     expect(data[1].range).toMatch(/^'AuditLog'!/)
+    expect(store.entry.type).toBe('Monthly Pass')
+    expect(store.entry.priceIdr).toBe('79000')
+  })
+
+  it('starts on the first type once loaded', async () => {
+    const store = useSpendingStore()
     expect(store.entry.type).toBe('')
+    await store.load(fakeApi(MONTHLY_ROWS))
+    expect(store.entry.type).toBe('Monthly Pass')
+    expect(store.entry.priceUsd).toBe('4.99')
   })
 })
