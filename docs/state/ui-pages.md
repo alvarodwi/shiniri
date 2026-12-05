@@ -4,8 +4,8 @@
 
 Each log form in the web app is a page, a Pinia store, and pure row logic that turns the entry into
 sheet cells. This doc has what every form shares; per-form rules are in `ui-journal.md` (Anomaly,
-Gear, Level, Equip, Solo Raid) and `ui-gacha.md` (pull forms, Overcore, Spending, Costumes,
-Banners). Routing and the Pulls/Log pages are in `ui-navigation.md`; the writer is in
+Gear, Level, Equip, Solo Raid) and `ui-gacha.md` (pull forms, Overcore, Spending), with the
+read-only Costumes and Banners pages in `ui-costumes-banners.md`. Routing and the Pulls/Log pages are in `ui-navigation.md`; the writer is in
 `sheet-writer.md`. All paths are under `ui/src/`.
 
 ## Public surface
@@ -22,8 +22,8 @@ Shared pieces:
   `MAX_COPIES`).
 - Shared UI: `TapGroup` is every row of tap choices (`icon`, `chip`, `text`, or the pencil `ring`, `box`,
   `glyph`; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls;
-  past one line it splits evenly over two); `SavedStamp` is the line after a save on pages not yet
-  paperback (paperback pages use an apricot remark `StickyNote`); `OvercoreRemark` is the pencilled
+  past one line it splits evenly over two); every page shows the last save as an apricot remark
+  `StickyNote` (`SavedStamp` is no longer used); `OvercoreRemark` is the pencilled
   blue note for an Overcore save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a
