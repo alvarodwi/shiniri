@@ -330,7 +330,7 @@
       },
       {
         "name": "The Pencil Mark Rule",
-        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Prefer these over the boxed ink-fill taps when refactoring a text or number choice; icon rows (gear maker and class) keep boxed taps until they get a mark of their own.",
+        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now.",
         "section": "components"
       }
     ],

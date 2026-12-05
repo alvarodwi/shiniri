@@ -19,7 +19,7 @@ const tiles = () => props.options.map((m) => ({ value: m, label: m, icon: corpAr
 
 <template>
   <TapGroup
-    variant="icon"
+    variant="glyph"
     :label="label"
     :options="tiles()"
     :selected="modelValue"

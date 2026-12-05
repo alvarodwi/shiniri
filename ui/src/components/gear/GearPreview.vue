@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { classArt, corpArt, gearArt } from './art'
-import Glyph from './Glyph.vue'
 
+import { SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
+import { stickerStyle } from '@/utils/sticker'
 
-// The piece as an inventory tile: the art, with manufacturer and class as two badges down its left
-// edge. In the picker each badge shows as soon as its half is picked; with `count` it is a stack in
-// the Equip inventory, so the brass "picked" edge would mislabel it.
+// The piece as an inventory tile: the art as a die-cut sticker straight on the paper (no well), with manufacturer and
+// class as two badges down its left edge. Empty, it is a dashed pencil outline. In the picker each
+// badge shows as soon as its half is picked; with `count` it is a stack in the Equip inventory.
 const props = defineProps<{
   manufacturer: Manufacturer | null
   classType: ClassType | null
@@ -14,7 +15,7 @@ const props = defineProps<{
   count?: number
 }>()
 
-const badge = { width: 'clamp(1rem, 22cqw, 1.5rem)', height: 'clamp(1rem, 22cqw, 1.5rem)' }
+const badge = { width: 'clamp(1.1rem, 25cqw, 1.6rem)', height: 'clamp(1.1rem, 25cqw, 1.6rem)' }
 
 const name = () =>
   props.manufacturer && props.classType && props.slotType
@@ -24,34 +25,40 @@ const name = () =>
 
 <template>
   <div
-    class="[container-type:inline-size] relative grid aspect-square place-items-center border-2"
-    :class="
-      !(slotType && classType)
-        ? 'rule border-dashed'
-        : count === undefined
-          ? 'border-[var(--pick)] bg-[var(--well)]'
-          : 'rule bg-[var(--well)]'
-    "
+    class="[container-type:inline-size] relative grid aspect-square place-items-center rounded-[3px]"
+    :class="!(slotType && classType) && 'rule border-2 border-dashed'"
   >
+    <!-- Tilt by slot, so a piece always sits the same way; right-aligned to clear the badge column. -->
     <img
       v-if="classType && slotType"
       :src="gearArt(classType, slotType)"
       alt=""
-      class="size-[min(4.5rem,60cqw)] object-contain"
+      class="sticker me-[2cqw] size-[min(4.75rem,68cqw)] justify-self-end object-contain"
+      :style="stickerStyle(SLOTS.indexOf(slotType) + 2)"
     />
     <!-- Badges and art scale with the tile, so a small tile keeps the art clear of them. -->
-    <div class="absolute top-1 left-1 flex flex-col gap-1">
-      <Glyph
+    <!-- Ink glyph stickers like a picked tap; object-contain fits tall marks (Missilis). -->
+    <div class="absolute top-1.5 left-1.5 flex flex-col gap-1.5" aria-hidden="true">
+      <img
         v-if="manufacturer"
         :src="corpArt(manufacturer)"
+        alt=""
         :title="manufacturer"
-        :style="badge"
+        class="glyph-sticker object-contain"
+        :style="{ ...badge, rotate: '-8deg' }"
       />
-      <Glyph v-if="classType" :src="classArt(classType)" :title="classType" :style="badge" />
+      <img
+        v-if="classType"
+        :src="classArt(classType)"
+        alt=""
+        :title="classType"
+        class="glyph-sticker object-contain"
+        :style="{ ...badge, rotate: '6deg' }"
+      />
     </div>
     <span
       v-if="count !== undefined"
-      class="bg-fascia absolute right-0 bottom-0 px-1.5 text-sm font-bold text-white tabular-nums"
+      class="tap-pick absolute -right-1 -bottom-1 rounded-[3px] border px-1.5 text-sm font-semibold tabular-nums"
       aria-hidden="true"
       >×{{ count }}</span
     >

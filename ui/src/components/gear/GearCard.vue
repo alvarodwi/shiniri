@@ -3,6 +3,7 @@ import GearPicker from './GearPicker.vue'
 import ManufacturerTaps from './ManufacturerTaps.vue'
 
 import GlossText from '@/components/GlossText.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import type { GearCard, GearItem, GearSource } from '@/types/gear'
 
 const props = defineProps<{ card: GearCard; index: number; source: GearSource }>()
@@ -16,18 +17,19 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
 </script>
 
 <template>
-  <section class="rule flex flex-col gap-4 border-b py-5" :aria-label="`Item ${index + 1}`">
-    <span class="font-shop text-xl">#{{ index + 1 }}</span>
+  <!-- The Day note is yellow, so items start one colour along. -->
+  <StickyNote :index="index + 1" class="flex flex-col gap-4" :aria-label="`Item ${index + 1}`">
+    <span class="font-shop pt-1 text-xl tabular-nums">#{{ index + 1 }}</span>
 
     <template v-if="source === 'furnace'">
-      <h3 class="text-sm font-semibold">Target manufacturer</h3>
+      <h3 class="field-label">Target manufacturer</h3>
       <ManufacturerTaps
         label="Target manufacturer"
         :model-value="card.target"
         @update:model-value="emit('update', { target: $event })"
       />
 
-      <h3 class="text-sm font-semibold"><GlossText text="Sacrifice" hover /></h3>
+      <h3 class="field-label"><GlossText text="Sacrifice" hover /></h3>
       <GearPicker
         v-for="i in [0, 1] as const"
         :key="i"
@@ -38,7 +40,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
         @pick="setSacrifice(i, $event)"
       />
 
-      <h3 class="text-sm font-semibold">Result</h3>
+      <h3 class="field-label">Result</h3>
       <GearPicker
         label="Result"
         lock-manufacturer
@@ -57,5 +59,5 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
       :slot-type="card.slot"
       @pick="emit('update', $event)"
     />
-  </section>
+  </StickyNote>
 </template>

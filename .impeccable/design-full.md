@@ -222,9 +222,17 @@ One shared component for every row of choices. On the page: line border, transpa
 
 **Pencil variants** (`ring`, `box`; CSS `.tap-pencil` in `app.css`): no border or fill; unpicked options in ink at 72%, the picked one in ink at 600 with an SVG pencil mark over it (1.6–1.8px, `vector-effect: non-scaling-stroke` so the weight holds when it stretches). The mark draws itself in (360–420ms ease-out), skipped under reduced motion.
 - `ring`: 1.5rem tabular numerals, 48px tall, a loose overshooting circle. For counts of one or two characters.
-- `box`: 0.9375rem words, 44px tall, a loose box whose stroke overshoots its start. For names.
+- `box`: 0.9375rem words, 44px tall, a loose box whose stroke overshoots its start. For names. Columns size to each word (`auto`), so a long name never wraps.
+- `glyph` (`.tap-glyph-cell`): bare game icons (white art) at 28px in cells 52px tall, inverted to full ink on paper and on notes, cream on the night page; never faded. The picked one becomes an ink glyph sticker (`.glyph-sticker`: 1.5px keyline from its alpha plus the soft shadow), scaled 1.2 and tilted and offset by its index via `stickerStyle(i)`, easing in over 240ms (instant under reduced motion). No pencil mark. For gear manufacturer and class.
 
-**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Prefer these over the boxed ink-fill taps when refactoring a text or number choice; icon rows (gear maker and class) keep boxed taps until they get a mark of their own.
+**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now.
+
+### Gear piece (`GearPicker`, `GearPreview`)
+- **Picker:** the preview heads it, with the picker's label in italic pencil and the piece's name in 600 beside it, or "Pick the slot, manufacturer and class." while halves are missing. Below, labelled rows: Slot (`box`, hidden when the boss fixes it), Manufacturer and Class (`glyph`). 12px between rows, 4px from label to row.
+- **Preview, empty:** a 2px dashed `--rule` square with a 3px radius: the spot the sticker goes.
+- **Preview, picked:** no well, no border. The gear art is a die-cut `sticker` straight on the paper, tilted by slot so a piece always sits the same way, right-aligned (68% of the tile) to clear the badge column. Manufacturer and class sit down the left edge as `.glyph-sticker` badges (25% of the tile, at -8° and 6°), sized with `object-contain` so tall marks (Missilis) fit.
+- **Stack (Equip):** with `count`, an ink chip (`tap-pick`, 3px radius) at the bottom-right corner.
+- Never a frosted or white well behind the art, and never the old graphite `Glyph` tiles as badges.
 
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.

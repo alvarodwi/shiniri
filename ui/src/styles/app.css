@@ -209,6 +209,40 @@
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums lining-nums;
 }
+.tap-glyph-cell {
+  min-height: 3.25rem;
+}
+/* A bare game glyph (white art) in full ink: inverted on paper and on notes, as-is on the night
+   page. The picked one peels up as a die-cut sticker: inked, keylined, lifted and tilted by its
+   index (utils/sticker.ts). */
+.tap-glyph-cell .tap-glyph {
+  filter: invert(1);
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root.dark .tap-glyph-cell .tap-glyph {
+  filter: none;
+}
+:root.dark .note .tap-glyph-cell .tap-glyph {
+  filter: invert(1);
+}
+/* An ink glyph sticker: shared by the picked tap and the GearPreview badges. */
+.glyph-sticker,
+.tap-glyph-cell[aria-pressed='true'] .tap-glyph,
+:root.dark .tap-glyph-cell[aria-pressed='true'] .tap-glyph {
+  filter: invert(1) drop-shadow(1.5px 0 0 var(--keyline)) drop-shadow(-1.5px 0 0 var(--keyline))
+    drop-shadow(0 1.5px 0 var(--keyline)) drop-shadow(0 -1.5px 0 var(--keyline))
+    drop-shadow(0 3px 4px rgb(0 0 0 / 0.3));
+}
+.tap-glyph-cell[aria-pressed='true'] .tap-glyph {
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg)) scale(1.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tap-glyph-cell .tap-glyph {
+    transition: none;
+  }
+}
 .tap-box {
   min-height: 2.75rem;
   padding-inline: 4px;

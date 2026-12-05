@@ -6,9 +6,12 @@
 //   text  the label alone, bold when on
 //   ring  a bare numeral; the picked one gets a pencil circle drawn round it (a short count)
 //   box   a bare word; the picked one gets a pencil box drawn round it (names too long for a ring)
+//   glyph a bare icon in ink; the picked one peels up as a die-cut sticker (gear maker and class)
 // Game glyphs are white, so they invert on paper and again on the selected fill in dark mode;
 // A `label` slot (given the option) replaces the text, for a label that carries its own icon.
 // `color` marks an icon that is already coloured and must never invert.
+import { stickerStyle } from '@/utils/sticker'
+
 export type TapOption = {
   value: string
   label: string
@@ -23,7 +26,7 @@ const props = withDefaults(
     options: readonly TapOption[]
     selected: string | readonly string[] | null
     label: string
-    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box'
+    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box' | 'glyph'
     cols?: number
   }>(),
   { variant: 'text', cols: undefined },
@@ -42,7 +45,9 @@ const BASE: Record<string, string> = {
 const PENCIL: Record<string, string> = {
   ring: 'tap-pencil tap-ring',
   box: 'tap-pencil tap-box',
+  glyph: 'tap-pencil tap-glyph-cell',
 }
+const iconOnly = ['icon', 'chip', 'glyph'].includes(props.variant)
 const cell = (o: TapOption) =>
   PENCIL[props.variant]
     ? ['focus', PENCIL[props.variant], o.dim && !isOn(o.value) ? 'opacity-35' : '']
@@ -68,15 +73,18 @@ const boxed = (o: TapOption) => [
     :style="
       variant === 'chip'
         ? undefined
-        : { gridTemplateColumns: `repeat(${cols ?? options.length}, minmax(0, 1fr))` }
+        : {
+            // Words keep their own width (a long one never wraps); the rest share the row evenly.
+            gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' ? 'auto' : 'minmax(0, 1fr)'})`,
+          }
     "
   >
     <button
-      v-for="o in options"
+      v-for="(o, i) in options"
       :key="o.value"
       type="button"
-      :aria-label="variant === 'icon' || variant === 'chip' ? o.label : undefined"
-      :title="variant === 'icon' || variant === 'chip' ? o.label : undefined"
+      :aria-label="iconOnly ? o.label : undefined"
+      :title="iconOnly ? o.label : undefined"
       :aria-pressed="isOn(o.value)"
       :disabled="o.disabled"
       :class="cell(o)"
@@ -87,9 +95,14 @@ const boxed = (o: TapOption) => [
         :src="o.icon"
         alt=""
         :class="[
-          variant === 'chip' ? 'size-5 object-contain' : 'size-6 object-contain',
+          variant === 'chip'
+            ? 'size-5 object-contain'
+            : variant === 'glyph'
+              ? 'size-7 object-contain'
+              : 'size-6 object-contain',
           !o.color && 'tap-glyph',
         ]"
+        :style="variant === 'glyph' ? stickerStyle(i) : undefined"
       />
       <slot v-else name="label" :option="o">{{ o.label }}</slot>
       <svg

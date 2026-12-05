@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 
 import GearCard from '@/components/gear/GearCard.vue'
-import SavedStamp from '@/components/SavedStamp.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { GEAR_MAX_ITEMS } from '@/config/limits'
 import { useGearStore } from '@/stores/gearStore'
@@ -41,47 +41,62 @@ function setCountFrom(input: HTMLInputElement) {
 
 <template>
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <div class="flex flex-wrap items-center gap-3 pt-4">
-      <h2 class="page-title">Gear</h2>
-      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
-    </div>
-    <label class="flex flex-col gap-1 py-4 text-sm">
-      <span class="field-label">Items</span>
+    <header class="flex flex-col gap-1 pt-4">
+      <p class="running-head flex justify-between tabular-nums">
+        <span>Journal</span><span>{{ store.date }}</span>
+      </p>
+      <h2 class="page-title text-center">Gear</h2>
+    </header>
+
+    <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
+      <label for="gear-date" class="field-label pt-1">Date</label>
+      <input id="gear-date" v-model="store.date" type="date" class="input-line w-full" />
+      <label for="gear-count" class="field-label pt-2">Items</label>
       <input
+        id="gear-count"
         :value="store.count"
         type="number"
         min="1"
         :max="GEAR_MAX_ITEMS"
-        class="input-line"
+        class="input-line w-full"
         @change="setCountFrom($event.target as HTMLInputElement)"
       />
-    </label>
-
-    <div class="flex flex-col gap-1 text-sm">
-      <span class="field-label">Manufacturer source</span>
+      <span class="field-label pt-2">Manufacturer source</span>
       <TapGroup
         label="Manufacturer source"
+        variant="box"
         :options="SOURCE_OPTIONS"
         :selected="store.source"
         @pick="store.setSource($event as GearSource)"
       />
+      <p class="pt-1 pb-1 text-sm italic">{{ HINTS[store.source] }}</p>
+    </StickyNote>
+
+    <div class="flex flex-col gap-5 pt-6">
+      <GearCard
+        v-for="(card, i) in store.activeCards"
+        :key="i"
+        :card="card"
+        :index="i"
+        :source="store.source"
+        @update="store.setCard(i, $event)"
+      />
     </div>
 
-    <p class="ink-soft pt-3 text-sm">{{ HINTS[store.source] }}</p>
-
-    <GearCard
-      v-for="(card, i) in store.activeCards"
-      :key="i"
-      :card="card"
-      :index="i"
-      :source="store.source"
-      @update="store.setCard(i, $event)"
-    />
-
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <SavedStamp v-for="saved in store.lastSaved" :key="saved.updatedRange"
-      >Saved {{ saved.count }} rows to {{ saved.updatedRange }}.</SavedStamp
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved.length"
+      :key="store.lastSaved[0]!.updatedRange"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-6 self-start text-sm"
     >
+      <p v-for="saved in store.lastSaved" :key="saved.updatedRange" class="pt-1">
+        Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
+      </p>
+    </StickyNote>
 
     <div class="savebar">
       <p v-if="saveHint" id="save-hint" class="ink-soft pb-2 text-center text-sm">{{ saveHint }}</p>

@@ -15,11 +15,16 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer in a `<details>` block (class × slot grid inside, red where worn exceeds haul); rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
 | Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid` |
 
-- Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) puts
-  `GearPreview.vue` beside manufacturer and class rows, with a slot row above unless the boss fixes it;
-  Furnace results lock the manufacturer to the target. `GearPreview` is the inventory tile: the art,
-  manufacturer and class `Glyph` badges down its left edge, and with `count` a stack chip (Equip). It
-  carries the piece's name as screen-reader text; there is no caption under it.
+- Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) heads with
+  `GearPreview.vue` beside the picker's label and the piece's name (or what is still missing), then
+  labelled Slot (`TapGroup` `box`, hidden when the boss fixes it), Manufacturer and Class rows
+  (`TapGroup` `glyph`); Furnace results lock the manufacturer to the target, and the furnace Target
+  row (`ManufacturerTaps`, also on Molds) is `glyph` too. `GearPreview` is the inventory tile: a
+  dashed outline when empty, else the art as a die-cut sticker straight on the paper (tilt fixed by slot),
+  manufacturer and class as small ink glyph stickers (`.glyph-sticker`, the picked-tap look) down
+  its left edge, and with `count` an ink stack chip
+  (Equip). It carries the piece's name as screen-reader text; the name line beside it is
+  `aria-hidden`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
   Selection Box, Arms Furnace) under a "Manufacturer source" label; the row still writes the full
   `GEAR_SOURCES` string.

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import { classArt, corpArt } from './art'
 import GearPreview from './GearPreview.vue'
 import Glyph from './Glyph.vue'
@@ -7,10 +9,11 @@ import TapGroup from '@/components/TapGroup.vue'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 
-// One piece of gear: slot first across the top, then manufacturer and class beside the preview.
-// `lockSlot` hides the slot row (the boss decides it); `lockManufacturer` swaps that row for a
-// fixed label (a furnace result is always the target's).
-defineProps<{
+// One piece of gear: the preview heads it with the piece's name (or what is still missing), then
+// slot, manufacturer and class each get a labelled row. `lockSlot` hides the slot row (the boss
+// decides it); `lockManufacturer` swaps that row for a fixed line (a furnace result is always the
+// target's).
+const props = defineProps<{
   manufacturer: Manufacturer | null
   classType: ClassType | null
   slotType: Slot | null
@@ -25,38 +28,69 @@ const emit = defineEmits<{
 const MAKERS = MANUFACTURERS.map((m) => ({ value: m, label: m, icon: corpArt(m) }))
 const CLASSES = CLASS_TYPES.map((c) => ({ value: c, label: c, icon: classArt(c) }))
 const SLOT_OPTIONS = SLOTS.map((v) => ({ value: v, label: v }))
+
+const AND = new Intl.ListFormat('en', { type: 'conjunction' })
+const missing = computed(() =>
+  [
+    !props.slotType && 'slot',
+    !props.manufacturer && 'manufacturer',
+    !props.classType && 'class',
+  ].filter((m) => m !== false),
+)
 </script>
 
 <template>
-  <div class="grid grid-cols-[5.75rem_1fr] items-start gap-x-3 gap-y-1">
-    <TapGroup
-      v-if="!lockSlot"
-      class="col-span-2 mb-1"
-      :label="`${label} slot`"
-      :options="SLOT_OPTIONS"
-      :selected="slotType"
-      @pick="emit('pick', { slot: $event as Slot })"
-    />
-    <GearPreview :manufacturer="manufacturer" :class-type="classType" :slot-type="slotType" />
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center gap-4">
+      <GearPreview
+        class="w-22 shrink-0"
+        :manufacturer="manufacturer"
+        :class-type="classType"
+        :slot-type="slotType"
+      />
+      <!-- The preview announces the piece itself, so this line is for eyes only. -->
+      <p class="flex min-w-0 flex-col gap-0.5 leading-tight" aria-hidden="true">
+        <span class="field-label">{{ label }}</span>
+        <span v-if="!missing.length" class="font-semibold">
+          {{ manufacturer }} {{ classType }} {{ slotType }}
+        </span>
+        <span v-else class="text-sm">Pick the {{ AND.format(missing) }}.</span>
+      </p>
+    </div>
+
+    <div v-if="!lockSlot" class="flex flex-col gap-1">
+      <span class="field-label">Slot</span>
+      <TapGroup
+        variant="box"
+        :label="`${label} slot`"
+        :options="SLOT_OPTIONS"
+        :selected="slotType"
+        @pick="emit('pick', { slot: $event as Slot })"
+      />
+    </div>
+
     <div class="flex flex-col gap-1">
-      <div
-        v-if="lockManufacturer"
-        class="rule flex min-h-11 items-center gap-2 border px-2 text-sm"
-        :class="manufacturer ? '' : 'ink-soft'"
-      >
+      <span class="field-label">Manufacturer</span>
+      <p v-if="lockManufacturer" class="flex min-h-11 items-center gap-2">
         <Glyph v-if="manufacturer" :src="corpArt(manufacturer)" />
-        {{ manufacturer ?? 'Pick the target first' }}
-      </div>
+        <span :class="!manufacturer && 'text-sm italic'">
+          {{ manufacturer ?? 'Pick the target first' }}
+        </span>
+      </p>
       <TapGroup
         v-else
-        variant="icon"
+        variant="glyph"
         :label="`${label} manufacturer`"
         :options="MAKERS"
         :selected="manufacturer"
         @pick="emit('pick', { manufacturer: $event as Manufacturer })"
       />
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <span class="field-label">Class</span>
       <TapGroup
-        variant="icon"
+        variant="glyph"
         :label="`${label} class`"
         :options="CLASSES"
         :selected="classType"
