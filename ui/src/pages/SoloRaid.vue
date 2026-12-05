@@ -47,6 +47,8 @@ const stops = computed(() => [
 const shown = computed(() => picked.value ?? stops.value.at(-1) ?? null)
 const record = computed(() => store.records.find((r) => r.season === shown.value))
 const pick = (n: number) => (picked.value = n === store.entry.season ? null : n)
+// A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
+const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 </script>
 
@@ -74,21 +76,21 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         <div class="wide flex items-center gap-3">
           <span class="boss" aria-hidden="true">{{ record.boss.charAt(0) }}</span>
           <span class="nm">{{ record.boss }}</span>
-          <img
-            v-if="isWeakness(record.weakness)"
-            class="size-5"
-            :src="elementArt(record.weakness)"
-            :alt="`weak to ${record.weakness}`"
-          />
         </div>
         <span class="stat wide"
-          ><small>Damage</small><strong>{{ record.damage }}</strong></span
+          ><small>Damage</small><strong>{{ number(record.damage) }}</strong></span
         >
         <span class="stat"
           ><small>Rank</small><strong>{{ record.rank }}</strong></span
         >
-        <span class="stat"
-          ><small>Date</small><strong class="text-base">{{ record.date }}</strong></span
+        <!-- Labelled, so the icon reads as what the boss is weak to, not the boss's own element. -->
+        <span v-if="record.weakness" class="stat"
+          ><small>Weak to</small
+          ><strong class="weak"
+            ><img v-if="isWeakness(record.weakness)" :src="elementArt(record.weakness)" alt="" />{{
+              record.weakness
+            }}</strong
+          ></span
         >
         <p v-if="record.notes" class="font-hand wide text-sm">{{ record.notes }}</p>
       </StickyNote>
@@ -226,6 +228,15 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
 }
 .wide {
   grid-column: 1 / -1;
+}
+.weak {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.weak img {
+  width: 1.5rem;
+  height: 1.5rem;
 }
 /* The empty die-cut slot Union Raid uses, until boss art arrives. */
 .boss {

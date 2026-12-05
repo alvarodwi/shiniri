@@ -124,7 +124,7 @@ Rules:
 - The Serif Rule. Every word is serif.
 - The Pencil Rule. Klee One only for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pencilled pace and target).
 - The Tabular Rule. Numbers use tabular lining figures.
-- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly, unless one is a short number (Solo Raid's season, 80px) beside a long name.
+- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly.
 - The Upright Control Rule. Tilt belongs to notes (±1° when holding controls, ±5° for remarks) and stickers (±20°); a sticker never covers a control or its label.
 - The Pencil Mark Rule. A picked word or number gets a hand-drawn ink mark, no boxes (`TapGroup` `ring` for numerals, `box` for words, `underline` for a short word pair on a label line); a picked icon (`glyph`) peels up as a die-cut sticker instead, the rest stay flat in full ink; filter chips stay boxed for now. Sub-pages are `ChapterTabs`, a centred contents line with a pencil underline on the open chapter.
 Don't:

@@ -189,7 +189,7 @@ Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 1
 Anything `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`), never the viewport edge.
 
 ### Named Rules
-**The Full Row Rule.** Every input, select and picker button fills its row; a related pair splits it evenly (`grid grid-cols-2`), unless one is a short number beside a long name: the number keeps an 80px box and the name takes the rest (Solo Raid's season and boss).
+**The Full Row Rule.** Every input, select and picker button fills its row; a related pair splits it evenly (`grid grid-cols-2`).
 **The Upright Control Rule.** Tilt belongs to notes and stickers. A control's own box and its label are never rotated beyond the note's tilt, and a sticker never covers a control or its label.
 
 ## Elevation & Depth
