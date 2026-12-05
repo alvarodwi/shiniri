@@ -131,12 +131,19 @@ remark a pencilled blue one.
 - Spending: choosing a type prefills both prices from the last purchase of that type (`lastPrices`), and
   the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
   read.
-- Banners (`pages/Banners.vue`, `/gacha/banners`): one section, character banners, the
-  `comingUp` list of `nikke` entries (`services/banner/banners.ts`: banners whose `end` is not before
-  today's game day, running first, then by start), as cards with an image, name, dates and `bannerTag`
-  ("live", "starts tomorrow", "starts in N days"). Images: `nikkeIcon(resourceId)`.
-  `bannersStore` loads `banners.json` only (no sheet read, no costumes: the site's file has none); it never touches
-  the Event lock, and a missing `banners.json` shows the empty line.
+- Banners (`pages/Banners.vue`, `/gacha/banners`): the `comingUp` list of `nikke` entries
+  (`services/banner/banners.ts`: banners whose `end` is not before today's game day, running first,
+  then by start), set as a Paperback playbill: a Refresh tape by the title, then "Now showing" (live)
+  and "Coming soon" (announced). Each banner is a contents line: a `.photo-sticker` print
+  (`nikkeIcon(resourceId)`, tilted by its id; missing art is a dashed slot with the initial) with a
+  roman act numeral on a pastel `.count-sticker` on its corner, numbered on across both sections, the
+  name in bold, dotted leaders to the day it ends (live) or starts (announced), and `bannerTag` under
+  it ("ends in N days", "ends tomorrow", "last day today", "starts tomorrow", "starts in N days",
+  announced ones adding "until" their end; a day or less left gets the wavy ink underline). When every live banner shares one window, a pencilled
+  remark names it once ("Dec 3 → Dec 23, all three"). Nothing announced leaves the next act blank,
+  "to be announced", with the remark "the calendar updates on patch day"; nothing live says "nothing
+  running right now". `bannersStore` loads `banners.json` only (no sheet read, no costumes: the site's
+  file has none); it never touches the Event lock, and a missing `banners.json` is both empty states.
 - Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free sticker, blank or
   text shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
   `character/mi/<name>.webp`. Paperback album: search, the owned count with the total spent, and a

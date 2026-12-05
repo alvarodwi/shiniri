@@ -23,9 +23,12 @@ export const comingUp = (banners: Banner[], today: string): Banner[] =>
         a.name.localeCompare(b.name),
     )
 
-// "live", or how long until the banner starts.
+// How long a running banner has left, or how long until an announced one starts.
 export function bannerTag(b: Banner, today: string): string {
-  if (b.start <= today) return 'live'
+  if (b.start <= today) {
+    const left = daysBetween(today, b.end)
+    return left === 0 ? 'last day today' : left === 1 ? 'ends tomorrow' : `ends in ${left} days`
+  }
   const n = daysBetween(today, b.start)
   return n === 1 ? 'starts tomorrow' : `starts in ${n} days`
 }

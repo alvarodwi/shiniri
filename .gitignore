@@ -5,3 +5,5 @@
 .DS_Store
 .claude/
 ui/blabla.yml
+# Impeccable surface briefs (local design notes)
+.impeccable/surfaces/

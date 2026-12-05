@@ -40,8 +40,10 @@ describe('comingUp', () => {
 })
 
 describe('bannerTag', () => {
-  it('says live, tomorrow or the days left', () => {
-    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-02')).toBe('live')
+  it('says the days left or the days until it starts', () => {
+    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-02')).toBe('ends in 7 days')
+    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-08')).toBe('ends tomorrow')
+    expect(bannerTag(b('1', '2026-12-02', '2026-12-09'), '2026-12-09')).toBe('last day today')
     expect(bannerTag(b('1', '2026-12-03', '2026-12-09'), '2026-12-02')).toBe('starts tomorrow')
     expect(bannerTag(b('1', '2026-12-10', '2026-12-16'), '2026-12-02')).toBe('starts in 8 days')
   })
