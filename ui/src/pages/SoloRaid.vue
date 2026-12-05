@@ -92,7 +92,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
             }}</strong
           ></span
         >
-        <p v-if="record.notes" class="font-hand wide text-sm">{{ record.notes }}</p>
+        <p v-if="record.notes" class="wide text-sm">{{ record.notes }}</p>
       </StickyNote>
 
       <template v-else-if="store.entry.season !== null">

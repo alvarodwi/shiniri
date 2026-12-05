@@ -14,13 +14,16 @@ const STICKER = [
 // Notes holding controls stay within ±1° (The Upright Control Rule).
 const NOTE = [-0.8, 0.6, -0.5, 0.9, -1] as const
 
+// Wraps any index, negative too, into the list.
+const at = <T>(list: readonly T[], i: number): T =>
+  list[((i % list.length) + list.length) % list.length]!
+
 export const stickerStyle = (i: number): Record<string, string> => {
-  const s = STICKER[((i % STICKER.length) + STICKER.length) % STICKER.length]!
+  const s = at(STICKER, i)
   return { '--tilt': `${s.tilt}deg`, '--dx': `${s.dx}px`, '--dy': `${s.dy}px` }
 }
 
-export const noteTilt = (i: number): number =>
-  NOTE[((i % NOTE.length) + NOTE.length) % NOTE.length]!
+export const noteTilt = (i: number): number => at(NOTE, i)
 
 export const NOTE_COLORS = ['yellow', 'pink', 'mint', 'blue', 'apricot'] as const
 export type NoteColor = (typeof NOTE_COLORS)[number]

@@ -185,14 +185,6 @@ export function oneHourBoxes(short: number, rates: Rates, resource: Resource): n
   return short > 0 && each > 0 ? Math.ceil(short / each) : null
 }
 
-// What is still missing for the level-up from `level`, per resource (0 when covered), or null when
-// the table has no row for it.
-export function shortFor(costs: Map<number, Rates>, level: number, have: Rates): Rates | null {
-  const cost = costs.get(level)
-  if (!cost) return null
-  return mapResources((r) => Math.max(0, cost[r] - have[r]))
-}
-
 // Spend `have` on level-ups from `from`, a level at a time, until one can't be paid or the table
 // ends. `stoppedBy` is the first resource that came up short, or 'table' when there was no row.
 export function levelUps(costs: Map<number, Rates>, from: number, have: Rates) {

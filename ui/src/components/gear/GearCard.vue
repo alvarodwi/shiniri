@@ -21,7 +21,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
   <StickyNote :index="index + 1" class="flex flex-col gap-4" :aria-label="`Item ${index + 1}`">
     <template v-if="source === 'furnace'">
       <h3 class="flex items-baseline gap-2 pt-1">
-        <span class="font-shop text-xl tabular-nums">#{{ index + 1 }}</span>
+        <span class="font-display text-xl tabular-nums">#{{ index + 1 }}</span>
         <span class="field-label">Target manufacturer</span>
       </h3>
       <ManufacturerTaps
@@ -60,7 +60,7 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
       :slot-type="card.slot"
       @pick="emit('update', $event)"
     >
-      <span class="font-shop pt-1 text-xl tabular-nums">#{{ index + 1 }}</span>
+      <span class="font-display pt-1 text-xl tabular-nums">#{{ index + 1 }}</span>
     </GearPicker>
   </StickyNote>
 </template>

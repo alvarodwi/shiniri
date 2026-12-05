@@ -60,7 +60,7 @@ const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
           >{{ HERO_EMOJI[r.label] }}</span
         >
         <span class="running-head pr-5"><GlossText :text="r.label" /></span>
-        <span class="font-shop text-[2rem] leading-tight font-semibold tabular-nums">{{
+        <span class="font-display text-[2rem] leading-tight font-semibold tabular-nums">{{
           show(r.value)
         }}</span>
         <span v-if="sub(r)" class="text-xs italic">{{ sub(r) }}</span>
@@ -103,7 +103,7 @@ const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
       <div v-if="b.total" class="flex items-baseline gap-2 pt-2">
         <span class="italic"><GlossText :text="b.total.label" /></span>
         <span class="leader" aria-hidden="true" />
-        <span class="font-shop text-[1.5rem] leading-tight font-semibold tabular-nums">
+        <span class="font-display text-[1.5rem] leading-tight font-semibold tabular-nums">
           <span class="total-mark" :style="{ '--mark': `var(--note-${pastel(bi + 1)})` }">{{
             money(b.total.value)?.main ?? show(b.total.value)
           }}</span><small v-if="money(b.total.value)" class="font-[Literata] text-sm font-normal">{{
@@ -127,7 +127,7 @@ const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
 .bar-tape {
   height: 9px;
   min-width: 6px;
-  border: 1.5px solid rgb(35 30 24 / 0.5);
+  border: 1.5px solid color-mix(in srgb, var(--note-ink) 50%, transparent);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
 }
 /* The block's total, swiped with a highlighter. */

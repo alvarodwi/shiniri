@@ -29,7 +29,7 @@ defineExpose({ dialog })
 <template>
   <Teleport to="body">
     <div
-      class="sheet-scrim bg-graphite/60 fixed inset-0 z-50 flex items-end"
+      class="sheet-scrim bg-sepia/60 fixed inset-0 z-50 flex items-end"
       @click.self="emit('close')"
     >
       <div
@@ -42,7 +42,7 @@ defineExpose({ dialog })
         @keydown.esc="emit('close')"
       >
         <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-3">
-          <h3 class="font-shop text-xl">{{ title }}</h3>
+          <h3 class="font-display text-xl">{{ title }}</h3>
           <div class="flex gap-3"><slot name="actions" /></div>
         </div>
         <div
@@ -59,28 +59,3 @@ defineExpose({ dialog })
     </div>
   </Teleport>
 </template>
-
-<style scoped>
-.sheet-scrim {
-  animation: scrim-in 200ms ease-out;
-}
-.sheet-panel {
-  animation: sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes scrim-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sheet-scrim,
-  .sheet-panel {
-    animation: none;
-  }
-}
-</style>

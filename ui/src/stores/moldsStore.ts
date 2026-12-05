@@ -3,11 +3,13 @@ import { defineStore } from 'pinia'
 import { OVERCORE_TAB, MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
+  MOLD_FAMILIES,
   SHARDS_PER_PERFECT,
   hqShards,
   hqShardsOf,
   isTowerShardKey,
   moldPool,
+  moldType,
   toRow,
   towerShardsOf,
 } from '@/services/molds/moldRows'
@@ -24,7 +26,7 @@ import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (): MoldsEntry => ({
   date: gameDay(),
-  moldType: 'Elysion Mold', // the first family in the picker, Normal
+  moldType: moldType(MOLD_FAMILIES[0], false)!, // the first family in the picker, Normal
   amount: '',
   names: [],
   notes: '',

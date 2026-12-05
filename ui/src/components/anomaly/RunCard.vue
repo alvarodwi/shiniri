@@ -29,7 +29,7 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b }))
     <!-- Boss and stage carry forward to later runs, so they sit closed behind a summary. -->
     <details class="set-once">
       <summary class="focus flex min-h-14 cursor-pointer items-center gap-3">
-        <span class="font-shop w-8 text-xl tabular-nums">#{{ index + 1 }}</span>
+        <span class="font-display w-8 text-xl tabular-nums">#{{ index + 1 }}</span>
         <img
           :src="bossArt(run.boss)"
           alt=""

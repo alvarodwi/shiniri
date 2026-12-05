@@ -71,7 +71,7 @@ watch(
           <span v-else class="size-16 shrink-0" />
           <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span class="flex items-baseline gap-2">
-              <span class="font-shop text-xl tabular-nums">#{{ i + 1 }}</span>
+              <span class="font-display text-xl tabular-nums">#{{ i + 1 }}</span>
               <span class="truncate font-semibold">{{ row[1] }}</span>
             </span>
             <span class="text-sm tabular-nums">Stage {{ row[2] }}</span>

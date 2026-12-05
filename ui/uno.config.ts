@@ -12,16 +12,14 @@ export default defineConfig({
   ],
   theme: {
     colors: {
-      // Fixed cream and sepia, for the few places that want one regardless of theme.
-      glass: '#f7f3ea',
-      graphite: '#1e1a16',
-      fascia: '#1e1a16',
+      // Fixed cream and sepia (the day and night --page), for the few places that want one regardless of theme.
+      cream: '#f7f3ea',
+      sepia: '#1e1a16',
       seal: 'var(--seal)',
-      gold: 'var(--gold)',
       accent: { DEFAULT: '#f2b8c6', ink: 'var(--err)' },
     },
     fontFamily: {
-      shop: '"Zen Old Mincho", Literata, serif',
+      display: '"Zen Old Mincho", Literata, serif',
       hand: '"Klee One", Literata, serif',
     },
   },
@@ -41,12 +39,11 @@ export default defineConfig({
     press:
       'transition-transform duration-150 ease-out active:translate-y-px motion-reduce:transition-none',
     // A selected tap or toggle: ink fill (note ink on a note).
-    'tap-on': 'bg-[var(--pick)] text-[var(--pick-ink)] border-[var(--pick)]',
     'tap-pick': 'bg-[var(--pick)] text-[var(--pick-ink)] border-[var(--pick)]',
     // The vermilion seal that every Save and sign-in uses.
     'btn-save':
       'focus mx-auto block min-h-12 w-full max-w-xl rounded-md bg-seal text-lg font-semibold text-[var(--seal-text)] transition-transform duration-150 active:translate-y-px disabled:opacity-45 motion-reduce:transition-none',
-    'page-title': 'font-shop text-[2rem] font-semibold leading-tight',
+    'page-title': 'font-display text-[2rem] font-semibold leading-tight',
     // Running head: group name and date above a chapter title.
     'running-head': 'ink-soft text-xs uppercase tracking-[0.14em]',
     savebar: 'paper fixed inset-x-0 bottom-0 mx-auto max-w-xl px-4 py-3',

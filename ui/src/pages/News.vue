@@ -159,7 +159,7 @@ onMounted(async () => {
 
     <section v-else-if="noteId && note" aria-label="Note">
       <header class="pt-2 pb-5">
-        <h3 class="font-shop text-2xl leading-snug text-balance">{{ note.title }}</h3>
+        <h3 class="font-display text-2xl leading-snug text-balance">{{ note.title }}</h3>
         <p class="ink-soft mt-2 flex items-center gap-1.5 text-sm">
           <span :class="kindIcon(note)" aria-hidden="true" />
           {{ kindLabel(note) }} ·

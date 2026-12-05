@@ -51,10 +51,10 @@ function fakeApi() {
 beforeEach(() => setActivePinia(createPinia()))
 
 describe('moldsStore', () => {
-  it('starts on Elysion Mold, then follows the type pool', async () => {
+  it('starts on Purple Mold, the first family, then follows the type pool', async () => {
     const store = useMoldsStore()
     await store.load(fakeApi())
-    expect(store.entry.moldType).toBe('Elysion Mold')
+    expect(store.entry.moldType).toBe('Purple Mold')
     store.setMoldType('Pilgrim Mold')
     expect(store.pool.map((n) => n.name)).toEqual(['Modernia'])
   })
@@ -122,7 +122,7 @@ describe('moldsStore', () => {
     })
     expect(data[1].rows[0][1]).toBe('Mold')
     expect(store.entry.names).toEqual([])
-    expect(store.entry.moldType).toBe('Elysion Mold')
+    expect(store.entry.moldType).toBe('Purple Mold')
     expect(store.status).toBe('saved')
     expect(store.lastSaved).toBe("'Mold'!A3:F3")
   })

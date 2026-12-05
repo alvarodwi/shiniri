@@ -115,9 +115,7 @@ onMounted(() => store.load())
           <span class="font-semibold">{{ stageOf(store.outcome.from) }}</span>
           <span class="i-ph-arrow-right ink-soft self-center" aria-hidden="true" />
           <span class="sr-only">to</span>
-          <span class="font-semibold" :class="store.outcome.overcores.length ? 'text-gold' : ''">{{
-            stageOf(store.outcome.to)
-          }}</span>
+          <span class="font-semibold">{{ stageOf(store.outcome.to) }}</span>
         </p>
         <!-- A heads-up in the note's own ink: a ⚠️ sticker and the count under a proofreader's wavy line. -->
         <p

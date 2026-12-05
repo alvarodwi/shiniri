@@ -116,7 +116,7 @@ onMounted(() => store.load())
               {{ b.name.charAt(0) }}
             </span>
             <span
-              class="act count-sticker font-shop"
+              class="act count-sticker font-display"
               :style="{ background: act(part.offset + i).color }"
               aria-hidden="true"
             >
@@ -156,7 +156,7 @@ onMounted(() => store.load())
           <span class="photo-slot ink-soft grid aspect-[3/4] w-16 place-items-center text-xl"
             >?</span
           >
-          <span class="act act-blank font-shop">{{ act(part.offset).numeral }}</span>
+          <span class="act act-blank font-display">{{ act(part.offset).numeral }}</span>
         </span>
         <p class="bill-line ink-soft">
           <span class="italic">to be announced</span>

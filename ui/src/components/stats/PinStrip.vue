@@ -59,7 +59,7 @@ watch(
         <p class="text-xs leading-snug text-pretty italic">
           <GlossText :text="fillQuestion(fact, p.values)" />
         </p>
-        <p class="font-shop pt-1 text-xl leading-tight font-semibold break-words tabular-nums">
+        <p class="font-display pt-1 text-xl leading-tight font-semibold break-words tabular-nums">
           {{ answers[pinKey(p)] ?? 'Unavailable' }}
         </p>
         <button

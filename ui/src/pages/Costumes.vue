@@ -194,7 +194,7 @@ onUnmounted(() => observer?.disconnect())
           {{ (picked.costumeName || picked.nikke).charAt(0) }}
         </span>
         <StickyNote :index="0" class="w-full" aria-label="Details">
-          <p class="font-shop text-2xl leading-tight font-semibold">{{ picked.nikke }}</p>
+          <p class="font-display text-2xl leading-tight font-semibold">{{ picked.nikke }}</p>
           <p class="italic">{{ picked.costumeName }}</p>
           <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
             <template v-if="picked.releaseDate">
@@ -254,7 +254,7 @@ button:focus-visible .print {
   color: inherit;
 }
 .viewer::backdrop {
-  background: rgb(30 26 22 / 0.8);
+  background: color-mix(in srgb, var(--sepia) 80%, transparent);
 }
 /* The one moment: the print is lifted off the album page and laid down at its tilt. */
 .viewer[open] .viewer-print {

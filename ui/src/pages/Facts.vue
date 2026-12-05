@@ -154,7 +154,7 @@ function closeNikke() {
         <template v-if="showCategory(store.card.fact)"> · {{ store.card.fact.category }}</template>
       </p>
       <div>
-        <h3 class="font-shop text-[1.375rem] leading-tight font-semibold text-balance">
+        <h3 class="font-display text-[1.375rem] leading-tight font-semibold text-balance">
           <GlossText :text="store.card.fact.title" />
         </h3>
         <p class="mt-1 text-base leading-snug text-pretty">
@@ -196,13 +196,13 @@ function closeNikke() {
         </p>
         <p
           v-else-if="store.card.status === 'ready'"
-          class="font-shop pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
+          class="font-display pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
         >
           <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
         </p>
         <p
           v-else-if="store.card.status === 'empty'"
-          class="font-shop pt-1 text-[1.75rem] leading-tight font-semibold"
+          class="font-display pt-1 text-[1.75rem] leading-tight font-semibold"
         >
           No answer
           <span class="emoji-sticker ml-1 inline-block rotate-8" aria-hidden="true">🤷</span>

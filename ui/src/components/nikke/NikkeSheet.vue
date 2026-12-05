@@ -109,7 +109,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="sheet-scrim bg-graphite/60 fixed inset-0 z-50 flex items-end"
+    class="sheet-scrim bg-sepia/60 fixed inset-0 z-50 flex items-end"
     @click.self="emit('close')"
   >
     <div
@@ -123,8 +123,8 @@ onBeforeUnmount(() => {
     >
       <div class="px-4 pt-4 pb-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 v-if="single" class="font-shop text-xl">Pick Nikke</h3>
-          <h3 v-else class="font-shop text-xl tabular-nums" aria-live="polite">
+          <h3 v-if="single" class="font-display text-xl">Pick Nikke</h3>
+          <h3 v-else class="font-display text-xl tabular-nums" aria-live="polite">
             Selected ({{ picked.length }})
           </h3>
           <button
@@ -289,28 +289,3 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.sheet-scrim {
-  animation: scrim-in 200ms ease-out;
-}
-.sheet-panel {
-  animation: sheet-up 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes scrim-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sheet-scrim,
-  .sheet-panel {
-    animation: none;
-  }
-}
-</style>

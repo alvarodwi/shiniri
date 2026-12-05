@@ -202,7 +202,7 @@ const boxWord = (count: number) =>
       </p>
       <!-- The goal at chapter-title scale; a shortfall gets the proofreader's wavy ink underline (as Equip's "unlogged"). -->
       <h3 v-else class="flex flex-col gap-1.5 pt-1">
-        <span class="font-shop flex items-baseline gap-2 leading-none font-semibold">
+        <span class="font-display flex items-baseline gap-2 leading-none font-semibold">
           <span class="text-2xl">Level</span>
           <span class="text-5xl tabular-nums">{{ goal }}</span>
           <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->

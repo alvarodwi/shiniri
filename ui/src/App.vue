@@ -33,7 +33,7 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
           class="sticker toolbar-yan"
         />
         <h1 class="text-xl leading-none font-semibold">Shiniri</h1>
-        <span class="font-shop ink-soft text-sm" lang="ja">新入り</span>
+        <span class="font-display ink-soft text-sm" lang="ja">新入り</span>
         <span class="ink-soft hidden text-xs tabular-nums sm:inline">v{{ version }}</span>
         <div class="ml-auto flex items-center">
           <button
@@ -110,7 +110,7 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
         class="sticker signin-art"
       />
       <div class="signin-title">
-        <p class="font-shop">
+        <p class="font-display">
           <span class="signin-welcome ink-soft">Welcome,</span>
           <span class="signin-kanji" lang="ja"
             >「<ruby>新入り<rt>rookie</rt></ruby

@@ -12,7 +12,6 @@ import {
   readLatest,
   readLevelCosts,
   readRates,
-  shortFor,
   toLevel,
   total,
   wholeUpTo,
@@ -231,7 +230,7 @@ describe('levelUps and needFor', () => {
   })
 })
 
-describe('oneHourBoxes and shortFor', () => {
+describe('oneHourBoxes', () => {
   it('rounds the 1H boxes up, and is null with nothing short or a worthless box', () => {
     // A level 700 1H credits box is 72486.
     expect(oneHourBoxes(72486, L700, 'credits')).toBe(1)
@@ -239,14 +238,5 @@ describe('oneHourBoxes and shortFor', () => {
     expect(oneHourBoxes(0, L700, 'credits')).toBeNull()
     expect(oneHourBoxes(-5, L700, 'credits')).toBeNull()
     expect(oneHourBoxes(10, { credits: 0, battleData: 0, coreDust: 0 }, 'credits')).toBeNull()
-  })
-  it('shortFor gives what the next level-up still lacks, and null with no row', () => {
-    const costs = new Map([[801, { credits: 10, battleData: 5, coreDust: 3 }]])
-    expect(shortFor(costs, 801, { credits: 4, battleData: 9, coreDust: 3 })).toEqual({
-      credits: 6,
-      battleData: 0,
-      coreDust: 0,
-    })
-    expect(shortFor(costs, 802, { credits: 0, battleData: 0, coreDust: 0 })).toBeNull()
   })
 })

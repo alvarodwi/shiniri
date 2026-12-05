@@ -33,7 +33,7 @@ function toTop() {
   <button
     v-if="show"
     type="button"
-    class="focus press paper ink border-gold z-20 flex min-h-11 items-center gap-1.5 border-2 px-3 text-sm font-bold"
+    class="focus press paper ink z-20 flex min-h-11 items-center gap-1.5 border-2 border-[var(--ink)] px-3 text-sm font-bold"
     :class="
       scroller ? 'absolute right-4 bottom-20' : 'fixed right-[max(1rem,calc(50%_-_17rem))] bottom-4'
     "
