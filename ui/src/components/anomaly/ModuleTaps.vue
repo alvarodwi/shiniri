@@ -10,7 +10,8 @@ const options = [0, 1, 2, 3].map((n) => ({ value: String(n), label: String(n) })
 </script>
 
 <template>
-  <div class="flex flex-col gap-2">
+  <!-- Four numerals fit beside the label, so they share its line. -->
+  <div class="flex flex-wrap items-center gap-x-3">
     <p class="flex items-center gap-2">
       <span class="field-label relative z-1">Modules</span>
       <img :src="rockArt" alt="" class="sticker -my-1 size-7" :style="stickerStyle(3)" />

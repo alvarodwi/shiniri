@@ -20,8 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const noteOpen = ref(props.run.note !== '')
-// Short names fit five across on a phone; the summary row shows the full one.
-const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
+const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b }))
 </script>
 
 <template>
@@ -58,11 +57,9 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
           />
         </div>
         <div class="flex flex-col gap-2">
-          <label :for="`stage-${index}`" class="field-label">
-            Stage <span class="tabular-nums">{{ run.stage }}</span>
-          </label>
-          <div class="flex items-center gap-3 text-sm tabular-nums">
-            1
+          <label :for="`stage-${index}`" class="field-label"> Stage </label>
+          <!-- A pencilled ruler: the native range keeps keys and drag, the numerals mark its ticks. -->
+          <div class="flex flex-col">
             <input
               :id="`stage-${index}`"
               type="range"
@@ -70,12 +67,14 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
               max="9"
               step="1"
               :value="run.stage"
-              class="focus h-11 flex-1 accent-[var(--pick)]"
+              class="ruler focus"
               @input="
                 emit('defaults', { stage: Number(($event.target as HTMLInputElement).value) })
               "
             />
-            9
+            <p class="ruler-marks" aria-hidden="true">
+              <span v-for="n in 9" :key="n" :class="n === run.stage && 'ruler-on'">{{ n }}</span>
+            </p>
           </div>
         </div>
       </div>

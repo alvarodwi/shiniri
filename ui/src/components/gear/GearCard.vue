@@ -19,10 +19,11 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
 <template>
   <!-- The Day note is yellow, so items start one colour along. -->
   <StickyNote :index="index + 1" class="flex flex-col gap-4" :aria-label="`Item ${index + 1}`">
-    <span class="font-shop pt-1 text-xl tabular-nums">#{{ index + 1 }}</span>
-
     <template v-if="source === 'furnace'">
-      <h3 class="field-label">Target manufacturer</h3>
+      <h3 class="flex items-baseline gap-2 pt-1">
+        <span class="font-shop text-xl tabular-nums">#{{ index + 1 }}</span>
+        <span class="field-label">Target manufacturer</span>
+      </h3>
       <ManufacturerTaps
         label="Target manufacturer"
         :model-value="card.target"
@@ -58,6 +59,8 @@ function setSacrifice(i: 0 | 1, patch: Partial<GearItem>) {
       :class-type="card.classType"
       :slot-type="card.slot"
       @pick="emit('update', $event)"
-    />
+    >
+      <span class="font-shop pt-1 text-xl tabular-nums">#{{ index + 1 }}</span>
+    </GearPicker>
   </StickyNote>
 </template>

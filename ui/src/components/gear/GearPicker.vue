@@ -9,8 +9,8 @@ import TapGroup from '@/components/TapGroup.vue'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 
-// One piece of gear: the preview heads it with the piece's name (or what is still missing), then
-// slot, manufacturer and class each get a labelled row. `lockSlot` hides the slot row (the boss
+// One piece of gear: a header line names it (or what is still missing; the default slot leads it),
+// beside a small preview, then slot, manufacturer and class each get a labelled row. `lockSlot` hides the slot row (the boss
 // decides it); `lockManufacturer` swaps that row for a fixed line (a furnace result is always the
 // target's).
 const props = defineProps<{
@@ -40,17 +40,19 @@ const missing = computed(() =>
 </script>
 
 <template>
-  <div class="flex flex-col gap-3">
-    <div class="flex items-center gap-4">
+  <div class="flex flex-col gap-1">
+    <div class="flex items-center gap-3 pb-1">
       <GearPreview
-        class="w-22 shrink-0"
+        class="w-16 shrink-0"
         :manufacturer="manufacturer"
         :class-type="classType"
         :slot-type="slotType"
       />
       <!-- The preview announces the piece itself, so this line is for eyes only. -->
       <p class="flex min-w-0 flex-col gap-0.5 leading-tight" aria-hidden="true">
-        <span class="field-label">{{ label }}</span>
+        <span class="flex items-baseline gap-2"
+          ><slot /><span class="field-label">{{ label }}</span></span
+        >
         <span v-if="!missing.length" class="font-semibold">
           {{ manufacturer }} {{ classType }} {{ slotType }}
         </span>
@@ -58,7 +60,8 @@ const missing = computed(() =>
       </p>
     </div>
 
-    <div v-if="!lockSlot" class="flex flex-col gap-1">
+    <!-- Taps pack left, so a label shares its row's line whenever the row fits beside it. -->
+    <div v-if="!lockSlot" class="flex flex-wrap items-center gap-x-3">
       <span class="field-label">Slot</span>
       <TapGroup
         variant="box"
@@ -69,7 +72,7 @@ const missing = computed(() =>
       />
     </div>
 
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-wrap items-center gap-x-3">
       <span class="field-label">Manufacturer</span>
       <p v-if="lockManufacturer" class="flex min-h-11 items-center gap-2">
         <Glyph v-if="manufacturer" :src="corpArt(manufacturer)" />
@@ -87,7 +90,7 @@ const missing = computed(() =>
       />
     </div>
 
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-wrap items-center gap-x-3">
       <span class="field-label">Class</span>
       <TapGroup
         variant="glyph"
