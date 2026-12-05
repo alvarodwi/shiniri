@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import ManufacturerTaps from '@/components/gear/ManufacturerTaps.vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
@@ -9,8 +8,7 @@ import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
-  MOLD_MAKERS,
-  MOLD_OTHERS,
+  MOLD_FAMILIES,
   SHARDS_PER_PERFECT,
   isPerfect,
   moldFamily,
@@ -20,8 +18,7 @@ import { useMoldsStore } from '@/stores/moldsStore'
 
 const store = useMoldsStore()
 
-// The picker holds family and variant apart so either can be chosen first; the store keeps the one
-// sheet string, which is set once both exist.
+// The picker holds family and variant apart; the store keeps the one sheet string.
 const family = ref<string | null>(null)
 const perfect = ref(false)
 const perfectExists = computed(() => !family.value || moldType(family.value, true) !== null)
@@ -33,14 +30,13 @@ watch(
   },
   { immediate: true },
 )
-const OTHER_OPTIONS = MOLD_OTHERS.map((f) => ({ value: f, label: f }))
 const variants = computed(() => [
   { value: 'Normal', label: 'Normal' },
   { value: 'Perfect', label: 'Perfect', disabled: !perfectExists.value },
 ])
-const maker = computed(() => MOLD_MAKERS.find((m) => m === family.value) ?? null)
 // Switching family keeps Perfect where that mold exists, else falls back to Normal.
 const keepPerfect = (f: string) => (moldType(f, perfect.value) ? perfect.value : false)
+const picked = (e: Event) => (e.target as HTMLSelectElement).value
 function pickMold(f: string | null, p: boolean) {
   family.value = f
   perfect.value = p
@@ -79,20 +75,15 @@ onMounted(() => store.load())
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Mold">
         <label for="molds-date" class="field-label pt-1">Date</label>
         <input id="molds-date" v-model="store.entry.date" type="date" class="input-line w-full" />
-        <span class="field-label pt-2"><GlossText text="Mold" hover /></span>
-        <ManufacturerTaps
-          :model-value="maker"
-          label="Manufacturer mold"
-          :options="MOLD_MAKERS"
-          @update:model-value="pickMold($event, keepPerfect($event))"
-        />
-        <TapGroup
-          label="HQ or Purple"
-          variant="box"
-          :options="OTHER_OPTIONS"
-          :selected="family"
-          @pick="pickMold($event, keepPerfect($event))"
-        />
+        <label for="molds-family" class="field-label pt-2"><GlossText text="Mold" hover /></label>
+        <select
+          id="molds-family"
+          :value="family"
+          class="input-line w-full"
+          @change="pickMold(picked($event), keepPerfect(picked($event)))"
+        >
+          <option v-for="m in MOLD_FAMILIES" :key="m" :value="m">{{ m }}</option>
+        </select>
         <span class="field-label pt-2">Variant</span>
         <TapGroup
           label="Variant"

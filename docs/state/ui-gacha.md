@@ -12,8 +12,9 @@ the Nikke picker and notes. Social: the date; pulls and the social-points hint; 
 count and notes. Event: the date and banner type (a select of the sheet's verbatim values, Regular first and by
 default); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
 side-effect previews; the SSR picker, its count and notes. Ordinary: the date; the pull spend and
-its side-effect previews; the SSR picker, its count and notes. Mold: the date, the maker `glyph`s, HQ
-or Purple and Normal or Perfect (pencil `box`); opens and the shard previews; the SSR picker, its
+its side-effect previews; the SSR picker, its count and notes. Mold: the date, the mold (a select of Elysion,
+Missilis, Tetra, Pilgrim, HQ, Purple; Elysion Mold by default) and Normal or Perfect (pencil `box`;
+Perfect is disabled on Purple, and moving to Purple falls back to Normal); opens and the shard previews; the SSR picker, its
 count, its warnings and notes. Exchange: the date and source (a select, Gold Mileage by default, with the picked currency's icon
 inside the field); copies and
 the mileage preview; the target, the stage outcome, the Overcore warning and notes. Extra: the date

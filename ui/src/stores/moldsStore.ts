@@ -24,7 +24,7 @@ import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (): MoldsEntry => ({
   date: gameDay(),
-  moldType: '',
+  moldType: 'Elysion Mold', // the first family in the picker, Normal
   amount: '',
   names: [],
   notes: '',

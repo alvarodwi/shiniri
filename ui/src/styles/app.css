@@ -286,7 +286,6 @@
 }
 .chapter-mark path {
   stroke-width: 1.6;
-  stroke-dasharray: 400;
 }
 @media (prefers-reduced-motion: no-preference) {
   .chapter-mark path {
@@ -318,11 +317,9 @@
 }
 .tap-ring-mark path {
   stroke-width: 1.8;
-  stroke-dasharray: 400;
 }
 .tap-box-mark path {
   stroke-width: 1.6;
-  stroke-dasharray: 400;
 }
 @media (prefers-reduced-motion: no-preference) {
   .tap-ring-mark path {
@@ -333,13 +330,27 @@
   }
 }
 @keyframes tap-ring-draw {
+  /* The dash lives only while drawing: under non-scaling-stroke it is measured in screen pixels, so
+     a fixed dash left on would stop short round a wide word. Settled marks are always solid. */
   from {
-    stroke-dashoffset: 400;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+  }
+  to {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 0;
   }
 }
 @keyframes tap-box-draw {
+  /* The dash lives only while drawing: under non-scaling-stroke it is measured in screen pixels, so
+     a fixed dash left on would stop short round a wide word. Settled marks are always solid. */
   from {
-    stroke-dashoffset: 400;
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 1200;
+  }
+  to {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 0;
   }
 }
 
