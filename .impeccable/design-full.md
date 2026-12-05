@@ -129,7 +129,7 @@ Yan is a binding brand commitment (PRODUCT.md), and she has exactly two places: 
 - Every transparent image with a whole outline (bosses, gear, items, Yan) is a die-cut sticker with a white keyline, its own tilt and offset, spilling past its tile; a cropped NIKKE portrait or costume is a photo print at a fifth of that tilt.
 - Controls stay upright and ordinary; a picked word or number gets a hand-drawn pencil mark, a picked icon peels up as a sticker.
 - One vermilion Save per screen.
-- Phone-first single column, `max-w-xl` centered on desktop over the street backdrop.
+- Phone-first single column, `max-w-xl` centered. From 768px it is a book lying on the `--desk` (#e6ddcb, night #15120f): 40px of desk above it, three page edges stepping out to the bottom right in `box-shadow` with a soft drop shadow, note-yellow and note-mint washi tape across the top corners (`.book::before/::after`, 60% opacity at night, never over a control), and a woven note-pink ribbon peeking out of the top edge (`.book-ribbon`). Nothing else sits on the desk.
 
 ## Colors
 
@@ -322,7 +322,7 @@ A heads-up (a balance running short, Exchange's Overcore copies) is a plain line
 A range is a pencilled ruler (`.ruler`, Anomaly's Stage): the native input keeps drag and keys, its track a 1.5px `--line` hairline, its thumb a 16 × 26px ink tab sticker (`--pick` fill, 2px keyline, the paper shadow, -4°), and `.ruler-marks` under it set a 6px tick and a tabular numeral at every step, the current one bold ink and the rest pencil, so the label carries no value of its own.
 
 ### Save
-Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. Press nudges it 1px down; disabled is 45% opacity. The saved confirmation is the last-save note updating, with a short stick-on animation (scale from 1.04 and settle), skipped under reduced motion.
+Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. 2px seal border. Press nudges it 1px down. Disabled, it is the seal not yet stamped: a dashed seal outline with seal text on the page, no fill (a 45% fill sank into the night page). The saved confirmation is the last-save note updating, with a short stick-on animation (scale from 1.04 and settle), skipped under reduced motion.
 
 ### Toolbar and Yan
 - **Avatar:** `yan-head.webp`, a die-cut head sticker (braid loops, ribbons and grin cut from `yan-default.webp`'s own alpha, a curved cut under the chin), 54px wide with the `sticker` keyline, tilted -9° and nudged -2px/+1px (`.toolbar-yan` in `app.css`). It stays inside the 56px toolbar row so it never covers the nav. Decorative (`alt=""`). Never a circle crop on a grey well: that reads as a generic chat avatar.

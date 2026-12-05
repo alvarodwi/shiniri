@@ -229,7 +229,7 @@
       "refersTo": "button-seal",
       "description": "The one primary action: Save, Sign in.",
       "html": "<button class=\"ds-seal\">Save the run</button>",
-      "css": ".ds-seal{font-family:Literata,serif;width:100%;min-height:48px;background:#c23a24;color:#fff6e6;border:0;border-radius:6px;font-weight:600;font-size:18px;transition:transform .15s}.ds-seal:active{transform:translateY(1px)}.ds-seal:disabled{opacity:.45}.ds-seal:focus-visible{outline:2px solid #2a241e;outline-offset:2px}"
+      "css": ".ds-seal{font-family:Literata,serif;width:100%;min-height:48px;background:#c23a24;color:#fff6e6;border:2px solid #c23a24;border-radius:6px;font-weight:600;font-size:18px;transition:transform .15s}.ds-seal:active{transform:translateY(1px)}.ds-seal:disabled{background:none;color:#c23a24;border-style:dashed}.ds-seal:focus-visible{outline:2px solid #2a241e;outline-offset:2px}"
     },
     {
       "name": "Sticky Note",

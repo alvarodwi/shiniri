@@ -28,6 +28,8 @@ colors:
   note-blue-night: "#9fb0cc"
   note-apricot-night: "#c9a07a"
   ruby: "#8a7a62"
+  desk: "#e6ddcb"
+  desk-night: "#15120f"
   ruby-night: "#b39a76"
   error: "#b3301c"
   error-night: "#ff9078"
@@ -85,6 +87,11 @@ components:
     textColor: "{colors.seal-night-text}"
     rounded: "{rounded.seal}"
     height: "48px"
+  button-seal-disabled:
+    backgroundColor: "transparent"
+    textColor: "{colors.seal}"
+    rounded: "{rounded.seal}"
+    height: "48px"
   tap:
     textColor: "{colors.ink}"
     rounded: "{rounded.tap}"
@@ -118,7 +125,7 @@ Spacing: xs 4px, sm 8px, md 12px, lg 16px, xl 24px
 Radius: none 0px, tap 3px, seal 6px, avatar 9999px
 North Star: "The Annotated Paperback"
 Rules:
-- The Seal Rule. Vermilion marks the one primary action; selection and underlines are ink.
+- The Seal Rule. Vermilion marks the one primary action; selection and underlines are ink. A disabled seal is its dashed vermilion outline on the page, not yet stamped, never a faded fill.
 - The Note Ink Rule. Anything on a sticky note uses note ink #231e18, in both themes.
 - The Night Book Rule. Dark mode is the same book at night: sepia page, cream ink, dimmed pastels; no black, no grey.
 - The Serif Rule. Every word is serif.
@@ -158,7 +165,7 @@ Do:
 - Do let a packed tap row share its label's line when it fits, dropping under the label when it doesn't (Anomaly's modules, the gear picker's slot and class; a gear preview heads its picker at 64px, never in a margin beside the rows). Set a range as a pencilled ruler (`.ruler`): a `--line` hairline track, an ink tab sticker thumb, `.ruler-marks` ticks and numerals under it with the current one bold, so its label carries no value.
 - Do keep touch targets at 44px or more and Save at 48px; a control's edge uses `--line` (3:1), never `--rule`.
 - Do check every colour on both pages and on its note; honor `prefers-reduced-motion`.
-- Do leave the desktop margin beside the column as plain page paper (no photo or texture); the column keeps its hairline edges.
+- Do set the desktop page as a book lying on the desk (768px and up): flat `--desk` around it (#e6ddcb by day, #15120f at night), 40px of desk above the book, the page block stepping out to the bottom right (three page edges in box-shadow), washi tape in note yellow and mint across the top corners (only over the empty corner, never a control), and a woven note-pink ribbon peeking out of the top edge. Not vermilion: that colour is the Save button's. No photo, texture or loose stickers on the desk; the column and the save bar keep their hairline edges.
 - Do keep every element inside the column on desktop: `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`).
 Reference sketch: `.impeccable/mocks/decision/r5-scatter.html` (local, gitignored)
 Full: .impeccable/design-full.md (read a section when you need its detail)

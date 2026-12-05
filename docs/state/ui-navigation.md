@@ -86,6 +86,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   has an error. Retry is the way out.
 - Adding a pull form needs a `PULL_FORMS` entry, the `pages` and `stores` maps in `Pulls.vue`, and
   `isDirty` and `discard` on its store.
+- From 768px the app column (`.book` in `App.vue`) sits 40px below the top of the window, on the
+  `--desk` colour. Its `::before` and `::after` draw the corner tape and `.book-ribbon` the ribbon
+  (`ui/src/styles/app.css`), so the column has no pseudo-elements free.
 
 ## Known gaps
 
