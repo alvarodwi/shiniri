@@ -1,10 +1,10 @@
 // Banner types, exactly as the owner writes them in the Event tab.
 export const RATE_UP_TYPES = [
+  'Regular',
   'Pilgrim Limited',
   'Collaboration Limited',
-  'Regular',
-  'Winter Limited',
   'Summer Limited',
+  'Winter Limited',
   'Summer Pilgrim Limited',
 ] as const
 
