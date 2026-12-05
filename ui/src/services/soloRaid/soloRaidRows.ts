@@ -3,14 +3,22 @@ import { asText } from '@/services/anomaly/anomalyRows'
 import type { Cell } from '@/types/sheet'
 import type { RankMode, RaidEntry } from '@/types/soloRaid'
 
-// Last filled season in column A (row 1 is the header) + 1. Null when it isn't a number,
-// so the owner types the season instead of the app guessing.
+// The highest season in column A (row 1 is the header) + 1. Null when the last filled cell isn't a number,
+// so the form stays hidden instead of the app guessing.
 export function nextSeason(colA: string[]): number | null {
   let i = colA.length - 1
   while (i >= 1 && !colA[i].trim()) i--
   if (i < 1) return 1
-  const last = Number(colA[i].trim())
-  return Number.isInteger(last) ? last + 1 : null
+  if (!Number.isInteger(Number(colA[i].trim()))) return null
+  // The highest season, not the last row's, so a tab sorted by hand can't reopen a logged season.
+  return (
+    Math.max(
+      ...colA
+        .slice(1)
+        .map((c) => Number(c.trim()))
+        .filter(Number.isInteger),
+    ) + 1
+  )
 }
 
 // Distinct bosses from column C, most recent first, for the boss field's suggestions.

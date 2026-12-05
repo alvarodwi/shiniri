@@ -10,6 +10,10 @@ describe('nextSeason', () => {
     expect(nextSeason(['season', '2', '', ' '])).toBe(3)
   })
 
+  it('is the highest season + 1 when rows are out of order', () => {
+    expect(nextSeason(['season', '3', '1', '2'])).toBe(4)
+  })
+
   it('is 1 for a header-only tab', () => {
     expect(nextSeason(['season'])).toBe(1)
   })
