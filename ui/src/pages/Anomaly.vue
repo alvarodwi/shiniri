@@ -4,12 +4,13 @@ import { onMounted, watch } from 'vue'
 import RunCard from '@/components/anomaly/RunCard.vue'
 import { bossArt, rockArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
-import SavedStamp from '@/components/SavedStamp.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { BOSSES } from '@/types/anomaly'
 import type { Boss } from '@/types/anomaly'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
+import { stickerStyle } from '@/utils/sticker'
 
 const store = useAnomalyStore()
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadsheetId}/edit`
@@ -24,10 +25,17 @@ watch(
 
 <template>
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <div class="flex flex-wrap items-center gap-3 pt-4">
-      <h2 class="page-title">Anomaly</h2>
-      <input v-model="store.date" type="date" aria-label="Date" class="input-line" />
-      <label v-if="!store.locked" class="flex min-h-11 items-center gap-2 text-sm">
+    <header class="flex flex-col gap-1 pt-4">
+      <p class="running-head flex justify-between tabular-nums">
+        <span>Journal</span><span>{{ store.date }}</span>
+      </p>
+      <h2 class="page-title text-center">Anomaly</h2>
+    </header>
+
+    <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
+      <label for="anomaly-date" class="field-label pt-1">Date</label>
+      <input id="anomaly-date" v-model="store.date" type="date" class="input-line w-full" />
+      <label v-if="!store.locked" class="flex min-h-11 items-center gap-2">
         <input
           type="checkbox"
           class="size-5"
@@ -36,26 +44,29 @@ watch(
         />
         Double day
       </label>
-    </div>
+    </StickyNote>
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
-    <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-5">
+    <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
       <p class="ink-soft text-sm tabular-nums">
         <span class="ink font-semibold">{{ store.loggedRows.length }} runs</span> logged for
         {{ store.date }} · {{ store.loggedRows.filter((r) => r[3] === 'TRUE').length }} dropped
       </p>
-      <ol class="flex flex-col gap-3">
-        <li
+      <ol class="flex flex-col gap-5">
+        <StickyNote
           v-for="(row, i) in store.loggedRows"
           :key="i"
-          class="rule flex items-center gap-3 border px-3 py-4"
+          :index="i + 1"
+          tag="li"
+          class="flex items-center gap-3 py-4"
         >
           <img
             v-if="BOSSES.includes(row[1] as Boss)"
             :src="bossArt(row[1] as Boss)"
             alt=""
-            class="rule size-16 shrink-0 border object-cover"
+            class="sticker size-16 shrink-0 object-contain"
+            :style="stickerStyle(i)"
           />
           <span v-else class="size-16 shrink-0" />
           <span class="flex min-w-0 flex-1 flex-col gap-1">
@@ -63,14 +74,14 @@ watch(
               <span class="font-shop text-xl tabular-nums">#{{ i + 1 }}</span>
               <span class="truncate font-semibold">{{ row[1] }}</span>
             </span>
-            <span class="ink-soft text-sm tabular-nums">Stage {{ row[2] }}</span>
+            <span class="text-sm tabular-nums">Stage {{ row[2] }}</span>
             <span
-              class="w-fit border px-2 py-0.5 text-xs font-semibold"
-              :class="row[3] === 'TRUE' ? 'tap-pick' : 'rule ink-soft'"
+              class="rule-ink w-fit rounded-[3px] border px-2 py-0.5 text-xs font-semibold"
+              :class="row[3] === 'TRUE' && 'tap-pick'"
             >
               {{ row[3] === 'TRUE' ? 'Dropped' : 'No drop' }}
             </span>
-            <span v-if="row[8]" class="text-sm">{{ row[8] }}</span>
+            <span v-if="row[8]" class="text-sm italic">{{ row[8] }}</span>
           </span>
           <span v-if="row[5]" class="w-20 shrink-0">
             <GearPreview
@@ -79,30 +90,41 @@ watch(
               :slot-type="row[7] as Slot"
             />
           </span>
-          <!-- Rock icon with the module count as a badge; dimmed at zero. -->
+          <!-- Rock sticker with the module count as a badge; dimmed at zero. -->
           <span
             class="relative size-12 shrink-0"
             :class="row[4] === '0' && 'opacity-40'"
             :title="`${row[4]} modules`"
           >
-            <img :src="rockArt" alt="" class="size-full object-contain" />
+            <img
+              :src="rockArt"
+              alt=""
+              class="sticker size-full object-contain"
+              :style="stickerStyle(i + 3)"
+            />
             <span
               aria-hidden="true"
-              class="tap-on absolute -right-1 -bottom-1 min-w-5 border px-1 text-center text-xs font-semibold tabular-nums"
+              class="tap-pick absolute -right-1 -bottom-1 min-w-5 rounded-[3px] border px-1 text-center text-xs font-semibold tabular-nums"
               >×{{ row[4] }}</span
             >
             <span class="sr-only">{{ row[4] }} modules</span>
           </span>
-        </li>
+        </StickyNote>
       </ol>
       <!-- Editing the sheet on a phone is painful, so the fix hint shows on larger screens only. -->
       <p class="ink-soft hidden text-sm sm:block">
         Fix mistakes directly in the
-        <a :href="sheetUrl" target="_blank" rel="noopener" class="focus underline">sheet</a>.
+        <a
+          :href="sheetUrl"
+          target="_blank"
+          rel="noopener"
+          class="focus underline underline-offset-3"
+          >sheet</a
+        >.
       </p>
     </section>
 
-    <template v-else>
+    <div v-else class="flex flex-col gap-5 pt-6">
       <RunCard
         v-for="(run, i) in store.activeRuns"
         :key="i"
@@ -111,7 +133,7 @@ watch(
         @defaults="store.setBossOrStage(i, $event)"
         @update="store.setRun(i, $event)"
       />
-    </template>
+    </div>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- A failed first read leaves no runs to show, so offer the way out. -->
@@ -123,9 +145,19 @@ watch(
     >
       Try again
     </button>
-    <SavedStamp v-for="saved in store.lastSaved" :key="saved.updatedRange"
-      >Saved {{ saved.count }} rows to {{ saved.updatedRange }}.</SavedStamp
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved.length"
+      :key="store.lastSaved[0]!.updatedRange"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-6 self-start text-sm"
     >
+      <p v-for="saved in store.lastSaved" :key="saved.updatedRange" class="pt-1">
+        Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
+      </p>
+    </StickyNote>
 
     <div v-if="!store.locked && store.runs.length" class="savebar">
       <p v-if="store.missingGear" id="save-hint" class="ink-soft pb-2 text-center text-sm">

@@ -327,6 +327,11 @@
         "name": "The Upright Control Rule",
         "body": "Tilt belongs to notes and stickers. A control's own box and its label are never rotated beyond the note's tilt, and a sticker never covers a control or its label.",
         "section": "layout"
+      },
+      {
+        "name": "The Pencil Mark Rule",
+        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Prefer these over the boxed ink-fill taps when refactoring a text or number choice; icon rows (gear maker and class) keep boxed taps until they get a mark of their own.",
+        "section": "components"
       }
     ],
     "dos": [
@@ -335,7 +340,8 @@
       "use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.",
       "keep touch targets at 44px or more and Save at 48px.",
       "check every colour on both the cream page and the sepia page, and on its note.",
-      "honor `prefers-reduced-motion`."
+      "honor `prefers-reduced-motion`.",
+      "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box."
     ],
     "donts": [
       "use a sans-serif face anywhere.",

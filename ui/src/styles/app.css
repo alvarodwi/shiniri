@@ -156,9 +156,11 @@
   --line: rgb(35 30 24 / 0.62);
   --rule: rgb(35 30 24 / 0.25);
   --field: rgb(255 255 255 / 0.3);
+  --well: rgb(255 255 255 / 0.3);
   --pick: #231e18;
   --pick-ink: #f7f3ea;
   --err: #8f1f0e;
+  color-scheme: light; /* native date icons and checkboxes draw for light paper at night too */
   position: relative;
   color: #231e18;
   padding: 10px 12px 12px;
@@ -175,6 +177,91 @@
 }
 :root.dark .note::before {
   background: rgb(0 0 0 / 0.07);
+}
+/* A note is light paper at night too, so its white tap glyphs keep their day inversion (TapGroup's
+   dark rule is for the sepia page). */
+:root.dark .note .tap-glyph {
+  filter: invert(1);
+}
+:root.dark .note [aria-pressed='true'] .tap-glyph {
+  filter: none;
+}
+
+/* TapGroup pencil variants: no box until picked, then a hand-drawn mark in ink. `ring` circles a
+   numeral; `box` boxes a word (a stretched ring goes flat round a long name). Ink comes from the
+   theme variables, so it is note ink on a note and page ink on the page. */
+.tap-pencil {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+}
+.tap-pencil[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tap-pencil:disabled {
+  opacity: 0.45;
+}
+.tap-ring {
+  min-height: 3rem;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.tap-box {
+  min-height: 2.75rem;
+  padding-inline: 4px;
+  font-size: 0.9375rem;
+}
+.tap-mark {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+.tap-ring-mark {
+  inset: 2px 10%;
+  width: 80%;
+  height: calc(100% - 4px);
+}
+.tap-box-mark {
+  inset: 4px 0;
+  width: 100%;
+  height: calc(100% - 8px);
+}
+.tap-mark path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Keeps the pencil weight even when the mark stretches round a long word. */
+  vector-effect: non-scaling-stroke;
+}
+.tap-ring-mark path {
+  stroke-width: 1.8;
+  stroke-dasharray: 400;
+}
+.tap-box-mark path {
+  stroke-width: 1.6;
+  stroke-dasharray: 400;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tap-ring-mark path {
+    animation: tap-ring-draw 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tap-box-mark path {
+    animation: tap-box-draw 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes tap-ring-draw {
+  from {
+    stroke-dashoffset: 400;
+  }
+}
+@keyframes tap-box-draw {
+  from {
+    stroke-dashoffset: 400;
+  }
 }
 
 /* A die-cut sticker: the image's own alpha outlined by four drop-shadows, then the paper shadow.

@@ -220,6 +220,12 @@ Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are sq
 ### Taps (`TapGroup`)
 One shared component for every row of choices. On the page: line border, transparent fill. On a note the same shortcuts pick up note ink, because `.note` re-points the variables. Picked: fills with ink (note ink on a note) and flips the text to the page colour. 44px tall. Art taps put a sticker above the label.
 
+**Pencil variants** (`ring`, `box`; CSS `.tap-pencil` in `app.css`): no border or fill; unpicked options in ink at 72%, the picked one in ink at 600 with an SVG pencil mark over it (1.6–1.8px, `vector-effect: non-scaling-stroke` so the weight holds when it stretches). The mark draws itself in (360–420ms ease-out), skipped under reduced motion.
+- `ring`: 1.5rem tabular numerals, 48px tall, a loose overshooting circle. For counts of one or two characters.
+- `box`: 0.9375rem words, 44px tall, a loose box whose stroke overshoots its start. For names.
+
+**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Prefer these over the boxed ink-fill taps when refactoring a text or number choice; icon rows (gear maker and class) keep boxed taps until they get a mark of their own.
+
 ### Inputs
 `input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.
 
@@ -242,6 +248,7 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** set every word in serif: Literata, Zen Old Mincho for chapters, Klee One for margin remarks only.
 - **Do** put related fields on one sticky note and give every transparent image the sticker treatment with its own tilt.
 - **Do** use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.
+- **Do** mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.
 - **Do** keep touch targets at 44px or more and Save at 48px.
 - **Do** check every colour on both the cream page and the sepia page, and on its note.
 - **Do** honor `prefers-reduced-motion`.

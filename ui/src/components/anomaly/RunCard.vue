@@ -5,11 +5,13 @@ import GearGrid from './GearGrid.vue'
 import ModuleTaps from './ModuleTaps.vue'
 
 import { bossArt } from '@/components/gear/art'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { needsGear } from '@/services/anomaly/anomalyRows'
 import { BOSSES, DROP_TYPE } from '@/types/anomaly'
 import type { AnomalyRun, RunDefaults } from '@/types/anomaly'
 import type { Slot } from '@/types/gear'
+import { stickerStyle } from '@/utils/sticker'
 
 const props = defineProps<{ run: AnomalyRun; index: number }>()
 const emit = defineEmits<{
@@ -23,26 +25,33 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
 </script>
 
 <template>
-  <section class="rule flex flex-col gap-4 border-b py-5" :aria-label="`Run ${index + 1}`">
+  <!-- The Day note is yellow, so runs start one colour along. -->
+  <StickyNote :index="index + 1" class="flex flex-col gap-4" :aria-label="`Run ${index + 1}`">
     <!-- Boss and stage carry forward to later runs, so they sit closed behind a summary. -->
     <details class="set-once">
       <summary class="focus flex min-h-14 cursor-pointer items-center gap-3">
         <span class="font-shop w-8 text-xl tabular-nums">#{{ index + 1 }}</span>
-        <img :src="bossArt(run.boss)" alt="" class="rule size-10 border object-cover" />
+        <img
+          :src="bossArt(run.boss)"
+          alt=""
+          class="sticker -my-2 me-1 size-13 shrink-0 object-contain"
+          :style="stickerStyle(index)"
+        />
         <span class="flex min-w-0 flex-1 flex-col leading-tight">
           <span class="font-semibold">{{ run.boss }}</span>
-          <span class="ink-soft text-sm tabular-nums">
+          <span class="text-sm tabular-nums">
             Stage {{ run.stage }} · {{ DROP_TYPE[run.boss] }}
           </span>
         </span>
-        <span class="set-once-closed ink-soft text-sm underline">Change</span>
-        <span class="set-once-open ink-soft text-sm underline">Done</span>
+        <span class="set-once-closed text-sm underline underline-offset-3">Change</span>
+        <span class="set-once-open text-sm underline underline-offset-3">Done</span>
       </summary>
       <div class="flex flex-col gap-4 pt-3">
         <div class="flex flex-col gap-2">
           <span class="field-label">Boss</span>
           <TapGroup
             label="Boss"
+            variant="box"
             :options="BOSS_OPTIONS"
             :selected="run.boss"
             @pick="emit('defaults', { boss: $event as RunDefaults['boss'] })"
@@ -72,7 +81,7 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
       </div>
     </details>
 
-    <label v-if="run.stage !== 9" class="flex min-h-11 items-center gap-2 text-sm">
+    <label v-if="run.stage !== 9" class="flex min-h-11 items-center gap-2">
       <input
         type="checkbox"
         class="size-5"
@@ -97,7 +106,7 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
     <button
       v-if="!noteOpen"
       type="button"
-      class="focus ink-soft self-start text-sm underline"
+      class="focus min-h-11 self-start text-sm underline underline-offset-3"
       @click="noteOpen = true"
     >
       Add note
@@ -111,5 +120,5 @@ const BOSS_OPTIONS = BOSSES.map((b) => ({ value: b, label: b.split(' ')[0] }))
       :value="run.note"
       @input="emit('update', { note: ($event.target as HTMLInputElement).value })"
     />
-  </section>
+  </StickyNote>
 </template>

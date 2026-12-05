@@ -4,6 +4,8 @@
 //   icon  the icon alone at 44px (a class)
 //   chip  a 44px square with a 20px icon for filter rows
 //   text  the label alone, bold when on
+//   ring  a bare numeral; the picked one gets a pencil circle drawn round it (a short count)
+//   box   a bare word; the picked one gets a pencil box drawn round it (names too long for a ring)
 // Game glyphs are white, so they invert on paper and again on the selected fill in dark mode;
 // A `label` slot (given the option) replaces the text, for a label that carries its own icon.
 // `color` marks an icon that is already coloured and must never invert.
@@ -21,7 +23,7 @@ const props = withDefaults(
     options: readonly TapOption[]
     selected: string | readonly string[] | null
     label: string
-    variant?: 'icon' | 'chip' | 'text'
+    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box'
     cols?: number
   }>(),
   { variant: 'text', cols: undefined },
@@ -36,7 +38,16 @@ const BASE: Record<string, string> = {
   chip: 'rule grid size-11 place-items-center',
   text: 'rule grid min-h-11 place-items-center text-sm',
 }
-const cell = (o: TapOption) => [
+// Pencil variants: no box until picked, then a hand-drawn mark (SVG below).
+const PENCIL: Record<string, string> = {
+  ring: 'tap-pencil tap-ring',
+  box: 'tap-pencil tap-box',
+}
+const cell = (o: TapOption) =>
+  PENCIL[props.variant]
+    ? ['focus', PENCIL[props.variant], o.dim && !isOn(o.value) ? 'opacity-35' : '']
+    : boxed(o)
+const boxed = (o: TapOption) => [
   'focus press border',
   BASE[props.variant],
   isOn(o.value)
@@ -75,9 +86,30 @@ const cell = (o: TapOption) => [
         v-if="o.icon"
         :src="o.icon"
         alt=""
-        :class="variant === 'chip' ? 'size-5 object-contain' : 'size-6 object-contain'"
+        :class="[
+          variant === 'chip' ? 'size-5 object-contain' : 'size-6 object-contain',
+          !o.color && 'tap-glyph',
+        ]"
       />
       <slot v-else name="label" :option="o">{{ o.label }}</slot>
+      <svg
+        v-if="variant === 'ring' && isOn(o.value)"
+        class="tap-mark tap-ring-mark"
+        viewBox="0 0 60 44"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M14 9 C24 3 44 4 52 13 C59 21 55 35 41 39 C27 43 9 39 6 28 C3 18 11 9 24 6" />
+      </svg>
+      <svg
+        v-if="variant === 'box' && isOn(o.value)"
+        class="tap-mark tap-box-mark"
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path d="M6 4 C30 2 70 3 96 5 C98 15 97 27 95 37 C68 39 32 38 4 36 C2 26 3 14 5 3 L14 2" />
+      </svg>
     </button>
   </div>
 </template>
