@@ -1,123 +1,202 @@
+/* Literata is variable: one file per subset and style serves 400 to 600. */
 @font-face {
-  font-family: 'Zen Maru Gothic';
+  font-family: 'Literata';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-maru-gothic-700-latin.woff2') format('woff2');
+  src: url('@/assets/fonts/literata-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Zen Maru Gothic';
+  font-family: 'Literata';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 400 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-maru-gothic-700-latin-ext.woff2') format('woff2');
+  src: url('@/assets/fonts/literata-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
-
-/* Body face. The ja subset holds only the glyphs of 新入り (U+65B0, U+5165, U+308A); re-subset it
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('@/assets/fonts/literata-italic-latin.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Literata';
+  font-style: italic;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('@/assets/fonts/literata-italic-latin-ext.woff2') format('woff2');
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+/* Chapter titles and Japanese. The ja subset holds only 新入り (U+65B0, U+5165, U+308A); re-subset it
    with the Google Fonts `text=` parameter when Japanese copy is added. */
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'Zen Old Mincho';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-400-latin.woff2') format('woff2');
+  src: url('@/assets/fonts/zen-old-mincho-600-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'Zen Old Mincho';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-400-latin-ext.woff2') format('woff2');
+  src: url('@/assets/fonts/zen-old-mincho-600-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'Zen Old Mincho';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-400-ja-subset.woff2') format('woff2');
+  src: url('@/assets/fonts/zen-old-mincho-600-ja-subset.woff2') format('woff2');
   unicode-range: U+65B0, U+5165, U+308A;
 }
+/* Pencil: margin remarks only (DESIGN.md, The Pencil Rule). */
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'Klee One';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-700-latin.woff2') format('woff2');
+  src: url('@/assets/fonts/klee-one-600-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Zen Kaku Gothic New';
+  font-family: 'Klee One';
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
   font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-700-latin-ext.woff2') format('woff2');
+  src: url('@/assets/fonts/klee-one-600-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
-    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
     U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Zen Kaku Gothic New';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('@/assets/fonts/zen-kaku-gothic-new-700-ja-subset.woff2') format('woff2');
-  unicode-range: U+65B0, U+5165, U+308A;
 }
 
+/* The Annotated Paperback (DESIGN.md): a cream page by day, the same book in sepia by night. Every
+   colour that changes with the theme is a variable here; uno.config.ts shortcuts read them. */
 :root {
   color-scheme: light;
-  --gold: #8f6410; /* brass on paper: 4.5:1 on glass, but only 3.6:1 on fascia: never use it there */
-  --err: #b3301c;
-  --pick: #8f6410; /* brass: a selected tap, so vermilion stays for Save */
-  --pick-ink: #ffffff;
+  --page: #f7f3ea;
+  --ink: #2a241e;
+  --pencil: #6f6250; /* labels, running heads, inactive nav: 5.4:1 */
+  --rule: #ddd3c2; /* hairlines only, never a control's edge */
+  --line: #958468; /* a control's edge: 3.3:1 */
+  --field: var(--page); /* input fill */
+  --seal: #c23a24;
   --seal-text: #fff6e6;
-  --banner: #e3b347; /* brass behind Yan on the sign-in banner */
-  --stage: #f3dda0; /* Stats stage behind Yan */
-  --stage-ink: #161b21;
-  --stage-accent: #8f6410;
-  --well: #dfe3e6; /* a filled preview well */
+  --ruby: #8a7a62; /* ruby and ornaments, large or decorative text only */
+  --err: #b3301c;
+  --gold: var(--ink); /* legacy name: the Storefront's brass now draws in ink */
+  --pick: var(--ink); /* a picked tap fills with ink */
+  --pick-ink: var(--page);
+  --keyline: #fff; /* a sticker's die-cut edge */
+  --paper-shadow: 0 4px 10px rgb(42 36 30 / 0.2);
+  --note-yellow: #f4dc7a;
+  --note-pink: #f2b8c6;
+  --note-mint: #a9d8c4;
+  --note-blue: #b9cdf0;
+  --note-apricot: #f6c79a;
+  --banner: var(--page);
+  --stage: var(--note-yellow); /* Facts and Stats stage behind Yan */
+  --stage-ink: #231e18;
+  --stage-accent: #6f6250;
+  --well: #ebe4d6; /* a filled preview well */
 }
 /* The `dark` class is set on <html> by index.html before first paint and by utils/theme.ts. */
 :root.dark {
   color-scheme: dark;
-  --gold: #e3b347; /* signage brass on graphite */
+  --page: #1e1a16;
+  --ink: #e8dcc6;
+  --pencil: #a3957f;
+  --rule: #3a322a;
+  --line: #76674f;
+  --seal: #dc6a50;
+  --seal-text: #1e1a16;
+  --ruby: #b39a76;
   --err: #ff9078;
-  --pick: #e3b347;
-  --pick-ink: #161b21;
-  --banner: #a77a1f;
-  --stage: #3a2d12;
-  --stage-ink: #f3f6f8;
-  --stage-accent: #e3b347;
-  --well: #232b34;
+  --keyline: #e8dcc6;
+  --paper-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+  /* Pastels pulled down so they don't glare on the sepia page. */
+  --note-yellow: #c9b46a;
+  --note-pink: #c99aa6;
+  --note-mint: #9fc2b0;
+  --note-blue: #9fb0cc;
+  --note-apricot: #c9a07a;
+  --well: #2a241e;
+}
+
+/* A sticky note: note ink on a pastel in both themes (The Note Ink Rule). It re-points the page
+   variables, so shortcuts inside it (ink, rule-ink, tap-pick, input-line) draw in note ink. */
+.note {
+  --ink: #231e18;
+  --pencil: #231e18;
+  --line: rgb(35 30 24 / 0.62);
+  --rule: rgb(35 30 24 / 0.25);
+  --field: rgb(255 255 255 / 0.3);
+  --pick: #231e18;
+  --pick-ink: #f7f3ea;
+  --err: #8f1f0e;
+  position: relative;
+  color: #231e18;
+  padding: 10px 12px 12px;
+  box-shadow: var(--paper-shadow);
+}
+/* The glue strip. */
+.note::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 12px;
+  background: rgb(0 0 0 / 0.05);
+  pointer-events: none;
+}
+:root.dark .note::before {
+  background: rgb(0 0 0 / 0.07);
+}
+
+/* A die-cut sticker: the image's own alpha outlined by four drop-shadows, then the paper shadow.
+   Tilt and offset come from --tilt / --dx / --dy (utils/sticker.ts), never from Math.random. */
+.sticker {
+  filter: drop-shadow(2px 0 0 var(--keyline)) drop-shadow(-2px 0 0 var(--keyline))
+    drop-shadow(0 2px 0 var(--keyline)) drop-shadow(0 -2px 0 var(--keyline))
+    drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg));
 }
 
 body {
-  font-family: 'Zen Kaku Gothic New', system-ui, sans-serif;
+  font-family: Literata, serif;
+  font-variant-numeric: lining-nums;
 }
 ::selection {
-  background: var(--gold);
-  color: #161b21;
+  background: var(--note-yellow);
+  color: #231e18;
 }
 input,
 select {
-  caret-color: #c23a24;
+  caret-color: var(--seal);
   accent-color: var(--pick);
 }
 h1,
@@ -128,11 +207,13 @@ h3 {
 p {
   text-wrap: pretty;
 }
-/* One role for every field name: same size and weight, whether it is a label or a section heading. */
+/* One role for every field name: italic pencil, whether it is a label or a section heading. */
 .field-label {
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1.25;
+  font-size: 0.9375rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--pencil);
 }
 /* 16px keeps iOS from zooming the page when an input gets focus. */
 input:not([type='checkbox']):not([type='radio']) {
@@ -143,17 +224,17 @@ input[inputmode='numeric'] {
   font-variant-numeric: tabular-nums;
 }
 html {
-  scrollbar-color: var(--gold) transparent;
+  scrollbar-color: var(--line) transparent;
   /* Reserve the scrollbar lane so centered pages do not shift sideways when a page grows tall. */
   scrollbar-gutter: stable;
 }
 
 .shop-title {
-  font-family: 'Zen Maru Gothic', system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  font-family: 'Zen Old Mincho', Literata, serif;
+  font-weight: 600;
 }
 
-/* Brass-stamped icon on a coin: round, hole-less, gold ring. */
+/* Legacy coin icon (FieldLabel): a pencil ring until each page drops it. */
 .coin {
   display: inline-flex;
   align-items: center;
@@ -161,14 +242,24 @@ html {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: 9999px;
-  border: 1.5px solid var(--gold);
-  color: var(--gold);
+  border: 1.5px solid var(--line);
+  color: var(--pencil);
   flex: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .stamp-in {
     animation: stamp-in 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* The last-save note pressed on again. */
+  .stick-on {
+    animation: stick-on 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes stick-on {
+  from {
+    scale: 1.04;
+    opacity: 0.6;
   }
 }
 /* Facts idle: the dialogue box's "more to come" caret. */
@@ -196,11 +287,11 @@ html {
 /* Desktop only: the street fills the space beside the column; phones keep plain paper. */
 @media (min-width: 768px) {
   body {
-    background: #20303c url('/img/main-bg.webp') center 35% / cover fixed;
+    background: #3a322a url('/img/main-bg.webp') center 35% / cover fixed;
   }
   :root.dark body {
     background-image:
-      linear-gradient(rgb(8 14 28 / 0.62), rgb(8 14 28 / 0.62)), url('/img/main-bg.webp');
+      linear-gradient(rgb(20 14 8 / 0.62), rgb(20 14 8 / 0.62)), url('/img/main-bg.webp');
   }
 }
 
@@ -234,9 +325,4 @@ html {
 }
 .fold[open] .fold-caret {
   transform: rotate(180deg);
-}
-
-/* Seal red is too dim on the graphite fascia; focus rings there are brass in both themes. */
-.fascia :focus-visible {
-  outline-color: #e3b347;
 }
