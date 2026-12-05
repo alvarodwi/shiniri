@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
+import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
@@ -36,10 +37,17 @@ const damageEcho = computed(() => {
   return n === null ? '' : n.toLocaleString('en-US')
 })
 
-// An emptied box reads as NaN; null keeps Save disabled without a misleading number.
-function setSeason(input: HTMLInputElement) {
-  store.entry.season = input.value === '' ? null : Number(input.value)
-}
+// Logged seasons, then the next one (the form) as the last stop. Null `picked` is that new stop,
+// so after a save the page stays on the new season rather than the one just logged.
+const picked = ref<number | null>(null)
+const stops = computed(() => [
+  ...store.records.map((r) => r.season),
+  ...(store.entry.season === null ? [] : [store.entry.season]),
+])
+const shown = computed(() => picked.value ?? stops.value.at(-1) ?? null)
+const record = computed(() => store.records.find((r) => r.season === shown.value))
+const pick = (n: number) => (picked.value = n === store.entry.season ? null : n)
+const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 </script>
 
 <template>
@@ -48,100 +56,128 @@ function setSeason(input: HTMLInputElement) {
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
     <template v-else>
-      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Season">
-        <label for="solo-raid-date" class="field-label pt-1">Attempt date</label>
-        <input
-          id="solo-raid-date"
-          v-model="store.entry.date"
-          type="date"
-          class="input-line w-full"
-        />
-        <div class="flex gap-3 pt-2">
-          <!-- A season is two or three digits; the boss name gets the rest of the row. -->
-          <label class="flex w-20 shrink-0 flex-col gap-2">
-            <span class="field-label">Season</span>
+      <SeasonStepper
+        v-if="shown !== null"
+        class="mt-3"
+        :seasons="stops"
+        :season="shown"
+        @pick="pick"
+      >
+        <span>{{ record ? record.date : 'new · not logged yet' }}</span>
+      </SeasonStepper>
+      <p v-if="store.entry.season === null" role="alert" class="text-accent-ink py-3">
+        The last season in column A of SoloRaid isn't a number. Fix it in the sheet, then reload.
+      </p>
+
+      <!-- A logged season: append-only, so it is read, never edited. -->
+      <StickyNote v-if="record" :index="2" class="record mt-5" aria-label="Logged season">
+        <div class="wide flex items-center gap-3">
+          <span class="boss" aria-hidden="true">{{ record.boss.charAt(0) }}</span>
+          <span class="nm">{{ record.boss }}</span>
+          <img
+            v-if="isWeakness(record.weakness)"
+            class="size-5"
+            :src="elementArt(record.weakness)"
+            :alt="`weak to ${record.weakness}`"
+          />
+        </div>
+        <span class="stat wide"
+          ><small>Damage</small><strong>{{ record.damage }}</strong></span
+        >
+        <span class="stat"
+          ><small>Rank</small><strong>{{ record.rank }}</strong></span
+        >
+        <span class="stat"
+          ><small>Date</small><strong class="text-base">{{ record.date }}</strong></span
+        >
+        <p v-if="record.notes" class="font-hand wide text-sm">{{ record.notes }}</p>
+      </StickyNote>
+
+      <template v-else-if="store.entry.season !== null">
+        <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Boss">
+          <label for="solo-raid-boss" class="field-label pt-1">Boss</label>
+          <!-- Boss art goes here once it is matched by name; until then the initial holds the slot. -->
+          <div class="flex items-center gap-3">
+            <span class="boss" aria-hidden="true">{{ store.entry.boss.trim().charAt(0) }}</span>
             <input
-              :value="store.entry.season ?? ''"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              class="input-line w-full tabular-nums"
-              @input="setSeason($event.target as HTMLInputElement)"
-            />
-          </label>
-          <label class="flex min-w-0 flex-1 flex-col gap-2">
-            <span class="field-label">Boss</span>
-            <input
+              id="solo-raid-boss"
               v-model="store.entry.boss"
               type="text"
               list="solo-raid-bosses"
               autocomplete="off"
-              class="input-line w-full"
+              class="input-line min-w-0 flex-1"
             />
-          </label>
-        </div>
-        <datalist id="solo-raid-bosses">
-          <option v-for="b in store.bosses" :key="b" :value="b" />
-        </datalist>
-        <span class="field-label pt-2"><GlossText text="Weakness" hover /></span>
-        <TapGroup
-          variant="glyph"
-          label="Weakness"
-          :options="WEAKNESS_OPTIONS"
-          :selected="store.entry.weakness"
-          @pick="store.setWeakness($event as Weakness)"
-        />
-      </StickyNote>
-
-      <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Result">
-        <div class="flex items-baseline justify-between pt-1">
-          <label for="solo-raid-damage" class="field-label">Total damage</label>
-          <!-- Outside the label so it isn't read as part of the field's name. -->
-          <span
-            id="solo-raid-damage-echo"
-            class="ink-soft text-sm tabular-nums"
-            aria-live="polite"
-            >{{ damageEcho }}</span
-          >
-        </div>
-        <input
-          id="solo-raid-damage"
-          v-model="store.entry.damage"
-          type="text"
-          inputmode="numeric"
-          autocomplete="off"
-          aria-describedby="solo-raid-damage-echo"
-          class="input-line w-full tabular-nums"
-        />
-        <!-- The rank type rides the label line, so the rank box keeps the full row. -->
-        <div class="flex items-center justify-between pt-1">
-          <label for="solo-raid-rank" class="field-label"><GlossText text="Rank" hover /></label>
+          </div>
+          <datalist id="solo-raid-bosses">
+            <option v-for="b in store.bosses" :key="b" :value="b" />
+          </datalist>
+          <span class="field-label pt-2"><GlossText text="Weakness" hover /></span>
           <TapGroup
-            variant="underline"
-            label="Rank type"
-            :options="MODE_OPTIONS"
-            :selected="store.entry.rankMode"
-            @pick="store.setRankMode($event as RankMode)"
+            variant="glyph"
+            label="Weakness"
+            :options="WEAKNESS_OPTIONS"
+            :selected="store.entry.weakness"
+            @pick="store.setWeakness($event as Weakness)"
           />
-        </div>
-        <input
-          id="solo-raid-rank"
-          v-model="store.entry.rank"
-          :placeholder="rankHint"
-          :inputmode="store.entry.rankMode === 'percent' ? 'decimal' : 'numeric'"
-          type="text"
-          autocomplete="off"
-          class="input-line w-full tabular-nums"
-        />
-        <label for="solo-raid-note" class="field-label pt-2">Notes</label>
-        <input
-          id="solo-raid-note"
-          v-model="store.entry.comments"
-          type="text"
-          placeholder="Optional"
-          class="input-line w-full"
-        />
-      </StickyNote>
+        </StickyNote>
+
+        <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Result">
+          <label for="solo-raid-date" class="field-label pt-1">Attempt date</label>
+          <input
+            id="solo-raid-date"
+            v-model="store.entry.date"
+            type="date"
+            class="input-line w-full"
+          />
+          <div class="flex items-baseline justify-between pt-2">
+            <label for="solo-raid-damage" class="field-label">Total damage</label>
+            <!-- Outside the label so it isn't read as part of the field's name. -->
+            <span
+              id="solo-raid-damage-echo"
+              class="ink-soft text-sm tabular-nums"
+              aria-live="polite"
+              >{{ damageEcho }}</span
+            >
+          </div>
+          <input
+            id="solo-raid-damage"
+            v-model="store.entry.damage"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-describedby="solo-raid-damage-echo"
+            class="input-line w-full tabular-nums"
+          />
+          <!-- The rank type rides the label line, so the rank box keeps the full row. -->
+          <div class="flex items-center justify-between pt-1">
+            <label for="solo-raid-rank" class="field-label"><GlossText text="Rank" hover /></label>
+            <TapGroup
+              variant="underline"
+              label="Rank type"
+              :options="MODE_OPTIONS"
+              :selected="store.entry.rankMode"
+              @pick="store.setRankMode($event as RankMode)"
+            />
+          </div>
+          <input
+            id="solo-raid-rank"
+            v-model="store.entry.rank"
+            :placeholder="rankHint"
+            :inputmode="store.entry.rankMode === 'percent' ? 'decimal' : 'numeric'"
+            type="text"
+            autocomplete="off"
+            class="input-line w-full tabular-nums"
+          />
+          <label for="solo-raid-note" class="field-label pt-2">Notes</label>
+          <input
+            id="solo-raid-note"
+            v-model="store.entry.comments"
+            type="text"
+            placeholder="Optional"
+            class="input-line w-full"
+          />
+        </StickyNote>
+      </template>
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
@@ -157,10 +193,53 @@ function setSeason(input: HTMLInputElement) {
       <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
     </StickyNote>
 
-    <div class="savebar">
+    <div v-if="!record" class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
         {{ store.status === 'saving' ? 'Saving…' : 'Save season' }}
       </button>
     </div>
   </main>
 </template>
+
+<style scoped>
+.record {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 1rem;
+  padding-top: 1.1rem;
+}
+.nm {
+  min-width: 0;
+  font-weight: 600;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+.stat small {
+  font-size: 0.75rem;
+}
+.stat strong {
+  font-size: 1.5rem;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+/* The empty die-cut slot Union Raid uses, until boss art arrives. */
+.boss {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1.5px dashed var(--line);
+  border-radius: 8px;
+  color: var(--pencil);
+  font-family: 'Zen Old Mincho', Literata, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  rotate: -4deg;
+}
+</style>

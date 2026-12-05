@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { nextSeason, parseDamage, pastBosses, rankText, toRow } from './soloRaidRows'
+import { nextSeason, parseDamage, pastBosses, rankText, toRecords, toRow } from './soloRaidRows'
 
 import type { RaidEntry } from '@/types/soloRaid'
 
@@ -22,6 +22,38 @@ describe('nextSeason', () => {
 describe('pastBosses', () => {
   it('lists distinct bosses, most recent first', () => {
     expect(pastBosses(['boss', 'A', 'B', 'A', ' ', ''])).toEqual(['A', 'B'])
+  })
+})
+
+describe('toRecords', () => {
+  it('keeps whole-number seasons, oldest first, with missing cells as blanks', () => {
+    const rows = [
+      ['season', 'month'],
+      ['12', 'Nov 2026', 'Gravedigger', 'Fire', '1,000', '#3', 'ok'],
+      ['', 'stray'],
+      ['note to self'],
+      [' 11 ', 'Oct 2026', 'Mother Whale'],
+    ]
+    expect(toRecords(rows)).toEqual([
+      {
+        season: 11,
+        date: 'Oct 2026',
+        boss: 'Mother Whale',
+        weakness: '',
+        damage: '',
+        rank: '',
+        notes: '',
+      },
+      {
+        season: 12,
+        date: 'Nov 2026',
+        boss: 'Gravedigger',
+        weakness: 'Fire',
+        damage: '1,000',
+        rank: '#3',
+        notes: 'ok',
+      },
+    ])
   })
 })
 

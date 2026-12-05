@@ -3,7 +3,8 @@ import { defineStore } from 'pinia'
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readColumnA, writeTabsAtEnd } from '@/services/sheets/tabWriter'
-import { nextSeason, pastBosses, toRow } from '@/services/soloRaid/soloRaidRows'
+import { nextSeason, pastBosses, toRecords, toRow } from '@/services/soloRaid/soloRaidRows'
+import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 import { sheetsApi } from '@/stores/authStore'
 import type { RaidEntry, RankMode, Weakness } from '@/types/soloRaid'
 import { isEntryDirty } from '@/utils/dirty'
@@ -27,6 +28,7 @@ export const useSoloRaidStore = defineStore('soloRaid', {
   state: () => ({
     entry: newEntry(null),
     bosses: [] as string[],
+    records: [] as SoloRecord[],
     status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
     error: null as string | null,
     lastSaved: null as string | null,
@@ -42,22 +44,18 @@ export const useSoloRaidStore = defineStore('soloRaid', {
   },
 
   actions: {
-    // Runs on every visit to the page, so it must not undo a save in flight or a typed season.
+    // Runs on every visit to the page, so it must not undo a save in flight. The season is never
+    // typed: it is always the last logged one + 1, null when column A's last value isn't a number.
     async load(api: SheetsApi = sheetsApi): Promise<boolean> {
       if (this.status === 'saving') return false
       this.status = 'loading'
       this.error = null
       try {
-        const [colA, colC] = await Promise.all([
-          readColumnA(api, SOLO_RAID_TAB),
-          api.getValues(
-            SOLO_RAID_TAB.spreadsheetId,
-            `'${SOLO_RAID_TAB.tab}'!C:C`,
-            'UNFORMATTED_VALUE',
-          ),
-        ])
-        if (this.entry.season === null) this.entry.season = nextSeason(colA)
-        this.bosses = pastBosses(colC.map((r) => String(r[0] ?? '')))
+        const rows = await api.getValues(SOLO_RAID_TAB.spreadsheetId, `'${SOLO_RAID_TAB.tab}'!A:G`)
+        const col = (i: number) => rows.map((r) => String(r[i] ?? ''))
+        this.entry.season = nextSeason(col(0))
+        this.bosses = pastBosses(col(2))
+        this.records = toRecords(rows)
         this.status = 'idle'
         return true
       } catch (e) {

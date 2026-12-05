@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
+import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import SquadIcons from '@/components/union/SquadIcons.vue'
@@ -34,12 +35,9 @@ const open = ref<string | null>(null)
 const seasons = computed(() => [...new Set(store.hits.map((h) => h.season))].sort((a, b) => a - b))
 // Newest finished season until one is picked.
 const season = computed(() => picked.value ?? seasons.value.at(-1) ?? null)
-const step = (by: number) => {
-  const i = seasons.value.indexOf(season.value as number) + by
-  if (i >= 0 && i < seasons.value.length) {
-    picked.value = seasons.value[i]
-    open.value = null
-  }
+function pickSeason(n: number) {
+  picked.value = n
+  open.value = null
 }
 const members = computed(() =>
   season.value ? memberRows(store.hits, season.value, mode.value) : [],
@@ -99,31 +97,10 @@ const dayTag = (day: number, j: number) => ({
     </template>
     <p v-else-if="season === null" class="ink-soft py-8">No finished season in the sheet yet.</p>
     <template v-else>
-      <div class="flex items-center justify-between" aria-label="Season">
-        <button
-          type="button"
-          class="focus press grid size-11 place-items-center disabled:opacity-35"
-          aria-label="Previous season"
-          :disabled="seasons.indexOf(season) === 0"
-          @click="step(-1)"
-        >
-          <span class="i-ph-caret-left-bold" aria-hidden="true" />
-        </button>
-        <div class="season" aria-live="polite">
-          <b>Season {{ season }}</b>
-          <span v-if="progress">{{ progress.start }} → {{ progress.end }}</span>
-          <span v-if="progress">{{ summary(progress) }}</span>
-        </div>
-        <button
-          type="button"
-          class="focus press grid size-11 place-items-center disabled:opacity-35"
-          aria-label="Next season"
-          :disabled="seasons.indexOf(season) === seasons.length - 1"
-          @click="step(1)"
-        >
-          <span class="i-ph-caret-right-bold" aria-hidden="true" />
-        </button>
-      </div>
+      <SeasonStepper :seasons="seasons" :season="season" @pick="pickSeason">
+        <span v-if="progress">{{ progress.start }} → {{ progress.end }}</span>
+        <span v-if="progress">{{ summary(progress) }}</span>
+      </SeasonStepper>
 
       <StickyNote :index="0" class="flex gap-3" aria-label="Filters">
         <div class="flex flex-1 flex-col gap-1 pt-1">
@@ -281,20 +258,6 @@ const dayTag = (day: number, j: number) => ({
 </template>
 
 <style scoped>
-.season {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--pencil);
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.season b {
-  color: var(--ink);
-  font-family: 'Zen Old Mincho', Literata, serif;
-  font-size: 1.6rem;
-  font-weight: 600;
-}
 /* Your raid: the owner's line pulled out of the list onto its own note. */
 .yours {
   display: grid;

@@ -24,6 +24,34 @@ export const pastBosses = (colC: string[]): string[] => [
   ),
 ]
 
+// A logged season as the sheet shows it, for the read-only record. Shown, never parsed.
+export type SoloRecord = {
+  season: number
+  date: string
+  boss: string
+  weakness: string
+  damage: string
+  rank: string
+  notes: string
+}
+
+// Rows of SoloRaid A:G (formatted, header first) with a whole-number season, oldest first.
+export const toRecords = (rows: string[][]): SoloRecord[] =>
+  rows
+    .slice(1)
+    .map((r) => r.map((c) => String(c ?? '').trim()))
+    .filter((r) => /^\d+$/.test(r[0] ?? ''))
+    .map(([season, date = '', boss = '', weakness = '', damage = '', rank = '', notes = '']) => ({
+      season: Number(season),
+      date,
+      boss,
+      weakness,
+      damage,
+      rank,
+      notes,
+    }))
+    .sort((a, b) => a.season - b.season)
+
 // Damage is typed with whatever thousands separator the phone keyboard offers. Only one separator
 // splitting whole groups of three counts, so a slip like 12.5 is refused instead of saved as 125.
 export function parseDamage(s: string): number | null {

@@ -22,7 +22,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
   `ME` nickname from `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-  Paperback: the season stepper and its dates and summary on the paper; Mode (Normal, Hard) and Group by
+  Paperback: the season stepper (`SeasonStepper`, shared with Solo) and its dates and summary on the paper; Mode (Normal, Hard) and Group by
   (`TapGroup` `box`) on a yellow note; a pink "your raid" note (rank, damage, hits, best hit, share of the union's
   damage, for the picked mode, shown only when the owner hit). The ledger stays on the paper with no ruled lines:
   hits as tally marks, each boss with an empty art slot (its initial) until boss art is matched by name, the

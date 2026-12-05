@@ -14,7 +14,11 @@ function fakeApi() {
     "'AuditLog'!A:A": [['savedAt']],
     "'SoloRaid'!A1:G1": [[...SOLO_RAID_TAB.headers]],
     [COL_A]: [['season'], ['1'], ['2']],
-    "'SoloRaid'!C:C": [['boss'], ['Mother Whale'], ['Gravedigger']],
+    "'SoloRaid'!A:G": [
+      [...SOLO_RAID_TAB.headers],
+      ['1', '2026-10-01', 'Mother Whale', 'Water', '9,000,000', '12.50%'],
+      ['2', '2026-10-15', 'Gravedigger', 'Fire', '10,000,000', '#40', 'close'],
+    ],
   }
   return {
     values,
@@ -42,6 +46,8 @@ describe('soloRaidStore', () => {
     expect(await store.load(fakeApi())).toBe(true)
     expect(store.entry.season).toBe(3)
     expect(store.bosses).toEqual(['Gravedigger', 'Mother Whale'])
+    expect(store.records.map((r) => r.season)).toEqual([1, 2])
+    expect(store.records[1]).toMatchObject({ boss: 'Gravedigger', rank: '#40', notes: 'close' })
   })
 
   it('cannot save until every required field is valid', async () => {
@@ -110,13 +116,13 @@ describe('soloRaidStore', () => {
     expect(store.entry.boss).toBe('')
   })
 
-  it('does not reload over a save in progress, nor over a typed season', async () => {
+  it('takes the season from the sheet on every load, but not over a save in progress', async () => {
     const store = useSoloRaidStore()
     const api = fakeApi()
     await store.load(api)
     store.entry.season = 7
     await store.load(api)
-    expect(store.entry.season).toBe(7)
+    expect(store.entry.season).toBe(3)
     store.status = 'saving'
     expect(await store.load(api)).toBe(false)
     expect(store.status).toBe('saving')
