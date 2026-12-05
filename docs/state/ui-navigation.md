@@ -43,8 +43,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   shows an "In this note" jump list of its `h4`s (only with 3+), Newer/Older buttons over the whole sorted
   list (not the filter), and `BackToTop`. Opening a note scrolls to the top; closing it restores the list's
   scroll position.
-- Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): tabs per
-  spreadsheet, newest first, infinite scroll.
+- Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
+  per spreadsheet, newest first, infinite scroll. Saves group under a running head per day, each a
+  contents line (form, leaders, time) with rows and ranges pencilled under it.
 
 ## Invariants and rules
 

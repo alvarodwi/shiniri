@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import ChapterTabs from '@/components/ChapterTabs.vue'
 import { formsOf } from '@/services/log/entries'
-import { hasMore, useLogStore } from '@/stores/logStore'
+import { hasMore, type LogSection, useLogStore } from '@/stores/logStore'
 
 const store = useLogStore()
 const activeName = ref(store.sections[0].name)
@@ -17,6 +18,29 @@ const cliForms = computed(() => forms.value.filter((f) => f.startsWith('cli-')))
 const shown = computed(() =>
   form.value ? active.value.entries.filter((e) => e.form === form.value) : active.value.entries,
 )
+// Saves read like a diary: a running head per day (savedAt is 'YYYY-MM-DD HH:MM:SS' WIB), newest first.
+const days = computed(() => {
+  const out: { day: string; entries: LogSection['entries'] }[] = []
+  for (const e of shown.value) {
+    const d = e.savedAt.slice(0, 10)
+    if (out.at(-1)?.day === d) out.at(-1)!.entries.push(e)
+    else out.push({ day: d, entries: [e] })
+  }
+  return out
+})
+const tabs = computed(() => store.sections.map((s) => ({ value: s.name, label: s.name })))
+// A hand-edited savedAt that isn't a date shows as written.
+function dayLabel(d: string) {
+  const t = new Date(`${d}T00:00`)
+  return isNaN(t.getTime())
+    ? d
+    : t.toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+}
 const pick = (f: string) => (picked.value[activeName.value] = f)
 const sentinel = ref<HTMLElement | null>(null)
 let observer: IntersectionObserver | null = null
@@ -24,16 +48,6 @@ let observer: IntersectionObserver | null = null
 function select(name: string) {
   activeName.value = name
   store.open(name)
-}
-
-// Arrow keys move between tabs; only the active tab is in the tab order.
-function onTabKey(e: KeyboardEvent) {
-  const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-  if (!step) return
-  const names = store.sections.map((s) => s.name)
-  const next = names[(names.indexOf(activeName.value) + step + names.length) % names.length]
-  select(next)
-  document.getElementById(`log-tab-${next}`)?.focus()
 }
 
 // A failed first read has nothing loaded yet, so Retry opens instead of paging.
@@ -65,37 +79,30 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-12" :aria-busy="active.busy">
-    <div class="flex items-center gap-3 py-4">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-16" :aria-busy="active.busy">
+    <div class="flex items-center gap-3 pt-2">
       <h2 class="page-title">Log</h2>
-      <button type="button" class="btn-line ml-auto" :disabled="active.busy" @click="refresh">
+      <button
+        type="button"
+        class="btn-tape focus ml-auto disabled:opacity-45"
+        :disabled="active.busy"
+        @click="refresh"
+      >
+        <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>
         {{ active.busy && !active.loaded ? 'Reading…' : 'Refresh' }}
       </button>
     </div>
-    <div role="tablist" aria-label="Audit log" class="rule flex gap-x-3 border-b">
-      <button
-        v-for="s in store.sections"
-        :id="`log-tab-${s.name}`"
-        :key="s.name"
-        type="button"
-        role="tab"
-        :aria-selected="s.name === activeName"
-        :tabindex="s.name === activeName ? 0 : -1"
-        aria-controls="log-panel"
-        class="focus flex min-h-11 items-center border-b-2 px-1 text-sm"
-        :class="s.name === activeName ? 'ink font-semibold' : 'ink-soft border-transparent'"
-        :style="s.name === activeName ? { borderColor: 'var(--gold)' } : undefined"
-        @click="select(s.name)"
-        @keydown="onTabKey"
-      >
-        {{ s.name }}
-      </button>
-    </div>
+    <ChapterTabs id="log" label="Audit log" :options="tabs" :selected="activeName" @pick="select" />
     <p class="sr-only" aria-live="polite">
       {{ active.busy ? `Reading the ${active.name} audit log` : '' }}
     </p>
 
-    <section id="log-panel" role="tabpanel" :aria-labelledby="`log-tab-${activeName}`" class="py-2">
+    <section
+      :id="`log-panel-${activeName}`"
+      role="tabpanel"
+      :aria-labelledby="`log-tab-${activeName}`"
+      class="pt-4"
+    >
       <label class="flex flex-col gap-1 py-2 text-sm">
         <span class="field-label">Form</span>
         <select
@@ -117,26 +124,53 @@ onBeforeUnmount(() => observer?.disconnect())
         {{ active.error }}
         <button type="button" class="btn-line ml-2" @click="retry">Retry</button>
       </p>
-      <p v-else-if="active.loaded && !active.entries.length" class="ink-soft py-2 text-sm">
-        No saves yet.
-      </p>
+      <p v-else-if="active.loaded && !active.entries.length" class="ink-soft py-2">No saves yet.</p>
       <p
         v-else-if="active.loaded && form && !shown.length && !hasMore(active)"
-        class="ink-soft py-2 text-sm"
+        class="ink-soft py-2"
       >
         No {{ form }} saves.
       </p>
-      <ol v-if="shown.length">
-        <li v-for="(entry, i) in shown" :key="i" class="rule flex flex-col gap-1 border-b py-3">
-          <span>
-            {{ entry.savedAt }} · <span class="font-semibold">{{ entry.form }}</span> ·
-            {{ entry.rows }} {{ entry.rows === '1' ? 'row' : 'rows' }}
-          </span>
-          <span class="ink-soft text-sm break-all">{{ entry.ranges }}</span>
-        </li>
-      </ol>
+      <!-- A diary of saves: each day a running head, each save a contents line whose leaders run
+           to the time it landed, its rows and ranges pencilled under it. -->
+      <section v-for="d in days" :key="d.day" class="pt-6">
+        <h3 class="running-head text-center">
+          <span aria-hidden="true">— </span>{{ dayLabel(d.day) }}<span aria-hidden="true"> —</span>
+        </h3>
+        <ol class="mt-1 flex flex-col">
+          <li v-for="(entry, i) in d.entries" :key="i" class="py-2.5">
+            <span class="save-line">
+              <span class="min-w-0 font-bold">{{ entry.form }}</span>
+              <span class="leader" aria-hidden="true" />
+              <time :datetime="entry.savedAt" class="whitespace-nowrap tabular-nums">
+                {{ entry.savedAt.slice(11, 16) || entry.savedAt }}
+              </time>
+            </span>
+            <span class="ink-soft block text-sm break-all italic tabular-nums">
+              {{ entry.rows }} {{ entry.rows === '1' ? 'row' : 'rows' }} · {{ entry.ranges }}
+            </span>
+          </li>
+        </ol>
+      </section>
       <p v-if="active.busy && active.loaded" class="ink-soft py-3 text-sm">Reading…</p>
       <div v-if="hasMore(active)" ref="sentinel" class="h-1" aria-hidden="true"></div>
     </section>
   </main>
 </template>
+
+<style scoped>
+/* A contents line: the leaders sit on the last line of a name that wraps. */
+.save-line {
+  display: flex;
+  align-items: last baseline;
+  gap: 0.375rem;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--line);
+  translate: 0 -0.3em;
+}
+</style>
