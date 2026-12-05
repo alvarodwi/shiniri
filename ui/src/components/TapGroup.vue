@@ -26,7 +26,7 @@ const props = withDefaults(
     options: readonly TapOption[]
     selected: string | readonly string[] | null
     label: string
-    variant?: 'icon' | 'text' | 'ring' | 'box' | 'underline' | 'glyph'
+    variant?: 'icon' | 'text' | 'box' | 'underline' | 'glyph'
     cols?: number
   }>(),
   { variant: 'text', cols: undefined },
@@ -42,7 +42,6 @@ const BASE: Record<string, string> = {
 }
 // Pencil variants: no box until picked, then a hand-drawn mark (SVG below).
 const PENCIL: Record<string, string> = {
-  ring: 'tap-pencil tap-ring',
   box: 'tap-pencil tap-box',
   underline: 'tap-pencil tap-box',
   glyph: 'tap-pencil tap-glyph-cell',
@@ -97,15 +96,6 @@ const boxed = (o: TapOption) => [
         :style="variant === 'glyph' ? stickerStyle(i) : undefined"
       />
       <slot v-else name="label" :option="o">{{ o.label }}</slot>
-      <svg
-        v-if="variant === 'ring' && isOn(o.value)"
-        class="tap-mark tap-ring-mark"
-        viewBox="0 0 60 44"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path d="M14 9 C24 3 44 4 52 13 C59 21 55 35 41 39 C27 43 9 39 6 28 C3 18 11 9 24 6" />
-      </svg>
       <svg
         v-if="variant === 'box' && isOn(o.value)"
         class="tap-mark tap-box-mark"

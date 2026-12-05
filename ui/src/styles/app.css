@@ -188,9 +188,8 @@
   filter: none;
 }
 
-/* TapGroup pencil variants: no box until picked, then a hand-drawn mark in ink. `ring` circles a
-   numeral; `box` boxes a word (a stretched ring goes flat round a long name). Ink comes from the
-   theme variables, so it is note ink on a note and page ink on the page. */
+/* TapGroup pencil variants: no box until picked, then a hand-drawn box in ink round the word or
+   numeral. Ink comes from the theme variables, so it is note ink on a note and page ink on the page. */
 .tap-pencil {
   position: relative;
   display: grid;
@@ -204,11 +203,6 @@
 }
 .tap-pencil:disabled {
   opacity: 0.45;
-}
-.tap-ring {
-  min-height: 3rem;
-  font-size: 1.5rem;
-  font-variant-numeric: tabular-nums lining-nums;
 }
 .tap-glyph-cell {
   min-height: 3.25rem;
@@ -256,9 +250,13 @@
   }
 }
 .tap-box {
+  /* Hugs its label, so the box round a lone digit doesn't stretch across a wide cell. */
+  justify-self: center;
+  min-width: 2.75rem;
   min-height: 2.75rem;
-  padding-inline: 4px;
+  padding-inline: 6px;
   font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 /* NikkeSheet's filter line: the same tabs spread edge to edge, so five fit a phone. */
 .filter-line .chapter-tab {
@@ -303,11 +301,6 @@
   overflow: visible;
   pointer-events: none;
 }
-.tap-ring-mark {
-  inset: 2px 10%;
-  width: 80%;
-  height: calc(100% - 4px);
-}
 .tap-box-mark {
   inset: 4px 0;
   width: 100%;
@@ -321,30 +314,12 @@
   /* Keeps the pencil weight even when the mark stretches round a long word. */
   vector-effect: non-scaling-stroke;
 }
-.tap-ring-mark path {
-  stroke-width: 1.8;
-}
 .tap-box-mark path {
   stroke-width: 1.6;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .tap-ring-mark path {
-    animation: tap-ring-draw 360ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
   .tap-box-mark path {
     animation: tap-box-draw 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-}
-@keyframes tap-ring-draw {
-  /* The dash lives only while drawing: under non-scaling-stroke it is measured in screen pixels, so
-     a fixed dash left on would stop short round a wide word. Settled marks are always solid. */
-  from {
-    stroke-dasharray: 1200;
-    stroke-dashoffset: 1200;
-  }
-  to {
-    stroke-dasharray: 1200;
-    stroke-dashoffset: 0;
   }
 }
 @keyframes tap-box-draw {

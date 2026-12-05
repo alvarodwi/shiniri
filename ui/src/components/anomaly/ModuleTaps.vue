@@ -17,7 +17,7 @@ const options = [0, 1, 2, 3].map((n) => ({ value: String(n), label: String(n) })
     </p>
     <TapGroup
       label="Modules"
-      variant="ring"
+      variant="box"
       :options="options"
       :selected="String(modelValue)"
       @pick="emit('update:modelValue', Number($event) as ModuleCount)"

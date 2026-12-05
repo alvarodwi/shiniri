@@ -192,12 +192,8 @@ onMounted(async () => {
         <button type="button" class="btn-line ml-2" @click="loadNote">Retry</button>
       </p>
       <!-- eslint-disable-next-line vue/no-v-html -- sanitised with DOMPurify in loadNote -->
-      <article v-else ref="article" class="note" v-html="body" />
-      <nav
-        v-if="!noteLoading"
-        aria-label="Other notes"
-        class="border-gold mt-12 grid gap-2 border-t-2 pt-4"
-      >
+      <article v-else ref="article" class="prose" v-html="body" />
+      <nav v-if="!noteLoading" aria-label="Other notes" class="mt-12 grid gap-2">
         <button
           v-for="[e, label, icon] in [
             [newer, 'Newer', 'i-ph-arrow-left'],
@@ -224,6 +220,7 @@ onMounted(async () => {
       <TapGroup
         class="py-1"
         label="Kind"
+        variant="box"
         :options="kindOptions"
         :selected="kind"
         @pick="pickKind"
@@ -232,6 +229,7 @@ onMounted(async () => {
         v-if="yearOptions.length"
         class="py-1"
         label="Year"
+        variant="box"
         :options="yearOptions"
         :selected="year"
         :cols="Math.min(yearOptions.length, 6)"
@@ -241,6 +239,7 @@ onMounted(async () => {
         v-if="year"
         class="py-1"
         label="Month"
+        variant="box"
         :options="monthOptions"
         :selected="month"
         :cols="6"
@@ -267,57 +266,56 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.note {
+.prose {
   line-height: 1.7;
   overflow-wrap: break-word;
 }
-.note > :deep(:first-child) {
+.prose > :deep(:first-child) {
   margin-top: 0;
 }
-/* Sections carry the brass rule, like the page title. */
-.note :deep(h2),
-.note :deep(h3),
-.note :deep(h4) {
-  font-size: 1.125rem;
-  font-weight: 700;
+/* Sections open like a chapter: the mincho a step above body, no rule under it. */
+.prose :deep(h2),
+.prose :deep(h3),
+.prose :deep(h4) {
+  font-family: 'Zen Old Mincho', Literata, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
   line-height: 1.35;
   text-wrap: balance;
   margin: 2.5rem 0 0.75rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 2px solid var(--gold);
   scroll-margin-top: 1rem;
 }
-.note :deep(h5) {
+.prose :deep(h5) {
   font-weight: 700;
   line-height: 1.4;
   text-wrap: balance;
   margin: 1.75rem 0 0.25rem;
 }
-.note :deep(p) {
+.prose :deep(p) {
   margin: 0.75rem 0;
 }
-.note :deep(strong) {
+.prose :deep(strong) {
   font-weight: 700;
 }
-.note :deep(ul),
-.note :deep(ol) {
+.prose :deep(ul),
+.prose :deep(ol) {
   margin: 0.75rem 0;
   padding-left: 1.25rem;
   list-style: revert;
 }
-.note :deep(li) {
+.prose :deep(li) {
   margin: 0.25rem 0;
 }
-.note :deep(li::marker) {
-  color: var(--gold);
+.prose :deep(li::marker) {
+  color: var(--pencil);
 }
-.note :deep(img) {
+.prose :deep(img) {
   max-width: 100%;
   height: auto;
   margin: 1rem 0;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border: 1px solid var(--rule);
 }
-.note :deep(table) {
+.prose :deep(table) {
   display: block;
   overflow-x: auto;
   border-collapse: collapse;
@@ -325,19 +323,19 @@ onMounted(async () => {
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
-.note :deep(th),
-.note :deep(td) {
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+.prose :deep(th),
+.prose :deep(td) {
+  border: 1px solid var(--rule);
   padding: 0.375rem 0.5rem;
   text-align: left;
 }
-.note :deep(hr) {
+.prose :deep(hr) {
   margin: 2rem 0;
-  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-top: 1px solid var(--rule);
 }
-.note :deep(a) {
+.prose :deep(a) {
   text-decoration: underline;
-  text-decoration-color: var(--gold);
+  text-decoration-color: var(--ink);
   text-underline-offset: 3px;
 }
 </style>
