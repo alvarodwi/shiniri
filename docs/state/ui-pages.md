@@ -49,7 +49,8 @@ Shared pieces:
 - Free text from the user goes through `asText` (leading `'`) so the sheet never parses it as a
   formula or date (`anomalyRows.test.ts`).
 - `NikkePicker`: a full-row Pick button (beside it, a `pinned` button with that Nikke's portrait) over
-  a grid of picked portrait tiles framed in `--pick` brass, each with its own remove button; the pick
+  a grid of picked portraits as photo prints, each one its own remove button (a dog-eared corner,
+  `.photo-peel`, says it peels off); the pick
   happens in `NikkeSheet`, a bottom sheet with
   a portrait grid, name search and attribute filters (OR within one attribute, AND across; options come
   from the data). The same name can be picked again (badge counts repeats, the tray removes one),

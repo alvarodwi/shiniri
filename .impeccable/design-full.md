@@ -184,7 +184,7 @@ Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 1
 
 **Shell, top to bottom:** a 56px toolbar (Yan avatar, wordmark, 新入り in mincho, theme and sign-out buttons) with a rule below; the group nav (Journal, Gacha, Info, Facts, Stats) as text tabs, the active one italic semibold ink; the section nav as text tabs with a 1.5px ink underline on the active one and a rule below. No icons in either nav.
 
-**Page anatomy:** running head, chapter title (with ruby if there is useful context), then field groups. A group of related fields sits on one sticky note; a lone control (a Dropped checkbox) can sit on the page. The last save shows as a small handwritten apricot note, tilted, near the bottom. The Save bar is fixed to the bottom of the column on the page colour.
+**Page anatomy:** running head, chapter title (with ruby if there is useful context), then field groups. A group of related fields sits on one sticky note; a lone control (a Dropped checkbox) can sit on the page. A pull form always has three notes, even when one holds a single field: yellow says when and what kind (date, type), pink says how much (pulls, spend, opens, copies, with their previews), mint holds the Nikke picker and the notes; the picker is always the last thing before Notes. The last save shows as a small handwritten apricot note, tilted, near the bottom. The Save bar is fixed to the bottom of the column on the page colour.
 
 Anything `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`), never the viewport edge.
 
@@ -222,7 +222,9 @@ Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are sq
 ### Photo print (`.photo-sticker`)
 NIKKE portraits (`nikkeIcon`) are head-and-shoulders crops cut flat at the top and sides, so a die-cut would trace the crop. They are prints instead: `object-fit: cover`, a 2px `--keyline` border, a 2px radius, a small shadow (`0 2px 4px`, black at 25%) and `stickerStyle(i)`'s tilt scaled to a fifth (about ±4° at most), so a row of them stays legible beside controls. `--well` fills the frame while the image loads.
 - **Squad (`SquadIcons`):** five 40px prints in a row, 4px apart, tilted by slot. A name with no icon shows as small text in its place, so no squad member is hidden.
-- **Next:** NikkePicker, NikkeSheet and Banners still show plain `object-cover` tiles and move to the print.
+- **Picker (`NikkePicker`, `NikkeSheet`):** in the sheet's grid a portrait is a flat `.photo-print` until picked, then peels up; missing art is a dashed `.photo-slot` with the initial.
+- **Peel-off (`.photo-peel` in a `.peel-off` button):** a picked print is its own remove button (`Remove {name}`). Its top-right corner is dog-eared: cut away by `clip-path`, with the print's `--keyline` back folded over and shaded toward the fold. The fold is `--peel`, a registered percentage: 20% at rest, 32% on hover and focus, 44% pressed, 220ms ease-out, none under reduced motion. The shadow is a `drop-shadow` on the wrapper so it follows the cut. No separate X tab (it drew a stray line at some desktop zooms), and 📌 means pin, never remove.
+- **Next:** Banners still show plain `object-cover` tiles and move to the print.
 
 **The Print Rule.** Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.
 
@@ -241,13 +243,13 @@ The sub-pages of one page (Outpost's Resource gen / Level-up sim, Raid's Solo / 
 ### Taps (`TapGroup`)
 One shared component for every row of choices. On the page: line border, transparent fill. On a note the same shortcuts pick up note ink, because `.note` re-points the variables. Picked: fills with ink (note ink on a note) and flips the text to the page colour. 44px tall. Art taps put a sticker above the label.
 
-**Pencil variants** (`ring`, `box`; CSS `.tap-pencil` in `app.css`): no border or fill; unpicked options in ink at 72%, the picked one in ink at 600 with an SVG pencil mark over it (1.6–1.8px, `vector-effect: non-scaling-stroke` so the weight holds when it stretches). The mark draws itself in (360–420ms ease-out), skipped under reduced motion.
+**Pencil variants** (`ring`, `box`; CSS `.tap-pencil` in `app.css`): no border or fill; unpicked options in ink at 72%, the picked one in ink at 600 with an SVG pencil mark over it (1.6–1.8px, `vector-effect: non-scaling-stroke` so the weight holds when it stretches). The mark draws itself in (360–420ms ease-out), skipped under reduced motion. The dash that draws it lives only in the keyframes: under `non-scaling-stroke` a dash is measured in screen pixels, so one left on at rest stops short round a wide word. A settled mark is always a solid line.
 - `ring`: 1.5rem tabular numerals, 48px tall, a loose overshooting circle. For counts of one or two characters.
 - `box`: 0.9375rem words, 44px tall, a loose box whose stroke overshoots its start. For names. Columns size to each word (`auto`), so a long name never wraps.
 - `underline`: the same words, 16px apart, with the Chapter tabs' pencil underline under the picked one instead of a box. For a short pair riding a label line, where a box has no room round it (Solo Raid's Top % / Place beside Rank).
 - `glyph` (`.tap-glyph-cell`): bare game icons (white art) at 28px in cells 52px tall, inverted to full ink on paper and on notes, cream on the night page; never faded. The picked one becomes an ink glyph sticker (`.glyph-sticker`: 1.5px keyline from its alpha plus the soft shadow), scaled 1.2 and tilted and offset by its index via `stickerStyle(i)`, easing in over 240ms (instant under reduced motion). No pencil mark. For gear manufacturer and class. A coloured icon (`color`, Solo Raid's elements) keeps its colour: flat as-is, and the picked one gets the same keyline, lift and tilt without inking.
 
-**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline.
+**The Pencil Mark Rule.** A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
 
 ### Gear piece (`GearPicker`, `GearPreview`)
 - **Picker:** the preview heads it, with the picker's label in italic pencil and the piece's name in 600 beside it, or "Pick the slot, manufacturer and class." while halves are missing. Below, labelled rows: Slot (`box`, hidden when the boss fixes it), Manufacturer and Class (`glyph`). 12px between rows, 4px from label to row.
@@ -273,7 +275,7 @@ One note answers "can I reach this level?", goal first.
 - **Working:** a "Show the working" fold with a Need / have table.
 
 ### Inputs
-`input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.
+`input-line`: `--field` fill (the page; faint white on a note), 1px line border, 3px radius, 44px, 16px text. Focus is the shared 2px offset outline in ink. A select is the same `input-line`, full row, with the browser's own arrow and the sheet's verbatim strings as options. Options can't hold images, so where the picked option has an icon (exchange source currency), a 24px icon sits inside the field at the left (`pl-10`), decorative, showing the current pick. Errors show below the note, on the page, in the error colour, linked by `aria-describedby`.
 
 ### Save
 Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. Press nudges it 1px down; disabled is 45% opacity. The saved confirmation is the last-save note updating, with a short stick-on animation (scale from 1.04 and settle), skipped under reduced motion.
@@ -295,6 +297,7 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** put related fields on one sticky note and give every transparent image the sticker treatment with its own tilt.
 - **Do** use `TapGroup`, `StickyNote` and the `sticker` utility, and the theme shortcuts from `uno.config.ts`.
 - **Do** mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.
+- **Do** make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).
 - **Do** keep touch targets at 44px or more and Save at 48px.
 - **Do** check every colour on both the cream page and the sepia page, and on its note.
 - **Do** honor `prefers-reduced-motion`.

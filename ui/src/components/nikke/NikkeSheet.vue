@@ -14,9 +14,10 @@ import {
   noFilters,
 } from '@/services/nikke/nikkeDatabase'
 import type { FilterKey, Nikke } from '@/services/nikke/nikkeDatabase'
+import { stickerStyle } from '@/utils/sticker'
 
-// The picker's bottom sheet: a portrait grid with search and attribute filters, selected like
-// photos in a gallery. In multi mode a tap adds one more (the badge counts repeats) and the tray
+// The picker's bottom sheet: a portrait grid with search and attribute filters. Portraits lie flat
+// as prints; a picked one peels up as a photo-sticker with a count label. In multi mode a tap adds one more (the badge counts repeats) and the tray
 // removes; in single mode a tap picks and closes.
 const props = defineProps<{ nikkes: Nikke[]; picked: string[]; single?: boolean }>()
 const emit = defineEmits<{
@@ -104,7 +105,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="sheet-scrim fixed inset-0 z-50 flex items-end bg-black/50"
+    class="sheet-scrim bg-graphite/60 fixed inset-0 z-50 flex items-end"
     @click.self="emit('close')"
   >
     <div
@@ -113,13 +114,13 @@ onBeforeUnmount(() => {
       role="dialog"
       aria-modal="true"
       aria-label="Pick Nikke"
-      class="sheet-panel paper ink border-gold relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col border-t-2 outline-none"
+      class="sheet-panel paper ink relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
       @keydown.esc="emit('close')"
     >
-      <div class="px-4 pt-3 pb-2">
+      <div class="px-4 pt-4 pb-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 v-if="single" class="font-shop text-lg tracking-wide">Pick Nikke</h3>
-          <h3 v-else class="font-shop text-lg tracking-wide tabular-nums" aria-live="polite">
+          <h3 v-if="single" class="font-shop text-xl">Pick Nikke</h3>
+          <h3 v-else class="font-shop text-xl tabular-nums" aria-live="polite">
             Selected ({{ picked.length }})
           </h3>
           <button
@@ -134,28 +135,29 @@ onBeforeUnmount(() => {
         </div>
         <ul
           v-if="!single && picked.length"
-          class="flex h-[4.5rem] gap-2 overflow-x-auto pt-1"
+          class="flex gap-3 overflow-x-auto px-1 pt-3 pb-1"
           aria-label="Picked Nikkes"
         >
           <li v-for="(name, i) in picked" :key="i" class="w-12 shrink-0">
             <button
               type="button"
-              class="focus press block w-full text-left"
+              class="peel-off focus block w-full text-left"
               :aria-label="`Remove ${name}`"
               :title="`Remove ${name}`"
               @click="emit('unpick', i)"
             >
-              <span class="rule-ink relative block size-12 overflow-hidden border">
+              <span class="photo-peel" :style="stickerStyle(i)">
                 <img
                   v-if="trayIcon(name)"
                   :src="trayIcon(name)!"
                   alt=""
-                  class="size-full object-cover"
+                  class="photo-sticker block size-12"
                 />
-                <span v-else class="grid size-full place-items-center">{{ name.charAt(0) }}</span>
-                <span class="tap-on absolute top-0 right-0 px-1 text-xs leading-4">×</span>
+                <span v-else class="photo-slot grid size-12 place-items-center">
+                  {{ name.charAt(0) }}
+                </span>
               </span>
-              <span class="block truncate text-xs">{{ name }}</span>
+              <span class="mt-1 block truncate text-xs">{{ name }}</span>
             </button>
           </li>
         </ul>
@@ -164,7 +166,7 @@ onBeforeUnmount(() => {
 
       <!-- Everything between the selection and Done scrolls as one, so a short phone never loses the
            grid: the search sticks, the filters scroll away. -->
-      <div ref="scroller" class="rule-ink min-h-0 grow overflow-y-auto border-t-2">
+      <div ref="scroller" class="min-h-0 grow overflow-y-auto">
         <div class="paper sticky top-0 z-10 px-4 pt-2 pb-1">
           <input
             v-model="query"
@@ -205,38 +207,42 @@ onBeforeUnmount(() => {
           </button>
         </p>
 
-        <ul class="grid grid-cols-4 content-start gap-2 px-4 pb-4 sm:grid-cols-5">
-          <li v-for="n in results" :key="n.nameCode">
+        <ul class="grid grid-cols-4 content-start gap-x-3 gap-y-2 px-4 pt-1 pb-4 sm:grid-cols-5">
+          <li v-for="(n, i) in results" :key="n.nameCode">
             <button
               type="button"
               class="focus press group relative block w-full text-left"
               :aria-pressed="counts.has(n.name)"
               @click="tap(n.name)"
             >
-              <span
-                class="paper relative block aspect-square overflow-hidden border-2"
-                :class="counts.has(n.name) ? 'border-[var(--pick)]' : 'rule'"
-              >
-                <img
-                  v-if="icon(n)"
-                  :src="icon(n)!"
-                  alt=""
-                  loading="lazy"
-                  class="size-full object-cover"
-                  @error="broken.add(n.resourceId)"
-                />
-                <span v-else class="ink-soft grid size-full place-items-center text-xl">
-                  {{ n.name.charAt(0) }}
+              <span class="relative block">
+                <span
+                  class="photo-print block aspect-square overflow-hidden"
+                  :class="{ 'photo-sticker': counts.has(n.name), 'photo-slot': !icon(n) }"
+                  :style="stickerStyle(i)"
+                >
+                  <img
+                    v-if="icon(n)"
+                    :src="icon(n)!"
+                    alt=""
+                    loading="lazy"
+                    class="size-full object-cover"
+                    @error="broken.add(n.resourceId)"
+                  />
+                  <span v-else class="ink-soft grid size-full place-items-center text-xl">
+                    {{ n.name.charAt(0) }}
+                  </span>
                 </span>
                 <span
                   v-if="counts.has(n.name)"
-                  class="tap-pick absolute top-0 right-0 grid min-w-6 place-items-center px-1 text-xs font-bold tabular-nums"
+                  class="count-sticker absolute -top-2 -right-1.5 grid min-w-6 rotate-6 place-items-center px-1 text-xs font-bold"
                 >
-                  {{ single ? '✓' : counts.get(n.name) }}
+                  <span v-if="single" class="i-ph-check-bold size-3" aria-hidden="true" />
+                  <template v-else>{{ counts.get(n.name) }}</template>
                 </span>
               </span>
               <span
-                class="mt-0.5 block truncate text-xs"
+                class="mt-1.5 block truncate text-xs"
                 :class="counts.has(n.name) ? 'font-bold' : ''"
               >
                 {{ n.name }}
@@ -254,7 +260,7 @@ onBeforeUnmount(() => {
       </div>
 
       <BackToTop :scroller="scroller" />
-      <div class="rule-ink border-t-2 px-4 py-2">
+      <div class="paper relative px-4 py-3 shadow-[0_-6px_10px_-8px_rgb(0_0_0/0.35)]">
         <button type="button" class="btn-save" @click="emit('close')">
           {{ single ? 'Close' : `Done (${picked.length})` }}
         </button>
