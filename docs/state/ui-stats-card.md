@@ -15,9 +15,11 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
   `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
   look. The pick sheet's categories are pastel notes with their emoji. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
-  `FilterSheet` if the NikkeDatabase read fails. `SearchList` draws icon tiles for options that
-  `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold) and pins
-  any option `isAny` reads (`/^any\b/`) as one wide tile on top. The route is `/stats/random` (see `ui-navigation.md`).
+  `FilterSheet` if the NikkeDatabase read fails. `SearchList` is `TapGroup`s: a `glyph` row for options that
+  `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold; the name
+  on hover and to screen readers), `box` words for the rest (one per line, left-aligned, for fact titles),
+  and any option `isAny` reads (`/^any\b/`) on its own line on top. `DateRangeInput` is `box` taps under
+  running heads, its `Use these dates` a `.btn-tape`. The route is `/stats/random` (see `ui-navigation.md`).
 
 ## Pins
 
@@ -50,8 +52,8 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   next unchosen filter, a change closes the panel, and every choice applies at once. The panel is a bottom
   sheet over the card, with Random and Close; Esc closes it. `picker.roll()` is
   the page's Shuffle: it forgets the panel state, then calls `stats.roll()`.
-- A list over 12 options (a filter's, or a category's fact titles) gets a search box above a
-  two-column scrolling grid (`SearchList`). Esc in a non-empty search box only clears it.
+- A list over 12 options (a filter's, or a category's fact titles) gets a search box above the
+  scrolling taps (`SearchList`). Esc in a non-empty search box only clears it.
 - A Date range panel shows `any period`, Quick, Years and Custom. The From and To fields show the
   current choice (`dateFields`), To never past today; `Use these dates` needs both, with From no later than To
   or today. A custom value's
