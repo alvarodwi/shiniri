@@ -4,7 +4,7 @@ import { onMounted } from 'vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
-import SavedStamp from '@/components/SavedStamp.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
@@ -23,74 +23,78 @@ onMounted(() => store.load())
 </script>
 
 <template>
-  <div class="flex w-full max-w-xl flex-col gap-4 px-4 pb-24">
-    <div class="flex flex-wrap items-center gap-3 pt-4">
-      <h2 class="page-title">Extra</h2>
-      <input
-        :value="store.entry.date"
-        type="date"
-        aria-label="Date"
-        class="input-line"
-        @input="store.setDate(($event.target as HTMLInputElement).value)"
-      />
-    </div>
+  <div class="flex w-full max-w-xl flex-col px-4 pb-32">
+    <h2 class="page-title pt-2 text-center">Extra</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
-    <p v-if="store.status === 'loading' && !store.nikkes.length" class="ink-soft py-8">
+    <p
+      v-if="store.status === 'loading' && !store.nikkes.length"
+      role="status"
+      class="ink-soft py-8"
+    >
       Reading the sheet…
     </p>
     <template v-else>
-      <TapGroup
-        label="Type"
-        :options="TYPE_OPTIONS"
-        :selected="store.entry.sourceType"
-        :cols="2"
-        @pick="store.setSourceType($event as (typeof OTHER_TYPES)[number])"
-      />
-
-      <template v-if="store.entry.sourceType">
-        <div v-if="store.entry.sourceType !== FREE_PULLS" class="flex flex-col gap-1 text-sm">
-          <label for="other-info" class="field-label">Info</label>
+      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Source">
+        <label for="other-date" class="field-label pt-1">Date</label>
+        <input
+          id="other-date"
+          :value="store.entry.date"
+          type="date"
+          class="input-line w-full"
+          @input="store.setDate(($event.target as HTMLInputElement).value)"
+        />
+        <span class="field-label pt-2">Type</span>
+        <TapGroup
+          label="Type"
+          variant="box"
+          :options="TYPE_OPTIONS"
+          :selected="store.entry.sourceType"
+          :cols="2"
+          @pick="store.setSourceType($event as (typeof OTHER_TYPES)[number])"
+        />
+        <template v-if="store.entry.sourceType && store.entry.sourceType !== FREE_PULLS">
+          <label for="other-info" class="field-label pt-2">Info</label>
           <input
             id="other-info"
             v-model="store.entry.sourceInfo"
             type="text"
             placeholder="3.5 Anniv, Step Up 2026, Tutorial"
             autocomplete="off"
-            class="input-line"
+            class="input-line w-full"
           />
-        </div>
-
-        <section
-          v-if="store.entry.sourceType === FREE_PULLS"
-          class="flex flex-col gap-1 text-sm"
-          aria-label="Rate-up Nikke"
-        >
-          <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
-          <TapGroup
-            v-if="store.locked || store.showAll"
-            label="Rate-up pool"
-            :options="POOL_OPTIONS"
-            :selected="store.showAll ? 'all' : 'live'"
-            @pick="store.showAll = $event === 'all'"
-          />
+        </template>
+        <template v-if="store.entry.sourceType === FREE_PULLS">
+          <div class="flex items-center justify-between gap-3 pt-2">
+            <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
+            <TapGroup
+              v-if="store.locked || store.showAll"
+              label="Rate-up pool"
+              variant="underline"
+              :options="POOL_OPTIONS"
+              :selected="store.showAll ? 'all' : 'live'"
+              @pick="store.showAll = $event === 'all'"
+            />
+          </div>
           <NikkePicker
             single
             :nikkes="store.rateUpPool"
             :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
             @update:model-value="store.setRateUpName($event[0] ?? '')"
           />
-        </section>
+        </template>
+      </StickyNote>
 
-        <!-- Where Event takes gems and tix: a free pull is always one pull, so it costs nothing. -->
-        <p v-if="store.entry.sourceType === FREE_PULLS" class="ink-soft text-sm tabular-nums">
-          1 pull, free.
-        </p>
-
+      <StickyNote
+        v-if="store.entry.sourceType"
+        :index="1"
+        class="mt-5 flex flex-col gap-2"
+        aria-label="Pulled"
+      >
         <template v-if="store.entry.sourceType === GUARANTEED">
-          <div class="grid grid-cols-2 gap-3 text-sm">
-            <div class="flex flex-col gap-1">
-              <label for="other-gems" class="field-label">Gems</label>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-2">
+              <label for="other-gems" class="field-label pt-1">Gems</label>
               <input
                 id="other-gems"
                 v-model="store.entry.gems"
@@ -98,39 +102,37 @@ onMounted(() => store.load())
                 inputmode="numeric"
                 autocomplete="off"
                 placeholder="Optional"
-                class="input-line"
+                class="input-line w-full"
               />
             </div>
-            <div class="flex flex-col gap-1">
-              <label for="other-times" class="field-label">Pulls</label>
+            <div class="flex flex-col gap-2">
+              <label for="other-times" class="field-label pt-1">Pulls</label>
               <input
                 id="other-times"
                 v-model="store.entry.times"
                 type="text"
                 inputmode="numeric"
                 autocomplete="off"
-                class="input-line"
+                class="input-line w-full"
               />
             </div>
           </div>
-          <section class="flex flex-col gap-1 text-sm" aria-label="SSR pulled">
-            <h3 class="field-label">SSR pulled</h3>
-            <NikkePicker
-              :nikkes="store.pool"
-              :model-value="store.entry.names"
-              @update:model-value="store.entry.names = $event"
-            />
-            <p class="ink-soft tabular-nums" aria-live="polite">
-              SSR: {{ store.entry.names.length }}
-            </p>
-          </section>
+          <h3 class="field-label pt-2">SSR pulled</h3>
+          <NikkePicker
+            :nikkes="store.pool"
+            :model-value="store.entry.names"
+            @update:model-value="store.entry.names = $event"
+          />
+          <p class="ink-soft text-sm tabular-nums" aria-live="polite">
+            SSR: {{ store.entry.names.length }}
+          </p>
         </template>
-        <section
-          v-else-if="store.entry.sourceType === FREE_PULLS"
-          class="flex flex-col gap-1 text-sm"
-          aria-label="SSR pulled"
-        >
-          <h3 class="field-label">SSR pulled</h3>
+        <template v-else-if="store.entry.sourceType === FREE_PULLS">
+          <!-- Where Event takes gems and tix: a free pull is always one pull, so it costs nothing. -->
+          <div class="flex items-baseline justify-between gap-3 pt-1">
+            <h3 class="field-label">SSR pulled</h3>
+            <p class="ink-soft text-sm tabular-nums">1 pull, free.</p>
+          </div>
           <NikkePicker
             single
             :nikkes="store.hitPool"
@@ -138,51 +140,54 @@ onMounted(() => store.load())
             :pinned="store.entry.rateUpName"
             @update:model-value="store.entry.names = $event"
           />
-        </section>
+        </template>
         <template v-else>
-          <section class="flex flex-col gap-1 text-sm" aria-label="Nikke">
-            <h3 class="field-label">NIKKE</h3>
-            <NikkePicker
-              single
-              :nikkes="store.pool"
-              :model-value="store.entry.names"
-              @update:model-value="store.entry.names = $event"
-            />
-          </section>
-          <div class="flex flex-col gap-1 text-sm">
-            <label for="other-copies" class="field-label">Copies</label>
-            <input
-              id="other-copies"
-              v-model="store.entry.copies"
-              aria-describedby="other-copies-hint"
-              type="text"
-              inputmode="numeric"
-              autocomplete="off"
-              class="input-line"
-            />
-            <p id="other-copies-hint" class="ink-soft">
-              1 to {{ MAX_COPIES }} copies, one row each.
-            </p>
-          </div>
+          <h3 class="field-label pt-1">NIKKE</h3>
+          <NikkePicker
+            single
+            :nikkes="store.pool"
+            :model-value="store.entry.names"
+            @update:model-value="store.entry.names = $event"
+          />
+          <label for="other-copies" class="field-label pt-2">Copies</label>
+          <input
+            id="other-copies"
+            v-model="store.entry.copies"
+            aria-describedby="other-copies-hint"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            class="input-line w-full"
+          />
+          <p id="other-copies-hint" class="ink-soft text-sm">
+            1 to {{ MAX_COPIES }} copies, one row each.
+          </p>
         </template>
 
-        <label class="flex flex-col gap-1 text-sm">
-          <span class="field-label">Notes</span>
-          <input
-            v-model="store.entry.notes"
-            type="text"
-            placeholder="Optional"
-            class="input-line"
-          />
-        </label>
-      </template>
+        <label for="other-notes" class="field-label pt-2">Notes</label>
+        <input
+          id="other-notes"
+          v-model="store.entry.notes"
+          type="text"
+          placeholder="Optional"
+          class="input-line w-full"
+        />
+      </StickyNote>
     </template>
 
     <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <SavedStamp v-if="store.lastSaved" :key="store.lastSaved"
-      >Saved to {{ store.lastSaved }}.</SavedStamp
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved"
+      :key="store.lastSaved"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-6 self-start text-sm"
     >
-    <OvercoreRemark v-if="store.remark" :text="store.remark" />
+      <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
+    </StickyNote>
+    <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
       <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
