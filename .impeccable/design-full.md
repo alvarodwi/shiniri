@@ -214,10 +214,26 @@ Taps and inputs have a 3px radius and a 1px line border (`--line`). Notes are sq
 - **Keyline:** the image's own alpha outlined in white (night: cream #e8dcc6) by four 2px `drop-shadow`s, plus the soft shadow. Use the asset's real contour, never a box or circle.
 - **Placement:** each sticker takes its own tilt (-20° to +20°) and offset from a fixed per-index list and may spill past its tile's edge by up to a third of its size. Its tile keeps `overflow: visible`.
 - **Small (`sticker-sm`):** an inline currency icon (16-24px) beside its figure gets the same die-cut with a 1px keyline, upright; a 2px keyline swamps an icon that small.
-- **Emoji:** an emoji may stand in for missing art as a `sticker` (keyline from its own glyph, fixed tilt), decoration only (Outpost's 🎯 by the goal level). Controls keep Phosphor icons, which take ink and the night theme.
+- **Emoji:** an emoji may stand in for missing art as a `sticker` (keyline from its own glyph, fixed tilt): decoration (Outpost's 🎯 by the goal level) or a one-word mark with an `aria-label` (Union Raid's 💀 for a final hit). Controls keep Phosphor icons, which take ink and the night theme.
 - **Order:** the label stays upright and above the sticker (`z-index`); the sticker never covers another control.
 - **Strays:** a page may scatter one or two loose stickers in the margins or beside a lone control, never over the nav or a field.
 - **Cost:** stacked drop-shadows are paint-heavy. Large grids (the Nikke picker, costumes) measure scrolling on the phone; if it stutters, drop the soft shadow layer or use a pre-baked outlined asset for that grid.
+
+### Photo print (`.photo-sticker`)
+NIKKE portraits (`nikkeIcon`) are head-and-shoulders crops cut flat at the top and sides, so a die-cut would trace the crop. They are prints instead: `object-fit: cover`, a 2px `--keyline` border, a 2px radius, a small shadow (`0 2px 4px`, black at 25%) and `stickerStyle(i)`'s tilt scaled to a fifth (about ±4° at most), so a row of them stays legible beside controls. `--well` fills the frame while the image loads.
+- **Squad (`SquadIcons`):** five 40px prints in a row, 4px apart, tilted by slot. A name with no icon shows as small text in its place, so no squad member is hidden.
+- **Next:** NikkePicker, NikkeSheet and Banners still show plain `object-cover` tiles and move to the print.
+
+**The Print Rule.** Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.
+
+### Ledger (Union Raid)
+A read-only ranking, straight on the paper, no ruled lines.
+- **Season head:** the prev/next carets either side of "Season N" in Zen Old Mincho 600 at 1.6rem, dates and the season summary in pencil under it.
+- **Your note:** the owner's line pulled out onto a pink note: "your hard raid" in Klee One, then rank (#N of M), damage, hits, best hit and share of the union's damage as 1.5rem tabular figures under 0.75rem labels, two to a row.
+- **Rows:** rank in pencil, name, damage at 600 on the right; under it in pencil, hits as tally marks (ink strokes in fives, the fifth across) and the best hit. The owner's row is bold with "← you" in Klee One.
+- **Boss slot:** until boss art is matched by name, a 2.6rem dashed `--line` square with the boss's initial in the mincho, tilted from a fixed list: the GearPreview empty state. The weakness is its colour element icon, 16px.
+- **Hits (opened row):** one entry per hit, 1.1rem apart: a pastel `.count-sticker` "Day N" (one pastel per raid day, tilted from a fixed list), the boss and level or the member, the full damage at 600 on the right; the squad's prints on the next line, and a final hit as a 💀 emoji sticker at the end of that line, under the damage.
+- **Modes:** Normal before Hard, in season order (Normal opens on day 1, Hard follows from day 2).
 
 ### Chapter tabs (`ChapterTabs`)
 The sub-pages of one page (Outpost's Resource gen / Level-up sim, Raid's Solo / Union, the six Pulls forms) are chapters, listed as a contents line under the running head: bare names in 0.9375rem Literata, centred, 16px apart, wrapping onto centred lines when they don't fit (Pulls breaks four over two at phone width). Unpicked names in ink at 72%; the open chapter in ink at 600 with a hand-drawn pencil underline (1.6px, drawn in over 420ms, none under reduced motion). No boxes, no rule across the page, never vermilion. They are tabs, not a `TapGroup`: `role="tablist"`, the open tab alone in the tab order, arrows step round and Home/End jump (each step picks, and the page may refuse it for unsaved input). Tab ids are `<id>-tab-<value>`, panels `<id>-panel-<value>`. 44px tall.
@@ -282,6 +298,8 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** keep touch targets at 44px or more and Save at 48px.
 - **Do** check every colour on both the cream page and the sepia page, and on its note.
 - **Do** honor `prefers-reduced-motion`.
+- **Do** show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.
+- **Do** count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.
 
 ### Don't:
 - **Don't** use a sans-serif face anywhere.

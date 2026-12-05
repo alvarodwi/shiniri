@@ -20,10 +20,14 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   calls `discard()`. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
-  NIKKE icons matched by name, text when unmatched. The owner's row is matched by the `ME` nickname from
-  `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-  Paperback: season stepper, dates and Mode / Group by (`TapGroup` `box`) on one yellow note; the hit list stays
-  on the paper with no ruled lines.
+  NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
+  `ME` nickname from `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
+  Paperback: the season stepper and its dates and summary on the paper; Mode (Normal, Hard) and Group by
+  (`TapGroup` `box`) on a yellow note; a pink "your raid" note (rank, damage, hits, best hit, share of the union's
+  damage, for the picked mode, shown only when the owner hit). The ledger stays on the paper with no ruled lines:
+  hits as tally marks, each boss with an empty art slot (its initial) until boss art is matched by name, the
+  weakness as its element icon. An opened row lists each hit with a pastel Day label, the damage, the squad and a
+  💀 sticker on a final hit. Page styles are scoped in `UnionRaid.vue`; DESIGN.md has the patterns.
 - Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
   `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.

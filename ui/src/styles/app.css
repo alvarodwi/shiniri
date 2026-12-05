@@ -354,6 +354,17 @@
     drop-shadow(0 4px 5px rgb(0 0 0 / 0.25));
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg));
 }
+/* A NIKKE portrait as a photo print: the icons are head-and-shoulders crops cut flat at the edges, so
+   they get a square keyline border rather than a die-cut. The tilt is the sticker's, scaled down so
+   a row of prints stays readable beside controls. */
+.photo-sticker {
+  object-fit: cover;
+  background: var(--well);
+  border: 2px solid var(--keyline);
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+  transform: rotate(calc(var(--tilt, 0deg) * 0.2));
+}
 /* An inline currency icon (16-24px) beside its figure: the same die-cut, a 1px keyline, upright. */
 .sticker-sm {
   filter: drop-shadow(1px 0 0 var(--keyline)) drop-shadow(-1px 0 0 var(--keyline))

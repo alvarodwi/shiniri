@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T03:37:15.285011+00:00",
+  "generatedAt": "2026-12-05T12:04:03.764184+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -273,6 +273,14 @@
       "description": "The last save, handwritten on an apricot note.",
       "html": "<p class=\"ds-last\">last: Kraken 9<br>12:04 · logged</p>",
       "css": ".ds-last{font:600 14px/1.35 'Klee One',serif;display:inline-block;background:#f6c79a;color:#231e18;padding:8px 10px;transform:rotate(3deg);box-shadow:0 4px 10px rgba(42,36,30,.2)}"
+    },
+    {
+      "name": "Photo Print",
+      "kind": "custom",
+      "refersTo": "photo-sticker",
+      "description": "A NIKKE portrait as a small square print: keyline border, small shadow, a fifth of the sticker tilt.",
+      "html": "<span class=\"ds-squad\"><span class=\"ds-print\" style=\"--t:-2.8deg\"></span><span class=\"ds-print\" style=\"--t:1.8deg\"></span><span class=\"ds-print\" style=\"--t:-.8deg\"></span><span class=\"ds-print\" style=\"--t:3.4deg\"></span><span class=\"ds-print\" style=\"--t:-2deg\"></span><span class=\"ds-ko\">💀</span></span>",
+      "css": ".ds-squad{display:flex;align-items:center;gap:4px;font-family:Literata,serif}.ds-print{width:40px;height:40px;background:linear-gradient(160deg,#c9b8a6,#6f6250);border:2px solid var(--keyline,#fff);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(var(--t));transition:transform .2s}.ds-print:hover{transform:rotate(0) scale(1.08)}.ds-ko{margin-left:auto;font-size:28px;transform:rotate(-12deg);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 5px rgba(0,0,0,.25))}"
     }
   ],
   "narrative": {
@@ -332,6 +340,11 @@
         "name": "The Pencil Mark Rule",
         "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now.",
         "section": "components"
+      },
+      {
+        "name": "The Print Rule",
+        "body": "Die-cut is for art with a whole outline (bosses, gear, items, Yan); a cropped portrait is a photo print.",
+        "section": "elevation"
       }
     ],
     "dos": [
@@ -341,7 +354,9 @@
       "keep touch targets at 44px or more and Save at 48px.",
       "check every colour on both the cream page and the sepia page, and on its note.",
       "honor `prefers-reduced-motion`.",
-      "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box."
+      "mark a picked word or number with a pencil (`TapGroup` `ring` or `box`) rather than an ink-filled box.",
+      "show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.",
+      "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day."
     ],
     "donts": [
       "use a sans-serif face anywhere.",
