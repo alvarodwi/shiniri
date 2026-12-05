@@ -76,3 +76,25 @@ export function costumeImage(image: string): string | null {
   const m = /^character\/mi\/([\w-]+\.webp)$/.exec(image.trim())
   return m ? `${import.meta.env.BASE_URL}img/nikke/mi/${m[1]}` : null
 }
+
+export type MonthGroup = { month: string; costumes: Costume[] }
+
+// Newest release first, undated last. The sort is stable, so equal dates keep the order given.
+export const newestReleaseFirst = (costumes: Costume[]): Costume[] =>
+  [...costumes].sort((a, b) =>
+    !a.releaseDate || !b.releaseDate
+      ? Number(!a.releaseDate) - Number(!b.releaseDate)
+      : b.releaseDate.localeCompare(a.releaseDate),
+  )
+
+// Consecutive costumes released in the same month, in the order given; '' groups undated ones.
+export function byReleaseMonth(costumes: Costume[]): MonthGroup[] {
+  const groups: MonthGroup[] = []
+  for (const c of costumes) {
+    const month = c.releaseDate.slice(0, 7)
+    const last = groups.at(-1)
+    if (last?.month === month) last.costumes.push(c)
+    else groups.push({ month, costumes: [c] })
+  }
+  return groups
+}

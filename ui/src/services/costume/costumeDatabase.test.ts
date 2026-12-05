@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  byReleaseMonth,
   costumeImage,
+  newestReleaseFirst,
   ownedNewestFirst,
   readCostumes,
   searchOwned,
@@ -146,5 +148,30 @@ describe('readCostumes', () => {
     const renamed = headers.map((h) => (h === 'nikke' ? 'Nikke' : h))
     const api = createMockSheetsApi({ [id]: { [tab]: [renamed, row('1', 'A', 'a')] } })
     await expect(readCostumes(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+  })
+})
+
+describe('newestReleaseFirst and byReleaseMonth', () => {
+  it('sorts newest release first, groups by month, and puts undated last', () => {
+    const dated = (cid: string, releaseDate: string) => ({
+      ...make(cid, 'A', 'a', true),
+      releaseDate,
+    })
+    const groups = byReleaseMonth(
+      newestReleaseFirst([
+        dated('1', '2026-11-05'),
+        dated('2', ''),
+        dated('3', '2026-10-30'),
+        dated('4', '2026-11-20'),
+        dated('5', ''),
+        dated('6', '2026-11-05'),
+      ]),
+    )
+    expect(groups.map((g) => [g.month, g.costumes.map((c) => c.costumeId)])).toEqual([
+      ['2026-11', ['4', '1', '6']],
+      ['2026-10', ['3']],
+      ['', ['2', '5']],
+    ])
+    expect(byReleaseMonth([])).toEqual([])
   })
 })
