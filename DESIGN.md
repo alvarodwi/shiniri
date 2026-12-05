@@ -132,7 +132,8 @@ Don't:
 - Don't draw ruled lines across the page or notes.
 - Don't rotate a control beyond its note's tilt, or let a sticker cover one.
 - Don't use vermilion for selection, underlines, decoration, or on more than one action per screen.
-- Don't put Yan on inner pages; her places are the toolbar avatar, sign-in and Facts.
+- Don't put Yan on inner pages; her places are the toolbar avatar and sign-in.
+- Do let Facts be the loud page: each category owns a pastel and an emoji (`CATEGORY_LOOK`), the card is that note with the emoji sticker on its corner, filter values are pastel `.count-sticker` labels, and the answer sits in the mincho under a highlighter swipe in another pastel. The page opens on a random fact; there is no idle screen. The Stats report follows suit (`REPORT_LOOK`): overview figures and section links as pastel notes with emoji, a section's blocks as notes of contents lines with dotted leaders, shares as pastel tape strips edged in note ink, and the total under a highlighter swipe.
 - Don't pick tilts at random at runtime; use fixed per-index lists.
 - Don't list logged history on form pages; that belongs to a future dashboard.
 Do:

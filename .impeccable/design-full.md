@@ -120,7 +120,7 @@ It replaces "The Storefront" (Nov 2026). The owner reads novels on a phone and a
 
 The app is still an Operate surface: one column, labels above inputs, 44px targets, a Save bar pinned to the bottom. The world enters through type, palette, the notes and the stickers, never through the controls: taps, inputs, checkboxes and selects stay ordinary and upright.
 
-Yan is a binding brand commitment (PRODUCT.md), and she has exactly three places: the toolbar avatar, the sign-in screen and the Facts page. Inner pages go without her.
+Yan is a binding brand commitment (PRODUCT.md), and she has exactly two places: the toolbar avatar and the sign-in screen (Facts let her go in December 2026). Inner pages go without her.
 
 **Key Characteristics:**
 - Serif everywhere: Literata for everything people read and type, Zen Old Mincho for chapter titles, Klee One only for handwritten margin notes.
@@ -182,7 +182,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 12, 16 and 24px. From 768px up the column sits over the fixed street backdrop (`main-bg.webp`) with side rules; phones get the plain page. Desktop is the phone column, not a wider layout.
 
-**Shell, top to bottom:** a 56px toolbar (Yan avatar, wordmark, 新入り in mincho, theme and sign-out buttons) with a rule below; the group nav (Journal, Gacha, Info, Facts, Stats) as text tabs, the active one italic semibold ink; the section nav as text tabs with a 1.5px ink underline on the active one and a rule below. No icons in either nav.
+**Shell, top to bottom:** a 56px toolbar (Yan avatar, wordmark, 新入り in mincho, theme and sign-out buttons) with a rule below; the group nav (Journal, Gacha, Info, Stats; Stats holds Random, Pinned and Report) as text tabs, the active one italic semibold ink; the section nav as text tabs with a 1.5px ink underline on the active one and a rule below. No icons in either nav.
 
 **Page anatomy:** running head, chapter title (with ruby if there is useful context), then field groups. A group of related fields sits on one sticky note; a lone control (a Dropped checkbox) can sit on the page. A pull form always has three notes, even when one holds a single field: yellow says when and what kind (date, type), pink says how much (pulls, spend, opens, copies, with their previews), mint holds the Nikke picker and the notes; the picker is always the last thing before Notes. Spending keeps the same three for every purchase type: yellow date and type, pink both prices and the platform (pencil `box` taps), mint the type's own package fields (SSR, month or package name; none for the monthly pass), Notes and the package-name line, so switching type never changes how many notes there are. The last save shows as a small handwritten apricot note, tilted, near the bottom. The Save bar is fixed to the bottom of the column on the page colour.
 
@@ -266,6 +266,11 @@ A read-only ranking, straight on the paper, no ruled lines.
 - **Hits (opened row):** one entry per hit, 1.1rem apart: a pastel `.count-sticker` "Day N" (one pastel per raid day, tilted from a fixed list), the boss and level or the member, the full damage at 600 on the right; the squad's prints on the next line, and a final hit as a 💀 emoji sticker at the end of that line, under the damage.
 - **Modes:** Normal before Hard, in season order (Normal opens on day 1, Hard follows from day 2).
 
+### Facts and the report (Stats)
+The one loud corner of the book. Each category owns a pastel and an emoji (`CATEGORY_LOOK`; the report's sections borrow them as `REPORT_LOOK`).
+- **Fact card:** a sticky note in the category's pastel, the emoji as a die-cut emoji sticker on its top-right corner, a running head naming the sheet tab and category, the title in the mincho, chosen filter values as pastel label stickers (an unchosen one a wavy "pick ✏️"), and the answer at 2.5rem in the mincho under a highlighter swipe in another pastel. The page opens on a random fact; there is no idle screen. Pins are small notes on their own page.
+- **Report:** four figure notes (the figure in the mincho at 2rem, its emoji sticker on the corner) over a grid of section notes. A section page sets each block on a note: rows are contents lines (label on one line, dotted leaders, the figure at the right, its sub-line in italic), a share is a pastel tape strip edged in note ink, and the total sits under the same highlighter swipe.
+
 ### Chapter tabs (`ChapterTabs`)
 The sub-pages of one page (Outpost's Resource gen / Level-up sim, Raid's Solo / Union, the six Pulls forms, Log's spreadsheets) are chapters, listed as a contents line under the running head: bare names in 0.9375rem Literata, centred, 16px apart, split evenly over two centred lines when they don't fit (Pulls goes three over three at phone width, never five over one). The split is measured (`useResizeObserver` sums the tab widths), not `text-wrap: balance`, which some phone browsers ignore. Unpicked names in ink at 72%; the open chapter in ink at 600 with a hand-drawn pencil underline (1.6px, drawn in over 420ms, none under reduced motion). No boxes, no rule across the page, never vermilion. They are tabs, not a `TapGroup`: `role="tablist"`, the open tab alone in the tab order, arrows step round and Home/End jump (each step picks, and the page may refuse it for unsaved input). Tab ids are `<id>-tab-<value>`, panels `<id>-panel-<value>`. 44px tall.
 
@@ -322,7 +327,6 @@ Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. Press nudges 
 ### Toolbar and Yan
 - **Avatar:** `yan-head.webp`, a die-cut head sticker (braid loops, ribbons and grin cut from `yan-default.webp`'s own alpha, a curved cut under the chin), 54px wide with the `sticker` keyline, tilted -9° and nudged -2px/+1px (`.toolbar-yan` in `app.css`). It stays inside the 56px toolbar row so it never covers the nav. Decorative (`alt=""`). Never a circle crop on a grey well: that reads as a generic chat avatar.
 - **Sign-in:** `yan-burst-smile.webp` oversized (145% of the column) and bleeding off the left edge at -8°, slapped on with a 560ms tilt-and-settle entrance (skipped under reduced motion). Below it, "Welcome," in italic Literata 1.5rem, pencil, then 「新入り」 in mincho at display size (`clamp(4rem, 21vw, 6rem)`, 600) with the opening bracket hung and "rookie" as ruby in Literata, then the Save-style Enter button (`.signin*` in `app.css`).
-- **Facts:** `yan-burst.webp` as a sticker, as Facts already places it.
 - Nowhere else.
 
 ## Implementation
@@ -353,6 +357,7 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** set a history as a diary (Log): a running head per day, each save a contents line with dotted leaders to the time, rows and ranges in pencil under it.
 - **Do** set a read-only calendar as a playbill: contents lines with dotted leaders, a print in the margin, a roman act numeral on a pastel label.
 - **Do** lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.
+- **Do** let Facts and the report be the loud pages: a pastel and an emoji per category, the card a note with its emoji sticker, the answer or total under a highlighter swipe.
 - **Do** keep every element inside the column on desktop; `fixed` offsets from the column edge.
 
 ### Don't:
@@ -360,6 +365,6 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Don't** draw ruled lines across the page or notes; no per-line ruling.
 - **Don't** rotate a control or its label beyond its note's tilt, or let a sticker cover one.
 - **Don't** use vermilion for selection, underlines or decoration, or on more than one action per screen.
-- **Don't** put Yan on inner pages; her places are the toolbar, sign-in and Facts.
+- **Don't** put Yan on inner pages; her places are the toolbar and sign-in.
 - **Don't** pick tilts at random at runtime; use the fixed lists.
 - **Don't** list logged history on form pages; that belongs to a future dashboard.

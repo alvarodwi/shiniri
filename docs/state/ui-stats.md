@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Facts page (`/facts`) shows one fact at a time as a card: a title, a question with its filters filled in,
+The Facts page (`/stats/random`) shows one fact at a time as a card: a title, a question with its filters filled in,
 and one answer. The viewer picks the fact or rolls one at random. Every answer is computed in the
 browser from raw rows read with `getValues`. Nothing is written, so the writer contract is
 untouched, and the CLI does not read facts. All in `ui/`. Vocabulary is in `GLOSSARY.md`; the why is

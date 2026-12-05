@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What the viewer sees and does on `/facts`: the card, its states, the pick sheet and the filter
+What the viewer sees and does on `/stats/random` and `/stats/pinned`: the card, its states, the pick sheet and the filter
 panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`. Paths are under
 `ui/src/`.
 
@@ -11,18 +11,18 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 - `stores/statsStore.ts`: `useStatsStore`, the card (`show`, `retry`, `setFilter`, `roll`,
   `reset`). `stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
   The picker imports the card store, never the other way round.
-- `pages/Facts.vue` renders a muted-brass stage with Yan (`yan-burst.webp`) at the top in every state, her image ending on a gold desk rule; the idle state is a visual-novel dialogue box (a "Yan" name tag, a caret that bobs unless reduced motion is on), and it or the card overlaps that rule, so she seems to hand it across and never moves between states; the card's footer names the sheet tab(s) the fact reads and its category. `components/stats/PickSheet.vue` is the bottom
+- `pages/Facts.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pins and the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize, Pin and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
   `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
-  look. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
+  look. The pick sheet's categories are pastel notes with their emoji. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
   `FilterSheet` if the NikkeDatabase read fails. `SearchList` draws icon tiles for options that
   `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold) and pins
-  any option `isAny` reads (`/^any\b/`) as one wide tile on top. The route is `/facts` (see `ui-navigation.md`).
+  any option `isAny` reads (`/^any\b/`) as one wide tile on top. The route is `/stats/random` (see `ui-navigation.md`).
 
 ## Pins
 
 - `stores/pinStore.ts` (`usePinStore`) holds up to `PIN_CAP` (6) pins, each `{ id, values }` (the fact and the filter values it was pinned under), in `localStorage` under `PIN_KEY` (`services/stats/pins.ts`). This browser only: no server copy, so a new device has none. `readPins` drops ids missing from `FACTS`, malformed entries and anything past the cap, and reads nothing when storage is blocked.
-- The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` sits under the Facts title and answers each pin through `statsStore.load` (shared cache), one at a time. Tests: `pins.test.ts`, `pinStore.test.ts`.
+- Each pin is a small `StickyNote` in its category's pastel. The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` is the whole of `pages/Pinned.vue` (`/stats/pinned`, a "n of 6" count by the title, an empty line linking to Random); it answers each pin through `statsStore.load` (shared cache), one at a time. Tests: `pins.test.ts`, `pinStore.test.ts`.
 
 ## Card states
 
@@ -57,4 +57,4 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   or today. A custom value's
   chip text comes from `chipText`.
 - `Facts.vue` calls `reset()` (card back to `idle`) and `picker.reset()` on unmount, so nothing carries
-  between visits.
+  between visits; the next visit rolls a fresh fact.

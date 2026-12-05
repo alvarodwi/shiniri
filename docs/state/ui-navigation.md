@@ -9,8 +9,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
   Groups are Journal (Anomaly, Gear, Equip, Level, Outpost, Raid), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log)
-  Facts and Stats (no sub-row).
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/facts`, `/stats`. Hash history.
+  and Stats (Random, Pinned, Report). The open sub-page is `linkOf`: an exact path, else the link the path sits under, so `/stats/<group>` underlines Report.
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/stats/random`, `/stats/pinned`, `/stats`, `/stats/:group`. `/facts` redirects to `/stats/random`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
@@ -28,7 +28,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   hits as tally marks, each boss with an empty art slot (its initial) until boss art is matched by name, the
   weakness as its element icon. An opened row lists each hit with a pastel Day label, the damage, the squad and a
   💀 sticker on a final hit. Page styles are scoped in `UnionRaid.vue`; DESIGN.md has the patterns.
-- Facts page: `/facts`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
+- Facts page: `/stats/random`, `ui/src/pages/Facts.vue`; its pins on `/stats/pinned`, `ui/src/pages/Pinned.vue`. Its facts, loading, cache and range presets are in
   `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
 - News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches

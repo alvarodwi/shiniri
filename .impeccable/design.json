@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T15:22:32+00:00",
+  "generatedAt": "2026-12-05T16:22:40+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -318,6 +318,14 @@
       "description": "A read-only history (Log): a centred running head per day, then each save as a contents line (the form in bold, dotted leaders to the time at the right edge) with its row count and ranges in italic pencil under it. No rules between entries.",
       "html": "<div class=\"ds-diary\"><h3>— Wed, 18 Nov 2026 —</h3><p class=\"ds-dl\"><b>Anomaly</b><i></i><time>20:55</time></p><em>2 rows · 'Anomaly'!A4:I5</em></div>",
       "css": ".ds-diary{font-family:Literata,serif;color:#2a241e}.ds-diary h3{margin:0 0 4px;text-align:center;font-size:12px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:#6f6250}.ds-dl{display:flex;align-items:last baseline;gap:6px;margin:10px 0 0;font-size:17px;line-height:1.35}.ds-dl b{font-weight:700}.ds-dl i{flex:1;min-width:16px;border-bottom:2px dotted #958468;translate:0 -.3em}.ds-dl time{white-space:nowrap;font-variant-numeric:tabular-nums}.ds-diary em{display:block;font-size:14px;color:#6f6250;word-break:break-all}"
+    },
+    {
+      "name": "Fact Card",
+      "kind": "card",
+      "refersTo": "note-pink",
+      "description": "Facts and the report: a category's pastel note with its emoji sticker, the answer under a highlighter swipe.",
+      "html": "<section class=\"ds-fact\"><span class=\"ds-fact-emoji\" aria-hidden=\"true\">🎰</span><p class=\"ds-fact-head\">ALLPULLS · PULLS</p><h3 class=\"ds-fact-title\">Biggest pull day</h3><p class=\"ds-fact-q\">What is the most pulls I've made in one day?</p><p class=\"ds-fact-answer\"><span>60</span></p></section>",
+      "css": ".ds-fact{position:relative;background:var(--note-pink,#f2b8c6);color:#231e18;padding:24px 16px 16px;box-shadow:0 4px 10px rgb(42 36 30 / .2);rotate:.6deg;font-family:Literata,serif;max-width:340px}.ds-fact::before{content:'';position:absolute;inset:0 0 auto;height:12px;background:rgb(0 0 0 / .05)}.ds-fact-emoji{position:absolute;top:-20px;right:-8px;font-size:2.5rem;rotate:14deg;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1.5px 1.5px rgb(0 0 0 / .25))}.ds-fact-head{font-size:.75rem;letter-spacing:.14em;margin:0}.ds-fact-title{font-family:'Zen Old Mincho',Literata,serif;font-size:1.375rem;font-weight:600;margin:8px 0 4px}.ds-fact-q{margin:0}.ds-fact-answer{font-family:'Zen Old Mincho',Literata,serif;font-size:2.5rem;font-weight:600;margin:12px 0 0;font-variant-numeric:tabular-nums}.ds-fact-answer span{background:linear-gradient(transparent 52%,var(--note-blue,#b9cdf0) 52%,var(--note-blue,#b9cdf0) 92%,transparent 92%);padding-inline:.15em}"
     }
   ],
   "narrative": {
@@ -406,6 +414,7 @@
       "set a history as a diary (Log): a running head per day, each save a contents line with dotted leaders to the time, rows and ranges in pencil under it.",
       "set a read-only calendar as a playbill: contents lines with dotted leaders, a print in the margin, a roman act numeral on a pastel label.",
       "lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.",
+      "let Facts and the report be the loud pages: a pastel and an emoji per category, the card a note with its emoji sticker, the answer or total under a highlighter swipe.",
       "keep every element inside the column on desktop; `fixed` offsets from the column edge."
     ],
     "donts": [
@@ -413,7 +422,7 @@
       "draw ruled lines across the page or notes; no per-line ruling.",
       "rotate a control or its label beyond its note's tilt, or let a sticker cover one.",
       "use vermilion for selection, underlines or decoration, or on more than one action per screen.",
-      "put Yan on inner pages; her places are the toolbar, sign-in and Facts.",
+      "put Yan on inner pages; her places are the toolbar and sign-in.",
       "pick tilts at random at runtime; use the fixed lists.",
       "list logged history on form pages; that belongs to a future dashboard."
     ]
