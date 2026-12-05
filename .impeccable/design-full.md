@@ -227,14 +227,14 @@ One shared component for every row of choices. On the page: line border, transpa
 Full width, 48px, 6px radius, seal fill, Literata 600 at 1.125rem. Press nudges it 1px down; disabled is 45% opacity. The saved confirmation is the last-save note updating, with a short stick-on animation (scale from 1.04 and settle), skipped under reduced motion.
 
 ### Toolbar and Yan
-- **Avatar:** `yan-head.webp`, a die-cut head sticker (braid loops, ribbons and grin cut from `yan-default.webp`'s own alpha, a curved cut under the chin), 54px wide with the `sticker` keyline, tilted -9° and nudged -2px/+1px (`.toolbar-yan` in `shop.css`). It stays inside the 56px toolbar row so it never covers the nav. Decorative (`alt=""`). Never a circle crop on a grey well: that reads as a generic chat avatar.
-- **Sign-in:** `yan-burst-smile.webp` oversized (145% of the column) and bleeding off the left edge at -8°, slapped on with a 560ms tilt-and-settle entrance (skipped under reduced motion). Below it, "Welcome," in italic Literata 1.5rem, pencil, then 「新入り」 in mincho at display size (`clamp(4rem, 21vw, 6rem)`, 600) with the opening bracket hung and "rookie" as ruby in Literata, then the Save-style Enter button (`.signin*` in `shop.css`).
+- **Avatar:** `yan-head.webp`, a die-cut head sticker (braid loops, ribbons and grin cut from `yan-default.webp`'s own alpha, a curved cut under the chin), 54px wide with the `sticker` keyline, tilted -9° and nudged -2px/+1px (`.toolbar-yan` in `app.css`). It stays inside the 56px toolbar row so it never covers the nav. Decorative (`alt=""`). Never a circle crop on a grey well: that reads as a generic chat avatar.
+- **Sign-in:** `yan-burst-smile.webp` oversized (145% of the column) and bleeding off the left edge at -8°, slapped on with a 560ms tilt-and-settle entrance (skipped under reduced motion). Below it, "Welcome," in italic Literata 1.5rem, pencil, then 「新入り」 in mincho at display size (`clamp(4rem, 21vw, 6rem)`, 600) with the opening bracket hung and "rookie" as ruby in Literata, then the Save-style Enter button (`.signin*` in `app.css`).
 - **Facts:** `yan-burst.webp` as a sticker, as Facts already places it.
 - Nowhere else.
 
 ## Implementation
 
-Colours live as CSS variables in `ui/src/styles/shop.css` (`--page`, `--ink`, `--pencil`, `--rule`, `--line`, `--field`, `--seal`, `--seal-text`, `--ruby`, `--err`, `--note-*`, `--keyline`, `--paper-shadow`), with night values under `:root.dark`. `uno.config.ts` shortcuts read them. Legacy names kept so unconverted pages still render: `--gold` and `--pick` now draw in ink, `bg-glass` / `bg-graphite` are fixed cream and sepia, `.coin` is a pencil ring, `font-shop` is Zen Old Mincho. A page conversion should drop coins, `text-gold` emphasis and per-field icons in favour of notes and stickers.
+Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--pencil`, `--rule`, `--line`, `--field`, `--seal`, `--seal-text`, `--ruby`, `--err`, `--note-*`, `--keyline`, `--paper-shadow`), with night values under `:root.dark`. `uno.config.ts` shortcuts read them. Legacy names kept so unconverted pages still render: `--gold` and `--pick` now draw in ink, `bg-glass` / `bg-graphite` are fixed cream and sepia, `.coin` is a pencil ring, `font-shop` is Zen Old Mincho. A page conversion should drop coins, `text-gold` emphasis and per-field icons in favour of notes and stickers.
 
 ## Do's and Don'ts
 

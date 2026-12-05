@@ -25,7 +25,7 @@ Shared pieces:
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a
   term once per text). `vite.config.ts` lets the dev server read the repo root for it.
-- Carried-forward values: `.set-once` in `styles/shop.css`, a `<details>` whose summary shows values set
+- Carried-forward values: `.set-once` in `styles/app.css`, a `<details>` whose summary shows values set
   once (used by Anomaly).
 - Dates: `gameDay` (`utils/gameDay.ts`), `wibTimestamp`, `isEntryDirty` (`utils/dirty.ts`).
 - Cell text: `asText` and `cellToIsoDate` in `services/anomaly/anomalyRows.ts`, reused by other forms.

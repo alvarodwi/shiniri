@@ -137,7 +137,7 @@ Don't:
 Do:
 - Do put related fields on one `StickyNote` (pastels in page order: yellow, pink, mint, blue, apricot; the last-save note is apricot).
 - Do give every transparent image the `sticker` treatment: white keyline from its own alpha, its own tilt and offset, spilling past its tile.
-- Do use `TapGroup` for any row of choices, `StickyNote` for a field group, `.sticker` with `stickerStyle(i)` (`src/utils/sticker.ts`) for art, and the shortcuts from `uno.config.ts` (`paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar`, `page-title`, `running-head`). Colours are CSS variables in `src/styles/shop.css`; never hardcode a hex in a page.
+- Do use `TapGroup` for any row of choices, `StickyNote` for a field group, `.sticker` with `stickerStyle(i)` (`src/utils/sticker.ts`) for art, and the shortcuts from `uno.config.ts` (`paper`, `ink`, `ink-soft`, `rule`, `rule-ink`, `focus`, `press`, `tap-pick`, `btn-line`, `input-line`, `btn-save`, `savebar`, `page-title`, `running-head`). Colours are CSS variables in `src/styles/app.css`; never hardcode a hex in a page.
 - Do keep touch targets at 44px or more and Save at 48px; a control's edge uses `--line` (3:1), never `--rule`.
 - Do check every colour on both pages and on its note; honor `prefers-reduced-motion`.
 - Do keep every element inside the column on desktop: `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`).

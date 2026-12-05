@@ -2,7 +2,7 @@ import { defineConfig, presetAttributify, presetIcons, presetWind3 } from 'unocs
 
 // The Annotated Paperback (DESIGN.md): a cream page that turns sepia at night, ink and pencil text,
 // field groups on sticky notes and one vermilion Save. Every colour is a CSS variable from
-// src/styles/shop.css, so a `.note` can re-point them and the same shortcuts draw in note ink.
+// src/styles/app.css, so a `.note` can re-point them and the same shortcuts draw in note ink.
 export default defineConfig({
   content: { pipeline: { include: [/\.(vue|[jt]sx?)($|\?)/] } },
   presets: [

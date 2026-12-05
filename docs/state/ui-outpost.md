@@ -36,7 +36,7 @@ only reads the counts, so boxes set on Resource gen feed it.
   core dust and battle data columns, none for credits), and `total` adds them to those two
   resources. Counts saved before it read as none.
 - Investment funds are their own section under the totals, folded shut until opened (a `.fold`
-  `<details>` like the sim's "Edit what you have", style in `styles/shop.css`): the boxes kept locked
+  `<details>` like the sim's "Edit what you have", style in `styles/app.css`): the boxes kept locked
   and opened together at a level-up event. Each opens into regular boxes, so a box from them is worth the matching case
   (same rate, same Tactics Academy modifier, no new constants). `Counts.supply` is how many CG supply
   boxes you'd open as each resource, entered under core dust, battle data and credits like the
@@ -90,7 +90,7 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   sums the costs up to it. A verdict line says whether it is within reach and which resources are
   short. Per resource, rows of Need, what you'd have, and Short or Spare (a shortfall is in the error
   colour, `LevelUpSim.vue#gapClass`), then, when short, one sentence under them with the 1H boxes that
-  close it, on a quiet error wash (`.err-tint` in `styles/shop.css`: the theme's `--err` at 12% with a
+  close it, on a quiet error wash (`.err-tint` in `styles/app.css`: the theme's `--err` at 12% with a
   30% hairline, text left as ink): the resource's crate icon (`caseArt`), then "**× 13** 1H boxes
   needed to cover it" with the figure a step larger and semibold, and "more" before "1H boxes" once
   boxes or funds are already counted (`oneHourBoxes`, rounded up; hidden without rates or when a 1H
