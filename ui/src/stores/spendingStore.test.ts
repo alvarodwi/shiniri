@@ -80,6 +80,13 @@ describe('spendingStore', () => {
     ])
   })
 
+  it('picks no type on load, so nothing can be saved untouched', async () => {
+    const store = useSpendingStore()
+    await store.load(fakeApi(MONTHLY_ROWS))
+    expect(store.entry.type).toBe('')
+    expect(store.canSave).toBe(false)
+  })
+
   it('leaves prices blank for a first monthly pass', async () => {
     const store = useSpendingStore()
     await store.load(fakeApi())
@@ -132,15 +139,8 @@ describe('spendingStore', () => {
       rows: [['2026-11-22', "'30-day supply", 'Monthly Pass', 79000, 4.99, 'RazerGold', '']],
     })
     expect(data[1].range).toMatch(/^'AuditLog'!/)
-    expect(store.entry.type).toBe('Monthly Pass')
-    expect(store.entry.priceIdr).toBe('79000')
-  })
-
-  it('starts on the first type once loaded', async () => {
-    const store = useSpendingStore()
+    // The reload after a save picks no type, so a second tap can't log the purchase again.
     expect(store.entry.type).toBe('')
-    await store.load(fakeApi(MONTHLY_ROWS))
-    expect(store.entry.type).toBe('Monthly Pass')
-    expect(store.entry.priceUsd).toBe('4.99')
+    expect(store.canSave).toBe(false)
   })
 })

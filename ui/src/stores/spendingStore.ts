@@ -16,7 +16,6 @@ import {
 } from '@/services/spending/spendingRows'
 import type { Purchase } from '@/services/spending/spendingRows'
 import { sheetsApi } from '@/stores/authStore'
-import { SPENDING_TYPES } from '@/types/spending'
 import type { SpendingEntry } from '@/types/spending'
 import { wibTimestamp } from '@/utils/wibTimestamp'
 
@@ -77,8 +76,6 @@ export const useSpendingStore = defineStore('spending', {
       this.error = null
       try {
         ;[this.history, this.nikkes] = await Promise.all([readHistory(api), readNikkes(api)])
-        // The type select starts on its first entry, once history can prefill its prices.
-        if (!this.entry.type) this.setType(SPENDING_TYPES[0])
         this.status = 'idle'
         return true
       } catch (e) {

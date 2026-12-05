@@ -54,6 +54,8 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           class="input-line w-full"
           @change="store.setType(($event.target as HTMLSelectElement).value)"
         >
+          <!-- No type until one is picked, so a stray Save can't log a purchase nobody chose. -->
+          <option value="" disabled>Pick a type</option>
           <option v-for="t in SPENDING_TYPES" :key="t" :value="t">{{ t }}</option>
         </select>
       </StickyNote>
