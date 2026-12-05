@@ -32,23 +32,27 @@ const filters = ref(noFilters())
 const results = computed(() => filterNikkes(props.nikkes, query.value, filters.value))
 const activeCount = computed(() => FILTER_KEYS.reduce((n, k) => n + filters.value[k].length, 0))
 const facets = computed(() => facetCounts(props.nikkes, query.value, filters.value))
-// Three lines on a phone: the 9 + 8 + 6 chips of the five attributes.
-const ROWS: FilterKey[][] = [['manufacturer', 'burst'], ['class', 'element'], ['weapon']]
-const rows = computed(() =>
-  ROWS.map((keys) =>
-    keys.map((key) => ({
-      key,
-      options: attrOptions(props.nikkes, key).map((v) => ({
+// One attribute open at a time under the search, in the order a player reads a unit.
+const TABS: { key: FilterKey; label: string }[] = [
+  { key: 'manufacturer', label: 'Maker' },
+  { key: 'burst', label: 'Burst' },
+  { key: 'class', label: 'Class' },
+  { key: 'element', label: 'Element' },
+  { key: 'weapon', label: 'Weapon' },
+]
+const openKey = ref<FilterKey | null>(null)
+const options = computed(() =>
+  openKey.value
+    ? attrOptions(props.nikkes, openKey.value).map((v) => ({
         value: v,
-        label: attrLabel(key, v),
-        icon: attrIcon(key, v),
-        color: key === 'element', // element icons are already coloured
-        dim: dead(key, v),
-      })),
-    })),
-  ),
+        label: attrLabel(openKey.value!, v),
+        icon: attrIcon(openKey.value!, v),
+        color: openKey.value === 'element', // element icons are already coloured
+        dim: dead(openKey.value!, v),
+      }))
+    : [],
 )
-// A chip nobody matches under the current combination is dimmed, unless it is already on (so it can
+// An option nobody matches under the current combination is dimmed, unless it is already on (so it can
 // still be turned off).
 const dead = (key: FilterKey, v: string) =>
   !filters.value[key].includes(v) && !facets.value[key].get(v)
@@ -126,11 +130,11 @@ onBeforeUnmount(() => {
           <button
             v-if="!single"
             type="button"
-            class="btn-line"
+            class="btn-tape focus disabled:opacity-45"
             :disabled="!picked.length"
             @click="emit('clearAll')"
           >
-            Clear all
+            <span class="tape-emoji rotate-8" aria-hidden="true">🗑️</span>Clear all
           </button>
         </div>
         <ul
@@ -165,7 +169,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Everything between the selection and Done scrolls as one, so a short phone never loses the
-           grid: the search sticks, the filters scroll away. -->
+           grid: the search and the filter line stick. -->
       <div ref="scroller" class="min-h-0 grow overflow-y-auto">
         <div class="paper sticky top-0 z-10 px-4 pt-2 pb-1">
           <input
@@ -177,33 +181,50 @@ onBeforeUnmount(() => {
             class="input-line w-full"
             @keydown.enter="onEnter"
           />
-        </div>
 
-        <!-- Each attribute is a run of icons with its name floating above, like ruby text. -->
-        <div class="flex flex-col gap-1 px-4 pt-1 text-sm" role="toolbar" aria-label="Filters">
-          <div v-for="(row, r) in rows" :key="r" class="flex flex-wrap gap-x-2">
-            <div v-for="g in row" :key="g.key">
-              <div class="ink-soft text-xs leading-3 capitalize">{{ g.key }}</div>
-              <TapGroup
-                variant="chip"
-                :label="g.key"
-                :options="g.options"
-                :selected="filters[g.key]"
-                @pick="toggle(g.key, $event)"
-              />
-            </div>
+          <!-- The attributes as a contents line: a tap unfolds that one's glyphs (and folds the
+               last), a superscript counts what is on. Sticks with the search. -->
+          <div class="filter-line flex justify-between pt-1" aria-label="Filters" role="group">
+            <button
+              v-for="t in TABS"
+              :key="t.key"
+              type="button"
+              class="chapter-tab focus"
+              :aria-expanded="openKey === t.key"
+              aria-controls="nikke-filter-row"
+              @click="openKey = openKey === t.key ? null : t.key"
+            >
+              {{ t.label
+              }}<sup v-if="filters[t.key].length" class="ml-0.5 tabular-nums">{{
+                filters[t.key].length
+              }}</sup>
+              <svg
+                v-if="openKey === t.key"
+                class="tap-mark chapter-mark"
+                viewBox="0 0 100 8"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M3 5 C18 3 38 6 58 4.5 C74 3.5 88 5.5 97 3" />
+              </svg>
+            </button>
+          </div>
+          <div v-if="openKey" id="nikke-filter-row">
+            <TapGroup
+              :key="openKey"
+              variant="glyph"
+              :label="openKey"
+              :options="options"
+              :selected="filters[openKey]"
+              @pick="toggle(openKey, $event)"
+            />
           </div>
         </div>
 
-        <p class="ink-soft flex items-center justify-between px-4 text-sm" role="status">
+        <p class="ink-soft flex min-h-11 items-center justify-between px-4 text-sm" role="status">
           <span class="tabular-nums">{{ results.length }} of {{ nikkes.length }}</span>
-          <button
-            v-if="activeCount || query"
-            type="button"
-            class="focus min-h-11 underline"
-            @click="clear"
-          >
-            Clear filters
+          <button v-if="activeCount || query" type="button" class="btn-tape focus" @click="clear">
+            <span class="tape-emoji -rotate-8" aria-hidden="true">🧹</span>Clear filters
           </button>
         </p>
 

@@ -260,6 +260,11 @@
   padding-inline: 4px;
   font-size: 0.9375rem;
 }
+/* NikkeSheet's filter line: the same tabs spread edge to edge, so five fit a phone. */
+.filter-line .chapter-tab {
+  margin-inline: 0;
+  font-size: 0.875rem;
+}
 /* ChapterTabs: a contents line. The open chapter is in full ink with a pencil underline. */
 .chapter-line {
   text-align: center;
@@ -275,7 +280,8 @@
   font-size: 0.9375rem;
   color: color-mix(in srgb, var(--ink) 72%, transparent);
 }
-.chapter-tab[aria-selected='true'] {
+.chapter-tab[aria-selected='true'],
+.chapter-tab[aria-expanded='true'] {
   color: var(--ink);
   font-weight: 600;
 }
@@ -386,8 +392,8 @@
 /* A portrait in a picking grid lies flat in the book until picked, then peels up as a photo-sticker
    (the portrait twin of the glyph tap). */
 .photo-print {
-  background: var(--well);
-  border: 2px solid var(--rule);
+  /* Bare art until picked; the border is there but clear, so the pick does not shift the grid. */
+  border: 2px solid transparent;
   border-radius: 2px;
   transition:
     transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -395,6 +401,7 @@
     border-color 240ms ease-out;
 }
 .photo-print.photo-sticker {
+  background: var(--well);
   border-color: var(--keyline);
   box-shadow: 0 5px 8px rgb(0 0 0 / 0.3);
   transform: translateY(-3px) rotate(calc(var(--tilt, 0deg) * 0.25));

@@ -2,7 +2,6 @@
 // One row of tap choices, so every picker shares a look. The parent owns the state: `selected`
 // says what is on (one value or several) and `pick` reports a tap; toggling is the parent's call.
 //   icon  the icon alone at 44px (a class)
-//   chip  a 44px square with a 20px icon for filter rows
 //   text  the label alone, bold when on
 //   ring  a bare numeral; the picked one gets a pencil circle drawn round it (a short count)
 //   box   a bare word; the picked one gets a pencil box drawn round it (names too long for a ring)
@@ -27,7 +26,7 @@ const props = withDefaults(
     options: readonly TapOption[]
     selected: string | readonly string[] | null
     label: string
-    variant?: 'icon' | 'chip' | 'text' | 'ring' | 'box' | 'underline' | 'glyph'
+    variant?: 'icon' | 'text' | 'ring' | 'box' | 'underline' | 'glyph'
     cols?: number
   }>(),
   { variant: 'text', cols: undefined },
@@ -39,7 +38,6 @@ const isOn = (v: string) =>
 
 const BASE: Record<string, string> = {
   icon: 'rule grid min-h-11 place-items-center',
-  chip: 'rule grid size-11 place-items-center',
   text: 'rule grid min-h-11 place-items-center text-sm',
 }
 // Pencil variants: no box until picked, then a hand-drawn mark (SVG below).
@@ -49,7 +47,7 @@ const PENCIL: Record<string, string> = {
   underline: 'tap-pencil tap-box',
   glyph: 'tap-pencil tap-glyph-cell',
 }
-const iconOnly = ['icon', 'chip', 'glyph'].includes(props.variant)
+const iconOnly = ['icon', 'glyph'].includes(props.variant)
 const cell = (o: TapOption) =>
   PENCIL[props.variant]
     ? ['focus', PENCIL[props.variant], o.dim && !isOn(o.value) ? 'opacity-35' : '']
@@ -71,17 +69,11 @@ const boxed = (o: TapOption) => [
   <div
     role="group"
     :aria-label="label"
-    :class="
-      variant === 'chip' ? 'flex gap-1' : variant === 'underline' ? 'grid gap-x-4' : 'grid gap-1'
-    "
-    :style="
-      variant === 'chip'
-        ? undefined
-        : {
-            // Words keep their own width (a long one never wraps); the rest share the row evenly.
-            gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' || variant === 'underline' ? 'auto' : 'minmax(0, 1fr)'})`,
-          }
-    "
+    :class="variant === 'underline' ? 'grid gap-x-4' : 'grid gap-1'"
+    :style="{
+      // Words keep their own width (a long one never wraps); the rest share the row evenly.
+      gridTemplateColumns: `repeat(${cols ?? options.length}, ${variant === 'box' || variant === 'underline' ? 'auto' : 'minmax(0, 1fr)'})`,
+    }"
   >
     <button
       v-for="(o, i) in options"
@@ -99,11 +91,7 @@ const boxed = (o: TapOption) => [
         :src="o.icon"
         alt=""
         :class="[
-          variant === 'chip'
-            ? 'size-5 object-contain'
-            : variant === 'glyph'
-              ? 'size-7 object-contain'
-              : 'size-6 object-contain',
+          variant === 'glyph' ? 'size-7 object-contain' : 'size-6 object-contain',
           o.color ? variant === 'glyph' && 'tap-color' : 'tap-glyph',
         ]"
         :style="variant === 'glyph' ? stickerStyle(i) : undefined"

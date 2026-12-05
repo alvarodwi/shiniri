@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T13:42:20+00:00",
+  "generatedAt": "2026-12-05T14:52:26+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -278,7 +278,7 @@
       "name": "Photo Print",
       "kind": "custom",
       "refersTo": "photo-sticker",
-      "description": "A NIKKE portrait as a small square print: keyline border, small shadow, a fifth of the sticker tilt. A picked print is its own remove button: its top-right corner is dog-eared (`.photo-peel`), lifting further on hover, focus and press.",
+      "description": "A NIKKE portrait as a small square print: keyline border, small shadow, a fifth of the sticker tilt. A picked print is its own remove button: its top-right corner is dog-eared (`.photo-peel`), lifting further on hover, focus and press. In a picking grid (NikkeSheet) an unpicked portrait is bare art with no frame or well (`.photo-print`), and only the picked one becomes this keylined print.",
       "html": "<span class=\"ds-squad\"><span class=\"ds-print\" style=\"--t:-2.8deg\"></span><span class=\"ds-print\" style=\"--t:1.8deg\"></span><span class=\"ds-print\" style=\"--t:-.8deg\"></span><span class=\"ds-print\" style=\"--t:3.4deg\"></span><span class=\"ds-print\" style=\"--t:-2deg\"></span><span class=\"ds-ko\">💀</span></span>",
       "css": ".ds-squad{display:flex;align-items:center;gap:4px;font-family:Literata,serif}.ds-print{width:40px;height:40px;background:linear-gradient(160deg,#c9b8a6,#6f6250);border:2px solid var(--keyline,#fff);border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.25);transform:rotate(var(--t));transition:transform .2s}.ds-print:hover{transform:rotate(0) scale(1.08)}.ds-ko{margin-left:auto;font-size:28px;transform:rotate(-12deg);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 5px rgba(0,0,0,.25))}"
     },
@@ -289,6 +289,14 @@
       "description": "A picked portrait you tap to remove: the corner is cut away and the print's cream back folds over it; the fold grows on hover.",
       "html": "<button class=\"ds-peel\" aria-label=\"Remove Rapi\"><span class=\"ds-pp\"></span></button>",
       "css": ".ds-peel{all:unset;cursor:pointer;display:inline-block}.ds-pp{--p:20%;position:relative;display:block;width:72px;height:72px;transform:rotate(-2deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.28));transition:--p .22s}.ds-pp::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#c9b8a6,#6f6250);border:2px solid #fff;border-radius:2px;clip-path:polygon(0 0,calc(100% - var(--p)) 0,100% var(--p),100% 100%,0 100%)}.ds-pp::after{content:'';position:absolute;top:0;right:0;width:var(--p);height:var(--p);background:linear-gradient(225deg,rgba(0,0,0,.04) 30%,rgba(0,0,0,.18)),#fff;clip-path:polygon(0 0,0 100%,100% 100%)}.ds-peel:hover .ds-pp{--p:32%}@property --p{syntax:'<percentage>';inherits:true;initial-value:20%}"
+    },
+    {
+      "name": "Tape Button",
+      "kind": "button",
+      "refersTo": "btn-tape",
+      "description": "A secondary action (open a picker, a one-tap shortcut, clear): a strip of paper tape torn at both ends, note ink in both themes, with a small emoji sticker.",
+      "html": "<button class=\"ds-tape\"><span class=\"ds-tape-emoji\">🗑️</span>Clear all</button>",
+      "css": ".ds-tape{position:relative;isolation:isolate;display:inline-flex;min-height:44px;align-items:center;gap:8px;padding:0 18px;border:0;background:none;color:#231e18;font:600 15px Literata,serif;rotate:-.6deg;transition:transform .15s ease-out;cursor:pointer}.ds-tape::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(255,255,255,.22),transparent 28%,transparent 72%,rgba(255,255,255,.16)),var(--keyline,#fffaf0);opacity:.88;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 14%,100% 28%,calc(100% - 3px) 43%,100% 57%,calc(100% - 4px) 71%,100% 86%,calc(100% - 2px) 100%,0 100%,4px 86%,0 71%,3px 57%,0 43%,4px 28%,0 14%)}.ds-tape:hover::before,.ds-tape:active::before{opacity:1}.ds-tape:active{transform:translateY(1px)}.ds-tape:focus-visible{outline:2px solid #2a241e;outline-offset:2px}.ds-tape-emoji{font-size:20px;line-height:1;rotate:8deg;filter:drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff) drop-shadow(0 1px 0 #fff) drop-shadow(0 -1px 0 #fff) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.25))}"
     }
   ],
   "narrative": {
@@ -346,7 +354,7 @@
       },
       {
         "name": "The Pencil Mark Rule",
-        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
+        "body": "A choice is picked the way a pen marks a page: the options sit bare, with no boxes, and the picked one gets a hand-drawn ink mark that draws itself in. TapGroup `ring` circles a short numeral (Anomaly modules); `box` boxes a word, because a ring stretched round a long name goes flat (Anomaly boss). The mark is ink (note ink on a note), never vermilion. Icons are not pencilled (a ring is too tight round a glyph): `glyph` sets bare game icons flat in full ink, never faded, and the picked one peels up as a die-cut sticker, keylined, lifted, scaled up and tilted by its index (gear manufacturer and class). Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type) is a native select that starts on its first entry, not a row of taps; pencil taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
         "section": "components"
       },
       {
@@ -366,7 +374,7 @@
       "show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.",
       "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.",
       "Do make a form's type field a full-row select starting on its first entry, and give every pull form its three notes (when, how much, Nikke + notes).",
-      "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal.",
+      "make a secondary action on a note a tape strip (`.btn-tape`) with an emoji sticker, never the seal; NikkeSheet's Clear all (🗑️) and Clear filters (🧹) are tape too.",
       "gather what a save does to unseen balances into one \"After this save\" tally with a kept / gained / spent step track and one pencilled \"since Profile\" remark.",
       "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes."
     ],
