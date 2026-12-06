@@ -22,7 +22,7 @@ const NUMBERS = ['', '', '', ...SLOTS.map((_, i) => i + 1)]
 // Ten copies like the first, then core 7.
 const maxed = (first: string, last: string) => [first, ...Array(9).fill(first), last]
 
-const compute = (id: string, rows: unknown[][], values: Values = {}, db: unknown[][] = []) => {
+const run = (id: string, rows: unknown[][], values: Values = {}, db: unknown[][] = []) => {
   const all: Record<string, Record<string, unknown[]>> = {
     AcquisitionLog: Object.fromEntries(
       HEADERS.map((h, i) => [h, [NUMBERS, ...rows].map((r) => r[i])]),
@@ -39,8 +39,10 @@ const compute = (id: string, rows: unknown[][], values: Values = {}, db: unknown
       Object.fromEntries(columns.map((n) => [n, all[tab.tab][n]])),
     ]),
   )
-  return fact(id).compute(declared, values, TODAY).answer
+  return fact(id).compute(declared, values, TODAY)
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 describe('acquisition facts', () => {
   it('copy-date gives the day and source of one stage', () => {
@@ -156,6 +158,43 @@ describe('acquisition facts', () => {
     expect(compute('first-max', rows, { trait: 'Water' }, db)).toBeNull()
     expect(compute('first-recorded-max', rows, { trait: 'Tetra' }, db)).toBeNull()
     expect(compute('first-recorded-max', rows, any, db)).toBe('B, 1 Feb 2024')
+  })
+
+  it('shows the copies behind each answer', () => {
+    const rows = [
+      row('A', ['2024-01-01 Event', '2024-01-11 Mold', '2024-01-12 Mold', '2024-01-21 Event']),
+      row('B', ['2025-01-01 Event'], '2025-01-01', 'Good'),
+    ]
+    expect(breakdown('copy-date', rows, { nikke: 'A', stage: 'LB1' }).rows).toEqual([
+      '11 Jan 2024 · A · LB1 · Mold',
+    ])
+    expect(breakdown('lb-wait', rows, { nikke: 'A' }).rows).toEqual([
+      '21 Jan 2024 · A · LB3 · Event',
+      '1 Jan 2024 · A · first copy · Event',
+    ])
+    expect(
+      breakdown('first-meetings', rows, { source: 'Event', range: 'any period' }).rows,
+    ).toEqual(['1 Jan 2025 · B · first copy · Event', '1 Jan 2024 · A · first copy · Event'])
+    expect(breakdown('release-day', rows, { range: 'any period' }).rows).toEqual([
+      '1 Jan 2025 · B · first copy · Event',
+    ])
+    expect(breakdown('confidence', rows, { confidence: 'Good' }).rows).toEqual(['B'])
+    expect(breakdown('drought', rows)).toEqual({
+      tied: [],
+      rows: [
+        'A, 10 days from 1 Jan 2024',
+        'A, 9 days from 12 Jan 2024',
+        'A, 1 day from 11 Jan 2024',
+      ],
+    })
+    const same = [
+      row('A', maxed('2024-01-01 Event', '2024-01-11 Mold')),
+      row('C', maxed('2024-02-01 Event', '2024-02-11 Mold')),
+    ]
+    expect(breakdown('fastest-max', same)).toEqual({
+      tied: ['A, 10 days', 'C, 10 days'],
+      rows: ['A, 10 days', 'C, 10 days'],
+    })
   })
 
   it('lists the 12 Roster facts and drops "any trait" from the question', () => {

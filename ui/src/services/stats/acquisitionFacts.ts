@@ -1,10 +1,10 @@
 import { ACQUISITION_LOG_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { cellGameDay, daysBetween, firstMax, topWithCount } from '@/services/stats/rules'
+import { best, cellGameDay, daysBetween, entry, reply, topWithCount } from '@/services/stats/rules'
 
 // Facts on the computed AcquisitionLog tab: one row per NIKKE, one slot per copy.
 
@@ -47,10 +47,17 @@ function roster(cols: Columns) {
 // The known copies of one slot column, row 2 and unknowns left out.
 const column = (cols: Columns, slot: string) => cols[TAB][slot].flatMap((c) => copy(c) ?? [])
 
-const longestDays = (list: { nikke: string; n: number }[]) => {
-  const best = firstMax(list, (x) => x.n)
-  return best ? `${best.nikke}, ${formatPlural(best.n, 'day')}` : null
-}
+const daysLine = (x: { nikke: string; n: number }) => `${x.nikke}, ${formatPlural(x.n, 'day')}`
+const longestDays = (list: { nikke: string; n: number }[]) => best(list, (x) => x.n, daysLine)
+// One copy as a breakdown line.
+const copyLine = (nikke: string, slot: string, got: Copy) =>
+  entry(formatDate(got.day), nikke, STAGES[slot], got.source)
+// [day, line] pairs as rows, newest first.
+const newest = (list: { day: string; line: string }[]) =>
+  [...list]
+    .reverse()
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .map((x) => x.line)
 
 // Days from first copy to core 7, for the NIKKE where both are known.
 const maxWaits = (cols: Columns) =>
@@ -93,11 +100,14 @@ function firstMaxCore(cols: Columns, values: Values, recordedOnly: boolean) {
       ? [{ nikke: r.nikke, day: max.day }]
       : []
   })
-  const first = firstMax(list, (x) => -Date.parse(x.day))
-  return first ? `${first.nikke}, ${formatDate(first.day)}` : null
+  return best(
+    list,
+    (x) => -Date.parse(x.day),
+    (x) => `${x.nikke}, ${formatDate(x.day)}`,
+  )
 }
 
-export const ACQUISITION_FACTS: LegacyFact[] = [
+export const ACQUISITION_FACTS: Fact[] = [
   {
     id: 'acquisition-copy-date',
     category: 'Roster',
@@ -110,7 +120,9 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
       const got = roster(c)
         .find((r) => r.nikke === v.nikke)
         ?.at(slot)
-      return got ? `${formatDate(got.day)}, ${got.source}` : null
+      return got
+        ? reply(`${formatDate(got.day)}, ${got.source}`, [copyLine(v.nikke, slot, got)])
+        : reply(null)
     },
   },
   {
@@ -124,7 +136,12 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
       const row = roster(c).find((r) => r.nikke === v.nikke)
       const from = row?.at('firstCopy')
       const to = row?.at('lb3')
-      return from && to ? formatPlural(daysBetween(from.day, to.day), 'day') : null
+      return from && to
+        ? reply(formatPlural(daysBetween(from.day, to.day), 'day'), [
+            copyLine(v.nikke, 'lb3', to),
+            copyLine(v.nikke, 'firstCopy', from),
+          ])
+        : reply(null)
     },
   },
   {
@@ -133,10 +150,7 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
     title: 'Fastest max core',
     question: 'Which NIKKE went from first copy to core 7 fastest?',
     reads: reads('nikke', 'firstCopy', 'c7'),
-    compute: (c) => {
-      const best = firstMax(maxWaits(c), (x) => -x.n)
-      return best ? `${best.nikke}, ${formatPlural(best.n, 'day')}` : null
-    },
+    compute: (c) => best(maxWaits(c), (x) => -x.n, daysLine),
   },
   {
     id: 'acquisition-slowest-max',
@@ -162,10 +176,11 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
             : []
         }),
       )
-      const best = firstMax(gaps, (g) => g.n)
-      return best
-        ? `${best.nikke}, ${formatPlural(best.n, 'day')} from ${formatDate(best.from)}`
-        : null
+      return best(
+        gaps,
+        (g) => g.n,
+        (g) => `${g.nikke}, ${formatPlural(g.n, 'day')} from ${formatDate(g.from)}`,
+      )
     },
   },
   {
@@ -174,11 +189,16 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
     title: 'First meetings',
     question: 'How many NIKKE did I first get from {source} {range}?',
     filters: [source, dateRange((c) => column(c, 'firstCopy').map((x) => x.day))],
-    reads: reads('firstCopy'),
+    reads: reads('nikke', 'firstCopy'),
     compute: (c, v, today) => {
       const inside = inRange(v.range ?? ANY_PERIOD, today)
-      const met = column(c, 'firstCopy').filter((x) => x.source === v.source && inside(x.day))
-      return formatCount(met.length)
+      const met = roster(c).flatMap((r) => {
+        const got = r.at('firstCopy')
+        return got && got.source === v.source && inside(got.day)
+          ? [{ day: got.day, line: copyLine(r.nikke, 'firstCopy', got) }]
+          : []
+      })
+      return reply(formatCount(met.length), newest(met))
     },
   },
   {
@@ -201,15 +221,16 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
     question: 'How many NIKKE did I get on their release day {range}?',
     filters: [dateRange((c) => column(c, 'firstCopy').map((x) => x.day))],
     // Both columns are cut from the same rows, so they line up by index.
-    reads: reads('releaseDate', 'firstCopy'),
+    reads: reads('nikke', 'releaseDate', 'firstCopy'),
     compute: (c, v, today) => {
       const inside = inRange(v.range ?? ANY_PERIOD, today)
-      const t = c[TAB]
-      const same = t.firstCopy.filter((cell, i) => {
-        const day = copy(cell)?.day
-        return !!day && day === cellGameDay(t.releaseDate[i]) && inside(day)
+      const same = roster(c).flatMap((r) => {
+        const got = r.at('firstCopy')
+        return got && got.day === r.release && inside(got.day)
+          ? [{ day: got.day, line: copyLine(r.nikke, 'firstCopy', got) }]
+          : []
       })
-      return formatCount(same.length)
+      return reply(formatCount(same.length), newest(same))
     },
   },
   {
@@ -238,10 +259,11 @@ export const ACQUISITION_FACTS: LegacyFact[] = [
     title: 'History confidence',
     question: 'How many NIKKE have {confidence} history?',
     filters: [confidence],
-    reads: reads('confidence'),
+    reads: reads('nikke', 'confidence'),
     compute: (c, v) => {
-      const all = c[TAB].confidence.map(text).filter(Boolean)
-      return all.length ? formatCount(all.filter((x) => x === v.confidence).length) : null
+      const all = roster(c).filter((r) => r.confidence)
+      const names = all.filter((r) => r.confidence === v.confidence).map((r) => r.nikke)
+      return all.length ? reply(formatCount(names.length), names) : reply(null)
     },
   },
   {
