@@ -1,6 +1,7 @@
-"""Name sweep: every name in the gacha tabs that isn't a `nikke` in NikkeDatabase. Read-only.
+"""Name sweep: every name in the gacha and journal tabs that isn't a `nikke` in the gacha NikkeDatabase. Read-only.
 
-uv run python tools/names.py [spreadsheet_id]   (default: gacha_spreadsheet_id in config/sheets.json)
+uv run python tools/names.py [gacha_spreadsheet_id]   (default: both sheets from config/sheets.json;
+with an id, only the gacha tabs of that sheet)
 """
 
 import difflib
@@ -20,6 +21,7 @@ from shiniri_cli.sheets import (
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 DATABASE = "NikkeDatabase"
+SLOTS = tuple(f"slot{i}" for i in range(1, 6))
 COLUMNS = {  # tab -> name columns, by row-1 header text; dict order is report order
     "Social": ("ssrDetails",),
     "Event": ("rateUpName", "ssrDetails"),
@@ -27,7 +29,11 @@ COLUMNS = {  # tab -> name columns, by row-1 header text; dict order is report o
     "Mold": ("ssrDetails",),
     "Exchange": ("nikke",),
     "Extra": ("rateUpName", "ssrDetails"),
+    "Campaign": SLOTS,  # journal sheet from here on
+    "Tower": SLOTS,
+    "UnionRaid": SLOTS,
 }
+JOURNAL = ("Campaign", "Tower", "UnionRaid")
 
 
 def _cell(row: list, i: int) -> str:
@@ -81,15 +87,19 @@ def sweep(database: list[list], tabs: dict[str, list[list]]) -> list[str]:
     return lines + [f"{unknown} unknown names in {cells} cells"]
 
 
-def report(api) -> list[str]:
+def report(api, journal=None) -> list[str]:
+    """`api` is the gacha sheet (it holds NikkeDatabase); the journal tabs are skipped without `journal`."""
     try:
         database = api.get_values(f"'{DATABASE}'")
     except SheetsError as e:
         return [f"{DATABASE}: {e}"]
     tabs, errors = {}, []
     for tab in COLUMNS:
+        source = journal if tab in JOURNAL else api
+        if source is None:
+            continue
         try:
-            tabs[tab] = api.get_values(f"'{tab}'")
+            tabs[tab] = source.get_values(f"'{tab}'")
         except SheetsError as e:
             errors.append(f"{tab}: {e}")
     return errors + sweep(database, tabs)  # errors first, so the summary stays last
@@ -98,21 +108,17 @@ def report(api) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     try:
-        sheet_id = (
-            args[0]
-            if args
-            else json.loads((CONFIG / "sheets.json").read_text(encoding="utf-8"))[
-                "gacha_spreadsheet_id"
-            ]
-        )
+        ids = json.loads((CONFIG / "sheets.json").read_text(encoding="utf-8"))
+        gacha = args[0] if args else ids["gacha_spreadsheet_id"]
+        journal = None if args else ids["spreadsheet_id"]
     except OSError, ValueError, KeyError:
-        print("no gacha_spreadsheet_id in config/sheets.json; pass a spreadsheet id")
+        print("no gacha_spreadsheet_id or spreadsheet_id in config/sheets.json; pass a spreadsheet id")
         return 1
     with httpx.Client() as http:
+        token = service_account_token(CONFIG / "service-account.json")
         lines = report(
-            HttpSheets(
-                sheet_id, service_account_token(CONFIG / "service-account.json"), http
-            )
+            HttpSheets(gacha, token, http),
+            HttpSheets(journal, token, http) if journal else None,
         )
     print("\n".join(lines))
     return 0

@@ -18,9 +18,11 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   also rewrites `ui/public/bosses.json` (`{name: {element: rid}}`, element keys verbatim = the boss's
   in-game property) on every good index fetch. Currency and other `img/items/` art is hand-managed, never
   fetched.
-- `cli/tools/names.py`: read-only sweep of the gacha sheet. Reports names in the data tabs that are
-  not in `NikkeDatabase`, and suggests the closest one. `COLUMNS` maps each tab to its name columns by
-  header text.
+- `cli/tools/names.py`: read-only sweep of the gacha sheet and the journal sheet (`Campaign`, `Tower`
+  and `UnionRaid`, `slot1`..`slot5` only). Reports names in the data tabs that are not in the gacha
+  `NikkeDatabase` (the journal's copy is an IMPORTRANGE and never read), and suggests the closest one.
+  `COLUMNS` maps each tab to its name columns by header text. With a spreadsheet id argument it sweeps
+  only the gacha tabs of that sheet.
 - `cli/tools/cdn.py`: prints the CDN URL for each path given, using `cdn_url` from `fetch.py`.
 - `cli/tools/icons.py`: `uv run python tools/icons.py`, run from `cli/`. Keeps a growing map of the item icons we
   know of in `data/icons.json` and writes `data/icons.html`, a contact sheet (one tile per entry: the CDN image, id,

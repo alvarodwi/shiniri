@@ -130,7 +130,7 @@ def test_report_reads_every_tab_and_keeps_going():
         "'Mold'",
         "'Exchange'",
         "'Extra'",
-    ]
+    ]  # no journal given: its tabs are skipped
     assert "Social!D2  Asuk  (closest: Asuka)" in lines
     assert "Event: Sheets API 400: Unable to parse range" in lines
     assert lines[-1] == "1 unknown names in 1 cells"
@@ -157,3 +157,22 @@ def test_closest_falls_back_to_leading_name():
         "Exchange!B2  Asuka Shikinami Langley  (closest: Asuka)",
         "Exchange!B3  Rei Ayanami (Tentative Name)  (closest: Rei)",
     ]
+
+
+def test_report_reads_journal_slots_from_the_journal_sheet():
+    gacha = FakeApi({"'NikkeDatabase'": DB})
+    journal = FakeApi(
+        {
+            "'Campaign'": [
+                ["stageId", "slot1", "slot2"],
+                ["1", "Anis", "Crwn"],
+            ],
+            "'Tower'": [["stageId", "slot1"]],
+            "'UnionRaid'": [["season", "nickname", "slot1"], ["1", "Zed", "Rei"]],
+        }
+    )
+    lines = names.report(gacha, journal)
+    assert journal.ranges == ["'Campaign'", "'Tower'", "'UnionRaid'"]
+    assert "'Campaign'" not in gacha.ranges
+    assert "Campaign!C2  Crwn  (closest: Crown)" in lines
+    assert not any(l.startswith("UnionRaid!") for l in lines)  # nickname is not swept
