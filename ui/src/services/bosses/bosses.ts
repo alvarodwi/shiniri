@@ -30,16 +30,22 @@ export const weakTo = (raw: string): Weakness | '' => {
 // bosses.json: boss name -> property -> bestiary image id (rid), written by `tools/assets.py --only boss`.
 export type BossLookup = Record<string, Record<string, string>>
 
-// Exact name, then case-insensitive and trimmed. A known boss with no image for the property gets
-// its first image: same boss, other colours. Null means the initial tile.
+// Union Raid names carry the variant's code ("Material H D.M.T.R."); the property already picks it.
+const plain = (name: string) =>
+  name
+    .trim()
+    .replace(/\s+[a-z](?:\.[a-z])+\.?$/i, '')
+    .toLowerCase()
+
+// Exact name, then case-insensitive, trimmed and without a variant code. A known boss with no image
+// for the property gets its first image: same boss, other colours. Null means the initial tile.
 export function findRid(
   lookup: BossLookup,
   name: string,
   property: Property | null,
 ): string | null {
-  const key = name.trim().toLowerCase()
-  const byProperty =
-    lookup[name] ?? Object.entries(lookup).find(([n]) => n.trim().toLowerCase() === key)?.[1]
+  const key = plain(name)
+  const byProperty = lookup[name] ?? Object.entries(lookup).find(([n]) => plain(n) === key)?.[1]
   if (!key || !byProperty) return null
   return (property && byProperty[property]) || Object.values(byProperty)[0] || null
 }

@@ -32,6 +32,14 @@ describe('findRid', () => {
     expect(findRid(lookup, '  land eater ', 'Water')).toBe('ebg001')
   })
 
+  it('drops a Union Raid variant code', () => {
+    expect(findRid(lookup, 'Kraken D.M.T.R.', 'Iron')).toBe('bbg004_dmtr')
+    expect(findRid(lookup, 'Land Eater A.N.M.I', 'Fire')).toBe('ebg001_hsta')
+    const h = { 'Material H': { Iron: 'ebg002_dmtr' } } // a one-letter last word is no code
+    expect(findRid(h, 'Material H D.M.T.R.', 'Iron')).toBe('ebg002_dmtr')
+    expect(findRid(h, 'material h', 'Iron')).toBe('ebg002_dmtr')
+  })
+
   it('gives a known boss its first image when the property misses', () => {
     expect(findRid(lookup, 'Kraken', 'Wind')).toBe('bbg004_dmtr')
     expect(findRid(lookup, 'Kraken', null)).toBe('bbg004_dmtr')
