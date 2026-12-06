@@ -1,5 +1,5 @@
 import { PROFILE_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -8,7 +8,15 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { addDays, cellGameDay, daysBetween, firstMax, streak } from '@/services/stats/rules'
+import {
+  addDays,
+  best,
+  cellGameDay,
+  daysBetween,
+  entry,
+  reply,
+  streak,
+} from '@/services/stats/rules'
 
 const { tab } = PROFILE_TAB
 
@@ -44,6 +52,9 @@ const series = (cols: Columns, what: string) =>
       : [{ day, value: cells.reduce<number>((sum, c) => sum + Number(c), 0) }]
   })
 type Point = ReturnType<typeof series>[number]
+const pointLine = (p: Point) => entry(formatDate(p.day), formatCount(p.value))
+// A rate's two ends, the later first.
+const ends = (list: Point[]) => (list.length ? [list.at(-1)!, list[0]].map(pointLine) : [])
 
 // The snapshots a change is measured over: the last one before the window (else its first) onwards.
 function span(list: Point[], within: (day: string) => boolean): Point[] {
@@ -109,7 +120,9 @@ const finishes = (cols: Columns, values: Values, today: string) =>
     d.done && d.since !== null ? [{ day: d.day, since: d.since }] : [],
   )
 type Finish = ReturnType<typeof finishes>[number]
-const timeAndDay = (f: Finish | undefined) => (f ? `${clock(f.since)}, ${formatDate(f.day)}` : null)
+const timeAndDay = (f: Finish) => `${clock(f.since)}, ${formatDate(f.day)}`
+const finishRows = (list: Finish[]) =>
+  list.map((f) => entry(formatDate(f.day), clock(f.since), segmentOf(f.since))).reverse()
 
 const range = dateRange((cols) => cols[tab].date)
 const what: Filter = { id: 'what', label: 'Resource', options: Object.keys(WHAT) }
@@ -118,7 +131,7 @@ const reads = (...columns: string[]) => [{ tab: PROFILE_TAB, columns: ['date', .
 const growthReads = reads(...new Set(Object.values(WHAT).flat()))
 const timingReads = reads('takenAt', 'dailyDone')
 
-export const PROFILE_FACTS: LegacyFact[] = [
+export const PROFILE_FACTS: Fact[] = [
   {
     id: 'profile-change',
     category: 'Progress',
@@ -128,12 +141,15 @@ export const PROFILE_FACTS: LegacyFact[] = [
     reads: growthReads,
     compute: (c, v, today) => {
       const list = spanOf(c, v, today)
-      if (list.length < 2) return null
+      if (list.length < 2) return reply(null)
       const steps = list.slice(1).map((p, i) => p.value - list[i].value)
       const rises = steps.reduce((sum, n) => sum + Math.max(n, 0), 0)
       const falls = steps.reduce((sum, n) => sum + Math.min(n, 0), 0)
       const net = list[list.length - 1].value - list[0].value
-      return `${formatSigned(net)} (${formatSigned(rises)} / ${formatSigned(falls)})`
+      return reply(
+        `${formatSigned(net)} (${formatSigned(rises)} / ${formatSigned(falls)})`,
+        list.map(pointLine).reverse(),
+      )
     },
   },
   {
@@ -144,8 +160,10 @@ export const PROFILE_FACTS: LegacyFact[] = [
     filters: [what, range],
     reads: growthReads,
     compute: (c, v, today) => {
-      const perDay = rate(spanOf(c, v, today))
-      return perDay === null ? null : formatCount(Math.round(perDay * 10) / 10 || 0) // never "-0"
+      const list = spanOf(c, v, today)
+      const perDay = rate(list)
+      if (perDay === null) return reply(null)
+      return reply(formatCount(Math.round(perDay * 10) / 10 || 0), ends(list)) // never "-0"
     },
   },
   {
@@ -164,8 +182,11 @@ export const PROFILE_FACTS: LegacyFact[] = [
           ? [{ day: p.day, rise }]
           : []
       })
-      const best = firstMax(rises, (r) => r.rise)
-      return best ? `${formatSigned(best.rise)}, ${formatDate(best.day)}` : null
+      return best(
+        rises,
+        (r) => r.rise,
+        (r) => `${formatSigned(r.rise)}, ${formatDate(r.day)}`,
+      )
     },
   },
   {
@@ -180,14 +201,15 @@ export const PROFILE_FACTS: LegacyFact[] = [
     compute: (c, v, today) => {
       const list = series(c, 'total gems')
       const latest = list.at(-1)
-      if (!latest) return null
+      if (!latest) return reply(null)
       const left = Number(v.amount.replace(/,/g, '')) - latest.value
-      if (left <= 0) return 'Already reached'
+      if (left <= 0) return reply('Already reached', [pointLine(latest)])
       const monthAgo = addDays(today, -30)
-      const perDay = rate(span(list, (day) => day >= monthAgo))
+      const recent = span(list, (day) => day >= monthAgo)
+      const perDay = rate(recent)
       return perDay !== null && perDay > 0
-        ? formatDate(addDays(latest.day, Math.ceil(left / perDay)))
-        : null
+        ? reply(formatDate(addDays(latest.day, Math.ceil(left / perDay))), ends(recent))
+        : reply(null)
     },
   },
   {
@@ -198,10 +220,11 @@ export const PROFILE_FACTS: LegacyFact[] = [
     filters: [range],
     reads: timingReads,
     compute: (c, v, today) => {
-      const times = finishes(c, v, today)
-        .map((f) => f.since)
-        .sort((a, b) => a - b)
-      return times.length ? clock(times[Math.floor((times.length - 1) / 2)]) : null
+      const list = finishes(c, v, today)
+      const times = list.map((f) => f.since).sort((a, b) => a - b)
+      return times.length
+        ? reply(clock(times[Math.floor((times.length - 1) / 2)]), finishRows(list))
+        : reply(null)
     },
   },
   {
@@ -211,7 +234,7 @@ export const PROFILE_FACTS: LegacyFact[] = [
     question: 'What was my earliest daily finish {range}?',
     filters: [range],
     reads: timingReads,
-    compute: (c, v, today) => timeAndDay(firstMax(finishes(c, v, today), (f) => -f.since)),
+    compute: (c, v, today) => best(finishes(c, v, today), (f) => -f.since, timeAndDay),
   },
   {
     id: 'profile-latest',
@@ -220,7 +243,7 @@ export const PROFILE_FACTS: LegacyFact[] = [
     question: 'What was my latest daily finish {range}?',
     filters: [range],
     reads: timingReads,
-    compute: (c, v, today) => timeAndDay(firstMax(finishes(c, v, today), (f) => f.since)),
+    compute: (c, v, today) => best(finishes(c, v, today), (f) => f.since, timeAndDay),
   },
   {
     id: 'profile-unfinished',
@@ -229,8 +252,10 @@ export const PROFILE_FACTS: LegacyFact[] = [
     question: 'On how many days did I leave my daily unfinished {range}?',
     filters: [range],
     reads: reads('dailyDone'),
-    compute: (c, v, today) =>
-      formatCount(dailies(c, v, today).filter((d) => d.done === false).length),
+    compute: (c, v, today) => {
+      const days = dailies(c, v, today).filter((d) => d.done === false)
+      return reply(formatCount(days.length), days.map((d) => formatDate(d.day)).reverse())
+    },
   },
   {
     id: 'profile-segment-share',
@@ -241,7 +266,10 @@ export const PROFILE_FACTS: LegacyFact[] = [
     reads: timingReads,
     compute: (c, v, today) => {
       const list = finishes(c, v, today)
-      return formatPercent(list.filter((f) => segmentOf(f.since) === v.segment).length, list.length)
+      return reply(
+        formatPercent(list.filter((f) => segmentOf(f.since) === v.segment).length, list.length),
+        finishRows(list),
+      )
     },
   },
   {
@@ -255,10 +283,12 @@ export const PROFILE_FACTS: LegacyFact[] = [
       const segments = finishes(c, v, today).map((f) => segmentOf(f.since))
       const counts = new Map<string, number>()
       for (const s of segments) counts.set(s, (counts.get(s) ?? 0) + 1)
-      const top = firstMax([...counts], ([, n]) => n)
-      return top
-        ? `${top[0][0].toUpperCase()}${top[0].slice(1)}, ${formatCount(top[1])} of ${formatPlural(segments.length, 'day')}`
-        : null
+      return best(
+        [...counts],
+        ([, n]) => n,
+        ([name, n]) =>
+          `${name[0].toUpperCase()}${name.slice(1)}, ${formatCount(n)} of ${formatPlural(segments.length, 'day')}`,
+      )
     },
   },
   {
