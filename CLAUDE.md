@@ -66,11 +66,11 @@ Prettier runs from `ui/` and covers only `ui/`. Root docs and Markdown aren't fo
 
 ### Issue tracker
 
-GitHub Issues on `alvarodwi/shiniri` (via `gh`). See `docs/agents/issue-tracker.md`.
+Local markdown in `docs/plans/` (specs and tickets), archived by `/sync-state`. No GitHub Issues. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+Default five-role vocabulary as `Status:` lines (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
