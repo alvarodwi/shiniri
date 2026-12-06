@@ -243,17 +243,36 @@ def _seed_costume(store, rids=(19,)):
     )
 
 
-def test_costume_jobs_paths(store, tmp_path):
+def test_skin_jobs_cover_every_kind_and_skin(store, tmp_path):
     from shiniri_cli.fetch import cdn_url
 
-    _seed_costume(store)
-    assert assets.costume_jobs(store, tmp_path) == [
-        Job(
-            cdn_url("character/mi/mi_c019_01_s.webp"),
-            tmp_path / "nikke/mi/mi_c019_01_s.webp",
-            None,
-        )
-    ]
+    store.save_raw("nikke_list_en", [{"resource_id": 19}])
+    store.save_raw(
+        "roledata/19",
+        {
+            "character_costume_list": [
+                {"id": 1, "resource_id": 19, "costume_index": i, "is_hidden": i == 3}
+                for i in (1, 2, 3)
+            ]
+        },
+    )
+
+    def jobs(fmt, dest, skins):
+        return [
+            Job(cdn_url(fmt.format(s)), tmp_path / dest.format(s), None) for s in skins
+        ]
+
+    assert assets.skin_jobs(store, tmp_path, "si") == jobs(
+        "character/si/si_c019_{}_s.webp", "nikke/si/si_c019_{}_s.webp", ["01", "02"]
+    )
+    assert assets.skin_jobs(store, tmp_path, "mi") == jobs(
+        "character/mi/mi_c019_{}_s.webp",
+        "nikke/mi/mi_c019_{}_s.webp",
+        ["00", "01", "02"],
+    )
+    assert assets.skin_jobs(store, tmp_path, "full") == jobs(
+        "character/full/c019_{}.webp", "nikke/full/c019_{}.webp", ["00", "01", "02"]
+    )
 
 
 def test_main_stops_before_any_request_when_roledata_missing(
@@ -475,5 +494,6 @@ def test_wrapper_only_flag():
     spec.loader.exec_module(tool)
     assert tool.parse([]) == list(assets.KINDS)
     assert tool.parse(["--only", "boss", "--only", "si"]) == ["boss", "si"]
+    assert tool.parse(["--only", "full"]) == ["full"]
     with pytest.raises(SystemExit):
         tool.parse(["--only", "big"])

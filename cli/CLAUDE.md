@@ -16,7 +16,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   season, `nameCode`). `RosterLog` and `EquipLog` are the exceptions: `RosterLog` keys on `nameCode` plus `copies` (column A is
   always the date), so it appends when a count changes.
 - `tools/` holds dev-only scripts run from the owner's machine (`tools/assets.py`, a wrapper over `src/shiniri_cli/assets.py`, fills
-  `../ui/public/img/` and `../ui/public/bosses.json`, `--only si|mi|boss` to pick kinds; `tools/cdn.py` prints CDN URLs for asset paths; `tools/icons.py` keeps a map of item icons from the calendar and a contact sheet to browse them (`data/icons.json`, `data/icons.html`); `tools/publish_banners.py` and `tools/publish_news.py` are wrappers over `src/shiniri_cli/content.py`, which `watch` also uses for its content PR (`content_pr.py`)). They are not part of the `shiniri_cli` package and `watch` never imports
+  `../ui/public/img/` and `../ui/public/bosses.json`, `--only si|mi|full|boss` to pick kinds; `tools/cdn.py` prints CDN URLs for asset paths; `tools/icons.py` keeps a map of item icons from the calendar and a contact sheet to browse them (`data/icons.json`, `data/icons.html`); `tools/publish_banners.py` and `tools/publish_news.py` are wrappers over `src/shiniri_cli/content.py`, which `watch` also uses for its content PR (`content_pr.py`)). They are not part of the `shiniri_cli` package and `watch` never imports
   them.
 
 ## Checks
