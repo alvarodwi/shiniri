@@ -25,7 +25,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   Paperback: the season stepper (`SeasonStepper`, shared with Solo) and its dates and summary on the paper; Mode (Normal, Hard) and Group by
   (`TapGroup` `box`) on a yellow note; a pink "your raid" note (rank, damage, hits, best hit, share of the union's
   damage, for the picked mode, shown only when the owner hit). The ledger stays on the paper with no ruled lines:
-  hits as tally marks, each boss with an empty art slot (its initial) until boss art is matched by name, the
+  hits as tally marks, each boss's `RaidBoss` art (rules in `ui-journal.md`), the
   weakness as its element icon. An opened row lists each hit with a pastel Day label, the damage, the squad and a
   💀 sticker on a final hit. Page styles are scoped in `UnionRaid.vue`; DESIGN.md has the patterns.
 - Facts page: `/stats/random`, `ui/src/pages/Facts.vue`; its pins on `/stats/pinned`, `ui/src/pages/Pinned.vue`. Its facts, loading, cache and range presets are in

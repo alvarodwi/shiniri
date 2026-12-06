@@ -86,7 +86,8 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 - Committing the images is deliberate (see `docs/decisions/0007-images-in-git-urls-computed.md`).
 - The bestiary spells its index file `beastiary_index.json`; the URL is verbatim.
 - The index can list an id the image site doesn't serve (Providence's `xbg002_tddtest` answers with an HTML
-  page), so a boss run can exit 1 on every rerun until the site fixes it. `bosses.json` still lists it.
+  page), so a boss run can exit 1 on every rerun until the site fixes it. `bosses.json` still lists it; the UI
+  falls back to the boss's initial.
 
 ## Known gaps
 

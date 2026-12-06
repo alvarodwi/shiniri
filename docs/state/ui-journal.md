@@ -13,7 +13,7 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Gear (`gearStore`) | `Gear`, plus `Furnace` |
 | Level (`levelStore`) | `LevelLog` |
 | Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer on its own `StickyNote` rendered as `<details>` (class × slot grid inside, no ruled lines; a wavy ink underline where worn exceeds haul); rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
-| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a mint note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the highest season in column A + 1 (`nextSeason`, so a tab sorted by hand can't reopen a logged one), and the form is hidden when the last filled cell isn't a number. Boss (an empty art slot with its initial, until boss art is matched by name) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
+| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a mint note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the highest season in column A + 1 (`nextSeason`, so a tab sorted by hand can't reopen a logged one), and the form is hidden when the last filled cell isn't a number. Boss (`RaidBoss` art, updating as the boss is typed and the weakness picked) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
 
 - Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) heads with
   a 64px `GearPreview.vue` beside the picker's label (led by the card's `#n`, passed in the default
@@ -59,6 +59,14 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   option art), stage, a drop badge, the note, a `GearPreview` tile only when the row has a
   class (Kraken and no-drop rows have none), and the module count as a badge on the rock icon,
   always last so it stays at the right edge.
+- Raid boss art (Solo Raid record and form, Union Raid boss list): `components/RaidBoss.vue`, an image from
+  `findRid` in `services/bosses/bosses.ts` over `ui/public/bosses.json` (fetched once per session by
+  `bossesStore`; any failure is an empty lookup). Key is boss name + property: Union Raid reads
+  `bossElement` (`toProperty`, `Electronic` → `Electric`), Solo Raid derives it from the weakness
+  (`propertyOf`, the reverse of `WEAK_TO`, the one property → weakness table). Names match exact, then
+  case-insensitive, trimmed and without a Union Raid variant code (`Material H D.M.T.R.`). A known boss
+  with no image for the property gets its first image. Unknown boss or a file that fails to load: the
+  dashed slot with the initial (`@error`). Tests: `bosses.test.ts`.
 - Level keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
   level, unreadable rows skipped), read with the last level from columns A:B and drawn by
   `LevelChart` when there are two points or more.
@@ -78,6 +86,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 - `Anomaly` has a headerless column I (the note); its header list ends with `''`.
 
 ## Known gaps
+
+- Raid boss art covers only raptures graded `Boss` in the bestiary; Union Raid's other raptures
+  (`Obelisk Z.E.U.S.`) show their initial (#88).
 
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)

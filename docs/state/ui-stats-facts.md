@@ -62,7 +62,7 @@ logged copy.
 The union facts count own hits by the fixed nickname `VAROA`, except that the days of a mode come
 from every member's rows. Their `season` filter is its own (not a Date range), counts "last N" back
 from the newest season in the tab the fact is about, and takes years from `UnionSeason.startDate`.
-The sheet says `Electronic`; answers say `Electric`.
+The sheet says `Electronic`; answers say `Electric` (`weakTo` in `services/bosses/bosses.ts`).
 
 The spending facts read the gacha spreadsheet's `Spending` tab. A row is one purchase. Rankings and
 shares use rupiah. Costume purchases are `Costume`, `Costume Gacha`, `Event Pass` and `Mission Pass`
