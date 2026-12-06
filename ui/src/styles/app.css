@@ -309,7 +309,7 @@
   box-shadow: 0 3px 4px rgb(0 0 0 / 0.28);
   transform: translateY(-1px) rotate(calc(var(--tilt, 0deg) * 0.2));
 }
-/* NikkeSheet's filter line: the same tabs spread edge to edge, so five fit a phone. */
+/* NikkeSheet's Filters toggle: a chapter tab in the smaller size, flush left. */
 .filter-line .chapter-tab {
   margin-inline: 0;
   font-size: 0.875rem;

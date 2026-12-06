@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
+import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   attrIcon,
@@ -32,26 +33,32 @@ const filters = ref(noFilters())
 const results = computed(() => filterNikkes(props.nikkes, query.value, filters.value))
 const activeCount = computed(() => FILTER_KEYS.reduce((n, k) => n + filters.value[k].length, 0))
 const facets = computed(() => facetCounts(props.nikkes, query.value, filters.value))
-// One attribute open at a time under the search, in the order a player reads a unit.
-const TABS: { key: FilterKey; label: string }[] = [
+// Every attribute at once, in the order a player reads a unit, behind one Filters toggle.
+const GROUPS: { key: FilterKey; label: string }[] = [
   { key: 'manufacturer', label: 'Maker' },
   { key: 'burst', label: 'Burst' },
   { key: 'class', label: 'Class' },
   { key: 'element', label: 'Element' },
   { key: 'weapon', label: 'Weapon' },
 ]
-const openKey = ref<FilterKey | null>(null)
-const options = computed(() =>
-  openKey.value
-    ? attrOptions(props.nikkes, openKey.value).map((v) => ({
-        value: v,
-        label: attrLabel(openKey.value!, v),
-        icon: attrIcon(openKey.value!, v),
-        color: openKey.value === 'element', // element icons are already coloured
-        dim: dead(openKey.value!, v),
-      }))
-    : [],
+const open = ref(false)
+const groups = computed(() =>
+  GROUPS.map((g) => ({
+    ...g,
+    options: attrOptions(props.nikkes, g.key).map((v) => ({
+      value: v,
+      label: attrLabel(g.key, v),
+      icon: attrIcon(g.key, v),
+      color: g.key === 'element', // element icons are already coloured
+      dim: dead(g.key, v),
+    })),
+  })),
 )
+// The panel scrolls away with the grid, so opening it brings the top back into view.
+function toggleOpen() {
+  open.value = !open.value
+  if (open.value) scroller.value?.scrollTo({ top: 0 })
+}
 // An option nobody matches under the current combination is dimmed, unless it is already on (so it can
 // still be turned off).
 const dead = (key: FilterKey, v: string) =>
@@ -75,10 +82,7 @@ function toggle(key: FilterKey, value: string) {
   const on = filters.value[key]
   filters.value[key] = on.includes(value) ? on.filter((v) => v !== value) : [...on, value]
 }
-const clear = () => {
-  filters.value = noFilters()
-  query.value = ''
-}
+const clear = () => (filters.value = noFilters())
 
 function tap(name: string) {
   emit('pick', name)
@@ -182,24 +186,19 @@ onBeforeUnmount(() => {
             @keydown.enter="onEnter"
           />
 
-          <!-- The attributes as a contents line: a tap unfolds that one's glyphs (and folds the
-               last), a superscript counts what is on. Sticks with the search. -->
-          <div class="filter-line flex justify-between pt-1" aria-label="Filters" role="group">
+          <!-- One toggle sticks with the search; a superscript counts what is on, and Clear sits at the
+               far end, away from the portraits. -->
+          <div class="filter-line flex items-center justify-between pt-2">
             <button
-              v-for="t in TABS"
-              :key="t.key"
               type="button"
-              class="chapter-tab focus"
-              :aria-expanded="openKey === t.key"
-              aria-controls="nikke-filter-row"
-              @click="openKey = openKey === t.key ? null : t.key"
+              class="chapter-tab focus -ml-1"
+              :aria-expanded="open"
+              aria-controls="nikke-filters"
+              @click="toggleOpen"
             >
-              {{ t.label
-              }}<sup v-if="filters[t.key].length" class="ml-0.5 tabular-nums">{{
-                filters[t.key].length
-              }}</sup>
+              Filters<sup v-if="activeCount" class="ml-0.5 tabular-nums">{{ activeCount }}</sup>
               <svg
-                v-if="openKey === t.key"
+                v-if="open"
                 class="tap-mark chapter-mark"
                 viewBox="0 0 100 8"
                 preserveAspectRatio="none"
@@ -208,24 +207,33 @@ onBeforeUnmount(() => {
                 <path d="M3 5 C18 3 38 6 58 4.5 C74 3.5 88 5.5 97 3" />
               </svg>
             </button>
-          </div>
-          <div v-if="openKey" id="nikke-filter-row">
-            <TapGroup
-              :key="openKey"
-              variant="glyph"
-              :label="openKey"
-              :options="options"
-              :selected="filters[openKey]"
-              @pick="toggle(openKey, $event)"
-            />
+            <button v-if="activeCount" type="button" class="btn-tape focus" @click="clear">
+              <span class="tape-emoji -rotate-8" aria-hidden="true">🧹</span>Clear filters
+            </button>
           </div>
         </div>
 
-        <p class="ink-soft flex min-h-11 items-center justify-between px-4 text-sm" role="status">
-          <span class="tabular-nums">{{ results.length }} of {{ nikkes.length }}</span>
-          <button v-if="activeCount || query" type="button" class="btn-tape focus" @click="clear">
-            <span class="tape-emoji -rotate-8" aria-hidden="true">🧹</span>Clear filters
-          </button>
+        <!-- All five attributes at once on a yellow note, so the glyphs sit in note ink in both
+             themes and every element colour still reads; it scrolls away with the grid. -->
+        <div v-if="open" class="px-4 pt-2 pb-1">
+          <StickyNote id="nikke-filters" tag="div" color="yellow" role="group" aria-label="Filters">
+            <div class="flex flex-wrap gap-x-4">
+              <div v-for="g in groups" :key="g.key">
+                <div class="ink-soft pt-1 text-xs">{{ g.label }}</div>
+                <TapGroup
+                  variant="glyph"
+                  :label="g.label"
+                  :options="g.options"
+                  :selected="filters[g.key]"
+                  @pick="toggle(g.key, $event)"
+                />
+              </div>
+            </div>
+          </StickyNote>
+        </div>
+
+        <p class="ink-soft flex min-h-11 items-center px-4 text-sm tabular-nums" role="status">
+          {{ results.length }} of {{ nikkes.length }}
         </p>
 
         <ul class="grid grid-cols-4 content-start gap-x-3 gap-y-2 px-4 pt-1 pb-4 sm:grid-cols-5">
