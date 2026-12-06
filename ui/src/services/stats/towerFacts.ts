@@ -323,10 +323,11 @@ const ENTRIES: Entry[] = [
     question: "What is the most floors I've cleared in one day in {group} {range}?",
     filters: [group, range],
     reads: dayReads,
-    compute: (c, v, today) => {
-      const best = busiest(pick(c, v, today))
-      return best ? `${formatPlural(best.list.length, 'floor')} on ${formatDate(best.day)}` : '0'
-    },
+    compute: (c, v, today) =>
+      busiest(
+        pick(c, v, today),
+        (d) => `${formatPlural(d.list.length, 'floor')} on ${formatDate(d.day)}`,
+      ),
   },
   {
     id: 'tower-longest-sitting',
@@ -358,12 +359,11 @@ const ENTRIES: Entry[] = [
     question: "What is the most boss floors I've beaten in one day in {group} {range}?",
     filters: [group, range],
     reads: floorReads,
-    compute: (c, v, today) => {
-      const best = busiest(bossPick(c, v, today))
-      return best
-        ? `${formatPlural(best.list.length, 'boss floor')} on ${formatDate(best.day)}`
-        : '0'
-    },
+    compute: (c, v, today) =>
+      busiest(
+        bossPick(c, v, today),
+        (d) => `${formatPlural(d.list.length, 'boss floor')} on ${formatDate(d.day)}`,
+      ),
   },
   {
     id: 'tower-floor-date',
@@ -524,11 +524,11 @@ const ENTRIES: Entry[] = [
     reads: bothReads(['date'], ['date']),
     compute: (c, v, today) => {
       const sides = both(c, v, today)
-      const best = busiest([...sides.campaign, ...sides.tower])
-      if (!best) return '0'
-      const floors = sides.tower.filter((s) => s.day === best.day).length
-      const split = `${formatPlural(best.list.length - floors, 'stage')}, ${formatPlural(floors, 'floor')}`
-      return `${formatCount(best.list.length)} on ${formatDate(best.day)} (${split})`
+      return busiest([...sides.campaign, ...sides.tower], (d) => {
+        const floors = sides.tower.filter((s) => s.day === d.day).length
+        const split = `${formatPlural(d.list.length - floors, 'stage')}, ${formatPlural(floors, 'floor')}`
+        return `${formatCount(d.list.length)} on ${formatDate(d.day)} (${split})`
+      })
     },
   },
   {
