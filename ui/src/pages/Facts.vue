@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
+import BreakdownFold from '@/components/stats/BreakdownFold.vue'
 import FilterSheet from '@/components/stats/FilterSheet.vue'
 import PickSheet from '@/components/stats/PickSheet.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -200,6 +201,12 @@ function closeNikke() {
           <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
         </p>
         <p
+          v-if="store.card.status === 'ready' && store.card.breakdown.tied.length"
+          class="pt-1 text-sm italic"
+        >
+          tied with {{ store.card.breakdown.tied.length - 1 }} more
+        </p>
+        <p
           v-else-if="store.card.status === 'empty'"
           class="font-display pt-1 text-[1.75rem] leading-tight font-semibold"
         >
@@ -224,6 +231,12 @@ function closeNikke() {
           </button>
         </p>
       </div>
+
+      <BreakdownFold
+        v-if="store.card.status === 'ready'"
+        :key="`${store.card.fact.id} ${JSON.stringify(store.card.values)}`"
+        :breakdown="store.card.breakdown"
+      />
 
       <div
         v-if="(store.card.fact.filters && 'options' in store.card) || pin"
