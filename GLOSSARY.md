@@ -43,6 +43,10 @@ The viewer's final standing in a season, as a top percentage or, near the top, a
 The element a raid boss is weak to.
 _Avoid_: Element
 
+**Property**:
+The element a raid boss has, as the game shows it. Its weakness follows by a fixed cycle: Fire is weak to Water, Water to Electric, Electric to Iron, Iron to Wind, Wind to Fire.
+_Avoid_: Element, boss element
+
 **Frame**:
 The reward for a season, decided by rank: tier 3 for top 3% or better, tier 2 for top 10% or better, tier 1 otherwise. Not playing a season gives none.
 

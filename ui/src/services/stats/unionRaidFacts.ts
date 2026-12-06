@@ -1,4 +1,5 @@
 import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
+import { weakTo } from '@/services/bosses/bosses'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { SLOT_NAMES } from '@/services/stats/clears'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
@@ -12,22 +13,12 @@ import {
 } from '@/services/stats/format'
 import { addDays, cellGameDay, firstMax, sum, topWithCount } from '@/services/stats/rules'
 import { WEAKNESSES } from '@/types/soloRaid'
-import type { Weakness } from '@/types/soloRaid'
 
 const RAID = UNION_RAID_TAB.tab
 const SEASON = UNION_SEASON_TAB.tab
 export const ME = 'VAROA'
 const HITS_PER_DAY = 3
 const ANY_SEASON = 'any season'
-
-// bossElement -> the element it is weak to; the API's "Electronic" shows as "Electric".
-export const WEAK_TO: Record<string, Weakness> = {
-  Fire: 'Water',
-  Water: 'Electric',
-  Electronic: 'Iron',
-  Iron: 'Wind',
-  Wind: 'Fire',
-}
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -46,7 +37,7 @@ function hits(cols: Columns) {
           mode: text('mode', i).toLowerCase(),
           level: Number(text('level', i)),
           boss: text('boss', i),
-          weakness: WEAK_TO[text('bossElement', i)] ?? '',
+          weakness: weakTo(text('bossElement', i)),
           mine: text('nickname', i) === ME,
           damage: Number(text('damage', i)),
           final: text('finalHit', i).toUpperCase() === 'TRUE',

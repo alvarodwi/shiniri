@@ -14,6 +14,8 @@ const BOSS_FILE: Record<Boss, string> = {
 }
 
 export const bossArt = (b: Boss) => img(`boss/${BOSS_FILE[b]}`)
+// Raid bosses go by the rid bosses.json gives (see RaidBoss).
+export const ridArt = (rid: string) => img(`boss/${rid}`)
 export const classArt = (c: ClassType) => img(`icons/icn_class_${c.toLowerCase()}`)
 export const corpArt = (m: Manufacturer) => img(`icons/icn_corp_${m.toLowerCase()}`)
 export const elementArt = (w: Weakness) => img(`icons/icn_ele_${w.toLowerCase()}`)

@@ -1,9 +1,11 @@
 import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
 import type { TabSpec } from '@/config/sheets'
+import { toProperty, weakTo } from '@/services/bosses/bosses'
+import type { Property } from '@/services/bosses/bosses'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { checkHeaders, columnLetter } from '@/services/sheets/tabWriter'
 import { cellGameDay, sum } from '@/services/stats/rules'
-import { ME, WEAK_TO } from '@/services/stats/unionRaidFacts'
+import { ME } from '@/services/stats/unionRaidFacts'
 
 // Read-only view of UnionRaid and UnionSeason; the cli writes both, once per locked season. Nothing is
 // cached here; the store keeps the one read.
@@ -16,6 +18,7 @@ export type UnionHit = {
   level: number
   step: number
   boss: string
+  property: Property | null
   weakness: string
   memberId: string
   nickname: string
@@ -51,7 +54,8 @@ export function toHits(rows: unknown[][]): UnionHit[] {
           level: Number(get(r, 'level')),
           step: Number(get(r, 'step')),
           boss: get(r, 'boss'),
-          weakness: WEAK_TO[get(r, 'bossElement')] ?? '',
+          property: toProperty(get(r, 'bossElement')),
+          weakness: weakTo(get(r, 'bossElement')),
           memberId: get(r, 'memberId') || nickname,
           nickname,
           damage: Number(get(r, 'damage')) || 0,
@@ -125,6 +129,7 @@ export type BossRow = {
   level: number
   step: number
   boss: string
+  property: Property | null
   weakness: string
   damage: number
   finalBy: string
@@ -162,6 +167,7 @@ export function bossRows(all: UnionHit[], season: number, mode: Mode): BossRow[]
     level: hits[0].level,
     step: hits[0].step,
     boss: hits[0].boss,
+    property: hits[0].property,
     weakness: hits[0].weakness,
     damage: sum(hits, (h) => h.damage),
     finalBy: hits.find((h) => h.final)?.nickname ?? '',

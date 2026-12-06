@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
+import RaidBoss from '@/components/RaidBoss.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
@@ -198,13 +199,12 @@ const dayTag = (day: number, j: number) => ({
             :aria-expanded="open === b.key"
             @click="toggle(b.key)"
           >
-            <!-- Boss art goes here once it is matched by name; until then the initial holds the slot. -->
-            <span
+            <RaidBoss
               class="boss"
               :style="{ '--tilt': `${BOSS_TILT[i % BOSS_TILT.length]}deg` }"
-              aria-hidden="true"
-              >{{ b.boss.charAt(0) }}</span
-            >
+              :name="b.boss"
+              :property="b.property"
+            />
             <span class="nm">{{ b.boss }}</span>
             <span class="d">{{ formatLarge(b.damage) }}</span>
             <span class="sub">
@@ -361,7 +361,7 @@ const dayTag = (day: number, j: number) => ({
   background: var(--ink);
   rotate: -24deg;
 }
-/* An empty die-cut slot, dashed like an empty GearPreview, until boss art arrives. */
+/* A die-cut slot, dashed like an empty GearPreview: boss art, or the initial until the lookup has it. */
 .boss {
   display: grid;
   place-items: center;

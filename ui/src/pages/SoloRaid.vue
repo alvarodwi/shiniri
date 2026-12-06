@@ -3,10 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
+import RaidBoss from '@/components/RaidBoss.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
+import { propertyOf } from '@/services/bosses/bosses'
 import { parseDamage } from '@/services/soloRaid/soloRaidRows'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
@@ -74,7 +76,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       <!-- A logged season: append-only, so it is read, never edited. -->
       <StickyNote v-if="record" :index="2" class="record mt-5" aria-label="Logged season">
         <div class="wide flex items-center gap-3">
-          <span class="boss" aria-hidden="true">{{ record.boss.charAt(0) }}</span>
+          <RaidBoss class="boss" :name="record.boss" :property="propertyOf(record.weakness)" />
           <span class="nm">{{ record.boss }}</span>
         </div>
         <span class="stat wide"
@@ -98,9 +100,12 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       <template v-else-if="store.entry.season !== null">
         <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Boss">
           <label for="solo-raid-boss" class="field-label pt-1">Boss</label>
-          <!-- Boss art goes here once it is matched by name; until then the initial holds the slot. -->
           <div class="flex items-center gap-3">
-            <span class="boss" aria-hidden="true">{{ store.entry.boss.trim().charAt(0) }}</span>
+            <RaidBoss
+              class="boss"
+              :name="store.entry.boss"
+              :property="propertyOf(store.entry.weakness ?? '')"
+            />
             <input
               id="solo-raid-boss"
               v-model="store.entry.boss"
@@ -238,7 +243,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
   width: 1.5rem;
   height: 1.5rem;
 }
-/* The empty die-cut slot Union Raid uses, until boss art arrives. */
+/* The die-cut slot Union Raid uses: boss art, or the initial until the lookup has it. */
 .boss {
   display: grid;
   flex-shrink: 0;
