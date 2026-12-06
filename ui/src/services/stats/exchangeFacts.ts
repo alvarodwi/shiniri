@@ -1,10 +1,11 @@
 import { EXCHANGE_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact, Filter } from '@/services/stats/facts'
-import { formatPlural } from '@/services/stats/format'
+import type { Columns, Fact, Filter } from '@/services/stats/facts'
+import { formatDate, formatPlural } from '@/services/stats/format'
 import {
+  best,
   cellGameDay,
   daysBetween,
-  firstMax,
+  entry,
   longestGap,
   topWithCount,
 } from '@/services/stats/rules'
@@ -35,7 +36,7 @@ const sourceFilter = (options: string[]): Filter => ({
 })
 const reads = (...columns: string[]) => [{ tab: EXCHANGE_TAB, columns: ['source', ...columns] }]
 
-export const EXCHANGE_FACTS: LegacyFact[] = [
+export const EXCHANGE_FACTS: Fact[] = [
   {
     id: 'exchange-longest-liberation-wait',
     category: 'Pulls',
@@ -44,9 +45,16 @@ export const EXCHANGE_FACTS: LegacyFact[] = [
     reads: reads('date', 'nikke'),
     compute: (c) => {
       const list = dated(c, 'Liberation')
-      const waits = list.slice(1).map((e, i) => ({ ...e, n: daysBetween(list[i].day, e.day) }))
-      const best = firstMax(waits, (w) => w.n)
-      return best ? `${formatPlural(best.n, 'day')}, ended by ${best.nikke}` : null
+      const waits = list
+        .slice(1)
+        .map((e, i) => ({ ...e, from: list[i].day, n: daysBetween(list[i].day, e.day) }))
+      return best(
+        waits,
+        (w) => w.n,
+        (w) =>
+          entry(formatPlural(w.n, 'day'), `${formatDate(w.from)} to ${formatDate(w.day)}`, w.nikke),
+        (w) => `${formatPlural(w.n, 'day')}, ended by ${w.nikke}`,
+      )
     },
   },
   {
