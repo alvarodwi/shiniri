@@ -5,7 +5,11 @@ The UI shows NIKKE, costume and resource icons. The game CDN hashes its URLs.
 
 ## Decision
 - A Python tool (`cli/tools/assets.py`) downloads the images and commits them as WebP under
-  `ui/public/img/`. Only the small `si` icon per NIKKE and the `mi` costume image are kept.
+  `ui/public/img/`. Only the small `si` icon per NIKKE, the `mi` costume image and raid boss images
+  (`boss`) are kept.
+- Boss images come from a community bestiary (`nkas.pages.dev` index, `nkas.einkk.moe` images), not the
+  game CDN, with a name → element → image-id lookup in `ui/public/bosses.json`. Since that site is not
+  ours, a boss failure in `watch`'s content PR is only logged; a NIKKE art failure still blocks the PR.
 - URLs are computed from plain paths (`cdn_url`) with no fallback to old hashed URLs, so a site change
   fails loudly instead of quietly keeping stale data.
 
