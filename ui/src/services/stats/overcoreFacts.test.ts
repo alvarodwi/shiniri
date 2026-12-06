@@ -30,8 +30,10 @@ const columns = (id: string, tabs: Tabs): Columns =>
       ),
     ]),
   )
-const compute = (id: string, tabs: Tabs, values: Values = {}) =>
-  fact(id).compute(columns(id, tabs), values, TODAY).answer
+const run = (id: string, tabs: Tabs, values: Values = {}) =>
+  fact(id).compute(columns(id, tabs), values, TODAY)
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const over = (date: string, source: string, nikke: string, notes = '') => [
   date,
@@ -95,6 +97,24 @@ describe('overcore pain facts', () => {
     expect(compute('sore-spot', unmatched, any)).toBeNull()
     const tie = { Overcore: [over('2024-05-01', 'Social', 'A'), over('2024-05-02', 'Extra', 'B')] }
     expect(compute('sore-spot', tie, any)).toBe(`${line(1, 'A')} (1 May 2024)`)
+    expect(breakdown('sore-spot', tie, any).tied).toEqual([
+      '1 May 2024 · A · Social · 1 pain point',
+      '2 May 2024 · B · Extra · 1 pain point',
+    ])
+  })
+
+  it('shows the overcores and totals behind the pain', () => {
+    expect(breakdown('pain-total', tabs).rows).toEqual([
+      '1 Jul 2024 · Rapi · Exchange · 7 pain points',
+      '1 Jun 2024 · Anis · Mold · 4 pain points',
+      '2 May 2024 · Anis · Event · 3 pain points',
+      '1 May 2024 · Rapi · Social · 1 pain point',
+    ])
+    expect(breakdown('pain-total', unmatched).rows).toEqual([])
+    expect(breakdown('most-painful', tabs)).toEqual({
+      tied: [],
+      rows: ['Rapi, 8 pain points', 'Anis, 7 pain points'],
+    })
   })
 })
 
@@ -118,6 +138,10 @@ describe('overcore record facts', () => {
     expect(compute('count', tabs, all)).toBe('4')
     expect(compute('count', tabs, { ...all, trait: 'Tetra', source: 'Event' })).toBe('1')
     expect(compute('count', tabs, { ...all, range: 'in 2023' })).toBe('0')
+    expect(breakdown('count', tabs, { ...all, trait: 'Tetra' }).rows).toEqual([
+      '1 Sep 2024 · Anis · Social',
+      '2 May 2024 · Anis · Event',
+    ])
   })
 
   it('words its any options', () => {
@@ -141,6 +165,7 @@ describe('overcore record facts', () => {
     expect(compute('first', {}, all)).toBeNull()
     const tie = [over('2024-05-01', 'Event', 'A'), over('2024-05-01', 'Event', 'B')]
     expect(compute('first', { Overcore: tie }, all)).toBe('A, 1 May 2024')
+    expect(breakdown('first', tabs, all).rows).toEqual(['2 May 2024 · Anis'])
   })
 
   it('blessed-streak is the longest gap, the running one included', () => {
@@ -163,6 +188,7 @@ describe('overcore record facts', () => {
     expect(compute('days-of-peace', tabs)).toBe('818')
     expect(compute('days-of-peace', { Overcore: [over(TODAY, 'Event', 'A')] })).toBe('0')
     expect(compute('days-of-peace', {})).toBeNull()
+    expect(breakdown('days-of-peace', tabs).rows).toEqual(['1 Sep 2024'])
   })
 
   it('diary quotes the newest note, ties to the earliest row', () => {
@@ -171,6 +197,10 @@ describe('overcore record facts', () => {
     expect(compute('diary', tabs, { nikke: 'Neon' })).toBeNull()
     const tie = [over('2024-05-01', 'Event', 'A', 'one'), over('2024-05-01', 'Event', 'A', 'two')]
     expect(compute('diary', { Overcore: tie }, { nikke: 'A' })).toBe('one (1 May 2024)')
+    expect(breakdown('diary', { Overcore: tie }, { nikke: 'A' })).toEqual({
+      tied: ['one (1 May 2024)', 'two (1 May 2024)'],
+      rows: ['one (1 May 2024)', 'two (1 May 2024)'],
+    })
   })
 
   it('diary offers only NIKKE with a note', () => {
