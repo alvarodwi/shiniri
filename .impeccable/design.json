@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T16:22:40+00:00",
+  "generatedAt": "2026-12-06T05:18:50+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -148,6 +148,31 @@
         "role": "neutral",
         "displayName": "Line Night",
         "canonical": "#76674f"
+      },
+      "error-note": {
+        "role": "error",
+        "displayName": "Error on Note",
+        "canonical": "#8f1f0e"
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Well",
+        "canonical": "#ebe4d6"
+      },
+      "well-night": {
+        "role": "neutral",
+        "displayName": "Well Night",
+        "canonical": "#2a241e"
+      },
+      "desk": {
+        "role": "neutral",
+        "displayName": "Desk",
+        "canonical": "#e6ddcb"
+      },
+      "desk-night": {
+        "role": "neutral",
+        "displayName": "Desk Night",
+        "canonical": "#15120f"
       }
     },
     "typographyMeta": {
@@ -373,7 +398,7 @@
       },
       {
         "name": "The Full Row Rule",
-        "body": "Every input, select and picker button fills its row; a related pair splits it evenly (`grid grid-cols-2`).",
+        "body": "Every field that holds a typed or scrolled value (input, select, range, picker button) fills its row; a related pair splits it evenly (`grid grid-cols-2`). A row of taps is not a field: it packs from the left (the Sticker Pick Rule), because its shape is what says \"pick one\".",
         "section": "layout"
       },
       {
@@ -388,7 +413,7 @@
       },
       {
         "name": "The Sticker Pick Rule",
-        "body": "A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
+        "body": "A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters sit behind one `Filters` toggle under the search (pencil underline when open, a superscript counting every pick); open, all five attributes (Maker · Burst · Class · Element · Weapon) show at once as labelled `glyph` rows on a yellow note (note ink keeps the glyphs legible at night, and every element colour reads on yellow) that scrolls away with the grid, because seeing every attribute beats hunting through tabs. Its Clear filters tape sits at the far end of the toggle line, never beside the portraits. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
         "section": "components"
       }
     ],

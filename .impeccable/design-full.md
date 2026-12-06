@@ -31,6 +31,9 @@ colors:
   ruby-night: "#b39a76"
   error: "#b3301c"
   error-night: "#ff9078"
+  error-note: "#8f1f0e"
+  well: "#ebe4d6"
+  well-night: "#2a241e"
 typography:
   chapter:
     fontFamily: "Zen Old Mincho, Literata, serif"
@@ -150,7 +153,8 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 - **Rule** (#ddd3c2 / night #3a322a): hairlines under the toolbar and nav. Never a control's edge.
 - **Line** (#958468 / night #76674f, 3:1 on its page): the edge of every tap and input (`rule-ink`). On a note it is note ink at 62%.
 - **Ruby** (#8a7a62 / night #b39a76): the small ruby line over a chapter title and ornaments. Large or decorative text only; never a label.
-- **Error** (#b3301c / night #ff9078): hint and error text, on the page, never on a note.
+- **Error** (#b3301c / night #ff9078): hint and error text. On a note it deepens to #8f1f0e in both themes so it holds against the pastels.
+- **Well** (#ebe4d6 / night #2a241e; faint white on a note): the filled preview well behind a gear or currency preview.
 
 ### Named Rules
 **The Seal Rule.** Vermilion marks the one primary action. Selection is ink, never vermilion; nav underlines are ink.
@@ -180,7 +184,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 ## Layout
 
-Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 12, 16 and 24px. From 768px up the column sits over the fixed street backdrop (`main-bg.webp`) with side rules; phones get the plain page. Desktop is the phone column, not a wider layout.
+Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 12, 16 and 24px. From 768px up the column is a book lying on the flat `--desk` (see Overview); phones get the plain page. Desktop is the phone column, not a wider layout.
 
 **Shell, top to bottom:** a 56px toolbar (Yan avatar, wordmark, 新入り in mincho, theme and sign-out buttons) with a rule below; the group nav (Journal, Gacha, Info, Stats; Stats holds Random, Pinned and Report) as text tabs, the active one italic semibold ink; the section nav as text tabs with a 1.5px ink underline on the active one and a rule below. No icons in either nav.
 
@@ -189,7 +193,7 @@ Single column, `max-w-xl` centered, 16px side padding on the page, steps 4, 8, 1
 Anything `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`), never the viewport edge.
 
 ### Named Rules
-**The Full Row Rule.** Every input, select and picker button fills its row; a related pair splits it evenly (`grid grid-cols-2`).
+**The Full Row Rule.** Every field that holds a typed or scrolled value (input, select, range, picker button) fills its row; a related pair splits it evenly (`grid grid-cols-2`). A row of taps is not a field: it packs from the left (the Sticker Pick Rule), because its shape is what says "pick one".
 **The Upright Control Rule.** Tilt belongs to notes and stickers. A control's own box and its label are never rotated beyond the note's tilt, and a sticker never covers a control or its label.
 
 ## Elevation & Depth
@@ -282,7 +286,7 @@ One shared component for every row of choices. On the page: line border, transpa
 - `underline`: the same words, 16px apart, with the Chapter tabs' pencil underline under the picked one instead of a box. For a short pair riding a label line, where a box has no room round it (Solo Raid's Top % / Place beside Rank).
 - `glyph` (`.tap-glyph-cell`): game icons (white art) at 28px in cells 44px wide and 52px tall, each a die-cut sticker lying flat (1.5px keyline from its alpha, no shadow) at 50% opacity, 80% on hover; inverted to ink on paper and on notes. On the night page they stay bare cream with no keyline (cream on cream only fattened the glyph into a blob). The picked one comes to full ink and peels up as an ink glyph sticker (`.glyph-sticker`: the keyline plus the soft shadow, the same as the GearPreview badges), scaled 1.2 and tilted and offset by its index via `stickerStyle(i)`, easing in over 240ms (instant under reduced motion). For gear manufacturer and class and NikkeSheet's filters. A coloured icon (`color`, Solo Raid's elements) keeps its colour: the same keyline and fade, and the picked one gets the lift and tilt without inking.
 
-**The Sticker Pick Rule.** A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon): one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
+**The Sticker Pick Rule.** A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters sit behind one `Filters` toggle under the search (pencil underline when open, a superscript counting every pick); open, all five attributes (Maker · Burst · Class · Element · Weapon) show at once as labelled `glyph` rows on a yellow note (note ink keeps the glyphs legible at night, and every element colour reads on yellow) that scrolls away with the grid, because seeing every attribute beats hunting through tabs. Its Clear filters tape sits at the far end of the toggle line, never beside the portraits. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
 
 ### Gear piece (`GearPicker`, `GearPreview`)
 - **Picker:** a 64px preview heads it, with the picker's label in italic pencil (led by the card's `#n`, passed in the default slot, on Gear) and the piece's name in 600 under it, or "Pick the slot, manufacturer and class." while halves are missing. Below, labelled rows: Slot (`box`, hidden when the boss fixes it), Manufacturer and Class (`glyph`), each label on its row's line when the row fits beside it. 4px between rows. The preview never takes a margin beside the rows: five manufacturer glyphs need the full width of a phone note.

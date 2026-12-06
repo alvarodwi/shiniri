@@ -33,6 +33,9 @@ colors:
   ruby-night: "#b39a76"
   error: "#b3301c"
   error-night: "#ff9078"
+  error-note: "#8f1f0e"
+  well: "#ebe4d6"
+  well-night: "#2a241e"
 typography:
   chapter:
     fontFamily: "Zen Old Mincho, Literata, serif"
@@ -131,9 +134,9 @@ Rules:
 - The Serif Rule. Every word is serif.
 - The Pencil Rule. Klee One only for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pencilled pace and target, Banners' window and patch-day remarks, Union Raid's "finished by" line). What the owner typed, such as a logged note, stays in the body face.
 - The Tabular Rule. Numbers use tabular lining figures.
-- The Full Row Rule. Every input, select and picker button fills its row; a related pair splits it evenly.
+- The Full Row Rule. Every field that holds a typed or scrolled value (input, select, range, picker button) fills its row; a related pair splits it evenly. A row of taps is not a field: it packs from the left (the Sticker Pick Rule), because its shape is what says "pick one".
 - The Upright Control Rule. Tilt belongs to notes (±1° when holding controls, ±5° for remarks) and stickers (±20°); a sticker never covers a control or its label.
-- The Sticker Pick Rule. A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. NikkeSheet's attribute filters are a contents line (Maker · Burst · Class · Element · Weapon) where one attribute unfolds at a time as a `glyph` row, a superscript counting its picks. Sub-pages are `ChapterTabs`, a centred contents line with a pencil underline on the open chapter. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry (purchase type alone starts on a disabled "Pick a type", because Monthly Pass needs nothing else and would make a full row from no input), not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
+- The Sticker Pick Rule. A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. NikkeSheet's attribute filters sit behind one `Filters` toggle under the search (pencil underline when open, a superscript counting every pick); open, all five attributes (Maker · Burst · Class · Element · Weapon) show at once as labelled `glyph` rows on a yellow note (note ink keeps the glyphs legible at night, and every element colour reads on yellow) that scrolls away with the grid, because seeing every attribute beats hunting through tabs. Its Clear filters tape sits at the far end of the toggle line, never beside the portraits. Sub-pages are `ChapterTabs`, a centred contents line with a pencil underline on the open chapter. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry (purchase type alone starts on a disabled "Pick a type", because Monthly Pass needs nothing else and would make a full row from no input), not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
 Don't:
 - Don't use a sans-serif face anywhere.
 - Don't draw ruled lines across the page or notes.

@@ -53,8 +53,10 @@ Shared pieces:
   `.photo-peel`, says it peels off); the pick
   happens in `NikkeSheet`, a bottom sheet with
   a portrait grid, name search and attribute filters (OR within one attribute, AND across; options come
-  from the data). The filters are a line of five attribute names sticky under the search; a tap
-  unfolds that attribute's glyph row and folds any other, and all start folded each time the sheet opens. The same name can be picked again (badge counts repeats, the tray removes one),
+  from the data). A `Filters` toggle sits sticky under the search (a superscript counts all picks);
+  open, all five attributes show at once as labelled glyph rows on a yellow `StickyNote` that scrolls away
+  with the grid (opening scrolls back to the top). Clear filters (filters only, not the search) sits at
+  the right of the toggle line while any filter is on. It starts closed each time the sheet opens. The same name can be picked again (badge counts repeats, the tray removes one),
   Enter picks the last hit, `single` picks and closes, and in `single` mode the `pinned` button hides once that
   Nikke is the pick.
 - The mock sheet is keyed by spreadsheet id (`MOCK_SHEETS`), and a test checks the `SPREADSHEETS` ids
