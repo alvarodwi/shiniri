@@ -67,20 +67,6 @@ export type Fact = {
   compute: (cols: Columns, values: Values, today: string) => Answer // today = game day, YYYY-MM-DD
 }
 
-// shortcut: tab files not yet on the breakdown return the bare answer; wrapped until every tab lands.
-export type LegacyFact = Omit<Fact, 'compute'> & {
-  compute: (cols: Columns, values: Values, today: string) => Answer | string | null
-}
-const legacy = (f: LegacyFact): Fact => ({
-  ...f,
-  compute: (cols, values, today) => {
-    const r = f.compute(cols, values, today)
-    return r !== null && typeof r === 'object'
-      ? r
-      : { answer: r, breakdown: { tied: [], rows: [] } }
-  },
-})
-
 export const fillQuestion = (
   { question, filters }: Pick<Fact, 'question' | 'filters'>,
   values: Values,
@@ -118,4 +104,4 @@ export const FACTS: Fact[] = [
   ...ROSTER_FACTS,
   ...SPENDING_FACTS,
   ...COSTUME_FACTS,
-].map(legacy)
+]

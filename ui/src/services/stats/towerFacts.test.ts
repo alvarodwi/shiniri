@@ -172,6 +172,32 @@ describe('Tower facts', () => {
     expect(compute(id, values, { Tower: tower, Campaign: campaign }).answer).toBe(expected)
   })
 
+  it('shows the clears, days and towers behind the answers', () => {
+    const breakdown = (slug: string, values: Values, rows: Row[]) =>
+      compute(`tower-${slug}`, values, { Tower: rows }).breakdown
+    expect(breakdown('floor-count', tribe, TOWER).rows).toEqual([
+      '11 Jan 2025 · Tribe 50F',
+      '1 Jan 2025 · Tribe 25F',
+      '1 Jan 2025 · Tribe 10F',
+    ])
+    expect(breakdown('passengers', tribe, TOWER).rows).toEqual([
+      '1 Jan 2025 · Tribe 10F · synchro 1',
+    ])
+    expect(breakdown('floor-race', { floor: '25' }, RACE).rows).toEqual([
+      '5 Jan 2025 · Tetra 25F',
+      '7 Jan 2025 · Elysion 25F',
+      '8 Jan 2025 · Missilis 25F',
+      '12 Jan 2025 · Pilgrim 25F',
+    ])
+    expect(breakdown('lead', climb, RACE).rows).toEqual([
+      'Tetra 25F',
+      'Elysion 25F',
+      'Missilis 25F',
+      'Pilgrim 25F',
+    ])
+    expect(breakdown('fastest-milestone', { tower: 'Tribe' }, EVEN).tied).toHaveLength(2)
+  })
+
   it('has 40 Modes facts, each covered, seven reading both tabs', () => {
     const facts = FACTS.filter((f) => f.id.startsWith('tower-'))
     expect(facts).toHaveLength(40)
