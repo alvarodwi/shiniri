@@ -4,7 +4,7 @@ import { FACTS, fillQuestion } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Mold: [date, moldType, pulls, totalSsr, ssrDetails]; NikkeDatabase: [nikke, rarity, limited]
-const compute = (
+const run = (
   id: string,
   rows: unknown[][],
   values: Record<string, string> = {},
@@ -28,7 +28,9 @@ const compute = (
     },
     values,
     today,
-  ).answer
+  )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const DB: unknown[][] = [
   ['Alice', 'SSR', false],
@@ -168,6 +170,32 @@ describe('mold facts', () => {
     expect(q('opened', all)).toBe('How many molds did I open?')
     expect(q('opened', plain)).toBe('How many non-Perfect molds did I open?')
     expect(q('win-streak', maker)).toBe("What is the most 50/50s I've won in a row?")
+  })
+
+  it('lists the sittings behind each answer, newest first', () => {
+    const any = { range: 'any period' }
+    expect(breakdown('opened', ROWS, { ...any, mold: 'HQ' }).rows).toEqual([
+      '1 Feb 2026 · Yellow Mold · 2 opened · Frima',
+      '5 Jan 2026 · HQ Mold · 5 opened',
+    ])
+    expect(breakdown('ssr', ROWS, { ...any, mold: 'Elysion' }).rows).toEqual([
+      '1 Mar 2026 · Elysion Mold · 3 opened · 1 SSR · Frima',
+      '1 Jan 2026 · Elysion Mold · 2 opened · 2 SSRs · Frima, Frima',
+    ])
+    expect(breakdown('current-streak', ROWS, { maker: 'any manufacturer' }).rows).toEqual([
+      '2 Mar 2026 · Elysion Mold · 2 opened · 0 SSRs',
+    ])
+    expect(breakdown('current-streak', WINS, { maker: 'Tetra' }).rows).toEqual([
+      '1 Jan 2026 · Tetra Mold · 3 opened · 3 SSRs · a, b, c',
+    ])
+    expect(breakdown('current-bust', ROWS, { mold: 'Elysion' }).rows).toEqual([
+      '2 Mar 2026 · Elysion Mold · 2 opened · 0 SSRs',
+    ])
+    expect(breakdown('sweeps', WINS, { ...any, result: 'win' }).rows).toEqual([
+      '1 Jan 2026 · 3 opened',
+    ])
+    expect(breakdown('luckiest-maker', TIED, any).tied).toEqual([])
+    expect(breakdown('hq-pity', ROWS).rows).toEqual(['5 Jan 2026 · HQ Mold · 5 opened · 0 SSRs'])
   })
 
   it('has all 18 facts in Pulls', () => {
