@@ -1,9 +1,16 @@
 import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact } from '@/services/stats/facts'
+import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { addDays, cellGameDay, daysBetween, firstMax, groupByGameDay } from '@/services/stats/rules'
+import {
+  addDays,
+  best,
+  cellGameDay,
+  daysBetween,
+  groupByGameDay,
+  reply,
+} from '@/services/stats/rules'
 
 const { tab } = LEVEL_TAB
 // The dated milestones, oldest first; a day keeps its row order. Approximated rows count too.
@@ -17,14 +24,19 @@ export const milestones = (cols: Columns) =>
     .sort((a, b) => a.day.localeCompare(b.day))
 type Milestone = ReturnType<typeof milestones>[number]
 
-// Days per level from the last milestone before the window (else its first) to its last one.
-function daysPerLevel(list: Milestone[], within: (m: Milestone) => boolean): number | null {
+const line = (m: Milestone) => `${formatDate(m.day)} · ${m.level}`
+
+// Days per level from the last milestone before the window (else its first) to its last one, with
+// the milestones it ran over as rows.
+function daysPerLevel(list: Milestone[], within: (m: Milestone) => boolean) {
   const first = list.findIndex(within)
-  if (first < 0) return null
-  const from = list[Math.max(first - 1, 0)]
-  const to = list.filter(within).at(-1)!
+  if (first < 0) return { pace: null, rows: [] }
+  const last = list.length - 1 - [...list].reverse().findIndex(within)
+  const used = list.slice(Math.max(first - 1, 0), last + 1)
+  const [from, to] = [used[0], used.at(-1)!]
   const gained = to.level - from.level
-  return gained > 0 ? daysBetween(from.day, to.day) / gained : null
+  const pace = gained > 0 ? daysBetween(from.day, to.day) / gained : null
+  return { pace, rows: pace === null ? [] : used.map(line).reverse() }
 }
 
 // The days with two or more milestones, with the level they started from (none on the first day).
@@ -36,11 +48,13 @@ function jumps(cols: Columns) {
       : [{ day, from: list[rows[0] - 1]?.level, to: Math.max(...rows.map((i) => list[i].level)) }],
   )
 }
+type Jump = ReturnType<typeof jumps>[number]
+const jumpLine = (j: Jump) => `${formatDate(j.day)} · ${j.from ?? '?'} to ${j.to}`
 
 const range = dateRange((cols) => cols[tab].date)
 const reads = [{ tab: LEVEL_TAB, columns: ['synchroLevel', 'date'] }]
 
-export const LEVEL_FACTS: LegacyFact[] = [
+export const LEVEL_FACTS: Fact[] = [
   {
     id: 'levellog-pace',
     category: 'Progress',
@@ -50,8 +64,9 @@ export const LEVEL_FACTS: LegacyFact[] = [
     reads,
     compute: (c, v, today) => {
       const within = inRange(v.range ?? ANY_PERIOD, today)
-      const pace = daysPerLevel(milestones(c), (m) => within(m.day))
-      return pace === null ? null : (pace * (v.levels === '1 level' ? 1 : LEVEL_STEP)).toFixed(1)
+      const { pace, rows } = daysPerLevel(milestones(c), (m) => within(m.day))
+      if (pace === null) return reply(null)
+      return reply((pace * (v.levels === '1 level' ? 1 : LEVEL_STEP)).toFixed(1), rows)
     },
   },
   {
@@ -63,7 +78,8 @@ export const LEVEL_FACTS: LegacyFact[] = [
     reads,
     compute: (c, v, today) => {
       const within = inRange(v.range ?? ANY_PERIOD, today)
-      return formatCount(jumps(c).filter((j) => within(j.day)).length)
+      const list = jumps(c).filter((j) => within(j.day))
+      return reply(formatCount(list.length), list.map(jumpLine).reverse())
     },
   },
   {
@@ -74,7 +90,9 @@ export const LEVEL_FACTS: LegacyFact[] = [
     reads,
     compute: (c) => {
       const last = jumps(c).at(-1)
-      return last?.from ? `${last.from} to ${last.to}, ${formatDate(last.day)}` : null
+      return last?.from
+        ? reply(`${last.from} to ${last.to}, ${formatDate(last.day)}`, [jumpLine(last)])
+        : reply(null)
     },
   },
   {
@@ -86,11 +104,11 @@ export const LEVEL_FACTS: LegacyFact[] = [
     compute: (c, _, today) => {
       const list = milestones(c)
       const yearAgo = addDays(today, -365)
-      const pace = daysPerLevel(list, (m) => m.day >= yearAgo)
-      if (pace === null) return null
+      const { pace, rows } = daysPerLevel(list, (m) => m.day >= yearAgo)
+      if (pace === null) return reply(null)
       const last = list.at(-1)!
       const next = (Math.floor(last.level / LEVEL_STEP) + 1) * LEVEL_STEP
-      return `${next}, ${formatDate(addDays(last.day, Math.round(pace * LEVEL_STEP)))}`
+      return reply(`${next}, ${formatDate(addDays(last.day, Math.round(pace * LEVEL_STEP)))}`, rows)
     },
   },
   {
@@ -109,10 +127,11 @@ export const LEVEL_FACTS: LegacyFact[] = [
           ? [{ from: from.level, to: to.level, days: daysBetween(from.day, to.day) }]
           : []
       })
-      const slowest = firstMax(steps, (s) => s.days)
-      return slowest
-        ? `${slowest.from} to ${slowest.to}, ${formatPlural(slowest.days, 'day')}`
-        : null
+      return best(
+        steps,
+        (s) => s.days,
+        (s) => `${s.from} to ${s.to}, ${formatPlural(s.days, 'day')}`,
+      )
     },
   },
 ]
