@@ -5,16 +5,18 @@ import {
   ROSTER_LOG_TAB,
 } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, dated, traits, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
+  best,
   daysBetween,
-  firstMax,
+  entry,
   groupByGameDay,
   median,
   most,
+  reply,
   sum,
   topWithCount,
 } from '@/services/stats/rules'
@@ -66,6 +68,17 @@ const usedDupes = (cols: Columns) =>
   history(cols).flatMap(({ day, nikke, used }) =>
     used ? [{ nikke, used, wait: daysBetween(day, used) }] : [],
   )
+type Used = ReturnType<typeof usedDupes>[number]
+const usedLine = (d: Used) =>
+  entry(formatDate(d.used), d.nikke, `waited ${formatPlural(d.wait, 'day')}`)
+// Used dupes as rows, the latest use first.
+const usedRows = (list: Used[]) =>
+  [...list]
+    .reverse()
+    .sort((a, b) => b.used.localeCompare(a.used))
+    .map(usedLine)
+const stackLine = (h: { nikke: string; unused: number }) =>
+  `${h.nikke}, ${formatPlural(h.unused, 'dupe')}`
 function usedInRange(cols: Columns, { range = ANY_PERIOD }: Values, today: string) {
   const inside = inRange(range, today)
   return usedDupes(cols).filter((d) => inside(d.used))
@@ -87,7 +100,7 @@ const traitRead = { tab: NIKKE_DATABASE_TAB, columns: ['nikke', ...ATTRIBUTES] }
 const pullReads = { tab: ALL_PULLS_TAB, columns: ['date', 'nikke', 'copy'] }
 const historyReads = [pullReads, { tab: ROSTER_LOG_TAB, columns: ['date', 'nikke', 'copies'] }]
 
-export const DUPE_FACTS: LegacyFact[] = [
+export const DUPE_FACTS: Fact[] = [
   {
     id: 'dupes-total',
     category: 'Roster',
@@ -98,7 +111,10 @@ export const DUPE_FACTS: LegacyFact[] = [
     compute: (c, v) => {
       const wanted = withTrait(c, v.trait)
       const held = holding(c).filter((h) => wanted(h.nikke))
-      return formatCount(sum(held, (h) => h.unused))
+      return reply(
+        formatCount(sum(held, (h) => h.unused)),
+        [...held].sort((a, b) => b.unused - a.unused).map(stackLine),
+      )
     },
   },
   {
@@ -110,7 +126,7 @@ export const DUPE_FACTS: LegacyFact[] = [
     reads: [trackerReads(), traitRead],
     compute: (c, v) => {
       const held = holding(c)
-      if (!held.length) return NONE
+      if (!held.length) return reply(NONE)
       const of = traits(c, v.attribute)
       return topWithCount(
         held.flatMap((h) => Array(h.unused).fill(of.get(h.nikke))),
@@ -125,8 +141,8 @@ export const DUPE_FACTS: LegacyFact[] = [
     question: 'Which NIKKE has the most unused dupes?',
     reads: [trackerReads()],
     compute: (c) => {
-      const top = firstMax(holding(c), (h) => h.unused)
-      return top ? `${top.nikke}, ${formatPlural(top.unused, 'dupe')}` : NONE
+      const held = holding(c)
+      return held.length ? best(held, (h) => h.unused, stackLine) : reply(NONE)
     },
   },
   {
@@ -137,7 +153,7 @@ export const DUPE_FACTS: LegacyFact[] = [
     reads: [trackerReads('copies'), pullReads],
     compute: (c, _, today) => {
       const held = holding(c)
-      if (!held.length) return NONE
+      if (!held.length) return reply(NONE)
       const pulls = dupePulls(c)
       // The copies past `copies` are the unused ones; one pulled before the baseline has no row.
       const waiting = held.flatMap((h) => {
@@ -146,8 +162,11 @@ export const DUPE_FACTS: LegacyFact[] = [
         )
         return first ? [{ nikke: h.nikke, n: daysBetween(first.day, today) }] : []
       })
-      const oldest = firstMax(waiting, (w) => w.n)
-      return oldest ? `${oldest.nikke}, ${formatPlural(oldest.n, 'day')}` : null
+      return best(
+        waiting,
+        (w) => w.n,
+        (w) => `${w.nikke}, ${formatPlural(w.n, 'day')}`,
+      )
     },
   },
   {
@@ -158,8 +177,12 @@ export const DUPE_FACTS: LegacyFact[] = [
     filters: [trait],
     reads: [...historyReads, traitRead],
     compute: (c, v) => {
-      const top = firstMax(usedWithTrait(c, v), (d) => d.wait)
-      return top ? `${top.nikke}, ${formatPlural(top.wait, 'day')}` : null
+      return best(
+        usedWithTrait(c, v),
+        (d) => d.wait,
+        (d) => entry(`${d.nikke}, ${formatPlural(d.wait, 'day')}`, `used ${formatDate(d.used)}`),
+        (d) => `${d.nikke}, ${formatPlural(d.wait, 'day')}`,
+      )
     },
   },
   {
@@ -170,8 +193,10 @@ export const DUPE_FACTS: LegacyFact[] = [
     filters: [trait],
     reads: [...historyReads, traitRead],
     compute: (c, v) => {
-      const waits = usedWithTrait(c, v).map((d) => d.wait)
-      return waits.length ? formatPlural(Math.round(median(waits)), 'day') : null
+      const list = usedWithTrait(c, v)
+      return list.length
+        ? reply(formatPlural(Math.round(median(list.map((d) => d.wait))), 'day'), usedRows(list))
+        : reply(null)
     },
   },
   {
@@ -181,7 +206,10 @@ export const DUPE_FACTS: LegacyFact[] = [
     question: 'How many dupes did I use {range}?',
     filters: [usedRange],
     reads: historyReads,
-    compute: (c, v, today) => formatCount(usedInRange(c, v, today).length),
+    compute: (c, v, today) => {
+      const list = usedInRange(c, v, today)
+      return reply(formatCount(list.length), usedRows(list))
+    },
   },
   {
     id: 'dupes-ready-to-max',
@@ -189,11 +217,12 @@ export const DUPE_FACTS: LegacyFact[] = [
     title: 'Ready to max',
     question: 'Which NIKKE would reach core 7 if I used my dupes?',
     reads: [trackerReads('expected')],
-    compute: (c) =>
-      holding(c)
+    compute: (c) => {
+      const ready = holding(c)
         .filter((h) => h.expected >= MAX_COPY)
         .map((h) => h.nikke)
-        .join(', ') || NONE,
+      return reply(ready.join(', ') || NONE, ready)
+    },
   },
   {
     id: 'dupes-biggest-hoard',
