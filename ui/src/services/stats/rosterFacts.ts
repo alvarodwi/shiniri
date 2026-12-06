@@ -1,8 +1,8 @@
 import { NIKKE_DATABASE_TAB, ROSTER_LOG_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { GOALS } from '@/services/stats/eventFacts'
-import type { Columns, LegacyFact, Filter } from '@/services/stats/facts'
-import { formatCount, formatPlural } from '@/services/stats/format'
+import type { Columns, Fact, Filter } from '@/services/stats/facts'
+import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import {
   ANY_TRAIT,
   ATTRIBUTES,
@@ -12,7 +12,7 @@ import {
   withTrait,
 } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { firstMax, flagged, sum } from '@/services/stats/rules'
+import { best, entry, flagged, reply, sum } from '@/services/stats/rules'
 
 // Facts on what the roster holds now and how it grew: SSRs only, joined on nameCode.
 
@@ -60,6 +60,10 @@ function roster(cols: Columns, trait: string) {
 }
 const owned = (cols: Columns, trait: string) =>
   roster(cols, trait).flatMap((n) => (n.latest ? [{ name: n.name, ...n.latest }] : []))
+type Owned = ReturnType<typeof owned>[number]
+const copiesLine = (n: Owned) => entry(n.name, formatPlural(n.copies, 'copy', 'copies'))
+// Owned NIKKE as rows, most copies first.
+const ownedLines = (list: Owned[]) => [...list].sort((a, b) => b.copies - a.copies).map(copiesLine)
 
 const trait = anyTraitFilter((c) => distinct(ssrs(c).map((n) => n.name)))
 const stage: Filter = { id: 'stage', label: 'Stage', options: STAGES }
@@ -73,7 +77,7 @@ const dbReads = (...columns: string[]) => ({
 })
 const traitReads = [logReads, dbReads(...ATTRIBUTES)]
 
-export const ROSTER_FACTS: LegacyFact[] = [
+export const ROSTER_FACTS: Fact[] = [
   {
     id: 'roster-collection',
     category: 'Roster',
@@ -83,9 +87,9 @@ export const ROSTER_FACTS: LegacyFact[] = [
     reads: traitReads,
     compute: (c, v) => {
       const all = roster(c, v.trait)
-      return all.length
-        ? `${formatCount(all.filter((n) => n.latest).length)} of ${formatCount(all.length)}`
-        : null
+      if (!all.length) return reply(null)
+      const have = owned(c, v.trait)
+      return reply(`${formatCount(have.length)} of ${formatCount(all.length)}`, ownedLines(have))
     },
   },
   {
@@ -97,9 +101,11 @@ export const ROSTER_FACTS: LegacyFact[] = [
     reads: [logReads, dbReads(...ATTRIBUTES, 'limited')],
     compute: (c, v) => {
       const all = roster(c, v.trait)
-      if (!all.length) return null
-      const missing = all.filter((n) => !n.latest)
-      return missing.map((n) => (n.limited ? `${n.name} (limited)` : n.name)).join(', ') || NONE
+      if (!all.length) return reply(null)
+      const missing = all
+        .filter((n) => !n.latest)
+        .map((n) => (n.limited ? `${n.name} (limited)` : n.name))
+      return reply(missing.join(', ') || NONE, missing)
     },
   },
   {
@@ -110,9 +116,9 @@ export const ROSTER_FACTS: LegacyFact[] = [
     filters: [trait, stage],
     reads: traitReads,
     compute: (c, v) => {
-      const all = roster(c, v.trait)
-      const built = all.filter((n) => n.latest && n.latest.copies >= GOALS[v.stage]!)
-      return all.length ? formatCount(built.length) : null
+      if (!roster(c, v.trait).length) return reply(null)
+      const built = owned(c, v.trait).filter((n) => n.copies >= GOALS[v.stage]!)
+      return reply(formatCount(built.length), ownedLines(built))
     },
   },
   {
@@ -123,16 +129,17 @@ export const ROSTER_FACTS: LegacyFact[] = [
     filters: [trait],
     reads: traitReads,
     compute: (c, v) => {
-      const [next, ...rest] = owned(c, v.trait)
+      // Ties are ordered by the earliest date of the current copies, then name.
+      const list = owned(c, v.trait)
         .filter((n) => n.copies < CORE_7)
-        .sort(
-          (a, b) =>
-            b.copies - a.copies || a.since.localeCompare(b.since) || a.name.localeCompare(b.name),
-        )
-      if (!next) return null
-      const tied = rest.filter((n) => n.copies === next.copies).length
-      const away = formatPlural(CORE_7 - next.copies, 'copy', 'copies')
-      return `${next.name}, ${away} away${tied ? ` (+${formatCount(tied)} tied)` : ''}`
+        .sort((a, b) => a.since.localeCompare(b.since) || a.name.localeCompare(b.name))
+      return best(
+        list,
+        (n) => n.copies,
+        (n) =>
+          `${n.name}, ${formatPlural(CORE_7 - n.copies, 'copy', 'copies')} away since ${formatDate(n.since)}`,
+        (n) => `${n.name}, ${formatPlural(CORE_7 - n.copies, 'copy', 'copies')} away`,
+      )
     },
   },
   {
@@ -153,10 +160,12 @@ export const ROSTER_FACTS: LegacyFact[] = [
         group,
         average: sum(copies, (x) => x) / copies.length,
       }))
-      const top = firstMax(averages, (a) => a.average)
-      if (!top) return null
-      const average = Math.round(top.average * 10) / 10
-      return `${top.group}, ${formatPlural(average, 'copy', 'copies')} on average`
+      return best(
+        averages,
+        (a) => a.average,
+        (a) =>
+          `${a.group}, ${formatPlural(Math.round(a.average * 10) / 10, 'copy', 'copies')} on average`,
+      )
     },
   },
   {
@@ -168,13 +177,17 @@ export const ROSTER_FACTS: LegacyFact[] = [
     reads: [logReads, dbReads()],
     compute: (c, v, today) => {
       const list = changes(c)
-      if (!list.length) return null
+      if (!list.length) return reply(null)
       // The earliest date is the baseline: what was already owned, not a gain.
       const baseline = list[0].day
       const inside = inRange(v.range ?? ANY_PERIOD, today)
-      const codes = new Set(ssrs(c).map((n) => n.code))
-      const gains = list.filter((r) => r.day > baseline && codes.has(r.code) && inside(r.day))
-      return formatCount(sum(gains, (r) => Math.max(0, r.copies - r.before)))
+      const names = new Map(ssrs(c).map((n) => [n.code, n.name]))
+      const gains = list.filter((r) => r.day > baseline && names.has(r.code) && inside(r.day))
+      const gain = (r: (typeof gains)[number]) => Math.max(0, r.copies - r.before)
+      const lines = gains
+        .filter(gain)
+        .map((r) => entry(formatDate(r.day), names.get(r.code), `+${formatCount(gain(r))}`))
+      return reply(formatCount(sum(gains, gain)), lines.reverse())
     },
   },
 ]
