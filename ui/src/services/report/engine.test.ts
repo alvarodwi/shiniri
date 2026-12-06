@@ -46,7 +46,7 @@ describe('report engine', () => {
 
   it('gives the hero strip pulls, SSRs, rate and active days', async () => {
     const [hero] = await run(HERO)
-    expect(hero.rows.map((r) => r.label)).toEqual(['Pulls', 'SSRs', 'SSR rate', 'Active pull days'])
+    expect(hero.rows.map((r) => r.label)).toEqual(['Pulls', 'SSRs', 'SSR rate', 'Daily cost'])
     expect(num(hero.rows[0].value)).toBeGreaterThan(0)
     expect(hero.rows[2].value).toMatch(/%$/)
   })

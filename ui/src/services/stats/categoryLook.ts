@@ -33,5 +33,5 @@ export const HERO_EMOJI: Record<string, string> = {
   Pulls: '🎰',
   SSRs: '🌟',
   'SSR rate': '🍀',
-  'Active pull days': '📅',
+  'Daily cost': '💸',
 }

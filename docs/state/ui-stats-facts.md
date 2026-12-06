@@ -67,7 +67,9 @@ The sheet says `Electronic`; answers say `Electric` (`weakTo` in `services/bosse
 The spending facts read the gacha spreadsheet's `Spending` tab. A row is one purchase. Rankings and
 shares use rupiah. Costume purchases are `Costume`, `Costume Gacha`, `Event Pass` and `Mission Pass`
 at full price, and their NIKKE is what precedes the type in `packageName`. A monthly pass covers 30
-days and passes stack. Daily cost divides by the days from launch (2022-11-04) through today.
+days and passes stack. Daily cost takes a period: the money spent in it divided by its calendar days, from launch
+(2022-11-04) at the earliest to today at the latest. A period with no purchases is a real zero; an empty
+tab or a period wholly in the future has no answer.
 
 The costume facts read the gacha spreadsheet's `CostumeDatabase` tab. A blank `grade` or `source`
 counts only under that filter's `any` option. A choice with no costumes gives no answer. Skipped passes

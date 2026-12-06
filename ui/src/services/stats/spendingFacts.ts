@@ -8,7 +8,7 @@ import {
   formatMonth,
   formatPercent,
 } from '@/services/stats/format'
-import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
+import { ANY_PERIOD, dateFields, dateRange, inRange } from '@/services/stats/ranges'
 import {
   addDays,
   best,
@@ -130,11 +130,15 @@ export const SPENDING_FACTS: Fact[] = [
     id: 'spending-daily',
     category: 'Spending',
     title: 'Daily cost',
-    question: 'How much has this game cost me per day?',
+    question: 'How much has this game cost me per day {range}?',
+    filters: [range],
     reads: reads('date', ...prices),
-    compute: (c, _, today) => {
-      const list = purchases(c)
-      return list.length ? spent(list, daysBetween(LAUNCH, today) + 1) : reply(null)
+    compute: (c, v, today) => {
+      // Every calendar day of the period counts, from launch at the earliest to today at the latest.
+      const [from, to] = dateFields(v.range, today)
+      const days = daysBetween(from > LAUNCH ? from : LAUNCH, to) + 1
+      if (!purchases(c).length || days < 1) return reply(null)
+      return spent(select(c, v, today), days)
     },
   },
   {
