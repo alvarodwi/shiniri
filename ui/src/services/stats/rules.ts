@@ -187,14 +187,17 @@ export function most<T extends { n: number }>(list: T[], name: (item: T) => stri
   )
 }
 
-// How many of the non-limited SSRs, overspec included, `got` never names; null for an empty pool.
-export function missingFromPool(cols: Columns, got: string[]) {
+// How many of the non-limited SSRs, overspec included, `got` never names, with their names as rows;
+// no answer for an empty pool.
+export function missingFromPool(cols: Columns, got: string[]): Answer {
   const db = cols[NIKKE_DATABASE_TAB.tab]
   const pool = db.nikke.filter(
     (name, i) => name && db.rarity[i] === 'SSR' && !flagged(db.limited[i]),
   )
+  if (!pool.length) return reply(null)
   const have = new Set(got)
-  return pool.length ? formatCount(pool.filter((n) => !have.has(String(n))).length) : null
+  const missing = pool.map(String).filter((n) => !have.has(n))
+  return reply(formatCount(missing.length), missing)
 }
 
 // The NikkeDatabase names whose `column` is TRUE.

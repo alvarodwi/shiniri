@@ -1,9 +1,9 @@
 import { FURNACE_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Values } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { ANY, kindFilters, kindName, manufacturerFilter, matches } from '@/services/stats/gearFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { topWithCount } from '@/services/stats/rules'
+import { cellDate, entry, reply, topWithCount } from '@/services/stats/rules'
 
 const { tab } = FURNACE_TAB
 // The one place a sacrifice header is spelled, so declared and read columns cannot drift.
@@ -24,6 +24,7 @@ function attempts(cols: Columns, { range = ANY_PERIOD }: Values, today: string) 
     }))
     return [
       {
+        date: cellDate(date),
         target: text('target'),
         sacrifices,
         result: { class: text('resultClass'), slot: text('resultSlot') },
@@ -35,15 +36,21 @@ type Attempt = ReturnType<typeof attempts>[number]
 type Sacrifice = Attempt['sacrifices'][number]
 
 const sacrificed = (cols: Columns, values: Values, today: string) =>
-  attempts(cols, values, today).flatMap((a) => a.sacrifices)
+  attempts(cols, values, today).flatMap((a) => a.sacrifices.map((s) => ({ ...s, date: a.date })))
+const pieceLine = (s: Sacrifice & { date: string }) =>
+  entry(s.date, s.manufacturer, s.class, s.slot)
+// Counted items as rows, newest first.
+const counted = <T>(list: T[], line: (item: T) => string) =>
+  reply(formatCount(list.length), list.map(line).reverse())
 const top = (cells: string[]) => topWithCount(cells, 'piece')
 
 // Attempts where one sacrifice shares every one of these parts with the result.
 const returned = (cols: Columns, values: Values, today: string, parts: ('class' | 'slot')[]) =>
-  formatCount(
+  counted(
     attempts(cols, values, today).filter((a) =>
       a.sacrifices.some((s) => parts.every((p) => a.result[p] !== '' && s[p] === a.result[p])),
-    ).length,
+    ),
+    (a) => entry(a.date, a.target, `got ${parts.map((p) => a.result[p]).join(' ')}`),
   )
 
 const range = dateRange((cols) => cols[tab].date)
@@ -54,7 +61,7 @@ const sacrificeColumns = (...parts: (keyof Sacrifice)[]) =>
   [1, 2].flatMap((n) => parts.map((p) => sacrificeColumn(n, p)))
 const kindColumns = sacrificeColumns('class', 'manufacturer', 'slot')
 
-export const FURNACE_FACTS: LegacyFact[] = [
+export const FURNACE_FACTS: Fact[] = [
   {
     id: 'furnace-sacrificed',
     category: 'Gear',
@@ -63,7 +70,10 @@ export const FURNACE_FACTS: LegacyFact[] = [
     filters: [...kindFilters, range],
     reads: reads(...kindColumns),
     compute: (c, v, today) =>
-      formatCount(sacrificed(c, v, today).filter((s) => matches(s, v)).length),
+      counted(
+        sacrificed(c, v, today).filter((s) => matches(s, v)),
+        pieceLine,
+      ),
   },
   {
     id: 'furnace-top-piece',
@@ -114,9 +124,9 @@ export const FURNACE_FACTS: LegacyFact[] = [
     filters: [target, range],
     reads: reads('target'),
     compute: (c, v, today) =>
-      formatCount(
-        attempts(c, v, today).filter((a) => v.target === ANY.manufacturer || a.target === v.target)
-          .length,
+      counted(
+        attempts(c, v, today).filter((a) => v.target === ANY.manufacturer || a.target === v.target),
+        (a) => entry(a.date, a.target),
       ),
   },
   {
@@ -138,7 +148,7 @@ export const FURNACE_FACTS: LegacyFact[] = [
     title: 'Slot returned',
     question: 'In how many attempts did the result share a slot with a sacrifice {range}?',
     filters: [range],
-    reads: reads(...sacrificeColumns('slot'), 'resultSlot'),
+    reads: reads('target', ...sacrificeColumns('slot'), 'resultSlot'),
     compute: (c, v, today) => returned(c, v, today, ['slot']),
   },
   {
@@ -147,7 +157,7 @@ export const FURNACE_FACTS: LegacyFact[] = [
     title: 'Class returned',
     question: 'In how many attempts did the result share a class with a sacrifice {range}?',
     filters: [range],
-    reads: reads(...sacrificeColumns('class'), 'resultClass'),
+    reads: reads('target', ...sacrificeColumns('class'), 'resultClass'),
     compute: (c, v, today) => returned(c, v, today, ['class']),
   },
   {
@@ -157,7 +167,7 @@ export const FURNACE_FACTS: LegacyFact[] = [
     question:
       'In how many attempts did the result match the class and slot of a sacrifice {range}?',
     filters: [range],
-    reads: reads(...sacrificeColumns('class', 'slot'), 'resultClass', 'resultSlot'),
+    reads: reads('target', ...sacrificeColumns('class', 'slot'), 'resultClass', 'resultSlot'),
     compute: (c, v, today) => returned(c, v, today, ['class', 'slot']),
   },
 ]
