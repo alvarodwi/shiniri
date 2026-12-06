@@ -8,7 +8,7 @@ type SpecialDay = [date: string, boss: string]
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Only the columns the fact declares, as the loader would give them.
-const compute = (
+const run = (
   id: string,
   rows: Row[],
   values: Record<string, string>,
@@ -27,8 +27,10 @@ const compute = (
       ),
     ]),
   )
-  return fact(id).compute(cols, values, '2026-11-27').answer
+  return fact(id).compute(cols, values, '2026-11-27')
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const SI = 'Special Interception'
 const AI = 'Anomaly Interception'
@@ -153,6 +155,46 @@ const SPECIAL_CASES: [string, Record<string, string>, string | null][] = [
 ]
 
 describe('gear facts', () => {
+  it('lists the pieces behind each answer, newest first', () => {
+    const any = { ...kind, source: 'any source', range: 'any period' }
+    expect(breakdown('gear-pieces', ROWS, { ...any, manufacturer: 'Tetra' }).rows).toEqual([
+      '4 Mar 2024 · Manufacturer Arms · Tetra Attacker Torso',
+      '3 Mar 2024 · Anomaly Interception · Tetra Attacker Helmet',
+      '1 Jul 2023 · Special Interception · Tetra Attacker Helmet',
+    ])
+    expect(breakdown('gear-first-piece', ROWS, { ...kind, source: ARMS }).rows).toEqual([
+      '4 Mar 2024 · Manufacturer Arms · Tetra Attacker Torso',
+    ])
+    expect(
+      breakdown('gear-class-share', ROWS, {
+        class: 'Defender',
+        source: 'any interception',
+        range: 'any period',
+      }).rows,
+    ).toEqual([
+      '3 Mar 2024 · Anomaly Interception · Tetra Attacker Helmet',
+      '2 Jul 2023 · Special Interception · Elysion Defender Torso',
+      '1 Jul 2023 · Special Interception · Tetra Attacker Helmet',
+    ])
+    expect(breakdown('gear-collection', ROWS, { source: 'any interception' }).rows).toEqual([
+      'Tetra Attacker Helmet, 2 pieces',
+      'Elysion Defender Torso, 1 piece',
+    ])
+    expect(breakdown('gear-last-new-piece', ROWS, { source: 'any interception' })).toEqual({
+      tied: [],
+      rows: ['Elysion Defender Torso, 2 Jul 2023', 'Tetra Attacker Helmet, 1 Jul 2023'],
+    })
+    expect(breakdown('gear-complete-sets', SET, kind).rows).toEqual(['Tetra Attacker, 1 set'])
+    expect(breakdown('gear-overdue-piece', ROWS.slice(0, 2), {})).toEqual({
+      tied: [],
+      rows: ['Tetra Attacker Helmet, 1,245 days', 'Elysion Defender Torso, 1,244 days'],
+    })
+    expect(breakdown('gear-overdue-piece', SET.slice(0, 2), {}).tied).toEqual([
+      'Tetra Attacker Helmet, 1,061 days',
+      'Tetra Attacker Torso, 1,061 days',
+    ])
+  })
+
   it.each(CASES)('gear-%s %o', (id, values, rows, expected) => {
     expect(compute(`gear-${id}`, rows, values)).toBe(expected)
   })
