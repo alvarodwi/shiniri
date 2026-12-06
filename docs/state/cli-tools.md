@@ -8,10 +8,14 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 ## Public surface
 
 - `cli/tools/assets.py` (a wrapper over `src/shiniri_cli/assets.py`, which `watch`'s content PR also calls):
-  `uv run python tools/assets.py`, run from `cli/`. Downloads images into
-  `ui/public/img/` and encodes them to WebP with `cwebp -q 82 -m 6`, four downloads at a time. Jobs:
-  `nikke_jobs` (the small `si` icon per NIKKE) and `costume_jobs` (the `mi` costume image, from roledata).
-  Currency and other `img/items/` art is hand-managed, never fetched.
+  `uv run python tools/assets.py [--only si|mi|boss ...]`, run from `cli/`; `--only` repeats, none = all
+  (`KINDS`). Downloads images into `ui/public/img/` and encodes non-WebP ones with `cwebp -q 82 -m 6`, four
+  downloads at a time. Jobs: `nikke_jobs` (`si`, the small icon per NIKKE, from the CDN Nikke list),
+  `costume_jobs` (`mi`, the costume image, from roledata) and `boss_jobs` (`boss`, from the community
+  bestiary index `BESTIARY`; images at `BOSS_IMG`, saved flat as `img/boss/<rid>.webp`). The boss step
+  also rewrites `ui/public/bosses.json` (`{name: {element: rid}}`, element keys verbatim = the boss's
+  in-game property) on every good index fetch. Currency and other `img/items/` art is hand-managed, never
+  fetched.
 - `cli/tools/names.py`: read-only sweep of the gacha sheet. Reports names in the data tabs that are
   not in `NikkeDatabase`, and suggests the closest one. `COLUMNS` maps each tab to its name columns by
   header text.
@@ -25,13 +29,20 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 ## Invariants and rules
 
 - `assets.py` skips files that already exist. Re-downloading changed art is a non-goal: delete the
-  file by hand. It stops at once if `cwebp` is not on PATH. `tests/test_assets.py`.
+  file by hand, and none is ever deleted (an id that leaves the index keeps its file). It stops at once if
+  `cwebp` is not on PATH, whatever the kinds. `tests/test_assets.py`.
+- Kinds are independent: a failed Nikke list or bestiary index is one line naming the URL and counts as a
+  failure, but the other kinds still run. Any failure (an image, a list, a bad entry) makes the exit code 1.
+- Boss: only `grade == "Boss"` entries count; one job per distinct rid. An entry with no name, a `rid`
+  that is not a dict of strings, or a rid outside `[A-Za-z0-9_]` (it becomes a file name, `SAFE_RID`) is
+  skipped and reported. A broken or non-list index leaves `bosses.json` untouched.
 - A download counts only when the response has an `image/*` content type: an unknown site file (not a CDN path)
   returns HTTP 200 with an HTML page.
 - Only the small `si` icon is cached for NIKKEs. Currency and item icons are on the CDN
   (`icon/{module}/{resource_id}.webp`, `docs/cdn-map.md`) but `assets.py` never fetches them. The 8 site files
   are only the 8 currencies of the shiftyspad materials panel.
-- The costume job needs every roledata file. If any is missing it exits before any request, and
+- The `si`/`mi` kinds need every roledata file. If any is missing it exits before any request (a
+  `--only boss` run needs neither roledata nor the Nikke list), and
   `tools/` never fetches roledata (`watch` does).
 - `names.py` never writes, not even an `AuditLog` row. It asks for header text it needs when a header
   was renamed and never guesses one. Config errors exit with code 1. `tests/test_names.py`.
@@ -68,13 +79,18 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 
 ## Owns
 
-`data/icons.json` and `data/icons.html` (git-ignored; the contact sheet is derived and never read back). News goes to `ui/public/news/` and banners to `ui/public/banners.json` (committed). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
+`data/icons.json` and `data/icons.html` (git-ignored; the contact sheet is derived and never read back). News goes to `ui/public/news/` and banners to `ui/public/banners.json` (committed), the boss lookup to `ui/public/bosses.json` (committed). Images go to `ui/public/img/` and are committed to git (about 8 KB per NIKKE).
 
 ## Gotchas
 
 - Committing the images is deliberate (see `docs/decisions/0007-images-in-git-urls-computed.md`).
+- The bestiary spells its index file `beastiary_index.json`; the URL is verbatim.
+- The index can list an id the image site doesn't serve (Providence's `xbg002_tddtest` answers with an HTML
+  page), so a boss run can exit 1 on every rerun until the site fixes it. `bosses.json` still lists it.
 
 ## Known gaps
+
+- An image changed under the same rid is never refetched (existing files are skipped).
 
 - `icons.py` only sees events while they are on the calendar and is not part of `watch`, so one that starts and
   ends between two manual runs is missed. Mold ids enter the map only if an event rewards them or the owner

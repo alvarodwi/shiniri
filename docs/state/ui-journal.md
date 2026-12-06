@@ -54,7 +54,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   "fix in the sheet" line are hidden below `sm` on purpose. Boss and stage are carried forward in
   `components/anomaly/RunCard.vue` (`.set-once`, short boss names in a `TapGroup`).
 - Anomaly locked view (`pages/Anomaly.vue`): a summary line (runs, drops) and one bordered row per
-  logged run: boss art, stage, a drop badge, the note, a `GearPreview` tile only when the row has a
+  logged run: boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
+  bestiary image of its Anomaly property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats
+  option art), stage, a drop badge, the note, a `GearPreview` tile only when the row has a
   class (Kraken and no-drop rows have none), and the module count as a badge on the rock icon,
   always last so it stays at the right edge.
 - Level keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
