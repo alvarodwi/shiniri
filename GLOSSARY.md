@@ -33,6 +33,10 @@ Every tenth floor of a tower, which is always a boss fight.
 
 ## Raids
 
+**Raid boss**:
+Whatever a Solo Raid or Union Raid puts up to be hit, whatever the game's own grading calls it.
+_Avoid_: non-boss rapture
+
 **Season**:
 One Solo Raid or Union Raid event. A Solo Raid season has one boss; a Union Raid season has several and lasts a week.
 

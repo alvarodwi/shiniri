@@ -321,6 +321,8 @@ INDEX = [
         "grade": "Boss",
     },
     {"id": 3, "name": "Rapture", "rid": {"Fire": "nbg001"}, "grade": "Normal"},
+    {"id": 4, "name": "Blacksmith", "rid": {"Water": "cbg002"}, "grade": "Centurion"},
+    {"id": 5, "name": "Grunt", "rid": {"Wind": "ebg003"}, "grade": "Elite"},
 ]
 
 
@@ -355,9 +357,10 @@ def test_boss_run_writes_lookup_and_one_file_per_distinct_image(tmp_path, has_cw
     assert json.loads((tmp_path / "bosses.json").read_text()) == {
         "Kraken": {"Iron": "bbg004", "Fire": "bbg004"},
         "Ultra": {"Electric": "bbg006", "Water": "bbg006_w"},
+        "Blacksmith": {"Water": "cbg002"},
     }
     files = sorted(p.name for p in (tmp_path / "img" / "boss").iterdir())
-    assert files == ["bbg004.webp", "bbg006.webp", "bbg006_w.webp"]
+    assert files == ["bbg004.webp", "bbg006.webp", "bbg006_w.webp", "cbg002.webp"]
     assert (tmp_path / "img/boss/bbg004.webp").read_bytes() == b"WEBPP"
     assert assets.BOSS_IMG.format("bbg004") in calls
     assert not any("nbg001" in c for c in calls)

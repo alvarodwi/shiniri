@@ -87,8 +87,8 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 
 ## Known gaps
 
-- Raid boss art covers only raptures graded `Boss` in the bestiary; Union Raid's other raptures
-  (`Obelisk Z.E.U.S.`) show their initial (#88).
+- Raid boss art covers raptures graded `Boss` or `Centurion` in the bestiary, which is every Union Raid
+  boss the CLI fetched; a hand-logged season naming another grade shows its initial.
 
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)

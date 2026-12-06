@@ -154,11 +154,14 @@ def costume_jobs(store: Store, root: Path) -> list[Job]:
     return jobs
 
 
+RAID_GRADES = {"Boss", "Centurion"}  # every Union Raid boss is one of these
+
+
 def boss_jobs(index: list, root: Path) -> tuple[dict, list[Job], list[str]]:
-    """The `{name: {element: rid}}` lookup of `Boss`-grade entries, a job per image, and one message per bad entry."""
+    """The `{name: {element: rid}}` lookup of raid boss entries (graded `Boss` or `Centurion`), a job per image, and one message per bad entry."""
     lookup, jobs, bad = {}, [], []
     for i, e in enumerate(index):
-        if isinstance(e, dict) and e.get("grade") != "Boss":
+        if isinstance(e, dict) and e.get("grade") not in RAID_GRADES:
             continue
         name, rids = (
             (e.get("name"), e.get("rid")) if isinstance(e, dict) else (None, None)

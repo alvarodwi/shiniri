@@ -1,4 +1,36 @@
 {
+ "Cocytus": {
+  "Wind": "bca001",
+  "Fire": "bca001"
+ },
+ "Mace": {
+  "Water": "bca002",
+  "Fire": "bca002",
+  "Iron": "bca002",
+  "Electric": "bca002"
+ },
+ "Cucumber": {
+  "Fire": "bcg001"
+ },
+ "Laitance": {
+  "Iron": "bcg002",
+  "Water": "bcg002",
+  "Electric": "bcg002",
+  "Fire": "bcg002",
+  "Wind": "bcg002"
+ },
+ "Porter": {
+  "Electric": "bcg003",
+  "Fire": "bcg003"
+ },
+ "Scarf": {
+  "Wind": "bcg004",
+  "Iron": "bcg004"
+ },
+ "Sunbather": {
+  "Water": "bcg005",
+  "Electric": "bcg005"
+ },
  "Harvester": {
   "Fire": "bbg001"
  },
@@ -11,6 +43,55 @@
  },
  "Black Smith": {
   "Fire": "bbg003"
+ },
+ "Obelisk": {
+  "Wind": "eca001",
+  "Fire": "eca001",
+  "Water": "eca001",
+  "Electric": "eca001",
+  "Iron": "eca001"
+ },
+ "Tombstone": {
+  "Iron": "eca002",
+  "Fire": "eca002",
+  "Water": "eca002",
+  "Wind": "eca002",
+  "Electric": "eca002"
+ },
+ "Plate": {
+  "Fire": "eca003",
+  "Wind": "eca003",
+  "Water": "eca003",
+  "Electric": "eca003",
+  "Iron": "eca003"
+ },
+ "Loud Mouth": {
+  "Electric": "ecg001"
+ },
+ "Dual Ring": {
+  "Electric": "ecg002",
+  "Fire": "ecg002",
+  "Water": "ecg002",
+  "Wind": "ecg002",
+  "Iron": "ecg002"
+ },
+ "Halo": {
+  "Fire": "ecg003",
+  "Water": "ecg003",
+  "Wind": "ecg003",
+  "Electric": "ecg003",
+  "Iron": "ecg003"
+ },
+ "Armstrong": {
+  "Fire": "ecg004",
+  "Water": "ecg004",
+  "Wind": "ecg004",
+  "Electric": "ecg004",
+  "Iron": "ecg004"
+ },
+ "Stout": {
+  "Water": "ecg005",
+  "Electric": "ecg005"
  },
  "Storm Bringer": {
   "Electric": "eba001",
@@ -32,6 +113,36 @@
   "Electric": "eba003_zeus",
   "Iron": "eba003_dmtr"
  },
+ "Sinister": {
+  "Wind": "mca001",
+  "Electric": "mca001"
+ },
+ "Bow Tie": {
+  "Wind": "mca002"
+ },
+ "Spook": {
+  "Iron": "mcg001",
+  "Wind": "mcg001"
+ },
+ "Thermite": {
+  "Fire": "mcg002",
+  "Water": "mcg002",
+  "Wind": "mcg002"
+ },
+ "Thermite β": {
+  "Iron": "mcg003"
+ },
+ "Vulcan R": {
+  "Water": "mcg004",
+  "Wind": "mcg004"
+ },
+ "Doctor": {
+  "Electric": "mcg005",
+  "Water": "mcg005",
+  "Fire": "mcg005",
+  "Wind": "mcg005",
+  "Iron": "mcg005"
+ },
  "Alteisen": {
   "Wind": "mbg001",
   "Fire": "mbg001",
@@ -50,9 +161,59 @@
  "Nihilister": {
   "Fire": "mba002"
  },
+ "Rebuild Porter": {
+  "Electric": "bcg003_re",
+  "Fire": "bcg003_re",
+  "Water": "bcg003_re",
+  "Wind": "bcg003_re",
+  "Iron": "bcg003_re"
+ },
  "Mother Whale": {
   "Water": "bba001",
   "Electric": "bba001_zeus"
+ },
+ "Rebuild Stout": {
+  "Iron": "ecg005_re",
+  "Fire": "ecg005_re",
+  "Water": "ecg005_re",
+  "Wind": "ecg005_re",
+  "Electric": "ecg005_re"
+ },
+ "Spread": {
+  "Water": "ecg006",
+  "Iron": "ecg006",
+  "Fire": "ecg006",
+  "Wind": "ecg006",
+  "Electric": "ecg006"
+ },
+ "Rebuild Spook": {
+  "Fire": "mcg001_re",
+  "Iron": "mcg001_re"
+ },
+ "Heavy Metal": {
+  "Iron": "mcg006",
+  "Electric": "mcg006",
+  "Wind": "mcg006",
+  "Fire": "mcg006",
+  "Water": "mcg006"
+ },
+ "Rebuild Cucumber": {
+  "Fire": "bcg001_re",
+  "Wind": "bcg001_re"
+ },
+ "Rebuild Armstrong": {
+  "Fire": "ecg004_re",
+  "Water": "ecg004_re",
+  "Wind": "ecg004_re",
+  "Electric": "ecg004_re",
+  "Iron": "ecg004_re"
+ },
+ "Rebuild Vulcan R": {
+  "Iron": "mcg004_re",
+  "Fire": "mcg004_re",
+  "Water": "mcg004_re",
+  "Wind": "mcg004_re",
+  "Electric": "mcg004_re"
  },
  "Kraken": {
   "Water": "bbg004_psid",
@@ -66,13 +227,40 @@
   "Electric": "bbg003_ce002",
   "Iron": "bbg003_ce002"
  },
+ "1189911463": {
+  "Wind": "mcg004"
+ },
+ "Fingers": {
+  "Electric": "mca003",
+  "Iron": "mca003"
+ },
  "Ultra": {
   "Electric": "bbg006",
   "Fire": "bbg006_hsta"
  },
+ "Unknown Crystal": {
+  "Fire": "xcg001",
+  "Water": "xcg001",
+  "Wind": "xcg001",
+  "Electric": "xcg001",
+  "Iron": "xcg001"
+ },
  "Crystal Chamber": {
   "Water": "xbg001_psid",
   "Wind": "xbg001_anmi"
+ },
+ "RunWay": {
+  "Electric": "ecg007",
+  "Fire": "ecg007",
+  "Water": "ecg007",
+  "Wind": "ecg007",
+  "Iron": "ecg007"
+ },
+ "Thermite B": {
+  "Water": "mcg003",
+  "Fire": "mcg003",
+  "Wind": "mcg003",
+  "Electric": "mcg003"
  },
  "Indivilia": {
   "Electric": "ebg003",
@@ -84,8 +272,16 @@
  "Golden Kraken": {
   "Iron": "bbg004_golden"
  },
+ "Crystal Armor": {
+  "Fire": "xcg002",
+  "Water": "xcg002"
+ },
  "Massive Object": {
   "Wind": "eba004"
+ },
+ "Replica Red Shoes": {
+  "Water": "mcg007",
+  "Iron": "mcg007"
  },
  "Behemoth": {
   "Water": "mbg003_psid"
@@ -93,11 +289,25 @@
  "White Ice Dragon": {
   "Water": "mba002_whiteice_psid"
  },
+ "Rebuild Fingers": {
+  "Wind": "mca003_re",
+  "Iron": "mca003_re"
+ },
+ "Rebuild Obelisk": {
+  "Wind": "eca001_re",
+  "Electric": "eca001_re"
+ },
+ "Scarab": {
+  "Fire": "bca003"
+ },
  "Black Snake": {
   "Fire": "bbg008_hsta"
  },
  "Massive Object Q": {
   "Iron": "eba004_dmtr"
+ },
+ "Leviathan": {
+  "Wind": "bcg006"
  },
  "Providence": {
   "Electric": "xbg002_zeus",
@@ -127,6 +337,9 @@
  "Altruia": {
   "Electric": "xbg004_zeus",
   "Water": "xbg004_psid"
+ },
+ "Muscle Toad": {
+  "Water": "xcg003"
  },
  "Egovista": {
   "Water": "xbg005_psid"
