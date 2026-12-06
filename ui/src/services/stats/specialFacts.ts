@@ -1,9 +1,17 @@
 import { ANOMALY_TAB, SPECIAL_TAB } from '@/config/sheets'
 import { distinct, select as anomalyRuns, sumModules } from '@/services/stats/anomalyFacts'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { firstMax, groupByGameDay, streak } from '@/services/stats/rules'
+import {
+  best,
+  cellDate,
+  entry,
+  groupByGameDay,
+  newestFirst,
+  reply,
+  streak,
+} from '@/services/stats/rules'
 
 const { tab } = SPECIAL_TAB
 const ANY_BOSS = 'any boss'
@@ -46,6 +54,16 @@ const days = (rows: Row[]) =>
     return { day, runs: total(list, 'runs'), drops: total(list, 'drops') }
   })
 
+const runsText = (n: number) => formatPlural(n, 'run')
+// Rows and days as breakdown lines, newest first.
+const rowLines = (rows: Row[], text: (r: Row) => string) =>
+  rows.map((r) => entry(cellDate(r.date), r.boss, text(r))).reverse()
+type Day = ReturnType<typeof days>[number]
+const dayLines = (list: Day[], text: (d: Day) => string) =>
+  list.map((d) => entry(formatDate(d.day), text(d))).reverse()
+const countDays = (list: Day[], text: (d: Day) => string) =>
+  reply(formatCount(list.length), dayLines(list, text))
+
 const boss: Filter = {
   id: 'boss',
   label: 'Boss',
@@ -65,7 +83,7 @@ const bothReads = (anomaly: string[], special: string[]) => [
   { tab: SPECIAL_TAB, columns: ['date', ...special] },
 ]
 
-export const SPECIAL_FACTS: LegacyFact[] = [
+export const SPECIAL_FACTS: Fact[] = [
   {
     id: 'special-runs',
     category: 'Interception',
@@ -73,7 +91,16 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     question: 'How many Special runs did I log against {boss} {range}?',
     filters: [boss, range],
     reads: reads('boss'),
-    compute: (c, v, today) => formatCount(total(select(c, v, today), 'runs')),
+    compute: (c, v, today) => {
+      const rows = select(c, v, today)
+      return reply(
+        formatCount(total(rows, 'runs')),
+        rowLines(
+          rows.filter((r) => r.runs),
+          (r) => runsText(r.runs),
+        ),
+      )
+    },
   },
   {
     id: 'special-double-days',
@@ -83,7 +110,10 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     filters: [range],
     reads: reads(),
     compute: (c, v, today) =>
-      formatCount(days(select(c, v, today)).filter((d) => d.runs === 6).length),
+      countDays(
+        days(select(c, v, today)).filter((d) => d.runs === 6),
+        (d) => runsText(d.runs),
+      ),
   },
   {
     id: 'special-drops',
@@ -92,7 +122,16 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     question: 'How many runs against {boss} {range} gave {drop}?',
     filters: [boss, drop, range],
     reads: reads('boss'),
-    compute: (c, v, today) => formatCount(total(select(c, v, today), 'drops')),
+    compute: (c, v, today) => {
+      const rows = select(c, v, today)
+      return reply(
+        formatCount(total(rows, 'drops')),
+        rowLines(
+          rows.filter((r) => r.drops),
+          (r) => runsText(r.drops),
+        ),
+      )
+    },
   },
   {
     id: 'special-drop-rate',
@@ -103,7 +142,16 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     reads: reads('boss'),
     compute: (c, v, today) => {
       const rows = select(c, v, today)
-      return formatPercent(total(rows, 'drops'), total(rows, 'runs'))
+      const rate = formatPercent(total(rows, 'drops'), total(rows, 'runs'))
+      return reply(
+        rate,
+        rate === null
+          ? []
+          : rowLines(
+              rows.filter((r) => r.runs),
+              (r) => `${formatCount(r.drops)} of ${runsText(r.runs)}`,
+            ),
+      )
     },
   },
   {
@@ -114,8 +162,11 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     filters: [boss, drop, range],
     reads: reads('boss'),
     compute: (c, v, today) => {
-      const best = firstMax(days(select(c, v, today)), (d) => d.drops)
-      return best?.drops ? `${formatPlural(best.drops, 'run')}, ${formatDate(best.day)}` : null
+      return best(
+        days(select(c, v, today)).filter((d) => d.drops),
+        (d) => d.drops,
+        (d) => `${runsText(d.drops)}, ${formatDate(d.day)}`,
+      )
     },
   },
   {
@@ -126,7 +177,10 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     filters: [boss, drop, range],
     reads: reads('boss'),
     compute: (c, v, today) =>
-      formatCount(days(select(c, v, today)).filter((d) => d.drops === 0).length),
+      countDays(
+        days(select(c, v, today)).filter((d) => d.drops === 0),
+        (d) => runsText(d.runs),
+      ),
   },
   {
     id: 'special-top-boss',
@@ -139,8 +193,11 @@ export const SPECIAL_FACTS: LegacyFact[] = [
       const totals = new Map<string, number>()
       for (const r of select(c, v, today))
         if (r.boss) totals.set(r.boss, (totals.get(r.boss) ?? 0) + r.drops)
-      const top = firstMax([...totals], ([, n]) => n)
-      return top?.[1] ? `${top[0]}, ${formatPlural(top[1], 'run')}` : null
+      return best(
+        [...totals].filter(([, n]) => n),
+        ([, n]) => n,
+        ([name, n]) => `${name}, ${runsText(n)}`,
+      )
     },
   },
   {
@@ -151,7 +208,10 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     filters: [boss, drop, range],
     reads: reads('boss'),
     compute: (c, v, today) =>
-      formatCount(days(select(c, v, today)).filter((d) => d.runs > 0 && d.drops === d.runs).length),
+      countDays(
+        days(select(c, v, today)).filter((d) => d.runs > 0 && d.drops === d.runs),
+        (d) => runsText(d.runs),
+      ),
   },
   {
     id: 'special-dry-streak',
@@ -178,8 +238,20 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     question: 'How many interception runs did I log {range}?',
     filters: [bothRange],
     reads: bothReads([], OUTCOMES),
-    compute: (c, v, today) =>
-      formatCount(anomalyRuns(c, v, today).length + total(select(c, v, today), 'runs')),
+    compute: (c, v, today) => {
+      const anomaly = anomalyRuns(c, v, today)
+      const special = select(c, v, today).filter((r) => r.runs)
+      return reply(
+        formatCount(anomaly.length + total(special, 'runs')),
+        newestFirst([
+          ...anomaly.map((r): [unknown, string] => [r.date, entry(cellDate(r.date), 'Anomaly')]),
+          ...special.map((r): [unknown, string] => [
+            r.date,
+            entry(cellDate(r.date), 'Special', runsText(r.runs)),
+          ]),
+        ]),
+      )
+    },
   },
   {
     id: 'interception-modules',
@@ -188,11 +260,24 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     question: 'How many modules have I got from all interception {range}?',
     filters: [bothRange],
     reads: bothReads(['modules'], ['modules']),
-    compute: (c, v, today) =>
-      formatCount(
-        sumModules(anomalyRuns(c, v, today)) +
-          total(select(c, { ...v, drop: 'a module' }, today), 'drops'),
-      ),
+    compute: (c, v, today) => {
+      const anomaly = anomalyRuns(c, v, today).filter((r) => r.modules)
+      const special = select(c, { ...v, drop: 'a module' }, today).filter((r) => r.drops)
+      const modules = (n: number) => formatPlural(n, 'module')
+      return reply(
+        formatCount(sumModules(anomaly) + total(special, 'drops')),
+        newestFirst([
+          ...anomaly.map((r): [unknown, string] => [
+            r.date,
+            entry(cellDate(r.date), 'Anomaly', modules(r.modules)),
+          ]),
+          ...special.map((r): [unknown, string] => [
+            r.date,
+            entry(cellDate(r.date), 'Special', modules(r.drops)),
+          ]),
+        ]),
+      )
+    },
   },
   {
     id: 'interception-days',
@@ -201,10 +286,11 @@ export const SPECIAL_FACTS: LegacyFact[] = [
     question: 'On how many days did I log interception {range}?',
     filters: [bothRange],
     reads: bothReads([], []),
-    compute: (c, v, today) =>
-      formatCount(
-        groupByGameDay([...anomalyRuns(c, v, today), ...select(c, v, today)].map((r) => r.date))
-          .length,
-      ),
+    compute: (c, v, today) => {
+      const list = groupByGameDay(
+        [...anomalyRuns(c, v, today), ...select(c, v, today)].map((r) => r.date),
+      )
+      return reply(formatCount(list.length), list.map(([day]) => formatDate(day)).reverse())
+    },
   },
 ]

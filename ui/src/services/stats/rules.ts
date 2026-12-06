@@ -24,6 +24,13 @@ export function cellDate(cell: unknown) {
   return day ? formatDate(day) : 'undated'
 }
 
+// Lines newest first by their date cells; within a day, the later row first.
+export const newestFirst = (pairs: [date: unknown, line: string][]) =>
+  [...pairs]
+    .reverse()
+    .sort(([a], [b]) => (cellGameDay(b) ?? '').localeCompare(cellGameDay(a) ?? ''))
+    .map(([, line]) => line)
+
 // Every item with the highest score, in the order given. Negate for lowest.
 export function allMax<T>(items: T[], score: (item: T) => number): T[] {
   let top = NaN

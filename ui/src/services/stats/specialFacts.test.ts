@@ -8,7 +8,7 @@ type Run = [date: string, modules: number]
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Only the columns the fact declares, as the loader would give them.
-const compute = (id: string, rows: Row[], values: Record<string, string>, anomaly: Run[] = []) => {
+const run = (id: string, rows: Row[], values: Record<string, string>, anomaly: Run[] = []) => {
   const cols = Object.fromEntries(
     fact(id).reads.map(({ tab, columns }) => [
       tab.tab,
@@ -22,8 +22,10 @@ const compute = (id: string, rows: Row[], values: Record<string, string>, anomal
       ),
     ]),
   )
-  return fact(id).compute(cols, values, '2026-11-27').answer
+  return fact(id).compute(cols, values, '2026-11-27')
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const any = { boss: 'any boss', range: 'any period' }
 const alteisen = { ...any, boss: 'Alteisen' }
@@ -106,6 +108,52 @@ describe('Special and interception facts', () => {
 
   it.each(COMBINED)('interception-%s %o', (id, values, rows, anomaly, expected) => {
     expect(compute(`interception-${id}`, rows, values, anomaly)).toBe(expected)
+  })
+
+  it('shows the rows and days behind each answer, newest first', () => {
+    expect(breakdown('special-runs', ROWS, alteisen).rows).toEqual([
+      '4 Jul 2023 · Alteisen · 3 runs',
+      '1 Jul 2023 · Alteisen · 3 runs',
+    ])
+    expect(breakdown('special-drops', ROWS, manu).rows).toEqual([
+      '6 Jul 2023 · Gravedigger · 2 runs',
+    ])
+    expect(breakdown('special-drop-rate', ROWS, { ...modules, boss: 'Alteisen' }).rows).toEqual([
+      '4 Jul 2023 · Alteisen · 3 of 3 runs',
+      '1 Jul 2023 · Alteisen · 1 of 3 runs',
+    ])
+    expect(breakdown('special-double-days', ROWS, any).rows).toEqual(['3 Jul 2023 · 6 runs'])
+    expect(breakdown('special-dry-days', ROWS, modules).rows).toEqual([
+      '3 Jul 2023 · 6 runs',
+      '2 Jul 2023 · 3 runs',
+    ])
+    expect(breakdown('special-best-day', TIED, nothing)).toEqual({
+      tied: ['1 run, 1 Jul 2023', '1 run, 2 Jul 2023'],
+      rows: ['1 run, 1 Jul 2023', '1 run, 2 Jul 2023'],
+    })
+    expect(breakdown('special-top-boss', ROWS, gear)).toEqual({
+      tied: [],
+      rows: ['Gravedigger, 4 runs', 'Blacksmith, 3 runs', 'Alteisen, 1 run'],
+    })
+    expect(breakdown('special-top-boss', TIED, manu).rows).toEqual([])
+    expect(breakdown('interception-runs', ROWS.slice(3), any, ANOMALY).rows).toEqual([
+      '22 Aug 2024 · Anomaly',
+      '22 Aug 2024 · Anomaly',
+      '6 Jul 2023 · Special · 3 runs',
+      '6 Jul 2023 · Anomaly',
+      '4 Jul 2023 · Special · 3 runs',
+    ])
+    expect(breakdown('interception-modules', ROWS.slice(3), any, ANOMALY).rows).toEqual([
+      '22 Aug 2024 · Anomaly · 1 module',
+      '6 Jul 2023 · Special · 1 module',
+      '6 Jul 2023 · Anomaly · 2 modules',
+      '4 Jul 2023 · Special · 3 modules',
+    ])
+    expect(breakdown('interception-days', ROWS.slice(3), any, ANOMALY).rows).toEqual([
+      '22 Aug 2024',
+      '6 Jul 2023',
+      '4 Jul 2023',
+    ])
   })
 
   it('covers every fact', () => {
