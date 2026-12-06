@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T05:18:50+00:00",
+  "generatedAt": "2026-12-06T08:23:07+00:00",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -429,7 +429,7 @@
       "honor `prefers-reduced-motion`.",
       "show a NIKKE portrait as a photo print (`.photo-sticker`), not a die-cut; die-cut is for art with a whole outline.",
       "count small tallies as pencil tally marks and tag a day with a pastel label sticker, one pastel per day.",
-      "make a secondary action a tape strip (`.btn-tape`) with an emoji sticker, never the seal; yellow washi on the bare day page.",
+      "make a secondary action a tape strip (`.btn-tape`) with an emoji sticker, never the seal; on the bare day page it is yellow washi, never white on cream.",
       "gather what a save does to unseen balances into one \"After this save\" tally with a kept / gained / spent step track and one pencilled \"since Profile\" remark.",
       "lead a warning line with a ⚠️ emoji sticker and wavy-underline the count; no boxes.",
       "let a picked print peel back off: the whole print is the remove button, its corner dog-eared; no separate X.",
