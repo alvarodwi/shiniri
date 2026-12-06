@@ -21,7 +21,7 @@ const pins = usePinStore()
     <p v-if="!pins.pins.length" class="ink-soft py-8 text-center">
       <span class="emoji-sticker mr-2 inline-block rotate-8" aria-hidden="true">🫙</span>Nothing
       pinned yet. Pin a fact from
-      <RouterLink to="/stats/random" class="ink underline underline-offset-3">Random</RouterLink>.
+      <RouterLink to="/stats/random" class="ink underline underline-offset-3">Facts</RouterLink>.
     </p>
   </main>
 </template>

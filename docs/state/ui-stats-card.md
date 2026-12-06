@@ -24,7 +24,7 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 ## Pins
 
 - `stores/pinStore.ts` (`usePinStore`) holds up to `PIN_CAP` (6) pins, each `{ id, values }` (the fact and the filter values it was pinned under), in `localStorage` under `PIN_KEY` (`services/stats/pins.ts`). This browser only: no server copy, so a new device has none. `readPins` drops ids missing from `FACTS`, malformed entries and anything past the cap, and reads nothing when storage is blocked.
-- Each pin is a small `StickyNote` in its category's pastel. The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` is the whole of `pages/Pinned.vue` (`/stats/pinned`, a "n of 6" count by the title, an empty line linking to Random); it answers each pin through `statsStore.load` (shared cache), one at a time. Tests: `pins.test.ts`, `pinStore.test.ts`.
+- Each pin is a small `StickyNote` in its category's pastel. The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` is the whole of `pages/Pinned.vue` (`/stats/pinned`, a "n of 6" count by the title, an empty line linking to Facts); it answers each pin through `statsStore.load` (shared cache), one at a time. Tests: `pins.test.ts`, `pinStore.test.ts`.
 
 ## Card states
 
