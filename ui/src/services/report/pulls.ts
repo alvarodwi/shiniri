@@ -41,7 +41,7 @@ const factCount = (id: string, c: Columns, range: string, today: string) =>
   Number(
     FACTS.find((f) => f.id === id)!
       .compute(c, { range }, today)
-      ?.replace(/,/g, '') ?? 0,
+      .answer?.replace(/,/g, '') ?? 0,
   )
 const CHASE_READS = [...factReads('event-failed-chases'), ...factReads('pulls-rescued-chases')]
 const chase = (

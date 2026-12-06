@@ -34,8 +34,10 @@ const columns = (id: string, tabs: Tabs): Columns =>
       ),
     ]),
   )
-const compute = (id: string, tabs: Tabs, values: Values = {}) =>
+const run = (id: string, tabs: Tabs, values: Values = {}) =>
   fact(id).compute(columns(id, tabs), values, TODAY)
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const db = (code: number, name: string, maker: string, element: string, extra: unknown[] = []) => [
   code,
@@ -105,14 +107,47 @@ describe('roster facts', () => {
   it('breaks a tie by the earliest date of the current copies, then name', () => {
     const tied = (RosterLog: unknown[][]) =>
       compute('next-in-line', { NikkeDatabase, RosterLog }, any)
-    expect(tied([row(BASE, 1, 9), row(BASE, 4, 10), row(LATER, 1, 10)])).toBe(
-      'Ade, 1 copy away (+1 tied)',
-    )
+    expect(tied([row(BASE, 1, 9), row(BASE, 4, 10), row(LATER, 1, 10)])).toBe('Ade, 1 copy away')
     // A repeated row doesn't restart the wait.
-    expect(tied([row(BASE, 1, 10), row(LATER, 4, 10), row(TODAY, 1, 10)])).toBe(
-      'Rapi, 1 copy away (+1 tied)',
-    )
-    expect(tied([row(BASE, 1, 10), row(BASE, 4, 10)])).toBe('Ade, 1 copy away (+1 tied)')
+    expect(tied([row(BASE, 1, 10), row(LATER, 4, 10), row(TODAY, 1, 10)])).toBe('Rapi, 1 copy away')
+    expect(tied([row(BASE, 1, 10), row(BASE, 4, 10)])).toBe('Ade, 1 copy away')
+    // The tie is disclosed in the breakdown, not the answer.
+    const both = {
+      NikkeDatabase,
+      RosterLog: [row(BASE, 1, 10), row(LATER, 4, 10), row(TODAY, 2, 3)],
+    }
+    expect(breakdown('next-in-line', both, any)).toEqual({
+      tied: ['Rapi, 1 copy away since 21 Nov 2026', 'Ade, 1 copy away since 23 Nov 2026'],
+      rows: [
+        'Rapi, 1 copy away since 21 Nov 2026',
+        'Ade, 1 copy away since 23 Nov 2026',
+        'Anis, 8 copies away since 28 Nov 2026',
+      ],
+    })
+  })
+
+  it('lists the NIKKE behind each count, most copies first', () => {
+    expect(breakdown('collection', tabs, any).rows).toEqual([
+      'Rapi · 11 copies',
+      'Neon · 10 copies',
+      'Anis · 4 copies',
+    ])
+    expect(breakdown('missing', empty, { trait: 'Elysion' }).rows).toEqual([
+      'Rapi',
+      'Ade (limited)',
+    ])
+    expect(breakdown('missing', tabs, { trait: 'Tetra' }).rows).toEqual([])
+    expect(breakdown('built', tabs, { ...any, stage: 'core 7' }).rows).toEqual(['Rapi · 11 copies'])
+    expect(breakdown('favoured-group', tabs, { attribute: 'element' })).toEqual({
+      tied: [],
+      rows: ['Fire, 10.5 copies on average', 'Electric, 4 copies on average'],
+    })
+    expect(breakdown('growth', tabs, { range: 'any period' }).rows).toEqual([
+      '28 Nov 2026 · Neon · +9',
+      '28 Nov 2026 · Rapi · +1',
+      '23 Nov 2026 · Neon · +1',
+      '23 Nov 2026 · Anis · +1',
+    ])
   })
 
   it('finds the group with the most copies on average among the owned', () => {

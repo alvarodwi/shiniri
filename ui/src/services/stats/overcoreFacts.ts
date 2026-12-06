@@ -7,7 +7,16 @@ import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, dated, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { daysBetween, firstMax, gapsBetween, most, sum, topWithCount } from '@/services/stats/rules'
+import {
+  best,
+  daysBetween,
+  entry,
+  gapsBetween,
+  most,
+  reply,
+  sum,
+  topWithCount,
+} from '@/services/stats/rules'
 
 // Facts on the Overcore tab. The two about wasted exchanges are in pullFacts.ts.
 
@@ -26,6 +35,15 @@ const overcores = (cols: Columns) =>
     notes: get('notes'),
   }))
 type Overcore = ReturnType<typeof overcores>[number]
+// An overcore as a breakdown line, with its pain once known.
+const line = (o: Overcore & { level?: number }) =>
+  entry(
+    formatDate(o.day),
+    o.nikke,
+    o.source,
+    o.level !== undefined && formatPlural(o.level, 'pain point'),
+  )
+const rows = (list: Overcore[]) => list.map(line).reverse()
 
 // --- Pain --------------------------------------------------------------------------------------
 
@@ -66,8 +84,11 @@ function pains(cols: Columns, list = overcores(cols)) {
 function mostPain(cols: Columns, key: 'nikke' | 'day', name: (k: string) => string) {
   const totals = new Map<string, number>()
   for (const o of pains(cols) ?? []) totals.set(o[key], (totals.get(o[key]) ?? 0) + o.level)
-  const top = firstMax([...totals], ([, n]) => n)
-  return top ? `${name(top[0])}, ${formatPlural(top[1], 'pain point')}` : null
+  return best(
+    [...totals],
+    ([, n]) => n,
+    ([k, n]) => `${name(k)}, ${formatPlural(n, 'pain point')}`,
+  )
 }
 
 const painReads = [
@@ -124,7 +145,7 @@ export const OVERCORE_FACTS: Fact[] = [
         c,
         overcores(c).filter((o) => inside(o.day)),
       )
-      return list && formatCount(sum(list, (o) => o.level))
+      return list ? reply(formatCount(sum(list, (o) => o.level)), rows(list)) : reply(null)
     },
   },
   {
@@ -152,10 +173,9 @@ export const OVERCORE_FACTS: Fact[] = [
     reads: painReads,
     compute: (c, v) => {
       const list = pains(c, overcores(c).filter(fromSource(v.source!)))
-      const worst = firstMax(list ?? [], (o) => o.level)
-      if (!worst) return null
-      const line = OVERCORE_LINES[worst.level as keyof typeof OVERCORE_LINES][0]!
-      return `${line.replace('{who}', worst.nikke)} (${formatDate(worst.day)})`
+      const say = (o: Overcore & { level: number }) =>
+        `${OVERCORE_LINES[o.level as keyof typeof OVERCORE_LINES][0]!.replace('{who}', o.nikke)} (${formatDate(o.day)})`
+      return best(list ?? [], (o) => o.level, line, say)
     },
   },
   {
@@ -167,12 +187,11 @@ export const OVERCORE_FACTS: Fact[] = [
     reads: traitReads('date', 'source', 'nikke'),
     compute: (c, v, today) => {
       const inside = within(v, today)
-      return formatCount(
-        overcores(c)
-          .filter(fromSource(v.source!))
-          .filter(ofTrait(c, v.trait!))
-          .filter((o) => inside(o.day)).length,
-      )
+      const list = overcores(c)
+        .filter(fromSource(v.source!))
+        .filter(ofTrait(c, v.trait!))
+        .filter((o) => inside(o.day))
+      return reply(formatCount(list.length), rows(list))
     },
   },
   {
@@ -200,7 +219,7 @@ export const OVERCORE_FACTS: Fact[] = [
     reads: traitReads('date', 'nikke'),
     compute: (c, v) => {
       const first = overcores(c).find(ofTrait(c, v.trait!))
-      return first ? `${first.nikke}, ${formatDate(first.day)}` : null
+      return first ? reply(`${first.nikke}, ${formatDate(first.day)}`, [line(first)]) : reply(null)
     },
   },
   {
@@ -225,7 +244,7 @@ export const OVERCORE_FACTS: Fact[] = [
     reads: reads('date'),
     compute: (c, _, today) => {
       const last = overcores(c).at(-1)
-      return last ? formatCount(daysBetween(last.day, today)) : null
+      return last ? reply(formatCount(daysBetween(last.day, today)), [line(last)]) : reply(null)
     },
   },
   {
@@ -236,11 +255,11 @@ export const OVERCORE_FACTS: Fact[] = [
     filters: [noted],
     reads: reads('date', 'nikke', 'notes'),
     compute: (c, v) => {
-      const latest = firstMax(
+      return best(
         overcores(c).filter((o) => o.nikke === v.nikke && o.notes),
         (o) => Date.parse(o.day),
+        (o) => `${o.notes} (${formatDate(o.day)})`,
       )
-      return latest ? `${latest.notes} (${formatDate(latest.day)})` : null
     },
   },
 ]

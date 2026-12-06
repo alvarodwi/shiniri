@@ -6,8 +6,11 @@ import {
   SLOT_NAMES,
   busiest,
   chapterNumbers,
+  clearLine,
   clearRange,
+  clearRows,
   clears,
+  countClears,
   differentNikkes,
   favouriteDuo,
   favouriteNikke,
@@ -23,14 +26,14 @@ import {
   passengers,
   story,
   timed,
+  underdogCount,
   underdogShare,
-  underdogs,
   within,
 } from '@/services/stats/clears'
 import type { Clear } from '@/services/stats/clears'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatDuration, formatPlural } from '@/services/stats/format'
-import { firstMax, median } from '@/services/stats/rules'
+import { best, entry, median, reply } from '@/services/stats/rules'
 
 const ANY_MODE = 'any mode'
 const ANY_CHAPTER = 'any chapter'
@@ -80,33 +83,41 @@ const chapterTimes = (list: Clear[]) =>
   chapters(list).flatMap((g) =>
     g.boss ? [{ ...g, ms: g.boss.at - story(g.list)[0].at, end: g.boss }] : [],
   )
-function extremeChapter(cols: Columns, values: Values, sign: 1 | -1) {
-  const best = firstMax(chapterTimes(select(cols, values)), (g) => sign * g.ms)
-  if (!best) return null
-  const jumped = isJumped(best.list) ? ', jumped' : ''
-  return `${formatDuration(best.ms)} (${showChapter(best)}${jumped})`
-}
+const extremeChapter = (cols: Columns, values: Values, sign: 1 | -1) =>
+  best(
+    chapterTimes(select(cols, values)),
+    (g) => sign * g.ms,
+    (g) => `${formatDuration(g.ms)} (${showChapter(g)}${isJumped(g.list) ? ', jumped' : ''})`,
+  )
 
 // Story stages of the Hard chapter that its jumped Normal chapter lacks.
 function skipped(list: Clear[]) {
   const byChapter = (mode: string, chapter: number) =>
     story(list).filter((c) => c.mode === mode && c.chapter === chapter)
   const bare = (c: Clear) => c.stage.replace(/ HARD\b/, '')
-  return [...new Set(list.map((c) => c.chapter))].reduce((total, chapter) => {
+  return [...new Set(list.map((c) => c.chapter))].flatMap((chapter) => {
     const normal = byChapter('Normal', chapter)
-    if (!isJumped(normal)) return total
+    if (!isJumped(normal)) return []
     const cleared = new Set(normal.map(bare))
-    return total + byChapter('Hard', chapter).filter((c) => !cleared.has(bare(c))).length
-  }, 0)
+    return byChapter('Hard', chapter).filter((c) => !cleared.has(bare(c)))
+  })
 }
 
 // Each EX clear against its chapter's boss clear; negative is before the boss.
 const exDelays = (list: Clear[]) =>
   chapters(list).flatMap((g) =>
     g.boss
-      ? g.list.filter((c) => kind(c) === 'EX').map((c) => ({ ...g, ms: c.at - g.boss!.at }))
+      ? g.list.filter((c) => kind(c) === 'EX').map((ex) => ({ ...g, ex, ms: ex.at - g.boss!.at }))
       : [],
   )
+type Delay = ReturnType<typeof exDelays>[number]
+const delayLine = (d: Delay) =>
+  entry(
+    formatDate(d.ex.day),
+    showChapter(d),
+    d.ms > 0 ? `${formatDuration(d.ms)} after the boss` : 'before the boss',
+  )
+const delayRows = (list: Delay[]) => list.map(delayLine).reverse()
 const afterBoss = (list: Clear[]) => exDelays(list).filter((d) => d.ms > 0)
 // Normal boss clear to Hard boss clear, by chapter.
 function catchUps(cols: Columns) {
@@ -119,17 +130,15 @@ function catchUps(cols: Columns) {
     return ms >= 0 ? [{ chapter: normal.chapter, ms, normal: normal.boss, hard: hard! }] : []
   })
 }
-function extremeCatchUp(cols: Columns, sign: 1 | -1) {
-  const best = firstMax(catchUps(cols), (c) => sign * c.ms)
-  return best ? `${formatDuration(best.ms)} (ch. ${best.chapter})` : null
-}
+const extremeCatchUp = (cols: Columns, sign: 1 | -1) =>
+  best(
+    catchUps(cols),
+    (c) => sign * c.ms,
+    (c) => `${formatDuration(c.ms)} (ch. ${c.chapter})`,
+  )
 
-function busiestDay(list: Clear[]) {
-  const best = busiest(list)
-  return best
-    ? `${formatCount(best.list.length)} on ${formatDate(best.day)} (${kinds(best.list)})`
-    : '0'
-}
+const busiestDay = (list: Clear[]) =>
+  busiest(list, (d) => `${formatCount(d.list.length)} on ${formatDate(d.day)} (${kinds(d.list)})`)
 const kinds = (list: Clear[]) =>
   ['story', 'SUB', 'EX']
     .map((k) => `${formatCount(list.filter((c) => kind(c) === k).length)} ${k}`)
@@ -174,7 +183,7 @@ const ENTRIES: Entry[] = [
     title: 'NIKKE clears',
     question: 'How many {mode} stages have I cleared with {nikke} {range}?',
     filters: [nikke, modeFilter, range],
-    reads: teamReads,
+    reads: namedTeamReads,
     compute: (c, v, today) => nikkeClears(select(c, v, today), v.nikke),
   },
   {
@@ -252,8 +261,7 @@ const ENTRIES: Entry[] = [
     question: 'How many {mode} chapter bosses have I beaten under the recommended CP {range}?',
     filters: [modeFilter, range],
     reads: reads('mode', 'stageName', 'date', 'recommendedCp', 'teamCp'),
-    compute: (c, v, today) =>
-      formatCount(underdogs(story(select(c, v, today)).filter((s) => s.boss)).length),
+    compute: (c, v, today) => underdogCount(story(select(c, v, today)).filter((s) => s.boss)),
   },
   {
     slug: 'fastest-chapter',
@@ -280,7 +288,12 @@ const ENTRIES: Entry[] = [
     compute: (c, v) => {
       const group = find(c, v.mode, v.chapter)
       const [time] = group ? chapterTimes(group.list) : []
-      return time ? `${formatDuration(time.ms)} (${formatDate(time.end.day)})` : null
+      return time
+        ? reply(
+            `${formatDuration(time.ms)} (${formatDate(time.end.day)})`,
+            clearRows(story(time.list)),
+          )
+        : reply(null)
     },
   },
   {
@@ -307,15 +320,17 @@ const ENTRIES: Entry[] = [
     reads: stageReads,
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return list.length ? `${formatCount(list.length)} (${kinds(list)})` : '0'
+      return list.length
+        ? reply(`${formatCount(list.length)} (${kinds(list)})`, clearRows(list))
+        : reply('0')
     },
   },
   {
     slug: 'skipped-stages',
     title: 'Skipped stages',
     question: 'How many story stages have I skipped by jumping?',
-    reads: reads('mode', 'chapter', 'stageName'),
-    compute: (c) => formatCount(skipped(all(c))),
+    reads: timeReads,
+    compute: (c) => countClears(skipped(all(c))),
   },
   {
     slug: 'longest-ex-delay',
@@ -324,8 +339,11 @@ const ENTRIES: Entry[] = [
     filters: [modeFilter],
     reads: timeReads,
     compute: (c, v) => {
-      const worst = firstMax(afterBoss(select(c, v)), (d) => d.ms)
-      return worst ? `${formatDuration(worst.ms)} (${showChapter(worst)})` : null
+      return best(
+        afterBoss(select(c, v)),
+        (d) => d.ms,
+        (d) => `${formatDuration(d.ms)} (${showChapter(d)})`,
+      )
     },
   },
   {
@@ -335,8 +353,10 @@ const ENTRIES: Entry[] = [
     filters: [modeFilter],
     reads: timeReads,
     compute: (c, v) => {
-      const delays = afterBoss(select(c, v)).map((d) => d.ms)
-      return delays.length ? formatDuration(median(delays)) : null
+      const delays = afterBoss(select(c, v))
+      return delays.length
+        ? reply(formatDuration(median(delays.map((d) => d.ms))), delayRows(delays))
+        : reply(null)
     },
   },
   {
@@ -345,7 +365,10 @@ const ENTRIES: Entry[] = [
     question: 'How many {mode} EX stages have I cleared before the chapter boss?',
     filters: [modeFilter],
     reads: timeReads,
-    compute: (c, v) => formatCount(exDelays(select(c, v)).filter((d) => d.ms < 0).length),
+    compute: (c, v) => {
+      const early = exDelays(select(c, v)).filter((d) => d.ms < 0)
+      return reply(formatCount(early.length), delayRows(early))
+    },
   },
   {
     slug: 'chapter-ex-delay',
@@ -357,11 +380,11 @@ const ENTRIES: Entry[] = [
       const group = find(c, v.mode, v.chapter)
       const delays = group ? exDelays(group.list) : []
       const last = delays.at(-1) // clears are in time order
-      if (!last) return null
+      if (!last) return reply(null)
       const when = last.ms > 0 ? formatDuration(last.ms) : 'before the boss'
       // a delay counts only the EX stages cleared after the boss
       const count = delays.filter((d) => last.ms <= 0 || d.ms > 0).length
-      return `${when} (${count} EX)`
+      return reply(`${when} (${count} EX)`, delayRows(delays))
     },
   },
   {
@@ -372,9 +395,9 @@ const ENTRIES: Entry[] = [
     reads: timeReads,
     compute: (c, v) => {
       const up = catchUps(c).find((u) => u.chapter === Number(v.chapter))
-      if (!up) return null
+      if (!up) return reply(null)
       const days = `Normal ${formatDate(up.normal.day)}, Hard ${formatDate(up.hard.day)}`
-      return `${formatDuration(up.ms)} (${days})`
+      return reply(`${formatDuration(up.ms)} (${days})`, [clearLine(up.hard), clearLine(up.normal)])
     },
   },
   {
@@ -421,12 +444,11 @@ const ENTRIES: Entry[] = [
     question: "What is the most {mode} chapter bosses I've beaten in one day {range}?",
     filters: [modeFilter, range],
     reads: stageReads,
-    compute: (c, v, today) => {
-      const best = busiest(story(select(c, v, today)).filter((s) => s.boss))
-      return best
-        ? `${formatPlural(best.list.length, 'boss', 'bosses')} on ${formatDate(best.day)}`
-        : '0'
-    },
+    compute: (c, v, today) =>
+      busiest(
+        story(select(c, v, today)).filter((s) => s.boss),
+        (d) => `${formatPlural(d.list.length, 'boss', 'bosses')} on ${formatDate(d.day)}`,
+      ),
   },
   {
     slug: 'longest-sitting',
@@ -441,7 +463,7 @@ const ENTRIES: Entry[] = [
     title: 'Passengers',
     question: 'How many {mode} stages have I cleared with a level 1 NIKKE in the team {range}?',
     filters: [modeFilter, range],
-    reads: reads('mode', 'date', 'synchroLevel'),
+    reads: reads('mode', 'stageName', 'date', 'synchroLevel'),
     compute: (c, v, today) => passengers(select(c, v, today)),
   },
   {

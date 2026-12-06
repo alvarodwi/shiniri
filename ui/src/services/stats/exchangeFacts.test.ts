@@ -4,7 +4,7 @@ import { FACTS } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === `exchange-${id}`)!
 // Exchange: [date, nikke, source]
-const compute = (id: string, rows: unknown[][], source?: string) =>
+const run = (id: string, rows: unknown[][], source?: string) =>
   fact(id).compute(
     {
       Exchange: {
@@ -16,6 +16,8 @@ const compute = (id: string, rows: unknown[][], source?: string) =>
     source ? { source } : {},
     '2026-11-28',
   )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const ROWS = [
   ['2025-01-01', 'Sin', 'Liberation'],
@@ -42,6 +44,20 @@ describe('exchange facts', () => {
       ['2025-01-11', 'Quency', 'Liberation'],
     ]
     expect(compute('longest-liberation-wait', tied)).toBe('10 days, ended by Quency')
+    expect(breakdown('longest-liberation-wait', tied)).toEqual({
+      tied: [
+        '10 days · 1 Jan 2025 to 11 Jan 2025 · Quency',
+        '10 days · 11 Jan 2025 to 21 Jan 2025 · Guilty',
+      ],
+      rows: [
+        '10 days · 1 Jan 2025 to 11 Jan 2025 · Quency',
+        '10 days · 11 Jan 2025 to 21 Jan 2025 · Guilty',
+      ],
+    })
+    expect(breakdown('longest-liberation-wait', ROWS).rows).toEqual([
+      '80 days · 11 Jan 2025 to 1 Apr 2025 · Guilty',
+      '10 days · 1 Jan 2025 to 11 Jan 2025 · Quency',
+    ])
   })
 
   it('most-exchanged-nikke counts one copy per row', () => {
@@ -54,6 +70,10 @@ describe('exchange facts', () => {
     expect(compute('most-exchanged-nikke', tied, 'any exchange')).toBe('Biscuit, 1 copy')
     const undated = [...tied, ['', 'Frima', 'Gold Mileage']]
     expect(compute('most-exchanged-nikke', undated, 'any exchange')).toBe('Frima, 2 copies')
+    expect(breakdown('most-exchanged-nikke', tied, 'any exchange')).toEqual({
+      tied: ['Biscuit, 1 copy', 'Frima, 1 copy'],
+      rows: ['Biscuit, 1 copy', 'Frima, 1 copy'],
+    })
   })
 
   it('longest-mileage-saving counts the stretch still running', () => {
@@ -74,6 +94,10 @@ describe('exchange facts', () => {
       ['2026-11-18', 'Frima', 'Gold Mileage'],
     ]
     expect(compute('longest-mileage-saving', tied, 'Gold Mileage')).toBe('10 days, from 8 Nov 2026')
+    expect(breakdown('longest-mileage-saving', tied, 'Gold Mileage')).toEqual({
+      tied: ['10 days, from 8 Nov 2026', '10 days, from 18 Nov 2026'],
+      rows: ['10 days, from 8 Nov 2026', '10 days, from 18 Nov 2026'],
+    })
   })
 
   it('has all 3 facts in Pulls with an "Exchanged with" source filter', () => {

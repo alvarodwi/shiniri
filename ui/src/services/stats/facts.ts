@@ -26,7 +26,13 @@ import { UNION_RAID_FACTS } from '@/services/stats/unionRaidFacts'
 // A fact is the code-defined catalog entry; see docs/decisions/0008. `reads` names the tab and the
 // header-named columns it needs; compute gets those columns (cells below the header) per tab name.
 export type Columns = Record<string, Record<string, unknown[]>>
-export type Answer = string | null // null = no answer; "0" is a real answer
+// answer: null = no answer; "0" is a real answer. The breakdown shows what made it, one line each:
+// rows are the inputs (newest first, or best first for a superlative); tied lists every item sharing
+// the top score, the named winner first, and is empty without a tie. See docs/decisions/0017.
+export type Breakdown = { tied: string[]; rows: string[] }
+export type Answer = { answer: string | null; breakdown: Breakdown }
+// How many items tie with the named one, for "tied with N more".
+export const tiedMore = (b: Breakdown) => Math.max(b.tied.length - 1, 0)
 // The picker lists categories in this order.
 export const CATEGORIES = [
   'Interception',

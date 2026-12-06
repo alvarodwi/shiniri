@@ -10,8 +10,10 @@ const cols = (id: string, rows: Row[]) => ({
     fact(id).reads[0].columns.map((name) => [name, rows.map((r) => r[NAMES.indexOf(name)])]),
   ),
 })
-const compute = (id: string, rows: Row[], values: Record<string, string> = {}) =>
+const run = (id: string, rows: Row[], values: Record<string, string> = {}) =>
   fact(id).compute(cols(id, rows), values, '2026-11-28')
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 // out of season order on purpose
 const ROWS: Row[] = [
@@ -103,6 +105,47 @@ const CASES: [string, Record<string, string>, Row[], string | null][] = [
 describe('SoloRaid facts', () => {
   it.each(CASES)('%s %o', (id, values, rows, expected) => {
     expect(compute(id, rows, values)).toBe(expected)
+  })
+
+  it('lists the seasons behind each answer, newest first', () => {
+    expect(breakdown('frames', ROWS, { ...any, frame: 'tier 3' }).rows).toEqual([
+      'Feb 2026 · #12',
+      'Feb 2025 · 2.50%',
+    ])
+    expect(breakdown('last-frame', ROWS, frame('tier 3')).rows).toEqual([
+      'season 6 · Feb 2026 · Golem · #12',
+    ])
+    expect(breakdown('near-miss', TIED, any)).toEqual({
+      tied: ['season 1 · Jan 2025 · A · 4.00%', 'season 2 · Feb 2025 · B · 4.00%'],
+      rows: ['season 1 · Jan 2025 · A · 4.00%', 'season 2 · Feb 2025 · B · 4.00%'],
+    })
+    expect(breakdown('best-rank', PLACES, against('any weakness')).rows).toEqual([
+      'season 2 · Feb 2025 · B · #7',
+      'season 1 · Jan 2025 · A · #30',
+    ])
+    expect(breakdown('drought', ROWS)).toEqual({
+      tied: [],
+      rows: ['season 4 · 3.76%', 'season 3 · 12.00%'],
+    })
+    const twice: Row[] = [
+      [1, '', '', '', '', '8.00%'],
+      [2, '', '', '', '', '1.00%'],
+      [3, '', '', '', '', '8.00%'],
+    ]
+    expect(breakdown('drought', twice).tied).toEqual(['season 1', 'season 3'])
+    expect(breakdown('best-weakness', TIED).tied).toEqual([
+      'Wind, 4.00% over 1 season',
+      'Water, 4.00% over 1 season',
+    ])
+    expect(breakdown('top-damage', ROWS, against('Iron')).rows).toEqual([
+      'season 6 · Feb 2026 · Golem · 22.4B',
+      'season 7 · Mar 2026 · Golem · 20B',
+    ])
+    expect(breakdown('power-creep', ROWS, { period: 'in H2 2025' }).rows).toEqual([
+      'Aug 2025 · 16.7B',
+      'Feb 2025 · 12B',
+      'Jan 2025 · 10B',
+    ])
   })
 
   const options = (id: string, filter: string, rows: Row[] = ROWS) => {

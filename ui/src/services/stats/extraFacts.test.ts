@@ -4,7 +4,7 @@ import { FACTS } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === `extra-${id}`)!
 // Extra: [date, source, rateUpName, totalSsr, ssrDetails]
-const compute = (id: string, rows: unknown[][], range?: string) =>
+const run = (id: string, rows: unknown[][], range?: string) =>
   fact(id).compute(
     {
       Extra: {
@@ -18,6 +18,8 @@ const compute = (id: string, rows: unknown[][], range?: string) =>
     range ? { range } : {},
     '2026-11-28',
   )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const rows = (...args: Parameters<typeof run>) => run(...args).breakdown.rows
 
 const ROWS = [
   ['2025-05-01', 'Free Pulls', 'Alice', 1, 'Alice'],
@@ -53,6 +55,21 @@ describe('extra facts', () => {
     expect(compute('bonus-guests', ROWS)).toBe('2')
     expect(compute('bonus-guests', [ROWS[6]])).toBe('0')
     expect(compute('bonus-guests', [])).toBe('0')
+  })
+
+  it('lists what it summed or counted, newest first', () => {
+    expect(rows('free-hits', ROWS)).toEqual([
+      '2 Nov 2026 · Free Pulls · 1 SSR',
+      '2 May 2025 · Free Pulls · 1 SSR',
+      '1 May 2025 · Free Pulls · 1 SSR',
+    ])
+    expect(rows('free-hits', [['2025-05-01', 'Free Pulls', '', 0, '']])).toEqual([])
+    expect(rows('free-rate-ups', ROWS)).toEqual(['2 Nov 2026 · Sin', '1 May 2025 · Alice'])
+    expect(rows('freebie-haul', ROWS)).toEqual([
+      '1 Nov 2026 · Welfare Pass · 1 SSR',
+      '3 May 2025 · Welfare Unit · 1 SSR',
+    ])
+    expect(rows('bonus-guests', ROWS)).toEqual(['3 Nov 2026 · 2 extra SSRs · a, b, c'])
   })
 
   it('has all 4 facts in Pulls', () => {

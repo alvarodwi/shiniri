@@ -3,7 +3,7 @@
 ## Purpose
 
 The Facts page (`/stats/random`) shows one fact at a time as a card: a title, a question with its filters filled in,
-and one answer. The viewer picks the fact or rolls one at random. Every answer is computed in the
+and one answer with the rows it came from. The viewer picks the fact or rolls one at random. Every answer is computed in the
 browser from raw rows read with `getValues`. Nothing is written, so the writer contract is
 untouched, and the CLI does not read facts. All in `ui/`. Vocabulary is in `GLOSSARY.md`; the why is
 in `docs/decisions/0008-stats-computed-in-the-client.md`.
@@ -25,12 +25,15 @@ Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.
 ## Public surface
 
 - `ui/src/services/stats/facts.ts`: the types (`Fact`, `Filter`, `Columns`, `Values`, `Answer`,
-  `Category`), `CATEGORIES` (the picker's order), `FACTS`, and `fillQuestion`, which fills each
-  `{filterId}` in a fact's question with the chosen value's question text (`…` while unchosen).
+  `Breakdown`, `Category`), `CATEGORIES` (the picker's order), `FACTS`, `tiedMore` (the N of "tied
+  with N more"), and `fillQuestion`, which fills each `{filterId}` in a fact's question with the
+  chosen value's question text (`…` while unchosen).
 - `ui/src/services/stats/format.ts`: how answers write dates, months, counts, large numbers,
-  durations, percents, signed changes and money. `rules.ts`: ties to the earliest row (`firstMax`),
-  `topWithCount`, and the instant and game day of a date cell (`cellTime`, `cellGameDay`,
-  `groupByGameDay`).
+  durations, percents, signed changes and money. `rules.ts`: building an `Answer` (`reply`, `entry`
+  for one line, `cellDate`, `newestFirst`), ties (`allMax`, `firstMax`, `tiedLines`), superlatives
+  that fill rows and ties for you (`best`, `most`, `topWithCount`, `longestGap`, `streak`), and the
+  instant and game day of a date cell (`cellTime`, `cellGameDay`, `groupByGameDay`). `clears.ts` does
+  the same for Campaign and Tower (`clearLine`, `clearRows`, `countClears`, `busiest`).
 - `ui/src/services/stats/ranges.ts`: the Date range filter (`dateRange`, `customRange`), `RANGE_PRESETS`,
   `ANY_PERIOD`, `inRange`, `dateFields` and `chipText`.
 - `ui/src/services/stats/loader.ts`: `createLoader()`, the header-and-column reads (batched per spreadsheet when the API has `batchGetValues`) and the cache. Two reads of one tab merge their columns.
@@ -53,8 +56,15 @@ A `Fact` is a plain object in `FACTS`:
   spreadsheets and a tab that has to is migrated instead; each `tab` carries its own
   `spreadsheetId`, so nothing in the code enforces this.
 - `compute(cols, values, today)`: `cols[tabName][header]` is the column's cells below the header,
-  `values` the chosen filter values, `today` the game day (`YYYY-MM-DD`). It returns an `Answer`:
-  a string built with `format.ts`, or `null` for no answer. `"0"` is a real answer.
+  `values` the chosen filter values, `today` the game day (`YYYY-MM-DD`). It returns an `Answer`,
+  `{ answer, breakdown: { tied, rows } }` (ADR 0017):
+  - `answer`: a string built with `format.ts`, or `null` for no answer. `"0"` is a real answer.
+  - `rows`: the inputs as plain lines (`3 Oct 2023 · Tetra · 14 drops`): what was counted, summed,
+    averaged, the one row a "first"/"last" came from, the two ends of a difference. Newest first;
+    a superlative's rows go best first. Every line; nothing caps in a fact. A direct lookup with
+    nothing behind it (union progress) may have none.
+  - `tied`: every item sharing the top score, the named winner (the earliest) first; empty without a
+    tie. A tie is never written into `answer`.
 
 Cells arrive raw (`UNFORMATTED_VALUE`): blanks are `''`, dates are serial numbers or ISO text,
 and the number of rows is the whole tab. Compute filters blanks itself.
@@ -65,7 +75,10 @@ and the number of rows is the whole tab. Compute filters blanks itself.
    imports only types from it, so there is no cycle). Reuse the `TabSpec` constants from `config/sheets.ts`
    in `reads`; use the exact header text from the sheet (ask when unsure).
 2. Declare only the columns `compute` uses. Each one costs a read the first time its tab is used.
-3. Format the answer with `format.ts`; use `rules.ts` for ties, superlatives and per-day grouping.
+3. Format the answer with `format.ts`; return it through `reply` or a `rules.ts` superlative
+   (`best`, `most`, `topWithCount`), which fill rows and ties. Declare the columns the rows name
+   too (a date, a boss, a stage name), or the lines come out bare. Assert the breakdown in the tab's
+   test (the tests use `breakdown(...)` beside `compute(...)`).
 4. For a date filter, add `dateRange(cols => <date cells>)` to `filters`, with `{ quick: false }`
    on finished history, and use `inRange(values.range, today)` as the predicate over the date column.
    Do not compute dates by hand.

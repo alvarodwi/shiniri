@@ -4,18 +4,21 @@ import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
+  formatPlural,
   formatShare,
   formatShareOf,
   formatVsOdds,
 } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
+  best,
   cellGameDay,
-  firstMax,
+  entry,
   groupByGameDay,
   longestGap,
   missingFromPool,
   most,
+  reply,
   runs,
   sum,
 } from '@/services/stats/rules'
@@ -84,6 +87,18 @@ export function moldSessions(cols: Columns) {
 }
 type Session = ReturnType<typeof moldSessions>[number]
 
+// A session as a breakdown line, with its SSRs when the fact counts them.
+const line = (s: Session, withSsr = true) =>
+  entry(
+    formatDate(s.day),
+    s.type,
+    `${formatCount(s.opens)} opened`,
+    withSsr && formatPlural(s.ssr, 'SSR'),
+    s.names.join(', '),
+  )
+// Sessions as rows, newest first.
+const lines = (list: Session[], withSsr = true) => list.map((s) => line(s, withSsr)).reverse()
+
 const opened = (list: Session[]) => sum(list, (s) => s.opens)
 const ssrs = (list: Session[]) => sum(list, (s) => s.ssr)
 // Times 100 to stay in whole numbers.
@@ -113,7 +128,7 @@ const longestRun = (list: Session[], match: (s: Session) => boolean) =>
         runs(list, match, (s) => s.opens),
         (r) => `from ${formatDate(r.day)}`,
       )
-    : null
+    : reply(null)
 
 const filter = (id: string, label: string, options: string[], say?: Filter['say']): Filter => ({
   id,
@@ -142,7 +157,10 @@ export const MOLD_FACTS: Fact[] = [
     question: 'How many {mold} molds did I open {range}?',
     filters: [anyMold, range],
     reads: reads('moldType', 'pulls'),
-    compute: (c, v, today) => formatCount(opened(ofMold(select(c, v, today), v))),
+    compute: (c, v, today) => {
+      const list = ofMold(select(c, v, today), v)
+      return reply(formatCount(opened(list)), lines(list, false))
+    },
   },
   {
     id: 'mold-ssr',
@@ -151,7 +169,10 @@ export const MOLD_FACTS: Fact[] = [
     question: 'How many SSRs did {mold} molds give me {range}?',
     filters: [anyMold, range],
     reads: typedReads,
-    compute: (c, v, today) => formatCount(ssrs(ofMold(select(c, v, today), v))),
+    compute: (c, v, today) => {
+      const list = ofMold(select(c, v, today), v)
+      return reply(formatCount(ssrs(list)), lines(list.filter((s) => s.ssr)))
+    },
   },
   {
     id: 'mold-luck',
@@ -163,7 +184,11 @@ export const MOLD_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const list = chanceSessions(select(c, v, today), v)
       const share = formatShareOf(ssrs(list), opened(list))
-      return share && `${share}, expected ${formatShare(expectedX100(list), opened(list) * 100)}`
+      if (!share) return reply(null)
+      return reply(
+        `${share}, expected ${formatShare(expectedX100(list), opened(list) * 100)}`,
+        lines(list),
+      )
     },
   },
   {
@@ -202,7 +227,9 @@ export const MOLD_FACTS: Fact[] = [
     compute: (c, v) => {
       const list = chanceSessions(moldSessions(c), v)
       const last = list.map((s) => s.ssr > 0).lastIndexOf(true)
-      return last < 0 ? null : formatCount(opened(list.slice(last + 1)))
+      if (last < 0) return reply(null)
+      const since = list.slice(last + 1)
+      return reply(formatCount(opened(since)), lines(since))
     },
   },
   {
@@ -276,15 +303,20 @@ export const MOLD_FACTS: Fact[] = [
     compute: (c, v) => {
       const list = fifties(moldSessions(c), v.maker)
       const last = list.at(-1)
-      if (!last) return null
+      if (!last) return reply(null)
       const now = outcome(last)
-      if (now === 'mixed') return '0 (the last sitting was mixed)'
+      if (now === 'mixed') return reply('0 (the last sitting was mixed)', [line(last)])
       const { n } = runs(
         list,
         (s) => outcome(s) === now,
         (s) => s.opens,
       ).at(-1)!
-      return `${now === 'win' ? 'winning' : 'losing'}, ${formatCount(n)} in a row`
+      // The run is everything after the last sitting with another outcome.
+      const run = list.slice(list.map((s) => outcome(s) !== now).lastIndexOf(true) + 1)
+      return reply(
+        `${now === 'win' ? 'winning' : 'losing'}, ${formatCount(n)} in a row`,
+        lines(run),
+      )
     },
   },
   {
@@ -297,16 +329,15 @@ export const MOLD_FACTS: Fact[] = [
     // By share won, not by count; a tie goes to the manufacturer opened first.
     compute: (c, v, today) => {
       const list = fifties(select(c, v, today))
-      const best = firstMax(
+      return best(
         [...new Set(list.map((s) => s.type))].map((type) => {
           const own = list.filter((s) => s.type === type)
           return { type, won: ssrs(own), n: opened(own) }
         }),
         (m) => m.won / m.n,
+        (m) =>
+          `${m.type.replace(' Mold', '')}, ${formatShare(m.won, m.n)}% (${formatCount(m.won)} of ${formatCount(m.n)})`,
       )
-      if (!best) return null
-      const name = best.type.replace(' Mold', '')
-      return `${name}, ${formatShare(best.won, best.n)}% (${formatCount(best.won)} of ${formatCount(best.n)})`
     },
   },
   {
@@ -319,9 +350,12 @@ export const MOLD_FACTS: Fact[] = [
     // log can't reproduce it.
     compute: (c) => {
       const list = moldSessions(c).filter((s) => s.type === 'HQ Mold')
-      if (!list.length) return null
+      if (!list.length) return reply(null)
       const shards = hqShards(opened(list) - ssrs(list), 0)
-      return `${formatCount(Math.floor(shards / SHARDS_PER_PERFECT))} (${shards % SHARDS_PER_PERFECT} of ${SHARDS_PER_PERFECT} shards toward the next)`
+      return reply(
+        `${formatCount(Math.floor(shards / SHARDS_PER_PERFECT))} (${shards % SHARDS_PER_PERFECT} of ${SHARDS_PER_PERFECT} shards toward the next)`,
+        lines(list),
+      )
     },
   },
   {
@@ -333,8 +367,8 @@ export const MOLD_FACTS: Fact[] = [
     reads: typedReads,
     compute: (c, v, today) => {
       const list = chanceSessions(select(c, v, today), v)
-      if (!list.length) return null
-      return formatVsOdds(ssrs(list), expectedX100(list))
+      if (!list.length) return reply(null)
+      return reply(formatVsOdds(ssrs(list), expectedX100(list)), lines(list))
     },
   },
   {
@@ -360,11 +394,18 @@ export const MOLD_FACTS: Fact[] = [
     reads: typedReads,
     compute: (c, v, today) => {
       const list = fifties(select(c, v, today))
-      const swept = groupByGameDay(list.map((s) => s.day)).filter(([, rows]) => {
-        const day = rows.map((i) => list[i])
-        return opened(day) >= SWEEP_OPENS && day.every((s) => outcome(s) === v.result)
-      })
-      return formatCount(swept.length)
+      const swept = groupByGameDay(list.map((s) => s.day))
+        .map(([day, rows]) => ({ day, sessions: rows.map((i) => list[i]) }))
+        .filter(
+          (d) =>
+            opened(d.sessions) >= SWEEP_OPENS && d.sessions.every((s) => outcome(s) === v.result),
+        )
+      return reply(
+        formatCount(swept.length),
+        swept
+          .map((d) => entry(formatDate(d.day), `${formatCount(opened(d.sessions))} opened`))
+          .reverse(),
+      )
     },
   },
   {
@@ -376,7 +417,10 @@ export const MOLD_FACTS: Fact[] = [
     reads: typedReads,
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return formatShareOf(ssrs(list.filter((s) => isPerfect(s.type))), ssrs(list))
+      return reply(
+        formatShareOf(ssrs(list.filter((s) => isPerfect(s.type))), ssrs(list)),
+        lines(list.filter((s) => s.ssr)),
+      )
     },
   },
 ]

@@ -5,10 +5,12 @@ import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   cellGameDay,
   daysBetween,
+  entry,
   groupByGameDay,
   missingFromPool,
   most,
   namesWhere,
+  reply,
   runs,
   sum,
 } from '@/services/stats/rules'
@@ -46,6 +48,23 @@ type Amount = Currency | 'totalSsr'
 
 const total = (list: Session[], column: Amount) => sum(list, (s) => s[column])
 
+const UNITS: Record<Amount, [string, string?]> = {
+  gems: ['gem'],
+  tickets: ['ticket'],
+  pulls: ['pull'],
+  totalSsr: ['SSR'],
+}
+// A session as a breakdown line with the amounts named, then its SSRs.
+const line = (s: Session, ...amounts: Amount[]) =>
+  entry(
+    formatDate(s.day),
+    ...amounts.map((a) => formatPlural(s[a], ...UNITS[a])),
+    s.names.join(', '),
+  )
+// Sessions as rows, newest first.
+const lines = (list: Session[], ...amounts: Amount[]) =>
+  list.map((s) => line(s, ...amounts)).reverse()
+
 // The sessions in the chosen range.
 function select(cols: Columns, { range = ANY_PERIOD }: Values, today: string) {
   const within = inRange(range, today)
@@ -72,7 +91,17 @@ export const ORDINARY_FACTS: Fact[] = [
     question: 'How many {currency} did I spend on ordinary pulls {range}?',
     filters: [currency, range],
     reads: reads(...CURRENCIES),
-    compute: (c, v, today) => formatCount(total(select(c, v, today), v.currency as Currency)),
+    compute: (c, v, today) => {
+      const spent = v.currency as Currency
+      const list = select(c, v, today)
+      return reply(
+        formatCount(total(list, spent)),
+        lines(
+          list.filter((s) => s[spent]),
+          spent,
+        ),
+      )
+    },
   },
   {
     id: 'ordinary-ssr',
@@ -80,8 +109,17 @@ export const ORDINARY_FACTS: Fact[] = [
     title: 'Ordinary SSRs',
     question: 'How many SSRs did ordinary pulls give me {range}?',
     filters: [range],
-    reads: reads('totalSsr'),
-    compute: (c, v, today) => formatCount(total(select(c, v, today), 'totalSsr')),
+    reads: reads('totalSsr', 'ssrDetails'),
+    compute: (c, v, today) => {
+      const list = select(c, v, today)
+      return reply(
+        formatCount(total(list, 'totalSsr')),
+        lines(
+          list.filter((s) => s.totalSsr),
+          'totalSsr',
+        ),
+      )
+    },
   },
   {
     id: 'ordinary-luck',
@@ -92,7 +130,8 @@ export const ORDINARY_FACTS: Fact[] = [
     reads: reads('pulls', 'totalSsr'),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return formatShareOf(total(list, 'totalSsr'), total(list, 'pulls'))
+      const share = formatShareOf(total(list, 'totalSsr'), total(list, 'pulls'))
+      return reply(share, share === null ? [] : lines(list, 'pulls', 'totalSsr'))
     },
   },
   {
@@ -131,9 +170,15 @@ export const ORDINARY_FACTS: Fact[] = [
     filters: [range],
     reads: withDb(['ssrDetails'], ['overspec']),
     compute: (c, v, today) => {
-      const names = select(c, v, today).flatMap((s) => s.names)
+      const list = select(c, v, today)
+      const names = list.flatMap((s) => s.names)
       const overspec = namesWhere(c, 'overspec') // what a Pilgrim means here
-      return formatShareOf(names.filter((n) => overspec.has(n)).length, names.length)
+      const rows = list
+        .flatMap((s) =>
+          s.names.map((n) => entry(formatDate(s.day), n, overspec.has(n) && 'Pilgrim')),
+        )
+        .reverse()
+      return reply(formatShareOf(names.filter((n) => overspec.has(n)).length, names.length), rows)
     },
   },
   {
@@ -147,7 +192,9 @@ export const ORDINARY_FACTS: Fact[] = [
       const list = sessions(c)
       const overspec = namesWhere(c, 'overspec') // what a Pilgrim means here
       const last = list.map((s) => hasOne(s, overspec)).lastIndexOf(true)
-      return last < 0 ? null : formatCount(total(list.slice(last + 1), 'pulls'))
+      if (last < 0) return reply(null)
+      const since = list.slice(last + 1)
+      return reply(formatCount(total(since, 'pulls')), lines(since, 'pulls'))
     },
   },
   {
@@ -159,7 +206,7 @@ export const ORDINARY_FACTS: Fact[] = [
     reads: withDb(['pulls', 'ssrDetails'], ['overspec']),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      if (!list.length) return null // no sessions, as opposed to a run of 0
+      if (!list.length) return reply(null) // no sessions, as opposed to a run of 0
       const overspec = namesWhere(c, 'overspec') // what a Pilgrim means here
       const dry = runs(
         list,
@@ -176,8 +223,24 @@ export const ORDINARY_FACTS: Fact[] = [
     question: 'On how many days did I spend gems on ordinary pulls {range}?',
     filters: [range],
     reads: reads('gems'),
-    compute: (c, v, today) =>
-      formatCount(new Set(gemSessions(select(c, v, today)).map((s) => s.day)).size),
+    compute: (c, v, today) => {
+      const list = gemSessions(select(c, v, today))
+      const days = groupByGameDay(list.map((s) => s.day))
+      return reply(
+        formatCount(days.length),
+        days
+          .map(([day, rows]) =>
+            entry(
+              formatDate(day),
+              formatPlural(
+                sum(rows, (i) => list[i].gems),
+                'gem',
+              ),
+            ),
+          )
+          .reverse(),
+      )
+    },
   },
   {
     id: 'ordinary-last-splurge',
@@ -187,8 +250,11 @@ export const ORDINARY_FACTS: Fact[] = [
     reads: reads('gems'),
     compute: (c, _, today) => {
       const last = gemSessions(sessions(c)).at(-1)
-      if (!last) return null
-      return `${formatPlural(daysBetween(last.day, today), 'day')} (${formatDate(last.day)})`
+      if (!last) return reply(null)
+      return reply(
+        `${formatPlural(daysBetween(last.day, today), 'day')} (${formatDate(last.day)})`,
+        [line(last, 'gems')],
+      )
     },
   },
   {
@@ -199,8 +265,13 @@ export const ORDINARY_FACTS: Fact[] = [
       'How much gold mileage would the gems I spent on ordinary pulls {range} have earned on event banners?',
     filters: [range],
     reads: reads('gems'),
-    compute: (c, v, today) =>
-      formatCount(Math.floor(total(select(c, v, today), 'gems') / GEMS_PER_MILEAGE)),
+    compute: (c, v, today) => {
+      const list = gemSessions(select(c, v, today))
+      return reply(
+        formatCount(Math.floor(total(list, 'gems') / GEMS_PER_MILEAGE)),
+        lines(list, 'gems'),
+      )
+    },
   },
   {
     id: 'ordinary-gem-luck',
@@ -211,7 +282,8 @@ export const ORDINARY_FACTS: Fact[] = [
     reads: reads('gems', 'pulls', 'totalSsr'),
     compute: (c, v, today) => {
       const list = gemSessions(select(c, v, today))
-      return formatShareOf(total(list, 'totalSsr'), total(list, 'pulls'))
+      const share = formatShareOf(total(list, 'totalSsr'), total(list, 'pulls'))
+      return reply(share, share === null ? [] : lines(list, 'gems', 'pulls', 'totalSsr'))
     },
   },
 ]

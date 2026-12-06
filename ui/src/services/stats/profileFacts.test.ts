@@ -4,7 +4,7 @@ import { FACTS } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 type Row = Record<string, unknown>
-const compute = (id: string, rows: Row[], values: Record<string, string>) =>
+const run = (id: string, rows: Row[], values: Record<string, string>) =>
   fact(id).compute(
     {
       Profile: Object.fromEntries(
@@ -14,6 +14,8 @@ const compute = (id: string, rows: Row[], values: Record<string, string>) =>
     values,
     '2026-11-27',
   )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 // takenAt is WIB; server time is two hours later
 const row = (date: string, freeGems: number, time: string, dailyDone: boolean): Row => ({
@@ -107,6 +109,39 @@ const CASES: [string, Record<string, string>, Row[], string | null][] = [
 describe('profile facts', () => {
   it.each(CASES)('profile-%s %o', (id, values, rows, expected) => {
     expect(compute(`profile-${id}`, rows, values)).toBe(expected)
+  })
+
+  it('shows the snapshots and finishes behind each answer', () => {
+    expect(breakdown('profile-change', ROWS.slice(2, 5), gems(any)).rows).toEqual([
+      '4 Nov 2026 · 12,500',
+      '3 Nov 2026 · 12,000',
+      '2 Nov 2026 · 13,000',
+    ])
+    expect(breakdown('profile-daily-gain', ROWS, gems(any)).rows).toEqual([
+      '8 Nov 2026 · 20,000',
+      '31 Dec 2025 · 9,000',
+    ])
+    expect(breakdown('profile-gem-goal', ROWS.slice(1), { amount: '30,000' }).rows).toEqual([
+      '8 Nov 2026 · 21,000',
+      '1 Nov 2026 · 11,000',
+    ])
+    expect(breakdown('profile-best-day', TIED, gems(any))).toEqual({
+      tied: ['+100, 2 Nov 2026', '+100, 3 Nov 2026'],
+      rows: ['+100, 2 Nov 2026', '+100, 3 Nov 2026'],
+    })
+    expect(breakdown('profile-latest', PAIRS, any).tied).toEqual([
+      '19:59, 1 Nov 2026',
+      '19:59, 2 Nov 2026',
+    ])
+    expect(breakdown('profile-usual-time', TIED.slice(0, 2), any).rows).toEqual([
+      '2 Nov 2026 · 19:59 · evening',
+      '1 Nov 2026 · 07:59 · morning',
+    ])
+    expect(breakdown('profile-unfinished', ROWS, any).rows).toEqual(['4 Nov 2026'])
+    expect(breakdown('profile-top-segment', TIED.slice(0, 2), any).tied).toEqual([
+      'Morning, 1 of 2 days',
+      'Evening, 1 of 2 days',
+    ])
   })
 
   it('has all 11 facts in Progress', () => {

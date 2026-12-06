@@ -10,6 +10,11 @@ export const PIN_CAP = 6
 
 export const pinKey = (p: Pin) => `${p.id}${JSON.stringify(Object.entries(p.values).sort())}`
 export const samePin = (a: Pin, b: Pin) => pinKey(a) === pinKey(b)
+// The Facts page with this pin's fact and values; the page opens it with its rows unfolded.
+export const detailsLink = (p: Pin) => ({
+  path: '/stats/random',
+  query: { fact: p.id, ...p.values },
+})
 
 // localStorage can throw on access (blocked site data) and hold anything, so every failure reads as
 // no pins. Ids no longer in `facts` are dropped.

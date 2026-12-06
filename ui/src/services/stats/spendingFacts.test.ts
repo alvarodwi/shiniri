@@ -4,7 +4,7 @@ import { FACTS, fillQuestion } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === `spending-${id}`)!
 // Spending: [date, packageName, type, priceIdr, priceUsd, platform]
-const compute = (
+const run = (
   id: string,
   rows: unknown[][],
   values: Record<string, string> = {},
@@ -24,6 +24,8 @@ const compute = (
     values,
     today,
   )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const ROWS = [
   ['2025-01-05', '30-day supply', 'Monthly Pass', 75000, 5, 'Apple'],
@@ -137,6 +139,45 @@ describe('spending facts', () => {
     expect(compute('victim', ROWS.slice(0, 1), all)).toBeNull()
     const tied = [ROWS[2], ['2025-01-01', 'Anis Costume', 'Costume', 500000, 40, 'Apple']]
     expect(compute('victim', tied, all)).toBe('Rapi: Red Hood, Rp500,000 ($40.00)')
+  })
+
+  it('lists the purchases behind each answer, newest first', () => {
+    expect(breakdown('total', ROWS, of('any type', 'in 2025')).rows).toEqual([
+      '1 Mar 2025 · Rapi: Red Hood Costume Gacha · Costume Gacha · Rp500,000 ($40.00)',
+      '5 Jan 2025 · Sin Costume · Costume · Rp300,000 ($20.00)',
+      '5 Jan 2025 · 30-day supply · Monthly Pass · Rp75,000 ($5.00)',
+    ])
+    expect(breakdown('count', ROWS, of('Costume')).rows).toEqual([
+      '5 Jan 2025 · Sin Costume · Costume · Rp300,000 ($20.00)',
+    ])
+    expect(breakdown('since-last', ROWS, of('Costume')).rows).toEqual([
+      '5 Jan 2025 · Sin Costume · Costume · Rp300,000 ($20.00)',
+    ])
+    expect(breakdown('worst-day', ROWS)).toEqual({
+      tied: [],
+      rows: [
+        '1 Mar 2025, Rp500,000 ($40.00)',
+        '5 Jan 2025, Rp375,000 ($25.00)',
+        '1 Nov 2026, Rp320,000 ($20.00)',
+        '8 Nov 2026, Rp160,000 ($10.00)',
+      ],
+    })
+    const tie = [ROWS[0], ['2025-02-01', 'x', 'Costume', 75000, 5, 'Apple']]
+    expect(breakdown('priciest', tie, any).tied).toEqual([
+      '5 Jan 2025 · 30-day supply · Monthly Pass · Rp75,000 ($5.00)',
+      '1 Feb 2025 · x · Costume · Rp75,000 ($5.00)',
+    ])
+    expect(breakdown('victim', ROWS, all).rows).toEqual([
+      'Sin, Rp620,000 ($40.00)',
+      'Rapi: Red Hood, Rp500,000 ($40.00)',
+      'Anis, Rp160,000 ($10.00)',
+    ])
+    expect(breakdown('inflation', ROWS, { platform: 'Apple' }).rows).toEqual([
+      '8 Nov 2026 · Anis Mission Pass (November) · Mission Pass · Rp160,000 ($10.00) · Rp16,000 a dollar',
+      '1 Mar 2025 · Rapi: Red Hood Costume Gacha · Costume Gacha · Rp500,000 ($40.00) · Rp12,500 a dollar',
+      '5 Jan 2025 · Sin Costume · Costume · Rp300,000 ($20.00) · Rp15,000 a dollar',
+      '5 Jan 2025 · 30-day supply · Monthly Pass · Rp75,000 ($5.00) · Rp15,000 a dollar',
+    ])
   })
 
   it('has all 14 facts in Spending with the type wording', () => {

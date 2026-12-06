@@ -6,8 +6,10 @@ import {
   SLOT_NAMES,
   busiest,
   chapterNumbers,
+  clearLine,
   clearRange,
   clears,
+  countClears,
   debuts,
   differentNikkes,
   favouriteDuo,
@@ -24,6 +26,7 @@ import {
   passengers,
   story,
   timed,
+  underdogCount,
   underdogShare,
   underdogs,
   within,
@@ -38,7 +41,7 @@ import {
   formatPlural,
 } from '@/services/stats/format'
 import { dateFields, inRange } from '@/services/stats/ranges'
-import { addDays, firstMax } from '@/services/stats/rules'
+import { addDays, best, entry, firstMax, reply } from '@/services/stats/rules'
 
 const TRIBE = 'Tribe'
 const ANY_MAKER = 'any manufacturer tower'
@@ -76,8 +79,11 @@ function milestone(list: Clear[], tower: string, sign: 1 | -1) {
     const to = reached(list, tower, floor)
     return floor > 25 && from && to ? [{ ms: to.at - from.at, floor }] : []
   })
-  const best = firstMax(spans, (s) => sign * s.ms)
-  return best ? `${formatDuration(best.ms)} (${tower} ${best.floor - 25}F to ${best.floor}F)` : null
+  return best(
+    spans,
+    (s) => sign * s.ms,
+    (s) => `${formatDuration(s.ms)} (${tower} ${s.floor - 25}F to ${s.floor}F)`,
+  )
 }
 
 // Clears per manufacturer tower, in the order each was first seen, so ties go to the earliest row.
@@ -89,9 +95,12 @@ function climbed(list: Clear[]) {
 }
 function extremeClimb(cols: Columns, { range }: Values, today: string, sign: 1 | -1) {
   const list = climbed(within(all(cols), range, today))
-  if (!list.some((t) => t.floors)) return null
-  const best = firstMax(list, (t) => sign * t.floors)!
-  return `${best.tower} (${formatPlural(best.floors, 'floor')})`
+  if (!list.some((t) => t.floors)) return reply(null)
+  return best(
+    list,
+    (t) => sign * t.floors,
+    (t) => `${t.tower} (${formatPlural(t.floors, 'floor')})`,
+  )
 }
 
 type OpenDay = { tower: string; day: string; count: number }
@@ -111,6 +120,11 @@ function openDays(cols: Columns, { maker, range }: Values, today: string): OpenD
     return days
   })
 }
+// Open days as rows, newest first.
+const openRows = (days: OpenDay[]) =>
+  [...days]
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .map((d) => entry(formatDate(d.day), d.tower, formatPlural(d.count, 'clear')))
 const full = (d: OpenDay) => d.count >= DAILY_LIMIT
 const idle = (d: OpenDay) => d.count === 0
 
@@ -124,23 +138,27 @@ function openStreak(towers: OpenDay[][], match: (d: OpenDay) => boolean, maker: 
     return found.filter((r) => r.length)
   })
   runs.sort((a, b) => a[0].day.localeCompare(b[0].day))
-  const best = firstMax(runs, (r) => r.length)
-  if (!best) return '0'
-  const tower = maker === ANY_MAKER ? `${best[0].tower}, ` : ''
-  return `${formatPlural(best.length, 'open day')} (${tower}from ${formatDate(best[0].day)})`
+  if (!runs.length) return reply('0')
+  return best(
+    runs,
+    (r) => r.length,
+    (r) =>
+      `${formatPlural(r.length, 'open day')} (${maker === ANY_MAKER ? `${r[0].tower}, ` : ''}from ${formatDate(r[0].day)})`,
+  )
 }
 
 function cleanSweeps(cols: Columns, values: Values, today: string) {
   const list = timed(all(cols))
   const starts = MAKERS.map((m) => list.find((c) => c.mode === m)?.day)
-  if (starts.some((day) => !day)) return '0'
+  if (starts.some((day) => !day)) return reply('0')
   const start = (starts as string[]).sort().at(-1)!
   const towers = openDays(cols, { range: values.range }, today)
   const sundays = new Map<string, number>() // Sunday → towers cleared in full
   for (const d of towers.flat())
     if (d.day >= start && new Date(d.day).getUTCDay() === 0 && full(d))
       sundays.set(d.day, (sundays.get(d.day) ?? 0) + 1)
-  return formatCount([...sundays.values()].filter((n) => n === MAKERS.length).length)
+  const swept = [...sundays].filter(([, n]) => n === MAKERS.length).map(([day]) => day)
+  return reply(formatCount(swept.length), swept.sort().reverse().map(formatDate))
 }
 
 // Both tabs' clears in range.
@@ -298,7 +316,7 @@ const ENTRIES: Entry[] = [
     title: 'Tower underdog share',
     question: 'What % of my clears in {group} {range} were under the recommended CP?',
     filters: [group, range],
-    reads: reads('mode', 'date', 'recommendedCp', 'teamCp'),
+    reads: reads('mode', 'floor', 'date', 'recommendedCp', 'teamCp'),
     compute: (c, v, today) => underdogShare(pick(c, v, today)),
   },
   {
@@ -306,7 +324,7 @@ const ENTRIES: Entry[] = [
     title: 'Tower passengers',
     question: 'How many floors have I cleared with a level 1 NIKKE in the team in {group} {range}?',
     filters: [group, range],
-    reads: reads('mode', 'date', 'synchroLevel'),
+    reads: reads('mode', 'floor', 'date', 'synchroLevel'),
     compute: (c, v, today) => passengers(pick(c, v, today)),
   },
   {
@@ -314,8 +332,8 @@ const ENTRIES: Entry[] = [
     title: 'Floor count',
     question: 'How many floors have I cleared in {group} {range}?',
     filters: [group, range],
-    reads: dayReads,
-    compute: (c, v, today) => formatCount(pick(c, v, today).length),
+    reads: floorReads,
+    compute: (c, v, today) => countClears(pick(c, v, today)),
   },
   {
     id: 'tower-busiest-day',
@@ -323,10 +341,11 @@ const ENTRIES: Entry[] = [
     question: "What is the most floors I've cleared in one day in {group} {range}?",
     filters: [group, range],
     reads: dayReads,
-    compute: (c, v, today) => {
-      const best = busiest(pick(c, v, today))
-      return best ? `${formatPlural(best.list.length, 'floor')} on ${formatDate(best.day)}` : '0'
-    },
+    compute: (c, v, today) =>
+      busiest(
+        pick(c, v, today),
+        (d) => `${formatPlural(d.list.length, 'floor')} on ${formatDate(d.day)}`,
+      ),
   },
   {
     id: 'tower-longest-sitting',
@@ -350,7 +369,7 @@ const ENTRIES: Entry[] = [
     question: 'How many boss floors have I beaten under the recommended CP in {group} {range}?',
     filters: [group, range],
     reads: cpReads,
-    compute: (c, v, today) => formatCount(underdogs(bossPick(c, v, today)).length),
+    compute: (c, v, today) => underdogCount(bossPick(c, v, today)),
   },
   {
     id: 'tower-boss-marathon',
@@ -358,12 +377,11 @@ const ENTRIES: Entry[] = [
     question: "What is the most boss floors I've beaten in one day in {group} {range}?",
     filters: [group, range],
     reads: floorReads,
-    compute: (c, v, today) => {
-      const best = busiest(bossPick(c, v, today))
-      return best
-        ? `${formatPlural(best.list.length, 'boss floor')} on ${formatDate(best.day)}`
-        : '0'
-    },
+    compute: (c, v, today) =>
+      busiest(
+        bossPick(c, v, today),
+        (d) => `${formatPlural(d.list.length, 'boss floor')} on ${formatDate(d.day)}`,
+      ),
   },
   {
     id: 'tower-floor-date',
@@ -373,7 +391,7 @@ const ENTRIES: Entry[] = [
     reads: floorReads,
     compute: (c, v) => {
       const clear = reached(all(c), v.tower, Number(v.floor))
-      return clear ? formatDate(clear.day) : null
+      return clear ? reply(formatDate(clear.day), [clearLine(clear)]) : reply(null)
     },
   },
   {
@@ -410,10 +428,13 @@ const ENTRIES: Entry[] = [
     compute: (c, v) => {
       const list = all(c)
       const arrivals = MAKERS.flatMap((m) => reached(list, m, Number(v.floor)) ?? [])
-      if (arrivals.length < MAKERS.length) return null
+      if (arrivals.length < MAKERS.length) return reply(null)
       arrivals.sort((a, b) => a.at - b.at)
       const [first, last] = [arrivals[0], arrivals[arrivals.length - 1]]
-      return `${first.mode} (${last.mode} last, ${formatDuration(last.at - first.at)} behind)`
+      return reply(
+        `${first.mode} (${last.mode} last, ${formatDuration(last.at - first.at)} behind)`,
+        arrivals.map((a) => clearLine(a)),
+      )
     },
   },
   {
@@ -447,10 +468,13 @@ const ENTRIES: Entry[] = [
         return { tower: m, floor, at: reached(list, m, floor)?.at ?? 0 }
       }).sort((a, b) => b.floor - a.floor || a.at - b.at)
       const [top, ...rest] = floors
-      if (!top.floor) return null
+      if (!top.floor) return reply(null)
       const bottom = rest.find((f) => f.floor === rest[rest.length - 1].floor)!
       const lead = formatPlural(top.floor - bottom.floor, 'floor')
-      return `${top.tower} ${top.floor}F (${lead} over ${bottom.tower})`
+      return reply(
+        `${top.tower} ${top.floor}F (${lead} over ${bottom.tower})`,
+        floors.map((f) => `${f.tower} ${f.floor}F`),
+      )
     },
   },
   {
@@ -461,9 +485,12 @@ const ENTRIES: Entry[] = [
     reads: dayReads,
     compute: (c, v, today) => {
       const days = openDays(c, v, today).flat()
-      if (!days.length) return null
+      if (!days.length) return reply(null)
       const used = days.filter(full).length
-      return `${formatCount(used)} of ${formatPlural(days.length, 'open day')} (${formatPercent(used, days.length)}%)`
+      return reply(
+        `${formatCount(used)} of ${formatPlural(days.length, 'open day')} (${formatPercent(used, days.length)}%)`,
+        openRows(days),
+      )
     },
   },
   {
@@ -472,7 +499,10 @@ const ENTRIES: Entry[] = [
     question: 'How many open days of {maker} have passed without a clear {range}?',
     filters: [maker, range],
     reads: dayReads,
-    compute: (c, v, today) => formatCount(openDays(c, v, today).flat().filter(idle).length),
+    compute: (c, v, today) => {
+      const days = openDays(c, v, today).flat().filter(idle)
+      return reply(formatCount(days.length), openRows(days))
+    },
   },
   {
     id: 'tower-full-streak',
@@ -508,12 +538,14 @@ const ENTRIES: Entry[] = [
       const boss = timed(campaign(c)).find(
         (s) => s.mode === v.mode && s.chapter === Number(v.chapter) && s.boss,
       )
-      if (!boss) return null
+      if (!boss) return reply(null)
       const floor = highest(
         all(c).filter((s) => s.at <= boss.at),
         TRIBE,
       )
-      return floor ? `${TRIBE} ${floor}F (${formatDate(boss.day)})` : null
+      return floor
+        ? reply(`${TRIBE} ${floor}F (${formatDate(boss.day)})`, [clearLine(boss)])
+        : reply(null)
     },
   },
   {
@@ -524,11 +556,11 @@ const ENTRIES: Entry[] = [
     reads: bothReads(['date'], ['date']),
     compute: (c, v, today) => {
       const sides = both(c, v, today)
-      const best = busiest([...sides.campaign, ...sides.tower])
-      if (!best) return '0'
-      const floors = sides.tower.filter((s) => s.day === best.day).length
-      const split = `${formatPlural(best.list.length - floors, 'stage')}, ${formatPlural(floors, 'floor')}`
-      return `${formatCount(best.list.length)} on ${formatDate(best.day)} (${split})`
+      return busiest([...sides.campaign, ...sides.tower], (d) => {
+        const floors = sides.tower.filter((s) => s.day === d.day).length
+        const split = `${formatPlural(d.list.length - floors, 'stage')}, ${formatPlural(floors, 'floor')}`
+        return `${formatCount(d.list.length)} on ${formatDate(d.day)} (${split})`
+      })
     },
   },
   {
@@ -539,19 +571,18 @@ const ENTRIES: Entry[] = [
     reads: bothReads(['date', ...SLOT_NAMES], ['date', ...SLOT_NAMES]),
     compute: (c, v, today) => {
       const sides = both(c, v, today)
-      if (!sides.tower.length || !sides.campaign.length) return null
+      if (!sides.tower.length || !sides.campaign.length) return reply(null)
       const gaps = nikkesIn(sides.tower).map((nikke) => ({
         nikke,
         tower: shareWith(sides.tower, nikke),
         campaign: shareWith(sides.campaign, nikke),
       }))
-      const best = firstMax(
+      return best(
         gaps.filter((g) => g.tower > g.campaign),
         (g) => g.tower - g.campaign,
+        (g) =>
+          `${g.nikke} (${percent(g.tower)} of tower clears, ${percent(g.campaign)} of campaign)`,
       )
-      return best
-        ? `${best.nikke} (${percent(best.tower)} of tower clears, ${percent(best.campaign)} of campaign)`
-        : null
     },
   },
   {
@@ -563,7 +594,8 @@ const ENTRIES: Entry[] = [
     compute: (c, v, today) => {
       const sides = both(c, v, today)
       const used = new Set(nikkesIn(sides.campaign))
-      return formatCount(nikkesIn(sides.tower).filter((n) => !used.has(n)).length)
+      const only = nikkesIn(sides.tower).filter((n) => !used.has(n))
+      return reply(formatCount(only.length), only)
     },
   },
   {
@@ -580,8 +612,11 @@ const ENTRIES: Entry[] = [
         { where: 'Campaign', clear: debuts(campaign(c)).get(v.nikke) },
         { where: 'Tower', clear: debuts(all(c)).get(v.nikke) },
       ].flatMap(({ where, clear }) => (clear ? [{ where, clear }] : []))
-      const first = firstMax(sides, (s) => -s.clear.at)
-      return first ? `${first.where}, ${formatDate(first.clear.day)} (${first.clear.name})` : null
+      return best(
+        sides,
+        (s) => -s.clear.at,
+        (s) => `${s.where}, ${formatDate(s.clear.day)} (${s.clear.name})`,
+      )
     },
   },
   {
@@ -590,8 +625,8 @@ const ENTRIES: Entry[] = [
     question: 'Have I won further under the recommended CP in the campaign or in a tower {range}?',
     filters: [bothRange],
     reads: bothReads(
-      ['date', 'recommendedCp', 'teamCp'],
-      ['stageName', 'date', 'recommendedCp', 'teamCp'],
+      ['mode', 'floor', 'date', 'recommendedCp', 'teamCp'],
+      ['mode', 'stageName', 'date', 'recommendedCp', 'teamCp'],
     ),
     compute: (c, v, today) => {
       const sides = both(c, v, today)
@@ -605,9 +640,17 @@ const ENTRIES: Entry[] = [
           (y.best ? depth(y.best) : 0) - (x.best ? depth(x.best) : 0) ||
           (x.best?.at ?? 0) - (y.best?.at ?? 0),
       )
-      if (!a.best) return null
+      if (!a.best) return reply(null)
       const rest = b.best ? percent(depth(b.best)) : 'none'
-      return `${a.where} (${percent(depth(a.best))} under, ${rest} ${a.other})`
+      const rows = [a, b].flatMap((f) =>
+        f.best ? [entry(f.where, clearLine(f.best), `${percent(depth(f.best))} under`)] : [],
+      )
+      const tie = !!b.best && depth(b.best) === depth(a.best)
+      return reply(
+        `${a.where} (${percent(depth(a.best))} under, ${rest} ${a.other})`,
+        rows,
+        tie ? rows : [],
+      )
     },
   },
   {
@@ -620,7 +663,8 @@ const ENTRIES: Entry[] = [
       const sides = both(c, v, today)
       const days = (list: Clear[]) => new Set(list.filter((s) => s.boss).map((s) => s.day))
       const floors = days(sides.tower)
-      return formatCount([...days(sides.campaign)].filter((d) => floors.has(d)).length)
+      const shared = [...days(sides.campaign)].filter((d) => floors.has(d))
+      return reply(formatCount(shared.length), shared.sort().reverse().map(formatDate))
     },
   },
 ]

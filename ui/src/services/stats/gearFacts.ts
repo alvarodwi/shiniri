@@ -3,7 +3,7 @@ import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { cellGameDay, daysBetween, firstMax, topWithCount } from '@/services/stats/rules'
+import { best, cellGameDay, daysBetween, entry, reply, topWithCount } from '@/services/stats/rules'
 import {
   ANOMALY_SOURCE,
   CLASS_TYPES,
@@ -52,6 +52,11 @@ function pieces(cols: Columns) {
     .sort((a, b) => a.day.localeCompare(b.day))
 }
 type Piece = ReturnType<typeof pieces>[number]
+const pieceLine = (p: Piece) =>
+  entry(formatDate(p.day), p.source, [p.manufacturer, p.class, p.slot].filter(Boolean).join(' '))
+// Pieces as rows, newest first.
+const pieceRows = (list: Piece[]) => list.map(pieceLine).reverse()
+const counted = (list: Piece[]) => reply(formatCount(list.length), pieceRows(list))
 
 export const matches = (p: Pick<Piece, 'manufacturer' | 'class' | 'slot'>, values: Values) =>
   (['manufacturer', 'class', 'slot'] as const).every(
@@ -87,7 +92,10 @@ const top = (list: Piece[], key: Key) =>
 // Share of the pieces that have the attribute filled in.
 function share(list: Piece[], key: Exclude<Key, 'kind'>, value: string) {
   const known = list.filter((p) => p[key])
-  return formatPercent(known.filter((p) => p[key] === value).length, known.length)
+  return reply(
+    formatPercent(known.filter((p) => p[key] === value).length, known.length),
+    pieceRows(known),
+  )
 }
 
 const sourceFilter = (excluded: string[] = []): Filter => ({
@@ -138,7 +146,7 @@ export const GEAR_FACTS: Fact[] = [
     question: 'How many pieces ({manufacturer}, {class}, {slot}) did I get from {source} {range}?',
     filters: [...kindFilters, source, range],
     reads,
-    compute: (c, v, today) => formatCount(select(c, v, today).filter((p) => matches(p, v)).length),
+    compute: (c, v, today) => counted(select(c, v, today).filter((p) => matches(p, v))),
   },
   {
     id: 'gear-first-piece',
@@ -148,11 +156,10 @@ export const GEAR_FACTS: Fact[] = [
     filters: [...kindFilters, source],
     reads,
     compute: (c, v, today) => {
-      const days = select(c, v, today)
+      const first = select(c, v, today)
         .filter((p) => matches(p, v))
-        .map((p) => p.day)
-        .sort()
-      return days.length ? formatDate(days[0]) : null
+        .sort((a, b) => a.day.localeCompare(b.day))[0]
+      return first ? reply(formatDate(first.day), [pieceLine(first)]) : reply(null)
     },
   },
   {
@@ -226,7 +233,10 @@ export const GEAR_FACTS: Fact[] = [
     question: 'How many of the 60 possible pieces have I got from {source}?',
     filters: [source],
     reads,
-    compute: (c, v, today) => formatCount(distinct(select(c, v, today).map((p) => p.kind)).length),
+    compute: (c, v, today) => {
+      const kinds = select(c, v, today).map((p) => p.kind)
+      return reply(formatCount(distinct(kinds).length), topWithCount(kinds, 'piece').breakdown.rows)
+    },
   },
   {
     id: 'gear-last-new-piece',
@@ -240,8 +250,11 @@ export const GEAR_FACTS: Fact[] = [
       for (const p of pieces(c))
         if (p.kind && SOURCES[v.source].includes(p.source) && !firsts.has(p.kind))
           firsts.set(p.kind, p.day)
-      const last = firstMax([...firsts], ([, day]) => Date.parse(day))
-      return last ? `${last[0]}, ${formatDate(last[1])}` : null
+      return best(
+        [...firsts],
+        ([, day]) => Date.parse(day),
+        ([kind, day]) => `${kind}, ${formatDate(day)}`,
+      )
     },
   },
   {
@@ -256,10 +269,14 @@ export const GEAR_FACTS: Fact[] = [
       for (const p of select(c, {}, today).filter((p) => p.kind && matches(p, v)))
         counts.set(p.kind, (counts.get(p.kind) ?? 0) + 1)
       let sets = 0
+      const rows: string[] = []
       for (const m of MANUFACTURERS)
-        for (const cls of CLASS_TYPES)
-          sets += Math.min(...SLOTS.map((s) => counts.get(kindName(m, cls, s)) ?? 0))
-      return formatCount(sets)
+        for (const cls of CLASS_TYPES) {
+          const n = Math.min(...SLOTS.map((s) => counts.get(kindName(m, cls, s)) ?? 0))
+          sets += n
+          if (n) rows.push(`${m} ${cls}, ${formatPlural(n, 'set')}`)
+        }
+      return reply(formatCount(sets), rows)
     },
   },
   {
@@ -275,10 +292,11 @@ export const GEAR_FACTS: Fact[] = [
         latest.delete(p.kind)
         latest.set(p.kind, p.day)
       }
-      const [oldest] = latest
-      if (!oldest) return null
-      const days = daysBetween(oldest[1], today)
-      return `${oldest[0]}, ${formatPlural(days, 'day')}`
+      return best(
+        [...latest],
+        ([, day]) => daysBetween(day, today),
+        ([kind, day]) => `${kind}, ${formatPlural(daysBetween(day, today), 'day')}`,
+      )
     },
   },
   {
@@ -288,8 +306,7 @@ export const GEAR_FACTS: Fact[] = [
     question: 'How many pieces ({manufacturer}, {class}, {slot}) did {boss} give me {range}?',
     filters: [...kindFilters, boss, specialRange],
     reads: specialReads,
-    compute: (c, v, today) =>
-      formatCount(specialSelect(c, v, today).filter((p) => matches(p, v)).length),
+    compute: (c, v, today) => counted(specialSelect(c, v, today).filter((p) => matches(p, v))),
   },
   {
     id: 'gear-special-top-piece',

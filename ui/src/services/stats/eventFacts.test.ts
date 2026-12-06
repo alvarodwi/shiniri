@@ -27,8 +27,10 @@ const columns = (rows: Row[], db: Db) => ({
     releaseDate: db.map((r) => r[4]),
   },
 })
-const compute = (id: string, rows: Row[], values: Record<string, string> = {}, db: Db = DB) =>
+const run = (id: string, rows: Row[], values: Record<string, string> = {}, db: Db = DB) =>
   fact(id).compute(columns(rows, db), values, '2026-11-28')
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const DB: Db = [
   ['Frima', 'SSR', false, false, '2024-01-01'],
@@ -274,6 +276,36 @@ describe('event facts: rate-ups and chases', () => {
     expect(compute('price-of-success', won, gems)).toBe('0 over 1 chase')
     const lost: Row[] = [['2025-01-03', 'Biscuit', 'Regular', 0, 1, '']]
     expect(compute('costliest-failure', lost, gems)).toBe('0')
+  })
+
+  it('lists the sessions, chases and spooks behind the answers', () => {
+    expect(breakdown('pulls', ROWS, { ...ANY, currency: 'gems' }).rows).toEqual([
+      '2 May 2025 · Biscuit · 1,500 gems',
+      '2 Mar 2025 · Dorothy · 6,000 gems · Dorothy, Dorothy',
+      '1 Mar 2025 · Dorothy · 3,000 gems · Noah, Frima',
+    ])
+    expect(breakdown('still-missing', ROWS).rows).toEqual(['Biscuit'])
+    expect(breakdown('failed-chases', ROWS).rows).toEqual(['1 May 2025 · Biscuit'])
+    expect(breakdown('greed-tax', ROWS, { currency: 'gems', rateUp: 'any rate-up' }).rows).toEqual([
+      '1 Mar 2025 · Dorothy · 6,000 gems',
+    ])
+    expect(breakdown('spook-count', ROWS, { rateUp: 'Dorothy' }).rows).toEqual([
+      '2 Mar 2025 · Alice · chasing Dorothy',
+      '2 Mar 2025 · Frima · chasing Dorothy',
+      '1 Mar 2025 · Frima · chasing Dorothy',
+      '1 Mar 2025 · Noah · chasing Dorothy',
+    ])
+    expect(breakdown('losing-streak', ROWS).rows).toEqual(['1 chase, from 1 May 2025'])
+  })
+
+  it('ranks the uninvited guests and names a tie', () => {
+    const rows: Row[] = [['2025-01-01', 'Anis', 'Regular', 300, 0, 'Biscuit, Dorothy, Dorothy']]
+    expect(breakdown('uninvited-guests', rows)).toEqual({
+      tied: [],
+      rows: ['Dorothy, 2 times', 'Biscuit, 1 time'],
+    })
+    const tie: Row[] = [['2025-01-01', 'Anis', 'Regular', 300, 0, 'Dorothy, Biscuit']]
+    expect(breakdown('uninvited-guests', tie).tied).toEqual(['Dorothy, 1 time', 'Biscuit, 1 time'])
   })
 
   it('averages the price of success over the chases that got there', () => {

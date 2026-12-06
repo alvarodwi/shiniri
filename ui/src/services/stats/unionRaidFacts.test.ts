@@ -78,8 +78,10 @@ const HITS = [
 ]
 const NONE: Row[] = [hit(45, 1, 'normal', { nickname: 'other', slot1: '', slot2: '' })]
 
-const compute = (id: string, values: Record<string, string> = {}, hits = HITS, seasons = SEASONS) =>
+const run = (id: string, values: Record<string, string> = {}, hits = HITS, seasons = SEASONS) =>
   fact(id).compute(cols(id, hits, seasons), values, '2026-11-28')
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const any = { season: 'any season' }
 const in46 = { season: 'season 46' }
@@ -204,6 +206,33 @@ describe('union raid facts', () => {
     expect(compute('nearest-level-4', {}, tied, near)).toBe('season 45, 1B HP left')
     const level = [45, 46].map((n) => season(n, '2026-10-30', 'hard', 4, { damageDealt: 1e9 }))
     expect(compute('most-level-4-damage', any, tied, level)).toBe('1B (season 45)')
+  })
+
+  it('shows the hits, days and seasons behind the answers', () => {
+    const top = 'season 46 · day 2 · Whale · 15B'
+    expect(breakdown('biggest-hard-hit', any)).toEqual({
+      tied: [top, top],
+      rows: [
+        top,
+        top,
+        'season 46 · day 2 · Whale · 12B',
+        'season 45 · day 2 · Ultra · 6B',
+        'season 45 · day 2 · Ultra · 4B',
+      ],
+    })
+    expect(breakdown('hard-final-hits', any).rows).toEqual([
+      'season 46 · day 2 · Whale',
+      'season 45 · day 2 · Ultra',
+    ])
+    expect(breakdown('season-damage-change', in46).rows).toEqual([
+      'season 46, 42B',
+      'season 45, 10B',
+    ])
+    expect(breakdown('unused-hits', hard).rows).toEqual([
+      'season 47, 6 Nov 2026 · 3 unused',
+      'season 45, 26 Sep 2026 · 1 unused',
+    ])
+    expect(breakdown('raid-roster-size', any).rows).toEqual(['Alice', 'Crown', 'Liter'])
   })
 
   it('counts the last seasons back from the newest in the tab', () => {

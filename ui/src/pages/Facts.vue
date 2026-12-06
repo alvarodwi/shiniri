@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
+import BreakdownFold from '@/components/stats/BreakdownFold.vue'
 import FilterSheet from '@/components/stats/FilterSheet.vue'
 import PickSheet from '@/components/stats/PickSheet.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
-import { fillQuestion } from '@/services/stats/facts'
+import { fillQuestion, tiedMore } from '@/services/stats/facts'
 import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
 import { sheetsApi } from '@/stores/authStore'
@@ -33,8 +35,24 @@ const sources = (fact: Fact) => {
   const own = tabs.filter((t) => !t.endsWith('Database'))
   return (own.length ? own : tabs).join(' + ')
 }
-// No idle state: the page opens on a random fact.
-onMounted(() => {
+// No idle state: the page opens on a random fact, or on the one a pin's Details link names. The
+// link's query is dropped once read, so Back still returns to Pinned.
+const route = useRoute()
+const router = useRouter()
+const foldKey = (c: typeof store.card) =>
+  c.status === 'idle' ? '' : `${c.fact.id} ${JSON.stringify(c.values)}`
+// The card a link opened: its fold starts open.
+const linked = ref('')
+onMounted(async () => {
+  const { fact, ...rest } = route.query
+  if (fact !== undefined) router.replace({ query: {} })
+  const values = Object.fromEntries(
+    Object.entries(rest).filter((e): e is [string, string] => typeof e[1] === 'string'),
+  )
+  if (typeof fact === 'string' && (await store.open(fact, values))) {
+    linked.value = foldKey(store.card)
+    return
+  }
   if (store.card.status === 'idle') picker.roll()
 })
 // The page keeps nothing between visits.
@@ -193,12 +211,16 @@ function closeNikke() {
           <span class="emoji-sticker mr-2 inline-block -rotate-6" aria-hidden="true">📖</span
           >Reading…
         </p>
-        <p
-          v-else-if="store.card.status === 'ready'"
-          class="font-display pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
-        >
-          <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
-        </p>
+        <template v-else-if="store.card.status === 'ready'">
+          <p
+            class="font-display pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
+          >
+            <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
+          </p>
+          <p v-if="tiedMore(store.card.breakdown)" class="pt-1 text-sm italic">
+            tied with {{ tiedMore(store.card.breakdown) }} more
+          </p>
+        </template>
         <p
           v-else-if="store.card.status === 'empty'"
           class="font-display pt-1 text-[1.75rem] leading-tight font-semibold"
@@ -224,6 +246,13 @@ function closeNikke() {
           </button>
         </p>
       </div>
+
+      <BreakdownFold
+        v-if="store.card.status === 'ready'"
+        :key="foldKey(store.card)"
+        :breakdown="store.card.breakdown"
+        :open="linked === foldKey(store.card)"
+      />
 
       <div
         v-if="(store.card.fact.filters && 'options' in store.card) || pin"

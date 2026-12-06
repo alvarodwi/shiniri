@@ -164,12 +164,52 @@ const BOTH: [string, Values, string | null, Row[]?, Row[]?][] = [
 
 describe('Tower facts', () => {
   it.each(CASES)('%s %o is %s', (slug, values, expected, rows = TOWER, today = undefined) => {
-    expect(compute(`tower-${slug}`, values, { Tower: rows }, today)).toBe(expected)
+    expect(compute(`tower-${slug}`, values, { Tower: rows }, today).answer).toBe(expected)
   })
 
   it.each(BOTH)('%s %o is %s', (slug, values, expected, tower = TOWER, campaign = CAMPAIGN) => {
     const id = `tower-${slug}`
-    expect(compute(id, values, { Tower: tower, Campaign: campaign })).toBe(expected)
+    expect(compute(id, values, { Tower: tower, Campaign: campaign }).answer).toBe(expected)
+  })
+
+  it('shows the clears, days and towers behind the answers', () => {
+    const breakdown = (slug: string, values: Values, rows: Row[]) =>
+      compute(`tower-${slug}`, values, { Tower: rows }).breakdown
+    expect(breakdown('floor-count', tribe, TOWER).rows).toEqual([
+      '11 Jan 2025 · Tribe 50F',
+      '1 Jan 2025 · Tribe 25F',
+      '1 Jan 2025 · Tribe 10F',
+    ])
+    expect(breakdown('passengers', tribe, TOWER).rows).toEqual([
+      '1 Jan 2025 · Tribe 10F · synchro 1',
+    ])
+    expect(breakdown('floor-race', { floor: '25' }, RACE).rows).toEqual([
+      '5 Jan 2025 · Tetra 25F',
+      '7 Jan 2025 · Elysion 25F',
+      '8 Jan 2025 · Missilis 25F',
+      '12 Jan 2025 · Pilgrim 25F',
+    ])
+    expect(breakdown('lead', climb, RACE).rows).toEqual([
+      'Tetra 25F',
+      'Elysion 25F',
+      'Missilis 25F',
+      'Pilgrim 25F',
+    ])
+    expect(breakdown('fastest-milestone', { tower: 'Tribe' }, EVEN).tied).toHaveLength(2)
+  })
+
+  it('names a braver-mode tie between campaign and tower', () => {
+    const tied = compute('tower-braver-mode', climb, {
+      Tower: [floor('Tribe', 1, '2025-01-01 10:00:00', B, 1000, 800)],
+      Campaign: [row('Normal', 1, '1-1 STAGE', '2025-01-05 10:00:00', B, 1000, 800)],
+    }).breakdown.tied
+    expect(tied).toEqual([
+      'Tower · 1 Jan 2025 · Tribe 1F · 20% under',
+      'Campaign · 5 Jan 2025 · Normal 1-1 · 20% under',
+    ])
+    expect(
+      compute('tower-braver-mode', climb, { Tower: TOWER, Campaign: CAMPAIGN }).breakdown.tied,
+    ).toEqual([])
   })
 
   it('has 40 Modes facts, each covered, seven reading both tabs', () => {

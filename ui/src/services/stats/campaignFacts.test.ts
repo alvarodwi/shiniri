@@ -127,7 +127,34 @@ const CASES: [string, Values, string | null, Row[]?][] = [
 
 describe('Campaign facts', () => {
   it.each(CASES)('%s %o is %s', (slug, values, expected, rows = CAMPAIGN) => {
-    expect(compute(`campaign-${slug}`, values, { Campaign: rows })).toBe(expected)
+    expect(compute(`campaign-${slug}`, values, { Campaign: rows }).answer).toBe(expected)
+  })
+
+  it('shows the clears and the ties behind the answers', () => {
+    const breakdown = (slug: string, values: Values, rows = CAMPAIGN) =>
+      compute(`campaign-${slug}`, values, { Campaign: rows }).breakdown
+    expect(breakdown('nikke-clears', { ...any, nikke: 'Neon' }).rows).toEqual([
+      '2 Feb 2025 · Hard 2-3 BOSS',
+      '1 Jan 2025 · Normal 2-3 BOSS',
+      '1 Jan 2025 · Normal 2-1',
+    ])
+    expect(breakdown('skipped-stages', {}).rows).toEqual(['1 Feb 2025 · Hard 2-2'])
+    expect(breakdown('early-ex', any).rows).toEqual(['1 Feb 2025 · Hard ch. 2 · before the boss'])
+    expect(breakdown('hard-catch-up', { chapter: '2' }).rows).toEqual([
+      '2 Feb 2025 · Hard 2-3 BOSS',
+      '1 Jan 2025 · Normal 2-3 BOSS',
+    ])
+    expect(breakdown('busiest-day', any).tied).toEqual([
+      '1 Jan 2025 · 3 clears',
+      '1 Feb 2025 · 3 clears',
+    ])
+    expect(breakdown('favourite-nikke', any).tied).toEqual([
+      'Liter, 11 stages',
+      'Crown, 11 stages',
+      'Rapi, 11 stages',
+      'Anis, 11 stages',
+    ])
+    expect(breakdown('stage-count', none)).toEqual({ tied: [], rows: [] })
   })
 
   it('has 32 Modes facts, each covered', () => {

@@ -68,7 +68,8 @@ function rangeText(range: string): string {
 }
 
 // A custom value is not an option, so the chip words it like the question does.
-export const chipText = (range: string) => (CUSTOM.test(range) ? rangeText(range) : range)
+export const isCustomRange = (range: string) => CUSTOM.test(range)
+export const chipText = (range: string) => (isCustomRange(range) ? rangeText(range) : range)
 
 // The Date range filter. `dates` picks the fact's date cells, which give the years; `quick: false`
 // hides the presets (finished history).

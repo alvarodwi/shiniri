@@ -11,7 +11,16 @@ import {
   formatPlural,
   formatShare,
 } from '@/services/stats/format'
-import { addDays, cellGameDay, firstMax, sum, topWithCount } from '@/services/stats/rules'
+import {
+  addDays,
+  best,
+  cellGameDay,
+  entry,
+  firstMax,
+  reply,
+  sum,
+  topWithCount,
+} from '@/services/stats/rules'
 import { WEAKNESSES } from '@/types/soloRaid'
 
 const RAID = UNION_RAID_TAB.tab
@@ -152,14 +161,31 @@ function showDay(cols: Columns, { season, day }: { season: number; day: number }
 const latest = <T extends { season: number; day: number }>(list: T[]) =>
   firstMax(list, (x) => x.season * 1000 + x.day)
 
-const biggest = (list: Hit[]) => {
-  const best = firstMax(list, (h) => h.damage)
-  return best ? `${formatLarge(best.damage)} (season ${best.season})` : null
-}
+// A hit as a breakdown line, with what the fact read of it; hits as rows, newest first.
+const hitLine = (h: Hit, ...more: unknown[]) =>
+  entry(h.season > 0 && `season ${h.season}`, h.day > 0 && `day ${h.day}`, h.boss, ...more)
+const hitRows = (list: Hit[], more: (h: Hit) => unknown = () => '') =>
+  list.map((h) => hitLine(h, more(h))).reverse()
+const damageOf = (h: Hit) => formatLarge(h.damage)
+const countHits = (list: Hit[]) => reply(formatCount(list.length), hitRows(list))
+const names = (list: string[]) => reply(formatCount(list.length), list)
+const seasonLine = ([season, damage]: [number, number]) =>
+  `season ${season}, ${formatLarge(damage)}`
+
+const biggest = (list: Hit[]) =>
+  best(
+    list,
+    (h) => h.damage,
+    (h) => hitLine(h, damageOf(h)),
+    (h) => `${formatLarge(h.damage)} (season ${h.season})`,
+  )
 const average = (list: Hit[]) =>
   list.length
-    ? `${formatLarge(sum(list, (h) => h.damage) / list.length)} over ${formatPlural(list.length, 'hit')}`
-    : null
+    ? reply(
+        `${formatLarge(sum(list, (h) => h.damage) / list.length)} over ${formatPlural(list.length, 'hit')}`,
+        hitRows(list, damageOf),
+      )
+    : reply(null)
 
 // Own damage per season with a hit in the list, oldest first.
 function totals(list: Hit[]): [number, number][] {
@@ -171,7 +197,9 @@ const signedLarge = (n: number) => `${n > 0 ? '+' : ''}${formatLarge(n)}`
 // The chosen season against the one before it in the list.
 function change(list: [number, number][], value: string) {
   const i = list.findIndex(([season]) => season === seasonOf(value))
-  return i > 0 ? signedLarge(list[i][1] - list[i - 1][1]) : null
+  return i > 0
+    ? reply(signedLarge(list[i][1] - list[i - 1][1]), [list[i], list[i - 1]].map(seasonLine))
+    : reply(null)
 }
 
 // Own hard hits on one boss in one day, when there are exactly as many as the team name says.
@@ -231,7 +259,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     question: 'How many {mode} hits did I make in {season}?',
     filters: [mode, season],
     reads: seasonal('mode'),
-    compute: (c, v) => formatCount(select(c, v, v.mode).length),
+    compute: (c, v) => countHits(select(c, v, v.mode)),
   }),
   fact({
     id: 'unionraid-unused-hits',
@@ -241,11 +269,13 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: seasonal('day', 'mode'),
     compute: (c, v) => {
       const seasons = picked(c, RAID, v.season)
-      return formatCount(
-        sum(
-          raidDays(c, v.mode).filter((d) => seasons.has(d.season)),
-          unused,
-        ),
+      const days = raidDays(c, v.mode).filter((d) => seasons.has(d.season))
+      return reply(
+        formatCount(sum(days, unused)),
+        days
+          .filter(unused)
+          .map((d) => entry(showDay(c, d), `${formatCount(unused(d))} unused`))
+          .reverse(),
       )
     },
   }),
@@ -257,7 +287,9 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [raid('season', 'day', 'mode'), progress('startDate')],
     compute: (c, v) => {
       const last = latest(raidDays(c, v.mode).filter((d) => unused(d) > 0))
-      return last ? showDay(c, last) : null
+      return last
+        ? reply(showDay(c, last), [entry(showDay(c, last), `${formatCount(unused(last))} unused`)])
+        : reply(null)
     },
   }),
   fact({
@@ -265,14 +297,17 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Seasons joined',
     question: 'In how many seasons have I hit?',
     reads: [raid('season')],
-    compute: (c) => formatCount(totals(own(c)).length),
+    compute: (c) => {
+      const list = totals(own(c))
+      return reply(formatCount(list.length), list.map(([season]) => `season ${season}`).reverse())
+    },
   }),
   fact({
     id: 'unionraid-biggest-hard-hit',
     title: 'Biggest hard hit',
     question: 'What is my biggest Hard hit in {season}?',
     filters: [season],
-    reads: seasonal('mode', 'damage'),
+    reads: seasonal('day', 'mode', 'boss', 'damage'),
     compute: (c, v) => biggest(hard(c, v)),
   }),
   fact({
@@ -280,7 +315,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Average hard hit',
     question: 'What is my average Hard hit in {season}?',
     filters: [season],
-    reads: seasonal('mode', 'damage'),
+    reads: seasonal('day', 'mode', 'boss', 'damage'),
     compute: (c, v) => average(hard(c, v)),
   }),
   fact({
@@ -288,18 +323,18 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Hard season damage',
     question: 'How much Hard damage did I deal in {season}?',
     filters: [season],
-    reads: seasonal('mode', 'damage'),
-    compute: (c, v) => formatLarge(sum(hard(c, v), (h) => h.damage)),
+    reads: seasonal('day', 'mode', 'boss', 'damage'),
+    compute: (c, v) => {
+      const list = hard(c, v)
+      return reply(formatLarge(sum(list, (h) => h.damage)), hitRows(list, damageOf))
+    },
   }),
   fact({
     id: 'unionraid-best-raid-season',
     title: 'Best raid season',
     question: 'In which season did I deal the most Hard damage?',
     reads: [raid('season', 'mode', 'damage')],
-    compute: (c) => {
-      const best = firstMax(totals(hard(c, {})), ([, damage]) => damage)
-      return best ? `season ${best[0]}, ${formatLarge(best[1])}` : null
-    },
+    compute: (c) => best(totals(hard(c, {})), ([, damage]) => damage, seasonLine),
   }),
   fact({
     id: 'unionraid-season-damage-change',
@@ -316,7 +351,10 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [raid('season', 'mode', 'damage')],
     compute: (c) => {
       const list = totals(hard(c, {}))
-      return formatCount(list.filter(([, d], i) => i > 0 && d > list[i - 1][1]).length)
+      const better = list.flatMap(([season, d], i) =>
+        i > 0 && d > list[i - 1][1] ? [`season ${season}, ${signedLarge(d - list[i - 1][1])}`] : [],
+      )
+      return reply(formatCount(better.length), better.reverse())
     },
   }),
   fact({
@@ -336,7 +374,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Best by weakness',
     question: 'What is my biggest Hard hit on {weakness}-weak bosses in {season}?',
     filters: [weakness, season],
-    reads: seasonal('mode', 'bossElement', 'damage'),
+    reads: seasonal('day', 'mode', 'boss', 'bossElement', 'damage'),
     compute: (c, v) => biggest(against(hard(c, v), v.weakness)),
   }),
   fact({
@@ -344,7 +382,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Average by weakness',
     question: 'What is my average Hard hit on {weakness}-weak bosses in {season}?',
     filters: [weakness, season],
-    reads: seasonal('mode', 'bossElement', 'damage'),
+    reads: seasonal('day', 'mode', 'boss', 'bossElement', 'damage'),
     compute: (c, v) => average(against(hard(c, v), v.weakness)),
   }),
   fact({
@@ -352,23 +390,23 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Different bosses hit',
     question: 'How many different bosses have I hit in Hard mode?',
     reads: [raid('mode', 'boss')],
-    compute: (c) => formatCount(distinct(hard(c, {}).map((h) => h.boss)).length),
+    compute: (c) => names(distinct(hard(c, {}).map((h) => h.boss))),
   }),
   fact({
     id: 'unionraid-level-four-hits',
     title: 'Level four hits',
     question: 'How many level 4 hits have I made in {season}?',
     filters: [season],
-    reads: seasonal('mode', 'level'),
-    compute: (c, v) => formatCount(hard(c, v).filter((h) => h.level === 4).length),
+    reads: seasonal('day', 'mode', 'boss', 'level'),
+    compute: (c, v) => countHits(hard(c, v).filter((h) => h.level === 4)),
   }),
   fact({
     id: 'unionraid-hard-final-hits',
     title: 'Hard final hits',
     question: 'How many bosses have I finished in Hard mode in {season}?',
     filters: [season],
-    reads: seasonal('mode', 'finalHit'),
-    compute: (c, v) => formatCount(hard(c, v).filter((h) => h.final).length),
+    reads: seasonal('day', 'mode', 'boss', 'finalHit'),
+    compute: (c, v) => countHits(hard(c, v).filter((h) => h.final)),
   }),
   fact({
     id: 'unionraid-last-hard-finish',
@@ -377,7 +415,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [raid('season', 'day', 'mode', 'boss', 'finalHit'), progress('startDate')],
     compute: (c) => {
       const last = latest(hard(c, {}).filter((h) => h.final))
-      return last ? `${last.boss} (${showDay(c, last)})` : null
+      return last ? reply(`${last.boss} (${showDay(c, last)})`, [hitLine(last)]) : reply(null)
     },
   }),
   fact({
@@ -397,8 +435,8 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'NIKKE hit count',
     question: 'In how many hits did I use {nikke} in {season}?',
     filters: [nikke, season],
-    reads: seasonal(...SLOT_NAMES),
-    compute: (c, v) => formatCount(withNikke(select(c, v), v.nikke).length),
+    reads: seasonal('day', 'boss', ...SLOT_NAMES),
+    compute: (c, v) => countHits(withNikke(select(c, v), v.nikke)),
   }),
   fact({
     id: 'unionraid-raid-roster-size',
@@ -406,18 +444,21 @@ export const UNION_RAID_FACTS: Fact[] = [
     question: 'How many different NIKKEs have I used in {season}?',
     filters: [season],
     reads: seasonal(...SLOT_NAMES),
-    compute: (c, v) => formatCount(used(select(c, v)).size),
+    compute: (c, v) => names([...used(select(c, v))].sort((a, b) => a.localeCompare(b))),
   }),
   fact({
     id: 'unionraid-best-with-nikke',
     title: 'Best with NIKKE',
     question: 'What is my biggest Hard hit with {nikke}?',
     filters: [nikke],
-    reads: [raid('mode', 'damage', ...SLOT_NAMES)],
-    compute: (c, v) => {
-      const best = firstMax(withNikke(hard(c, {}), v.nikke), (h) => h.damage)
-      return best ? formatLarge(best.damage) : null
-    },
+    reads: [raid('season', 'day', 'mode', 'boss', 'damage', ...SLOT_NAMES)],
+    compute: (c, v) =>
+      best(
+        withNikke(hard(c, {}), v.nikke),
+        (h) => h.damage,
+        (h) => hitLine(h, damageOf(h)),
+        damageOf,
+      ),
   }),
   fact({
     id: 'unionraid-last-teamed-boss',
@@ -427,7 +468,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [raid('season', 'day', 'mode', 'boss'), progress('startDate')],
     compute: (c, v) => {
       const last = latest(teams(hard(c, {}), v.team))
-      return last ? `${last.boss} (${showDay(c, last)})` : null
+      return last ? reply(`${last.boss} (${showDay(c, last)})`, [hitLine(last)]) : reply(null)
     },
   }),
   fact({
@@ -436,10 +477,13 @@ export const UNION_RAID_FACTS: Fact[] = [
     question: 'What is my biggest {team}-team damage on one boss in {season}?',
     filters: [team, season],
     reads: seasonal('day', 'mode', 'boss', 'damage'),
-    compute: (c, v) => {
-      const best = firstMax(teams(hard(c, v), v.team), (t) => t.damage)
-      return best ? `${formatLarge(best.damage)}, ${best.boss} (season ${best.season})` : null
-    },
+    compute: (c, v) =>
+      best(
+        teams(hard(c, v), v.team),
+        (t) => t.damage,
+        (t) => hitLine(t, damageOf(t)),
+        (t) => `${formatLarge(t.damage)}, ${t.boss} (season ${t.season})`,
+      ),
   }),
   fact({
     id: 'unionraid-new-raid-nikkes',
@@ -452,7 +496,7 @@ export const UNION_RAID_FACTS: Fact[] = [
       const list = own(c)
       const before = used(list.filter((h) => h.season < chosen))
       const now = used(list.filter((h) => h.season === chosen))
-      return formatCount([...now].filter((n) => !before.has(n)).length)
+      return names([...now].filter((n) => !before.has(n)))
     },
   }),
   fact({
@@ -472,8 +516,11 @@ export const UNION_RAID_FACTS: Fact[] = [
           longest.set(name, Math.max(longest.get(name) ?? 0, run.get(name)!))
         }
       }
-      const best = firstMax([...longest], ([, length]) => length)
-      return best ? `${best[0]}, ${formatPlural(best[1], 'season')}` : null
+      return best(
+        [...longest],
+        ([, length]) => length,
+        ([name, length]) => `${name}, ${formatPlural(length, 'season')}`,
+      )
     },
   }),
   fact({
@@ -486,14 +533,19 @@ export const UNION_RAID_FACTS: Fact[] = [
       const perfect = new Map<number, boolean>() // only seasons with a day of the mode
       for (const d of raidDays(c, v.mode))
         perfect.set(d.season, (perfect.get(d.season) ?? true) && unused(d) === 0)
-      if (!perfect.size) return null
+      if (!perfect.size) return reply(null)
       let current = 0
       let longest = 0
       for (const ok of perfect.values()) {
         current = ok ? current + 1 : 0
         longest = Math.max(longest, current)
       }
-      return formatCount(longest)
+      return reply(
+        formatCount(longest),
+        [...perfect]
+          .map(([season, ok]) => entry(`season ${season}`, ok ? 'every hit used' : 'hits left'))
+          .reverse(),
+      )
     },
   }),
   fact({
@@ -510,8 +562,11 @@ export const UNION_RAID_FACTS: Fact[] = [
           return { name, here: against(all, v.weakness).length, all: all.length }
         })
         .filter((s) => s.here * 2 > s.all)
-      const best = firstMax(staples, (s) => s.here)
-      return best ? `${best.name} (${best.here} of ${formatPlural(best.all, 'hit')})` : null
+      return best(
+        staples,
+        (s) => s.here,
+        (s) => `${s.name} (${s.here} of ${formatPlural(s.all, 'hit')})`,
+      )
     },
   }),
   fact({
@@ -522,14 +577,16 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [progress(...PROGRESS, 'bossesDown', 'hpLeft', 'damageDealt')],
     compute: (c, v) => {
       const s = raidSeasons(c).find((r) => r.season === seasonOf(v.season))
-      if (!s?.mode || s.level === null) return null
+      if (!s?.mode || s.level === null) return reply(null)
       const where = `${capitalise(s.mode)} level ${s.level}`
       if (isLevel4(s))
-        return s.damageDealt === null
-          ? null
-          : `${where}, ${formatLarge(s.damageDealt)} damage dealt`
-      if (s.bossesDown === null || s.hpLeft === null) return null
-      return `${where}, ${formatPlural(s.bossesDown, 'boss', 'bosses')} down, ${formatLarge(s.hpLeft)} HP left`
+        return reply(
+          s.damageDealt === null ? null : `${where}, ${formatLarge(s.damageDealt)} damage dealt`,
+        )
+      if (s.bossesDown === null || s.hpLeft === null) return reply(null)
+      return reply(
+        `${where}, ${formatPlural(s.bossesDown, 'boss', 'bosses')} down, ${formatLarge(s.hpLeft)} HP left`,
+      )
     },
   }),
   fact({
@@ -537,7 +594,10 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Level 4 seasons',
     question: 'In how many seasons did the union reach Hard level 4?',
     reads: [progress(...PROGRESS)],
-    compute: (c) => formatCount(level4(c).length),
+    compute: (c) => {
+      const list = level4(c)
+      return reply(formatCount(list.length), list.map((s) => `season ${s.season}`).reverse())
+    },
   }),
   fact({
     id: 'unionraid-first-level-4',
@@ -546,8 +606,8 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [progress('startDate', ...PROGRESS)],
     compute: (c) => {
       const first = level4(c)[0]
-      if (!first) return null
-      return `season ${first.season}${first.start ? `, ${formatMonth(first.start)}` : ''}`
+      if (!first) return reply(null)
+      return reply(`season ${first.season}${first.start ? `, ${formatMonth(first.start)}` : ''}`)
     },
   }),
   fact({
@@ -558,11 +618,12 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [progress('startDate', ...PROGRESS, 'damageDealt')],
     compute: (c, v) => {
       const seasons = picked(c, SEASON, v.season)
-      const best = firstMax(
+      return best(
         dealt(c).filter(([n]) => seasons.has(n)),
         ([, damage]) => damage,
+        seasonLine,
+        ([n, damage]) => `${formatLarge(damage)} (season ${n})`,
       )
-      return best ? `${formatLarge(best[1])} (season ${best[0]})` : null
     },
   }),
   fact({
@@ -578,16 +639,22 @@ export const UNION_RAID_FACTS: Fact[] = [
     title: 'Level 4 share',
     question: "What % of the union's level 4 damage was mine in {season}?",
     filters: [progressSeason],
-    reads: [progress(...PROGRESS, 'damageDealt'), raid('season', 'mode', 'level', 'damage')],
+    reads: [
+      progress(...PROGRESS, 'damageDealt'),
+      raid('season', 'day', 'mode', 'boss', 'level', 'damage'),
+    ],
     compute: (c, v) => {
       const total = dealt(c).find(([n]) => n === seasonOf(v.season))?.[1]
       // A season whose hits are not on the sheet yet would read as a false 0.
-      if (!total || !numbers(c, RAID).includes(seasonOf(v.season))) return null
-      const mine = sum(
-        hard(c, v).filter((h) => h.level === 4),
-        (h) => h.damage,
+      if (!total || !numbers(c, RAID).includes(seasonOf(v.season))) return reply(null)
+      const list = hard(c, v).filter((h) => h.level === 4)
+      return reply(
+        formatShare(
+          sum(list, (h) => h.damage),
+          total,
+        ),
+        hitRows(list, damageOf),
       )
-      return formatShare(mine, total)
     },
   }),
   fact({
@@ -599,8 +666,11 @@ export const UNION_RAID_FACTS: Fact[] = [
       const stopped = raidSeasons(c).filter(
         (s) => s.mode === 'hard' && s.level === 3 && s.hpLeft !== null,
       )
-      const best = firstMax(stopped, (s) => -s.hpLeft!)
-      return best ? `season ${best.season}, ${formatLarge(best.hpLeft!)} HP left` : null
+      return best(
+        stopped,
+        (s) => -s.hpLeft!,
+        (s) => `season ${s.season}, ${formatLarge(s.hpLeft!)} HP left`,
+      )
     },
   }),
 ]

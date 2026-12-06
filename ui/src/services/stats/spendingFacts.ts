@@ -11,10 +11,12 @@ import {
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   addDays,
+  best,
   cellGameDay,
   daysBetween,
-  firstMax,
+  entry,
   longestGap,
+  reply,
   sum,
 } from '@/services/stats/rules'
 import { SPENDING_TYPES } from '@/types/spending'
@@ -63,6 +65,17 @@ const days = (list: Purchase[]) => list.flatMap((p) => p.day || []).sort()
 const money = (list: Purchase[], per = 1) =>
   formatMoney(sum(list, (p) => p.idr) / per, sum(list, (p) => p.usd) / per)
 
+// A purchase as a breakdown line; the price only when the fact read it.
+const line = (p: Purchase) =>
+  entry(p.day && formatDate(p.day), p.name, p.type, (p.idr || p.usd) && money([p]))
+// Purchases as rows, newest first.
+const rows = (list: Purchase[]) =>
+  [...list]
+    .reverse()
+    .sort((a, b) => b.day.localeCompare(a.day))
+    .map(line)
+const spent = (list: Purchase[], per = 1) => reply(money(list, per), rows(list))
+
 // The group that cost the most rupiah; pass the rows in the order ties should go.
 function priciestGroup(list: Purchase[], key: (p: Purchase) => string) {
   const groups = new Map<string, Purchase[]>()
@@ -73,8 +86,14 @@ function priciestGroup(list: Purchase[], key: (p: Purchase) => string) {
     if (group) group.push(p)
     else groups.set(k, [p])
   }
-  return firstMax([...groups], ([, rows]) => sum(rows, (p) => p.idr))
+  return [...groups]
 }
+const priciest = (groups: [string, Purchase[]][], name: (k: string) => string) =>
+  best(
+    groups,
+    ([, list]) => sum(list, (p) => p.idr),
+    ([k, list]) => `${name(k)}, ${money(list)}`,
+  )
 
 const oldestFirst = (cols: Columns) =>
   purchases(cols)
@@ -91,7 +110,10 @@ const anyTypeOr = (anyText?: string) => typeFilter([ANY_TYPE, ...SPENDING_TYPES]
 const anyType = anyTypeOr()
 const range = dateRange((cols) => cols[tab].date)
 
-const reads = (...columns: string[]) => [{ tab: SPENDING_TAB, columns }]
+// Every fact names its purchases in the breakdown.
+const reads = (...columns: string[]) => [
+  { tab: SPENDING_TAB, columns: [...new Set(['packageName', ...columns])] },
+]
 const prices = ['priceIdr', 'priceUsd']
 
 export const SPENDING_FACTS: Fact[] = [
@@ -102,17 +124,17 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'How much have I spent on {type} {range}?',
     filters: [anyTypeOr('anything'), range],
     reads: reads('date', 'type', ...prices),
-    compute: (c, v, today) => money(select(c, v, today)),
+    compute: (c, v, today) => spent(select(c, v, today)),
   },
   {
     id: 'spending-daily',
     category: 'Spending',
     title: 'Daily cost',
     question: 'How much has this game cost me per day?',
-    reads: reads(...prices),
+    reads: reads('date', ...prices),
     compute: (c, _, today) => {
       const list = purchases(c)
-      return list.length ? money(list, daysBetween(LAUNCH, today) + 1) : null
+      return list.length ? spent(list, daysBetween(LAUNCH, today) + 1) : reply(null)
     },
   },
   {
@@ -122,7 +144,10 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'How many {type} purchases have I made {range}?',
     filters: [anyType, range],
     reads: reads('date', 'type'),
-    compute: (c, v, today) => formatCount(select(c, v, today).length),
+    compute: (c, v, today) => {
+      const list = select(c, v, today)
+      return reply(formatCount(list.length), rows(list))
+    },
   },
   {
     id: 'spending-share',
@@ -133,12 +158,15 @@ export const SPENDING_FACTS: Fact[] = [
     reads: reads('date', 'type', 'priceIdr'),
     compute: (c, v, today) => {
       const list = select(c, { range: v.range ?? ANY_PERIOD }, today)
-      return formatPercent(
-        sum(
-          list.filter((p) => p.type === v.type),
-          (p) => p.idr,
+      return reply(
+        formatPercent(
+          sum(
+            list.filter((p) => p.type === v.type),
+            (p) => p.idr,
+          ),
+          sum(list, (p) => p.idr),
         ),
-        sum(list, (p) => p.idr),
+        rows(list),
       )
     },
   },
@@ -150,8 +178,12 @@ export const SPENDING_FACTS: Fact[] = [
     filters: [anyType, range],
     reads: reads('date', 'packageName', 'type', ...prices),
     compute: (c, v, today) => {
-      const best = firstMax(select(c, v, today), (p) => p.idr)
-      return best ? `${best.name}, ${money([best])}` : null
+      return best(
+        select(c, v, today),
+        (p) => p.idr,
+        line,
+        (p) => `${p.name}, ${money([p])}`,
+      )
     },
   },
   {
@@ -161,8 +193,10 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'Which month did I spend the most?',
     reads: reads('date', ...prices),
     compute: (c) => {
-      const best = priciestGroup(oldestFirst(c), (p) => p.day.slice(0, 7))
-      return best ? `${formatMonth(best[0])}, ${money(best[1])}` : null
+      return priciest(
+        priciestGroup(oldestFirst(c), (p) => p.day.slice(0, 7)),
+        formatMonth,
+      )
     },
   },
   {
@@ -172,8 +206,10 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'Which day did I spend the most?',
     reads: reads('date', ...prices),
     compute: (c) => {
-      const best = priciestGroup(oldestFirst(c), (p) => p.day)
-      return best ? `${formatDate(best[0])}, ${money(best[1])}` : null
+      return priciest(
+        priciestGroup(oldestFirst(c), (p) => p.day),
+        formatDate,
+      )
     },
   },
   {
@@ -185,8 +221,13 @@ export const SPENDING_FACTS: Fact[] = [
     reads: reads('date', 'type'),
     // Purchases are dated by calendar day, which is ahead of the game day until 03:00.
     compute: (c, v, today) => {
-      const last = days(select(c, v, today)).at(-1)
-      return last ? formatCount(Math.max(0, daysBetween(last, today))) : null
+      const last = select(c, v, today)
+        .filter((p) => p.day)
+        .sort((a, b) => a.day.localeCompare(b.day))
+        .at(-1)
+      return last
+        ? reply(formatCount(Math.max(0, daysBetween(last.day, today))), [line(last)])
+        : reply(null)
     },
   },
   {
@@ -210,8 +251,9 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'How many days have I gone without a monthly pass since my first one?',
     reads: reads('date', 'type'),
     compute: (c, _, today) => {
-      const bought = days(select(c, { type: 'Monthly Pass' }, today))
-      if (!bought.length) return null
+      const passes = select(c, { type: 'Monthly Pass' }, today)
+      const bought = days(passes)
+      if (!bought.length) return reply(null)
       let uncovered = bought[0] // the first day no pass covers yet
       let lapsed = 0
       for (const day of bought) {
@@ -219,7 +261,7 @@ export const SPENDING_FACTS: Fact[] = [
         uncovered = addDays(day > uncovered ? day : uncovered, PASS_DAYS)
       }
       if (today >= uncovered) lapsed += daysBetween(uncovered, today) + 1
-      return formatCount(lapsed)
+      return reply(formatCount(lapsed), rows(passes))
     },
   },
   {
@@ -232,12 +274,16 @@ export const SPENDING_FACTS: Fact[] = [
     ],
     reads: reads('date', ...prices, 'platform'),
     compute: (c, v) => {
-      const rates = oldestFirst(c)
-        .filter((p) => p.platform === v.platform && p.idr && p.usd)
-        .map((p) => p.idr / p.usd)
-      if (!rates.length) return null
+      const list = oldestFirst(c).filter((p) => p.platform === v.platform && p.idr && p.usd)
+      const rates = list.map((p) => p.idr / p.usd)
+      if (!rates.length) return reply(null)
       const cheapest = Math.min(...rates)
-      return formatPercent(rates[rates.length - 1] - cheapest, cheapest)
+      return reply(
+        formatPercent(rates[rates.length - 1] - cheapest, cheapest),
+        list
+          .map((p, i) => entry(line(p), `Rp${formatCount(Math.round(rates[i]))} a dollar`))
+          .reverse(),
+      )
     },
   },
   {
@@ -247,7 +293,7 @@ export const SPENDING_FACTS: Fact[] = [
     question: 'How much have I spent on costumes {range}?',
     filters: [range],
     reads: reads('date', 'type', ...prices),
-    compute: (c, v, today) => money(costumes(c, v, today)),
+    compute: (c, v, today) => spent(costumes(c, v, today)),
   },
   {
     id: 'spending-costume-average',
@@ -258,7 +304,7 @@ export const SPENDING_FACTS: Fact[] = [
     reads: reads('date', 'type', ...prices),
     compute: (c, v, today) => {
       const list = costumes(c, v, today)
-      return list.length ? money(list, list.length) : null
+      return list.length ? spent(list, list.length) : reply(null)
     },
   },
   {
@@ -270,10 +316,12 @@ export const SPENDING_FACTS: Fact[] = [
     reads: reads('date', 'packageName', 'type', ...prices),
     // The NIKKE is what precedes the type in packageName.
     compute: (c, v, today) => {
-      const best = priciestGroup(costumes(c, v, today), (p) =>
-        p.name.slice(0, Math.max(0, p.name.lastIndexOf(` ${p.type}`))),
+      return priciest(
+        priciestGroup(costumes(c, v, today), (p) =>
+          p.name.slice(0, Math.max(0, p.name.lastIndexOf(` ${p.type}`))),
+        ),
+        (name) => name,
       )
-      return best ? `${best[0]}, ${money(best[1])}` : null
     },
   },
 ]

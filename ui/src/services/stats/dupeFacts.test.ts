@@ -31,7 +31,7 @@ const columns = ({ tracker = [], pulls = [], roster = [] }: Tabs) => {
     ]),
   )
 }
-const compute = (id: string, tabs: Tabs, values: Values = {}) => {
+const run = (id: string, tabs: Tabs, values: Values = {}) => {
   const all = columns(tabs)
   const declared = Object.fromEntries(
     fact(id).reads.map(({ tab, columns }) => [
@@ -41,6 +41,8 @@ const compute = (id: string, tabs: Tabs, values: Values = {}) => {
   )
   return fact(id).compute(declared, values, TODAY)
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const any = { trait: 'any trait' }
 // The formula's row for "nothing to list".
@@ -193,6 +195,37 @@ describe('dupe facts', () => {
     }
     expect(compute('upgrade-spree', tie)).toBe('1 (26 Nov 2026)')
     expect(compute('upgrade-spree', { pulls: PULLS })).toBeNull()
+  })
+
+  it('lists the dupes behind each answer', () => {
+    expect(breakdown('total', { tracker: TRACKER }, any).rows).toEqual([
+      'Anis, 3 dupes',
+      'Rapi, 3 dupes',
+      'Neon, 1 dupe',
+    ])
+    expect(breakdown('biggest-stack', { tracker: TRACKER }).tied).toEqual([
+      'Anis, 3 dupes',
+      'Rapi, 3 dupes',
+    ])
+    expect(breakdown('biggest-stack', { tracker: EMPTY }).rows).toEqual([])
+    expect(
+      breakdown('pile', { tracker: TRACKER.slice(0, 2) }, { attribute: 'manufacturer' }).tied,
+    ).toEqual(['Tetra, 3 dupes', 'Elysion, 3 dupes'])
+    expect(breakdown('used', HISTORY, { range: 'any period' }).rows).toEqual([
+      '30 Nov 2026 · Rapi · waited 3 days',
+      '30 Nov 2026 · Rapi · waited 5 days',
+      '25 Nov 2026 · Anis · waited 0 days',
+    ])
+    expect(breakdown('longest-wait', HISTORY, any).rows).toEqual([
+      'Rapi, 5 days · used 30 Nov 2026',
+      'Rapi, 3 days · used 30 Nov 2026',
+      'Anis, 0 days · used 25 Nov 2026',
+    ])
+    expect(breakdown('typical-wait', HISTORY, { trait: 'Tetra' }).rows).toEqual([
+      '25 Nov 2026 · Anis · waited 0 days',
+    ])
+    expect(breakdown('ready-to-max', { tracker: TRACKER }).rows).toEqual(['Anis', 'Neon'])
+    expect(breakdown('upgrade-spree', HISTORY).rows).toEqual(['2 (30 Nov 2026)', '1 (25 Nov 2026)'])
   })
 
   it('has the eleven ticket facts under Roster', () => {

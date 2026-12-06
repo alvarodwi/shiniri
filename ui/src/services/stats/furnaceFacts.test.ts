@@ -6,13 +6,15 @@ import { FURNACE_TAB } from '@/config/sheets'
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Rows follow the tab's headers; only the columns the fact declares are given, as the loader would.
-const compute = (id: string, rows: unknown[][], values: Record<string, string>) => {
+const run = (id: string, rows: unknown[][], values: Record<string, string>) => {
   const { columns } = fact(id).reads[0]
   const cols = Object.fromEntries(
     columns.map((name) => [name, rows.map((r) => r[FURNACE_TAB.headers.indexOf(name)])]),
   )
   return fact(id).compute({ Furnace: cols }, values, '2026-11-27')
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 // date, target, sacrifice 1 (class, manufacturer, slot), sacrifice 2, result (class, slot)
 const ROWS = [
@@ -98,6 +100,26 @@ const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
 describe('furnace facts', () => {
   it.each(CASES)('furnace-%s %o', (id, values, rows, expected) => {
     expect(compute(`furnace-${id}`, rows, values)).toBe(expected)
+  })
+
+  it('lists what it counted, newest first, and ties', () => {
+    expect(breakdown('furnace-sacrificed', ROWS, { ...kind, manufacturer: 'Tetra' }).rows).toEqual([
+      '3 Mar 2024 · Tetra · Attacker · Helmet',
+      '3 Mar 2024 · Tetra · Attacker · Helmet',
+      '1 Jul 2023 · Tetra · Attacker · Helmet',
+    ])
+    expect(breakdown('furnace-top-slot', TIED, any)).toEqual({
+      tied: ['Helmet, 1 piece', 'Torso, 1 piece'],
+      rows: ['Helmet, 1 piece', 'Torso, 1 piece'],
+    })
+    expect(breakdown('furnace-attempts', ROWS, target('Pilgrim')).rows).toEqual([
+      '4 Mar 2024 · Pilgrim',
+      '3 Mar 2024 · Pilgrim',
+    ])
+    expect(breakdown('furnace-same-piece', ROWS, any).rows).toEqual([
+      '3 Mar 2024 · Pilgrim · got Attacker Helmet',
+    ])
+    expect(breakdown('furnace-same-slot', ROWS, none).rows).toEqual([])
   })
 
   it('has all 10 facts in Gear', () => {

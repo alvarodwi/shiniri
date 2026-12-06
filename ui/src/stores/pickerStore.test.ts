@@ -6,6 +6,7 @@ import { useStatsStore } from './statsStore'
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Columns, Fact } from '@/services/stats/facts'
+import { reply } from '@/services/stats/rules'
 
 const TAB = { spreadsheetId: 's', tab: 'T' }
 const GRID = [
@@ -20,7 +21,7 @@ const fact = (over: Partial<Fact> = {}): Fact => ({
   title: 'Title',
   question: 'Q?',
   reads: [{ tab: TAB, columns: ['b'] }],
-  compute: (c) => String(c.T.b.length),
+  compute: (c) => reply(String(c.T.b.length)),
   ...over,
 })
 const fakeApi = (grid = GRID) =>
@@ -45,12 +46,17 @@ beforeEach(() => setActivePinia(createPinia()))
 describe('pickerStore', () => {
   describe('pick flow', () => {
     const filter = { id: 'f', label: 'F', options: (c: Columns) => c.T.b.map(String) }
-    const inA = fact({ id: 'a', category: 'Gear', filters: [filter], compute: (_c, v) => v.f })
-    const inB = fact({ id: 'b', category: 'Raids', compute: () => '5' })
+    const inA = fact({
+      id: 'a',
+      category: 'Gear',
+      filters: [filter],
+      compute: (_c, v) => reply(v.f),
+    })
+    const inB = fact({ id: 'b', category: 'Raids', compute: () => reply('5') })
     const facts = [inA, inB]
 
     const second = { id: 'g', label: 'G', options: ['x', 'y'] }
-    const two = fact({ id: 't', filters: [filter, second], compute: (_c, v) => v.f + v.g })
+    const two = fact({ id: 't', filters: [filter, second], compute: (_c, v) => reply(v.f + v.g) })
 
     it('ends the sheet at the fact, then opens each unchosen filter in turn', async () => {
       const api = fakeApi()

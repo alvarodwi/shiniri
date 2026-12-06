@@ -16,13 +16,15 @@ const HEADERS = ['date', 'boss', 'stage', 'dropped', 'modules', 'class', 'manufa
 
 const fact = (id: string) => FACTS.find((f) => f.id === `anomaly-${id}`)!
 // Only the columns the fact declares, as the loader would give them.
-const run = (id: string, rows: Row[], values: Record<string, string> = {}) => {
+const answerOf = (id: string, rows: Row[], values: Record<string, string> = {}) => {
   const columns = fact(id).reads[0].columns
   const Anomaly = Object.fromEntries(
     columns.map((name) => [name, rows.map((r) => r[HEADERS.indexOf(name)] ?? '')]),
   )
   return fact(id).compute({ Anomaly }, values, '2026-11-27')
 }
+const run = (...args: Parameters<typeof answerOf>) => answerOf(...args).answer
+const breakdown = (...args: Parameters<typeof answerOf>) => answerOf(...args).breakdown
 
 const any = { boss: 'any boss', range: 'any period' }
 const ultra = { ...any, boss: 'Ultra' }
@@ -124,6 +126,47 @@ const CASES: [string, Record<string, string>, Row[], string | null][] = [
 describe('anomaly facts', () => {
   it.each(CASES)('%s %o', (id, values, rows, expected) => {
     expect(run(id, rows, values)).toBe(expected)
+  })
+
+  it('lists the runs behind each answer, newest first, showing what the fact read', () => {
+    expect(breakdown('runs', ROWS, ultra).rows).toEqual([
+      '23 Aug 2024 · Ultra',
+      '22 Aug 2024 · Ultra',
+      '22 Aug 2024 · Ultra',
+    ])
+    expect(breakdown('modules', ROWS, any).rows).toEqual([
+      '22 Aug 2024 · Harvester · 1 module',
+      '22 Aug 2024 · Ultra · 2 modules',
+      '21 Aug 2024 · Kraken · 3 modules',
+    ])
+    expect(breakdown('gear-rate', ROWS, ultra).rows).toEqual([
+      '23 Aug 2024 · Ultra · gear',
+      '22 Aug 2024 · Ultra · no gear',
+      '22 Aug 2024 · Ultra · gear',
+    ])
+    expect(breakdown('gear-runs', ROWS, any).rows).toEqual([
+      '23 Aug 2024 · Ultra · gear',
+      '22 Aug 2024 · Harvester · gear',
+      '22 Aug 2024 · Ultra · gear',
+    ])
+    expect(breakdown('lucky-runs', ROWS, any).rows).toEqual([
+      '23 Aug 2024 · Ultra · stage 8 · gear',
+      '22 Aug 2024 · Harvester · stage 8 · gear',
+    ])
+    expect(breakdown('top-piece', ROWS, any).rows).toEqual([
+      'Tetra Attacker Helmet, 2 pieces',
+      'Elysion Defender Boots, 1 piece',
+    ])
+    expect(breakdown('first-clear', ROWS, ultra).rows).toEqual(['22 Aug 2024 · Ultra · stage 9'])
+    expect(breakdown('first-clear', BARE, ultra).rows).toEqual([])
+    expect(breakdown('zero-days', ROWS, any).rows).toEqual(['23 Aug 2024 · 2 runs'])
+    expect(breakdown('best-day', ROWS, any)).toEqual({
+      tied: ['3 modules, 21 Aug 2024', '3 modules, 22 Aug 2024'],
+      rows: ['3 modules, 21 Aug 2024', '3 modules, 22 Aug 2024', '0 modules, 23 Aug 2024'],
+    })
+    expect(breakdown('modules-per-run', BARE, any).rows).toEqual([
+      '22 Aug 2024 · Ultra · 0 modules',
+    ])
   })
 
   it('has 23 facts, each covered above', () => {

@@ -8,7 +8,7 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
-import { cellGameDay, cellTime, firstMax, groupByGameDay } from '@/services/stats/rules'
+import { best, cellGameDay, cellTime, entry, groupByGameDay, reply } from '@/services/stats/rules'
 
 // What the Campaign and Tower tabs share: one row per stage or floor clear.
 
@@ -59,6 +59,12 @@ export const within = (list: Clear[], range: string, today: string) => {
 }
 export const timed = (list: Clear[]) => list.filter((c) => !Number.isNaN(c.at))
 
+// A clear as a breakdown line, its date first when it has one; clears as rows, newest first.
+export const clearLine = (c: Clear, ...more: unknown[]) =>
+  entry(c.day && formatDate(c.day), c.name, ...more)
+export const clearRows = (list: Clear[], more: (c: Clear) => unknown = () => '') =>
+  list.map((c) => clearLine(c, more(c))).reverse()
+
 export const nikkesIn = (list: Clear[]) => [...new Set(list.flatMap((c) => c.team))]
 export const nikkeFilter = (options: (cols: Columns) => Clear[]): Filter => ({
   id: 'nikke',
@@ -69,14 +75,15 @@ export const clearRange = (...tabs: string[]) =>
   dateRange((cols) => tabs.flatMap((tab) => cols[tab].date))
 
 // The most frequent key with its count; a tie goes to the one seen first.
-const mostCommon = (keys: string[]) => {
+const counted = (keys: string[], unit: string, plural?: string) => {
   const counts = new Map<string, number>()
   for (const k of keys) counts.set(k, (counts.get(k) ?? 0) + 1)
-  return firstMax([...counts], ([, n]) => n)
-}
-const counted = (keys: string[], unit: string, plural?: string) => {
-  const top = mostCommon(keys)
-  return top ? `${top[0]} (${formatPlural(top[1], unit, plural)})` : null
+  return best(
+    [...counts],
+    ([, n]) => n,
+    ([k, n]) => `${k}, ${formatPlural(n, unit, plural)}`,
+    ([k, n]) => `${k} (${formatPlural(n, unit, plural)})`,
+  )
 }
 
 export const favouriteNikke = (list: Clear[], unit: string, plural?: string) =>
@@ -97,13 +104,18 @@ export const favouriteDuo = (list: Clear[], unit: string) =>
     unit,
   )
 
+export const countClears = (list: Clear[], more?: (c: Clear) => unknown) =>
+  reply(formatCount(list.length), clearRows(list, more))
 export const nikkeClears = (list: Clear[], nikke: string) =>
-  formatCount(list.filter((c) => c.team.includes(nikke)).length)
-export const differentNikkes = (list: Clear[]) => formatCount(nikkesIn(list).length)
+  countClears(list.filter((c) => c.team.includes(nikke)))
+export const differentNikkes = (list: Clear[]) => {
+  const names = nikkesIn(list)
+  return reply(formatCount(names.length), names)
+}
 export function outing(list: Clear[], nikke: string, which: 'first' | 'last') {
   const used = list.filter((c) => c.day && c.team.includes(nikke))
   const clear = used.at(which === 'first' ? 0 : -1)
-  return clear ? `${formatDate(clear.day)} (${clear.name})` : null
+  return clear ? reply(`${formatDate(clear.day)} (${clear.name})`, [clearLine(clear)]) : reply(null)
 }
 
 // The longest run of clears in time order where `joins` links each one to the one before.
@@ -114,26 +126,35 @@ function longestRun(list: Clear[], joins: (a: Clear, b: Clear) => boolean) {
     if (run && joins(run[run.length - 1], c)) run.push(c)
     else runs.push([c])
   }
-  return firstMax(runs, (r) => r.length)
+  return runs
 }
+// The longest run as the answer, every run as a row; no run at all is 0.
+const longest = (runs: Clear[][], say: (run: Clear[]) => string) =>
+  runs.length ? best(runs, (r) => r.length, say) : reply('0')
 
-export function loyalTeam(list: Clear[], unit: string) {
-  const best = longestRun(list, (a, b) => teamKey(a) === teamKey(b))
-  return best ? `${formatPlural(best.length, unit)} (from ${best[0].name})` : '0'
-}
+export const loyalTeam = (list: Clear[], unit: string) =>
+  longest(
+    longestRun(list, (a, b) => teamKey(a) === teamKey(b)),
+    (r) => `${formatPlural(r.length, unit)} (from ${r[0].name})`,
+  )
 
-export function longestSitting(list: Clear[], unit: string) {
-  const best = longestRun(list, (a, b) => b.at - a.at <= 30 * 60_000)
-  if (!best) return '0'
-  const duration = formatDuration(best[best.length - 1].at - best[0].at)
-  return `${formatPlural(best.length, unit)} in ${duration} (${formatDate(best[0].day)})`
-}
+export const longestSitting = (list: Clear[], unit: string) =>
+  longest(
+    longestRun(list, (a, b) => b.at - a.at <= 30 * 60_000),
+    (r) => {
+      const duration = formatDuration(r[r.length - 1].at - r[0].at)
+      return `${formatPlural(r.length, unit)} in ${duration} (${formatDate(r[0].day)})`
+    },
+  )
 
 export function benchedLongest(list: Clear[]) {
   const last = new Map<string, Clear>()
   for (const c of timed(list)) for (const n of c.team) last.set(n, c)
-  const oldest = firstMax([...last], ([, c]) => -c.at)
-  return oldest ? `${oldest[0]} (last used ${formatDate(oldest[1].day)})` : null
+  return best(
+    [...last],
+    ([, c]) => -c.at,
+    ([n, c]) => `${n} (last used ${formatDate(c.day)})`,
+  )
 }
 
 // Each NIKKE's first clear, in time order.
@@ -145,11 +166,11 @@ export function debuts(list: Clear[]) {
 // Debuts come from the whole history; the range only picks which ones count.
 export function newestRecruit(list: Clear[], range: string, today: string) {
   const match = inRange(range, today)
-  const newest = firstMax(
+  return best(
     [...debuts(list)].filter(([, c]) => match(c.date)),
     ([, c]) => c.at,
+    ([n, c]) => `${n} (debut ${formatDate(c.day)}, ${c.name})`,
   )
-  return newest ? `${newest[0]} (debut ${formatDate(newest[1].day)}, ${newest[1].name})` : null
 }
 
 // The gap is teamCp - recommendedCp; a row without a recommended CP has none.
@@ -157,31 +178,50 @@ const rated = (list: Clear[]) => list.filter((c) => c.rec > 0 && c.cp > 0)
 export const underdogs = (list: Clear[]) => rated(list).filter((c) => c.cp < c.rec)
 const percentOf = (c: Clear) => Math.round(((c.cp - c.rec) / c.rec) * 100)
 
-export function biggestUnderdog(list: Clear[]) {
-  const c = firstMax(underdogs(list), (c) => c.rec - c.cp)
-  return c ? `${formatCount(c.rec - c.cp)} CP under, ${percentOf(c)}% (${c.name})` : null
-}
-export function biggestOverkill(list: Clear[]) {
-  const c = firstMax(
+export const biggestUnderdog = (list: Clear[]) =>
+  best(
+    underdogs(list),
+    (c) => c.rec - c.cp,
+    (c) => `${formatCount(c.rec - c.cp)} CP under, ${percentOf(c)}% (${c.name})`,
+  )
+export const biggestOverkill = (list: Clear[]) =>
+  best(
     rated(list).filter((c) => c.cp > c.rec),
     (c) => c.cp - c.rec,
+    (c) => `${formatCount(c.cp - c.rec)} CP over, ${formatSigned(percentOf(c))}% (${c.name})`,
   )
-  return c
-    ? `${formatCount(c.cp - c.rec)} CP over, ${formatSigned(percentOf(c))}% (${c.name})`
-    : null
+const cpLine = (c: Clear) => `${formatCount(c.cp)} CP of ${formatCount(c.rec)}`
+export function underdogShare(list: Clear[]) {
+  const share = formatPercent(underdogs(list).length, rated(list).length)
+  return reply(share, share === null ? [] : clearRows(rated(list), cpLine))
 }
-export const underdogShare = (list: Clear[]) =>
-  formatPercent(underdogs(list).length, rated(list).length)
+export const underdogCount = (list: Clear[]) => countClears(underdogs(list), cpLine)
 
 // synchroLevel is one level, or lists one per slot.
 export const passengers = (list: Clear[]) =>
-  formatCount(list.filter((c) => c.synchro.split(',').some((l) => Number(l) === 1)).length)
+  countClears(
+    list.filter((c) => c.synchro.split(',').some((l) => Number(l) === 1)),
+    (c) => `synchro ${c.synchro}`,
+  )
 
-// The game day with the most clears.
-export function busiest(list: Clear[]) {
-  const days = groupByGameDay(list.map((c) => c.date))
-  const best = firstMax(days, ([, rows]) => rows.length)
-  return best ? { day: best[0], list: best[1].map((i) => list[i]) } : null
+// The clears of each game day, oldest day first.
+export const clearDays = (list: Clear[]) =>
+  groupByGameDay(list.map((c) => c.date)).map(([day, rows]) => ({
+    day,
+    list: rows.map((i) => list[i]),
+  }))
+export type ClearDay = ReturnType<typeof clearDays>[number]
+// The game day with the most clears, named by `say`; every day as a row. No day at all is 0.
+export function busiest(list: Clear[], say: (d: ClearDay) => string) {
+  const days = clearDays(list)
+  return days.length
+    ? best(
+        days,
+        (d) => d.list.length,
+        (d) => entry(formatDate(d.day), formatPlural(d.list.length, 'clear')),
+        say,
+      )
+    : reply('0')
 }
 
 // "40 days 3 h (before Hard 34-12)": the longest gap between consecutive clears of one mode.
@@ -192,6 +232,9 @@ export function longestWall(list: Clear[]) {
     last.set(c.mode, c.at)
     return before === undefined ? [] : [{ ms: c.at - before, name: c.name }]
   })
-  const wall = firstMax(gaps, (g) => g.ms)
-  return wall ? `${formatDuration(wall.ms)} (before ${wall.name})` : null
+  return best(
+    gaps,
+    (g) => g.ms,
+    (g) => `${formatDuration(g.ms)} (before ${g.name})`,
+  )
 }

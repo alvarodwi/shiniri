@@ -8,7 +8,7 @@ import {
   formatPlural,
   formatUsd,
 } from '@/services/stats/format'
-import { cellGameDay, firstMax, flagged, gapsBetween, sum } from '@/services/stats/rules'
+import { best, cellGameDay, entry, flagged, gapsBetween, reply, sum } from '@/services/stats/rules'
 import { gameDay } from '@/utils/gameDay'
 
 const { tab } = COSTUME_DATABASE_TAB
@@ -34,6 +34,17 @@ function costumes(cols: Columns) {
   })).filter((c) => !c.blank)
 }
 
+type Costume = ReturnType<typeof costumes>[number]
+// A costume as a breakdown line; `owned` adds whether it is.
+const line = (c: Costume, owned = false) =>
+  entry(c.nikke, c.name, c.date && formatDate(c.date), owned && (c.owned ? 'owned' : 'missing'))
+// Newest release first, undated last.
+const newest = (set: Costume[]) =>
+  [...set].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
+const lines = (set: Costume[], owned = false) => newest(set).map((c) => line(c, owned))
+const priced = (set: Costume[]) =>
+  newest(set.filter((c) => c.usd)).map((c) => entry(line(c), formatUsd(c.usd)))
+
 // The costumes of the chosen grade and source; a blank cell matches only the "any" option.
 const select = (cols: Columns, { grade = ANY_GRADE, source = ANY_SOURCE }: Values) =>
   costumes(cols).filter(
@@ -42,8 +53,10 @@ const select = (cols: Columns, { grade = ANY_GRADE, source = ANY_SOURCE }: Value
   )
 
 // A set with no costumes is no answer; owning none of an existing one is "0".
-const countOf = (set: ReturnType<typeof costumes>, wantOwned: boolean) =>
-  set.length ? formatCount(set.filter((c) => c.owned === wantOwned).length) : null
+const countOf = (set: Costume[], wantOwned: boolean) => {
+  const counted = set.filter((c) => c.owned === wantOwned)
+  return set.length ? reply(formatCount(counted.length), lines(counted)) : reply(null)
+}
 
 // Costumes already out; a future or blank date is not released.
 const released = (cols: Columns, today: string) =>
@@ -64,7 +77,10 @@ const source: Filter = {
 // "What % of costumes", not "of any source costumes".
 const sourceBeforeNoun: Filter = { ...source, say: (v) => (v === ANY_SOURCE ? '' : v) }
 
-const reads = (...columns: string[]) => [{ tab: COSTUME_DATABASE_TAB, columns }]
+// Every fact names its costumes in the breakdown.
+const reads = (...columns: string[]) => [
+  { tab: COSTUME_DATABASE_TAB, columns: [...new Set(['nikke', 'costumeName', ...columns])] },
+]
 
 export const COSTUME_FACTS: Fact[] = [
   {
@@ -85,7 +101,7 @@ export const COSTUME_FACTS: Fact[] = [
     reads: reads('source', 'owned'),
     compute: (c, v) => {
       const set = select(c, v)
-      return formatPercent(set.filter((x) => x.owned).length, set.length)
+      return reply(formatPercent(set.filter((x) => x.owned).length, set.length), lines(set, true))
     },
   },
   {
@@ -106,7 +122,7 @@ export const COSTUME_FACTS: Fact[] = [
     compute: (c) => {
       const set = costumes(c)
       const dressed = new Set(set.flatMap((x) => (x.owned && x.nikke ? [x.nikke] : [])))
-      return set.length ? formatCount(dressed.size) : null
+      return set.length ? reply(formatCount(dressed.size), [...dressed]) : reply(null)
     },
   },
   {
@@ -128,11 +144,11 @@ export const COSTUME_FACTS: Fact[] = [
     question: 'Which released costume have I gone longest without?',
     reads: reads('nikke', 'costumeName', 'owned', 'releaseDate'),
     compute: (c, _v, today) => {
-      const gap = firstMax(
+      return best(
         released(c, today).filter((x) => !x.owned),
         (x) => -Date.parse(x.date!),
+        (x) => `${x.nikke}, ${x.name}, ${formatDate(x.date!)}`,
       )
-      return gap ? `${gap.nikke}, ${gap.name}, ${formatDate(gap.date!)}` : null
     },
   },
   {
@@ -164,8 +180,11 @@ export const COSTUME_FACTS: Fact[] = [
         (x) => x.date && x.date <= today && x.date.startsWith(v.year),
       )
       return inYear.length
-        ? `${formatCount(inYear.filter((x) => x.owned).length)} of ${formatCount(inYear.length)}`
-        : null
+        ? reply(
+            `${formatCount(inYear.filter((x) => x.owned).length)} of ${formatCount(inYear.length)}`,
+            lines(inYear, true),
+          )
+        : reply(null)
     },
   },
   {
@@ -176,9 +195,12 @@ export const COSTUME_FACTS: Fact[] = [
     reads: reads('releaseDate'),
     compute: (c, _v, today) => {
       const days = [...new Set(released(c, today).map((x) => x.date!))].sort()
-      if (days.length < 2) return null
-      const best = firstMax(gapsBetween(days, days[days.length - 1]), (g) => g.n)!
-      return `${formatPlural(best.n, 'day')}, ${formatDate(best.from)} to ${formatDate(best.to)}`
+      if (days.length < 2) return reply(null)
+      return best(
+        gapsBetween(days, days[days.length - 1]).slice(0, -1), // the last runs to itself
+        (g) => g.n,
+        (g) => `${formatPlural(g.n, 'day')}, ${formatDate(g.from)} to ${formatDate(g.to)}`,
+      )
     },
   },
   {
@@ -189,7 +211,15 @@ export const COSTUME_FACTS: Fact[] = [
     reads: reads('releaseDate'),
     compute: (c, _v, today) => {
       const all = costumes(c)
-      return all.length ? formatCount(all.filter((x) => x.date && x.date > today).length) : null
+      const coming = all
+        .filter((x) => x.date && x.date > today)
+        .sort((a, b) => b.date!.localeCompare(a.date!))
+      return all.length
+        ? reply(
+            formatCount(coming.length),
+            coming.map((x) => line(x)),
+          )
+        : reply(null)
     },
   },
   {
@@ -201,14 +231,8 @@ export const COSTUME_FACTS: Fact[] = [
     reads: reads('source', 'owned', 'priceUsd'),
     compute: (c, v) => {
       const set = select(c, v)
-      return set.length
-        ? formatUsd(
-            sum(
-              set.filter((x) => x.owned),
-              (x) => x.usd,
-            ),
-          )
-        : null
+      const owned = set.filter((x) => x.owned)
+      return set.length ? reply(formatUsd(sum(owned, (x) => x.usd)), priced(owned)) : reply(null)
     },
   },
   {
@@ -219,14 +243,10 @@ export const COSTUME_FACTS: Fact[] = [
     reads: reads('source', 'owned', 'priceUsd'),
     compute: (c) => {
       const passes = costumes(c).filter((x) => PASS_SOURCES.includes(x.source))
+      const skipped = passes.filter((x) => !x.owned)
       return passes.length
-        ? formatUsd(
-            sum(
-              passes.filter((x) => !x.owned),
-              (x) => x.usd,
-            ),
-          )
-        : null
+        ? reply(formatUsd(sum(skipped, (x) => x.usd)), priced(skipped))
+        : reply(null)
     },
   },
 ]
