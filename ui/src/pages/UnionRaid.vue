@@ -361,17 +361,19 @@ const dayTag = (day: number, j: number) => ({
   background: var(--ink);
   rotate: -24deg;
 }
-/* A die-cut slot, dashed like an empty GearPreview: boss art, or the initial until the lookup has it. */
+/* A die-cut slot, dashed like an empty GearPreview: boss art, or the initial until the lookup has it.
+   Spans the name line and the sub line, so the art can be big without making the row taller. */
 .boss {
+  grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 4rem;
+  height: 4rem;
   border: 1.5px dashed var(--line);
   border-radius: 8px;
   color: var(--pencil);
   font-family: 'Zen Old Mincho', Literata, serif;
-  font-size: 1.15rem;
+  font-size: 1.6rem;
   font-weight: 600;
   rotate: var(--tilt, 0deg);
 }

@@ -51,6 +51,10 @@ const record = computed(() => store.records.find((r) => r.season === shown.value
 const pick = (n: number) => (picked.value = n === store.entry.season ? null : n)
 // A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
 const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
+// Fixed boss-slot tilts for past seasons (never random). Three, not five, so the tilt doesn't
+// lock to the note's colour and tilt, which cycle by five.
+const BOSS_TILT = [-6, 5, -3]
+const bossTilt = (season: number) => ({ '--tilt': `${BOSS_TILT[season % BOSS_TILT.length]}deg` })
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 </script>
 
@@ -74,9 +78,20 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       </p>
 
       <!-- A logged season: append-only, so it is read, never edited. -->
-      <StickyNote v-if="record" :index="2" class="record mt-5" aria-label="Logged season">
+      <!-- Keyed by season, so stepping through past seasons turns up a different colour and tilt. -->
+      <StickyNote
+        v-if="record"
+        :index="record.season"
+        class="record mt-5"
+        aria-label="Logged season"
+      >
         <div class="wide flex items-center gap-3">
-          <RaidBoss class="boss" :name="record.boss" :property="propertyOf(record.weakness)" />
+          <RaidBoss
+            class="boss"
+            :style="bossTilt(record.season)"
+            :name="record.boss"
+            :property="propertyOf(record.weakness)"
+          />
           <span class="nm">{{ record.boss }}</span>
         </div>
         <span class="stat wide"
@@ -248,14 +263,14 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 4.5rem;
+  height: 4.5rem;
   border: 1.5px dashed var(--line);
   border-radius: 8px;
   color: var(--pencil);
   font-family: 'Zen Old Mincho', Literata, serif;
-  font-size: 1.15rem;
+  font-size: 1.8rem;
   font-weight: 600;
-  rotate: -4deg;
+  rotate: var(--tilt, -4deg);
 }
 </style>
