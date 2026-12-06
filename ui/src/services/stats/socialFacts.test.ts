@@ -4,7 +4,7 @@ import { FACTS } from './facts'
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Social: [date, pulls, totalSsr, ssrDetails]; NikkeDatabase: [nikke, rarity, limited, overspec]
-const compute = (id: string, rows: unknown[][], range = 'any period', db: unknown[][] = []) =>
+const run = (id: string, rows: unknown[][], range = 'any period', db: unknown[][] = []) =>
   fact(id).compute(
     {
       Social: {
@@ -22,7 +22,9 @@ const compute = (id: string, rows: unknown[][], range = 'any period', db: unknow
     },
     { range },
     '2026-11-28',
-  ).answer
+  )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 const ROWS = [
   ['2025-12-23', 100, 2, 'Frima, Biscuit'],
@@ -72,6 +74,26 @@ describe('social facts', () => {
     expect(compute('social-missing', DRY, undefined, DB)).toBe('3')
     expect(compute('social-missing', ROWS, undefined, DB.slice(0, 2))).toBe('0')
     expect(compute('social-missing', ROWS, undefined, DB.slice(3))).toBeNull() // no pool
+  })
+
+  it('lists the rows behind each answer, newest first', () => {
+    expect(breakdown('social-pulls', ROWS, 'in 2025').rows).toEqual([
+      '23 Dec 2025 · 10 pulls',
+      '23 Dec 2025 · 100 pulls',
+    ])
+    expect(breakdown('social-ssr', ROWS).rows).toEqual([
+      '5 Jan 2026 · 22 SSRs · Frima',
+      '23 Dec 2025 · 2 SSRs · Frima, Biscuit',
+    ])
+    expect(breakdown('social-ssr', DRY).rows).toEqual([])
+    expect(breakdown('social-luck', DRY).rows).toEqual(['1 Jan 2026 · 10 pulls · 0 SSRs'])
+    expect(breakdown('social-luck', ROWS, 'in 2022').rows).toEqual([])
+    expect(breakdown('social-biggest-day', TIED)).toEqual({
+      tied: ['10 (1 Jan 2026)', '10 (2 Jan 2026)'],
+      rows: ['10 (1 Jan 2026)', '10 (2 Jan 2026)'],
+    })
+    expect(breakdown('social-biggest-day', ROWS, 'in 2025').rows).toEqual(['110 (23 Dec 2025)'])
+    expect(breakdown('social-missing', ROWS, undefined, DB).rows).toEqual(['Pepper'])
   })
 
   it('has all 5 facts in Pulls', () => {

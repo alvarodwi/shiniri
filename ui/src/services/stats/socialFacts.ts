@@ -1,8 +1,8 @@
 import { NIKKE_DATABASE_TAB, SOCIAL_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact } from '@/services/stats/facts'
-import { formatCount, formatDate, formatShareOf } from '@/services/stats/format'
+import type { Columns, Fact } from '@/services/stats/facts'
+import { formatCount, formatDate, formatPlural, formatShareOf } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { firstMax, flagged, groupByGameDay } from '@/services/stats/rules'
+import { best, cellDate, entry, flagged, groupByGameDay, reply } from '@/services/stats/rules'
 
 const { tab } = SOCIAL_TAB
 const total = (cells: unknown[], rows: number[]) =>
@@ -14,10 +14,26 @@ const rowsIn = (cols: Columns, range: string | undefined, today: string) => {
   return cols[tab].date.flatMap((date, i) => (within(date) ? [i] : []))
 }
 
+// Each row in range with its pulls and SSRs, newest first; `only` drops rows that add nothing.
+const lines = (cols: Columns, rows: number[], only?: 'pulls' | 'totalSsr') => {
+  const t = cols[tab]
+  return rows
+    .filter((i) => !only || Number(t[only][i]) > 0)
+    .map((i) =>
+      entry(
+        cellDate(t.date[i]),
+        only !== 'totalSsr' && formatPlural(Number(t.pulls[i]), 'pull'),
+        only !== 'pulls' && formatPlural(Number(t.totalSsr[i]), 'SSR'),
+        only === 'totalSsr' && t.ssrDetails[i],
+      ),
+    )
+    .reverse()
+}
+
 const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: SOCIAL_TAB, columns: ['date', ...columns] }]
 
-export const SOCIAL_FACTS: LegacyFact[] = [
+export const SOCIAL_FACTS: Fact[] = [
   {
     id: 'social-pulls',
     category: 'Pulls',
@@ -25,7 +41,10 @@ export const SOCIAL_FACTS: LegacyFact[] = [
     question: 'How many social pulls did I make {range}?',
     filters: [range],
     reads: reads('pulls'),
-    compute: (c, v, today) => formatCount(total(c[tab].pulls, rowsIn(c, v.range, today))),
+    compute: (c, v, today) => {
+      const rows = rowsIn(c, v.range, today)
+      return reply(formatCount(total(c[tab].pulls, rows)), lines(c, rows, 'pulls'))
+    },
   },
   {
     id: 'social-ssr',
@@ -33,8 +52,11 @@ export const SOCIAL_FACTS: LegacyFact[] = [
     title: 'Social SSRs',
     question: 'How many SSRs did social pulls give me {range}?',
     filters: [range],
-    reads: reads('totalSsr'),
-    compute: (c, v, today) => formatCount(total(c[tab].totalSsr, rowsIn(c, v.range, today))),
+    reads: reads('totalSsr', 'ssrDetails'),
+    compute: (c, v, today) => {
+      const rows = rowsIn(c, v.range, today)
+      return reply(formatCount(total(c[tab].totalSsr, rows)), lines(c, rows, 'totalSsr'))
+    },
   },
   {
     id: 'social-luck',
@@ -47,7 +69,8 @@ export const SOCIAL_FACTS: LegacyFact[] = [
       const rows = rowsIn(c, v.range, today)
       const pulls = total(c[tab].pulls, rows)
       const ssr = total(c[tab].totalSsr, rows)
-      return formatShareOf(ssr, pulls)
+      const share = formatShareOf(ssr, pulls)
+      return reply(share, share === null ? [] : lines(c, rows))
     },
   },
   {
@@ -62,8 +85,11 @@ export const SOCIAL_FACTS: LegacyFact[] = [
       const days = groupByGameDay(c[tab].date)
         .filter(([day]) => within(day))
         .map(([day, rows]) => ({ day, pulls: total(c[tab].pulls, rows) }))
-      const best = firstMax(days, (d) => d.pulls)
-      return best ? `${formatCount(best.pulls)} (${formatDate(best.day)})` : null
+      return best(
+        days,
+        (d) => d.pulls,
+        (d) => `${formatCount(d.pulls)} (${formatDate(d.day)})`,
+      )
     },
   },
   {
@@ -88,7 +114,9 @@ export const SOCIAL_FACTS: LegacyFact[] = [
             .map((name) => name.trim()),
         ),
       )
-      return pool.length ? formatCount(pool.filter((n) => !pulled.has(String(n))).length) : null
+      if (!pool.length) return reply(null)
+      const missing = pool.filter((n) => !pulled.has(String(n))).map(String)
+      return reply(formatCount(missing.length), missing)
     },
   },
 ]
