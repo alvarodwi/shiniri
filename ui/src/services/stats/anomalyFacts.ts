@@ -1,8 +1,16 @@
 import { ANOMALY_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { cellGameDay, firstMax, groupByGameDay, topWithCount } from '@/services/stats/rules'
+import {
+  best,
+  cellDate,
+  cellGameDay,
+  entry,
+  groupByGameDay,
+  reply,
+  topWithCount,
+} from '@/services/stats/rules'
 
 const { tab } = ANOMALY_TAB
 const ANY_BOSS = 'any boss'
@@ -12,24 +20,38 @@ const ANY_SIZE = 'any size'
 function runs(cols: Columns) {
   const t = cols[tab]
   const text = (name: string, i: number) => String(t[name]?.[i] ?? '')
-  return t.date.flatMap((date, i) =>
-    cellGameDay(date) === null
-      ? []
-      : [
-          {
-            date,
-            boss: text('boss', i),
-            stage: Number(text('stage', i)),
-            dropped: text('dropped', i).toUpperCase() === 'TRUE',
-            modules: Number(text('modules', i)),
-            class: text('class', i),
-            manufacturer: text('manufacturer', i),
-            slot: text('dropType', i),
-          },
-        ],
-  )
+  return t.date.flatMap((date, i) => {
+    if (cellGameDay(date) === null) return []
+    const run = {
+      date,
+      boss: text('boss', i),
+      stage: Number(text('stage', i)),
+      dropped: text('dropped', i).toUpperCase() === 'TRUE',
+      modules: Number(text('modules', i)),
+      class: text('class', i),
+      manufacturer: text('manufacturer', i),
+      slot: text('dropType', i),
+    }
+    // The run as a breakdown line: only what the fact read.
+    const piece = entry(run.manufacturer, run.class, run.slot).replaceAll(' · ', ' ')
+    const line = entry(
+      cellDate(date),
+      run.boss,
+      run.stage > 0 && `stage ${run.stage}`,
+      text('modules', i) && formatPlural(run.modules, 'module'),
+      text('dropped', i) && (run.dropped ? piece || 'gear' : 'no gear'),
+    )
+    return [{ ...run, line }]
+  })
 }
 type Run = ReturnType<typeof runs>[number]
+
+// Runs as rows, newest first.
+const runRows = (list: Run[]) => list.map((r) => r.line).reverse()
+const counted = (list: Run[]) => reply(formatCount(list.length), runRows(list))
+// A share of `list`: every run it was taken over is a row.
+const shareOf = (part: number, list: Run[]) =>
+  reply(formatPercent(part, list.length), runRows(list))
 
 // The runs in range, against the chosen boss when the fact has one.
 export function select(
@@ -60,9 +82,13 @@ const byDay = (list: Run[]) =>
     ([day, rows]) => [day, rows.map((i) => list[i])] as const,
   )
 const firstDay = (list: Run[]) => {
-  const day = byDay(list)[0]?.[0]
-  return day ? formatDate(day) : null
+  const [day, dayRuns] = byDay(list)[0] ?? []
+  return day ? reply(formatDate(day), [dayRuns![0].line]) : reply(null)
 }
+const dayLines = (days: (readonly [string, Run[]])[]) =>
+  days
+    .map(([day, dayRuns]) => entry(formatDate(day), formatPlural(dayRuns.length, 'run')))
+    .reverse()
 
 export const distinct = (cells: unknown[]) =>
   [...new Set(cells.map((c) => String(c ?? '')))].filter(Boolean)
@@ -93,7 +119,7 @@ const range = dateRange((cols) => cols[tab].date)
 
 const reads = (...columns: string[]) => [{ tab: ANOMALY_TAB, columns: ['date', ...columns] }]
 
-export const ANOMALY_FACTS: LegacyFact[] = [
+export const ANOMALY_FACTS: Fact[] = [
   {
     id: 'anomaly-runs',
     category: 'Interception',
@@ -101,7 +127,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many runs did I log against {boss} {range}?',
     filters: [boss, range],
     reads: reads('boss'),
-    compute: (c, v, today) => formatCount(select(c, v, today).length),
+    compute: (c, v, today) => counted(select(c, v, today)),
   },
   {
     id: 'anomaly-top-boss',
@@ -132,7 +158,10 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many modules did I get from {boss} {range}?',
     filters: [boss, range],
     reads: reads('boss', 'modules'),
-    compute: (c, v, today) => formatCount(sumModules(select(c, v, today))),
+    compute: (c, v, today) => {
+      const list = select(c, v, today)
+      return reply(formatCount(sumModules(list)), runRows(list.filter((r) => r.modules)))
+    },
   },
   {
     id: 'anomaly-double-days',
@@ -141,10 +170,12 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many double reward days did I have {range}?',
     filters: [range],
     reads: reads(),
-    compute: (c, v, today) =>
-      formatCount(
-        byDay(select(c, v, today)).filter(([, dayRuns]) => [6, 10].includes(dayRuns.length)).length,
-      ),
+    compute: (c, v, today) => {
+      const days = byDay(select(c, v, today)).filter(([, dayRuns]) =>
+        [6, 10].includes(dayRuns.length),
+      )
+      return reply(formatCount(days.length), dayLines(days))
+    },
   },
   {
     id: 'anomaly-zero-days',
@@ -153,10 +184,10 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'On how many days {range} did I get no modules?',
     filters: [range],
     reads: reads('modules'),
-    compute: (c, v, today) =>
-      formatCount(
-        byDay(select(c, v, today)).filter(([, dayRuns]) => sumModules(dayRuns) === 0).length,
-      ),
+    compute: (c, v, today) => {
+      const days = byDay(select(c, v, today)).filter(([, dayRuns]) => sumModules(dayRuns) === 0)
+      return reply(formatCount(days.length), dayLines(days))
+    },
   },
   {
     id: 'anomaly-first-run',
@@ -174,7 +205,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many runs against {boss} {range} had a module drop {size}?',
     filters: [boss, size, range],
     reads: reads('boss', 'modules'),
-    compute: (c, v, today) => formatCount(select(c, v, today).filter(hasSize(v.size)).length),
+    compute: (c, v, today) => counted(select(c, v, today).filter(hasSize(v.size))),
   },
   {
     id: 'anomaly-gear-runs',
@@ -183,7 +214,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many runs against {boss} {range} dropped gear?',
     filters: [gearBoss, range],
     reads: reads('boss', 'dropped'),
-    compute: (c, v, today) => formatCount(gearDrops(c, v, today).length),
+    compute: (c, v, today) => counted(gearDrops(c, v, today)),
   },
   {
     id: 'anomaly-best-day',
@@ -196,8 +227,11 @@ export const ANOMALY_FACTS: LegacyFact[] = [
       const days = byDay(select(c, v, today)).map(
         ([day, dayRuns]) => [day, sumModules(dayRuns)] as const,
       )
-      const best = firstMax(days, ([, n]) => n)
-      return best ? `${formatPlural(best[1], 'module')}, ${formatDate(best[0])}` : null
+      return best(
+        days,
+        ([, n]) => n,
+        ([day, n]) => `${formatPlural(n, 'module')}, ${formatDate(day)}`,
+      )
     },
   },
   {
@@ -209,7 +243,9 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss', 'modules'),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return list.length ? (sumModules(list) / list.length).toFixed(2) : null
+      return list.length
+        ? reply((sumModules(list) / list.length).toFixed(2), runRows(list))
+        : reply(null)
     },
   },
   {
@@ -221,7 +257,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss'),
     compute: (c, v, today) => {
       const all = select(c, { range: v.range }, today)
-      return formatPercent(all.filter((r) => r.boss === v.boss).length, all.length)
+      return shareOf(all.filter((r) => r.boss === v.boss).length, all)
     },
   },
   {
@@ -233,7 +269,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss', 'modules'),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return formatPercent(list.filter(hasSize(v.size)).length, list.length)
+      return shareOf(list.filter(hasSize(v.size)).length, list)
     },
   },
   {
@@ -243,8 +279,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'What % of runs against {boss} {range} dropped gear?',
     filters: [gearBoss, range],
     reads: reads('boss', 'dropped'),
-    compute: (c, v, today) =>
-      formatPercent(gearDrops(c, v, today).length, gearSelect(c, v, today).length),
+    compute: (c, v, today) => shareOf(gearDrops(c, v, today).length, gearSelect(c, v, today)),
   },
   {
     id: 'anomaly-top-piece',
@@ -296,10 +331,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss', 'dropped', 'manufacturer'),
     compute: (c, v, today) => {
       const known = gearDrops(c, v, today).filter((r) => r.manufacturer)
-      return formatPercent(
-        known.filter((r) => r.manufacturer === v.manufacturer).length,
-        known.length,
-      )
+      return shareOf(known.filter((r) => r.manufacturer === v.manufacturer).length, known)
     },
   },
   {
@@ -311,7 +343,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss', 'dropped', 'class'),
     compute: (c, v, today) => {
       const known = gearDrops(c, v, today).filter((r) => r.class)
-      return formatPercent(known.filter((r) => r.class === v.class).length, known.length)
+      return shareOf(known.filter((r) => r.class === v.class).length, known)
     },
   },
   {
@@ -321,7 +353,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many runs against {boss} {range} had no guaranteed gear?',
     filters: [gearBoss, range],
     reads: reads('boss', 'stage'),
-    compute: (c, v, today) => formatCount(unguaranteed(c, v, today).length),
+    compute: (c, v, today) => counted(unguaranteed(c, v, today)),
   },
   {
     id: 'anomaly-lucky-runs',
@@ -330,8 +362,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many unguaranteed runs against {boss} {range} still dropped gear?',
     filters: [gearBoss, range],
     reads: reads('boss', 'stage', 'dropped'),
-    compute: (c, v, today) =>
-      formatCount(unguaranteed(c, v, today).filter((r) => r.dropped).length),
+    compute: (c, v, today) => counted(unguaranteed(c, v, today).filter((r) => r.dropped)),
   },
   {
     id: 'anomaly-missed-runs',
@@ -340,8 +371,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     question: 'How many unguaranteed runs against {boss} {range} dropped no gear?',
     filters: [gearBoss, range],
     reads: reads('boss', 'stage', 'dropped'),
-    compute: (c, v, today) =>
-      formatCount(unguaranteed(c, v, today).filter((r) => !r.dropped).length),
+    compute: (c, v, today) => counted(unguaranteed(c, v, today).filter((r) => !r.dropped)),
   },
   {
     id: 'anomaly-lucky-rate',
@@ -352,7 +382,7 @@ export const ANOMALY_FACTS: LegacyFact[] = [
     reads: reads('boss', 'stage', 'dropped'),
     compute: (c, v, today) => {
       const list = unguaranteed(c, v, today)
-      return formatPercent(list.filter((r) => r.dropped).length, list.length)
+      return shareOf(list.filter((r) => r.dropped).length, list)
     },
   },
 ]
