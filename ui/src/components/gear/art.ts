@@ -4,12 +4,13 @@ import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import type { Weakness } from '@/types/soloRaid'
 
 const img = (path: string) => `${import.meta.env.BASE_URL}img/${path}.webp`
+// bestiary image id (rid) of each boss's Anomaly property; files come from `tools/assets.py --only boss`
 const BOSS_FILE: Record<Boss, string> = {
-  Kraken: 'ai_kraken',
-  Ultra: 'ai_ultra',
-  'Mirror Container': 'ai_mirror_container',
-  Indivilia: 'ai_indivilia',
-  Harvester: 'ai_harvester',
+  Kraken: 'bbg004_dmtr',
+  Ultra: 'bbg006',
+  'Mirror Container': 'xba001',
+  Indivilia: 'ebg003_anmi_intercept',
+  Harvester: 'bbg001',
 }
 
 export const bossArt = (b: Boss) => img(`boss/${BOSS_FILE[b]}`)

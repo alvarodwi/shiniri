@@ -50,9 +50,9 @@ def env(tmp_path):
 
 @pytest.fixture(autouse=True)
 def fake_art(monkeypatch):
-    async def main_async(root, store):
-        (root / "x").mkdir(parents=True)
-        (root / "x" / "new.webp").write_bytes(b"W")
+    async def main_async(root, store, kinds):
+        (root / "x").mkdir(parents=True, exist_ok=True)
+        (root / "x" / f"{kinds[0]}.webp").write_bytes(b"W")
         return 0
 
     monkeypatch.setattr(content_pr.assets, "main_async", main_async)
@@ -80,7 +80,7 @@ def test_new_banner_pushes_one_commit_with_only_public_files(env):
 def test_no_change_makes_no_commit(env, monkeypatch):
     store, origin = env
 
-    async def no_art(root, store):
+    async def no_art(root, store, kinds):
         return 0
 
     monkeypatch.setattr(content_pr.assets, "main_async", no_art)
@@ -181,17 +181,33 @@ def test_telegram_failure_after_push_keeps_the_day_done(env, monkeypatch):
 def test_art_lands_in_the_commit(env):
     store, origin = env
     content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
-    assert "ui/public/img/x/new.webp" in git(
+    assert "ui/public/img/x/si.webp" in git(
         origin, "diff", "--name-only", "develop", "chore/content-2026-12-03"
     )
+
+
+def test_failed_boss_art_only_logs_and_the_pr_goes_on(env, monkeypatch, capsys):
+    store, _ = env
+
+    async def boss_down(root, store, kinds):
+        if kinds == ("boss",):
+            return 1
+        (root / "x").mkdir(parents=True, exist_ok=True)
+        (root / "x" / "si.webp").write_bytes(b"W")
+        return 0
+
+    monkeypatch.setattr(content_pr.assets, "main_async", boss_down)
+    line = content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
+    assert line == "content: pushed chore/content-2026-12-03"
+    assert "boss art failed" in capsys.readouterr().out
 
 
 def test_failed_art_is_a_failed_try_and_pushes_nothing(env, monkeypatch):
     store, origin = env
     msgs = sent(monkeypatch)
 
-    async def bad(root, store):
-        return 1
+    async def bad(root, store, kinds):
+        return 0 if kinds == ("boss",) else 1  # only the Nikke art fails
 
     monkeypatch.setattr(content_pr.assets, "main_async", bad)
     line = content_pr.run_once(

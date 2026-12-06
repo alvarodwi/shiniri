@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -176,10 +177,10 @@ def test_nikke_jobs_skips_bad_entries(tmp_path):
 )
 def test_nikke_list_failure_writes_nothing(tmp_path, monkeypatch, capsys, handler):
     monkeypatch.setattr(assets.shutil, "which", lambda name: "/usr/bin/cwebp")
-    code = asyncio.run(assets.main_async(client_for(handler), tmp_path))
+    code = asyncio.run(assets.main_async(client_for(handler), tmp_path, kinds=["si"]))
     out = capsys.readouterr().out
     assert code == 1 and list(tmp_path.iterdir()) == []
-    assert out.count("\n") == 1 and f"nikke list failed: {assets.NIKKE_LIST}" in out
+    assert out.count(f"nikke list failed: {assets.NIKKE_LIST}") == 1
 
 
 def test_failure_reason_is_one_named_line(tmp_path):
@@ -304,3 +305,172 @@ def test_main_stops_when_there_is_no_nikke_list(store, tmp_path, monkeypatch, ca
         )
     )
     assert code == 1 and calls == [] and "run sync first" in capsys.readouterr().out
+
+
+INDEX = [
+    {
+        "id": 1,
+        "name": "Kraken",
+        "rid": {"Iron": "bbg004", "Fire": "bbg004"},
+        "grade": "Boss",
+    },
+    {
+        "id": 2,
+        "name": "Ultra",
+        "rid": {"Electric": "bbg006", "Water": "bbg006_w"},
+        "grade": "Boss",
+    },
+    {"id": 3, "name": "Rapture", "rid": {"Fire": "nbg001"}, "grade": "Normal"},
+]
+
+
+PNG = reply("image/png", b"P")
+
+
+def boss_site(index, calls=None, img=PNG):
+    def handler(req):
+        if calls is not None:
+            calls.append(str(req.url))
+        if str(req.url) == assets.BESTIARY:
+            return index(req) if callable(index) else httpx.Response(200, json=index)
+        return img(req)
+
+    return client_for(handler)
+
+
+def run_boss(tmp_path, client, kinds=("boss",)):
+    return asyncio.run(
+        assets.main_async(client, tmp_path / "img", kinds=kinds, encode=fake_encode)
+    )
+
+
+@pytest.fixture
+def has_cwebp(monkeypatch):
+    monkeypatch.setattr(assets.shutil, "which", lambda name: "/usr/bin/cwebp")
+
+
+def test_boss_run_writes_lookup_and_one_file_per_distinct_image(tmp_path, has_cwebp):
+    calls = []
+    assert run_boss(tmp_path, boss_site(INDEX, calls)) == 0
+    assert json.loads((tmp_path / "bosses.json").read_text()) == {
+        "Kraken": {"Iron": "bbg004", "Fire": "bbg004"},
+        "Ultra": {"Electric": "bbg006", "Water": "bbg006_w"},
+    }
+    files = sorted(p.name for p in (tmp_path / "img" / "boss").iterdir())
+    assert files == ["bbg004.webp", "bbg006.webp", "bbg006_w.webp"]
+    assert (tmp_path / "img/boss/bbg004.webp").read_bytes() == b"WEBPP"
+    assert assets.BOSS_IMG.format("bbg004") in calls
+    assert not any("nbg001" in c for c in calls)
+    assert cdn_list() not in calls  # boss-only needs no Nikke list
+
+
+def cdn_list():
+    from shiniri_cli.fetch import cdn_url
+
+    return cdn_url(assets.NIKKE_LIST)
+
+
+def test_boss_only_needs_no_roledata(tmp_path, has_cwebp, monkeypatch):
+    from shiniri_cli.store import Store
+
+    monkeypatch.setattr(assets, "STORE_ROOT", tmp_path / "empty")
+    assert run_boss(tmp_path, boss_site(INDEX)) == 0
+    assert Store(tmp_path / "empty").load_raw("nikke_list_en", None) is None
+
+
+def test_boss_only_still_needs_cwebp(tmp_path, monkeypatch):
+    monkeypatch.setattr(assets.shutil, "which", lambda name: None)
+    calls = []
+    assert run_boss(tmp_path, boss_site(INDEX, calls)) == 1 and calls == []
+
+
+@pytest.mark.parametrize(
+    "index",
+    [
+        lambda req: httpx.Response(500),
+        lambda req: httpx.Response(200, json={"a": 1}),
+        lambda req: httpx.Response(
+            200, content=b"<html>", headers={"content-type": "text/html"}
+        ),
+    ],
+)
+def test_broken_index_keeps_lookup_and_fails(tmp_path, has_cwebp, capsys, index):
+    (tmp_path / "bosses.json").write_text("OLD")
+    assert run_boss(tmp_path, boss_site(index)) == 1
+    assert (tmp_path / "bosses.json").read_text() == "OLD"
+    assert (
+        capsys.readouterr().out.count(f"bestiary index failed: {assets.BESTIARY}") == 1
+    )
+
+
+def test_broken_index_does_not_stop_nikke_art(store, tmp_path, has_cwebp):
+    store.save_raw("nikke_list_en", [{"resource_id": 19}])
+    store.save_raw("roledata/19", {"character_costume_list": []})
+
+    def handler(req):
+        if str(req.url) == assets.BESTIARY:
+            return httpx.Response(500)
+        if str(req.url) == cdn_list():
+            return httpx.Response(200, json=[{"resource_id": 19}])
+        return httpx.Response(200, content=b"W", headers={"content-type": "image/webp"})
+
+    code = asyncio.run(
+        assets.main_async(
+            client_for(handler), tmp_path / "img", store=store, encode=fake_encode
+        )
+    )
+    assert code == 1 and (tmp_path / "img/nikke/si/c019.webp").exists()
+    assert not (tmp_path / "bosses.json").exists()
+
+
+def test_nikke_kinds_make_no_bestiary_request(store, tmp_path, has_cwebp):
+    store.save_raw("nikke_list_en", [{"resource_id": 19}])
+    store.save_raw("roledata/19", {"character_costume_list": []})
+    for kinds in (["si"], ["mi"]):
+        calls = []
+
+        def handler(req, calls=calls):
+            calls.append(str(req.url))
+            if str(req.url) == cdn_list():
+                return httpx.Response(200, json=[])
+            return httpx.Response(
+                200, content=b"W", headers={"content-type": "image/webp"}
+            )
+
+        asyncio.run(
+            assets.main_async(client_for(handler), tmp_path, store=store, kinds=kinds)
+        )
+        assert assets.BESTIARY not in calls
+
+
+def test_bad_boss_entries_are_skipped_and_reported(tmp_path, has_cwebp, capsys):
+    index = [
+        INDEX[0],
+        {"name": "", "rid": {"Fire": "a"}, "grade": "Boss"},
+        {"name": "X", "rid": "a", "grade": "Boss"},
+        {"name": "Y", "rid": {"Fire": 3}, "grade": "Boss"},
+        {"name": "Z", "rid": {"Fire": "../up"}, "grade": "Boss"},
+        "s",
+    ]
+    assert run_boss(tmp_path, boss_site(index)) == 1
+    assert list(json.loads((tmp_path / "bosses.json").read_text())) == ["Kraken"]
+    out = capsys.readouterr().out
+    assert [
+        n for n in range(1, 6) if f"bestiary entry {n}: bad name or rid" in out
+    ] == [1, 2, 3, 4, 5]
+    assert not (tmp_path / "up.webp").exists()
+
+
+def test_wrapper_only_flag():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "assets_tool", Path(assets.__file__).parents[2] / "tools" / "assets.py"
+    )
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    assert tool.parse([]) == list(assets.KINDS)
+    assert tool.parse(["--only", "boss", "--only", "si"]) == ["boss", "si"]
+    with pytest.raises(SystemExit):
+        tool.parse(["--only", "big"])

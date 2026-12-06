@@ -1,11 +1,13 @@
-"""Cache Nikke and costume images as webp in ui/public/img/ for committing.
+"""Cache Nikke, costume and boss images as webp in ui/public/img/ for committing, plus ui/public/bosses.json.
 
-Run from cli/: `uv run python tools/assets.py` (a wrapper), or by `watch`'s content PR. Needs `cwebp` on
-PATH. Existing files are skipped; delete one to refetch it.
+Run from cli/: `uv run python tools/assets.py [--only si|mi|boss ...]` (a wrapper), or by `watch`'s content PR.
+Needs `cwebp` on PATH. Existing files are skipped and never deleted; delete one to refetch it.
 """
 
 import asyncio
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,7 +25,7 @@ from .roledata import (
     raw_name,
     resource_ids,
 )
-from .store import Store
+from .store import Store, atomic_write
 
 
 class Job(NamedTuple):
@@ -38,6 +40,12 @@ QUALITY = ("-q", "82", "-m", "6")
 STORE_ROOT = Path(__file__).resolve().parents[2]  # the cli/ folder
 IMG_ROOT = Path(__file__).resolve().parents[3] / "ui" / "public" / "img"
 NIKKE_LIST = "character/en/nikke_list_en_v2.json"
+KINDS = ("si", "mi", "boss")  # Nikke small, costume medium, raid boss
+BESTIARY = (
+    "https://nkas.pages.dev/nk_data/beastiary_index.json"  # sic: the site spells it so
+)
+BOSS_IMG = "https://nkas.einkk.moe/monsters/si_{}.png"
+SAFE_RID = re.compile(r"[A-Za-z0-9_]+")  # a third-party id becomes a file name
 
 
 def cwebp(data: bytes, args: tuple[str, ...]) -> bytes:
@@ -146,40 +154,91 @@ def costume_jobs(store: Store, root: Path) -> list[Job]:
     return jobs
 
 
+def boss_jobs(index: list, root: Path) -> tuple[dict, list[Job], list[str]]:
+    """The `{name: {element: rid}}` lookup of `Boss`-grade entries, a job per image, and one message per bad entry."""
+    lookup, jobs, bad = {}, [], []
+    for i, e in enumerate(index):
+        if isinstance(e, dict) and e.get("grade") != "Boss":
+            continue
+        name, rids = (
+            (e.get("name"), e.get("rid")) if isinstance(e, dict) else (None, None)
+        )
+        if not (
+            isinstance(name, str)
+            and name
+            and isinstance(rids, dict)
+            and rids
+            and all(
+                isinstance(k, str) and isinstance(v, str) and SAFE_RID.fullmatch(v)
+                for k, v in rids.items()
+            )
+        ):
+            bad.append(f"bestiary entry {i}: bad name or rid")
+            continue
+        lookup.setdefault(name, {}).update(
+            rids
+        )  # element keys verbatim: the in-game property
+        jobs += [
+            Job(BOSS_IMG.format(r), root / "boss" / f"{r}.webp", None)
+            for r in rids.values()
+        ]
+    return lookup, jobs, bad
+
+
+async def get_list(http: httpx.AsyncClient, url: str) -> list:
+    resp = await http.get(url, headers=CDN_HEADERS, timeout=30.0)
+    resp.raise_for_status()
+    data = resp.json()
+    if not isinstance(data, list):
+        raise TypeError(f"expected a list, got {type(data).__name__}")
+    return data
+
+
 async def main_async(
     client: httpx.AsyncClient | None = None,
     root: Path = IMG_ROOT,
     store: Store | None = None,
+    kinds=KINDS,
+    encode=cwebp,
 ) -> int:
+    """Fetch the asked kinds; non-zero when any of them failed. A failed kind does not stop the others."""
     if shutil.which("cwebp") is None:
         print("cwebp not found on PATH (install the webp package)")
         return 1
-    store = store or Store(STORE_ROOT)
-    if not resource_ids(store):
-        print("no Nikke list yet; run sync first")
-        return 1
-    if missing := missing_ids(store):
-        first = ", ".join(map(str, missing[:3]))
-        print(
-            f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first"
-        )
-        return 1
-    async with client or httpx.AsyncClient() as http:
-        try:
-            resp = await http.get(
-                cdn_url(NIKKE_LIST), headers=CDN_HEADERS, timeout=30.0
-            )
-            resp.raise_for_status()
-            nikkes = resp.json()
-            if not isinstance(nikkes, list):
-                raise TypeError(f"expected a list, got {type(nikkes).__name__}")
-        except (httpx.HTTPError, TypeError, ValueError) as e:
+    if {"si", "mi"} & set(kinds):
+        store = store or Store(STORE_ROOT)
+        if not resource_ids(store):
+            print("no Nikke list yet; run sync first")
+            return 1
+        if missing := missing_ids(store):
+            first = ", ".join(map(str, missing[:3]))
             print(
-                f"nikke list failed: {NIKKE_LIST}: {reason(e)} (site may have changed its URL scheme)"
+                f"roledata missing for {len(missing)} Nikkes (first: {first}); run sync first"
             )
             return 1
-        jobs, bad = nikke_jobs(nikkes, root)
-        out = await run(http, jobs + costume_jobs(store, root))
+    jobs, bad = [], []
+    async with client or httpx.AsyncClient() as http:
+        if "si" in kinds:
+            try:
+                j, b = nikke_jobs(await get_list(http, cdn_url(NIKKE_LIST)), root)
+                jobs, bad = jobs + j, bad + b
+            except (httpx.HTTPError, TypeError, ValueError) as e:
+                bad.append(
+                    f"nikke list failed: {NIKKE_LIST}: {reason(e)} (site may have changed its URL scheme)"
+                )
+        if "mi" in kinds:
+            jobs += costume_jobs(store, root)
+        if "boss" in kinds:
+            try:
+                lookup, j, b = boss_jobs(await get_list(http, BESTIARY), root)
+                atomic_write(
+                    root.parent / "bosses.json",
+                    json.dumps(lookup, indent=1, ensure_ascii=False) + "\n",
+                )
+                jobs, bad = jobs + j, bad + b
+            except (httpx.HTTPError, TypeError, ValueError) as e:
+                bad.append(f"bestiary index failed: {BESTIARY}: {reason(e)}")
+        out = await run(http, jobs, encode)
     failed = [f"{dest.relative_to(root)}: {why}" for dest, why in out["failed"]] + bad
     print(f"new {len(out['new'])}, skipped {len(out['skipped'])}, failed {len(failed)}")
     for line in failed:

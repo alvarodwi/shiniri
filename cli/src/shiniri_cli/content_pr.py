@@ -183,15 +183,14 @@ def publish_branch(
             return None  # news alone never opens a PR; it stays in data/ and rides the next one
         if sheets and (lack := missing_rows(fresh, sheets)):
             raise NotReady(", ".join(lack))
-        if (
-            asyncio.run(
-                assets.main_async(root=wt / "ui" / "public" / "img", store=store)
-            )
-            != 0
-        ):
+        img = wt / "ui" / "public" / "img"
+        if asyncio.run(assets.main_async(root=img, store=store, kinds=("si", "mi"))):
             raise RuntimeError(
                 "a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)"
             )
+        # boss art comes from a community site: its outage must never block a content PR
+        if asyncio.run(assets.main_async(root=img, store=store, kinds=("boss",))):
+            print("content: boss art failed (see the lines above); the PR goes on")
         if url := open_content_pr(gh, root, cfg.get("repo", REPO)):
             raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)

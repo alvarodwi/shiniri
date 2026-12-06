@@ -7,7 +7,7 @@ describe('optionArt', () => {
     expect(optionArt('Elysion')?.src).toContain('icn_corp_elysion')
     expect(optionArt('Fire')?.mono).toBe(false)
     expect(optionArt('Burst II')?.src).toContain('burst2')
-    expect(optionArt('Kraken')?.src).toContain('ai_kraken')
+    expect(optionArt('Kraken')?.src).toContain('bbg004_dmtr')
     expect(optionArt('Normal')).toBeNull()
   })
   it('reads the any spellings', () => {

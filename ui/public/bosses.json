@@ -1,0 +1,152 @@
+{
+ "Harvester": {
+  "Fire": "bbg001"
+ },
+ "Chatterbox": {
+  "Fire": "bbg002",
+  "Water": "bbg002",
+  "Wind": "bbg002",
+  "Electric": "bbg002",
+  "Iron": "bbg002"
+ },
+ "Black Smith": {
+  "Fire": "bbg003"
+ },
+ "Storm Bringer": {
+  "Electric": "eba001",
+  "Wind": "eba001_anmi"
+ },
+ "Land Eater": {
+  "Water": "ebg001",
+  "Fire": "ebg001_hsta"
+ },
+ "Material H": {
+  "Electric": "ebg002",
+  "Iron": "ebg002_dmtr",
+  "Fire": "ebg002_hsta"
+ },
+ "Gatekeeper": {
+  "Fire": "eba003_hsta",
+  "Water": "eba003_psid",
+  "Wind": "eba003",
+  "Electric": "eba003_zeus",
+  "Iron": "eba003_dmtr"
+ },
+ "Alteisen": {
+  "Wind": "mbg001",
+  "Fire": "mbg001",
+  "Water": "mbg001_psid",
+  "Electric": "mbg001_psid",
+  "Iron": "mbg001_psid"
+ },
+ "Grave Digger": {
+  "Electric": "mbg002",
+  "Iron": "mbg002"
+ },
+ "Modernia": {
+  "Iron": "mbg004",
+  "Wind": "mbg004_anmi"
+ },
+ "Nihilister": {
+  "Fire": "mba002"
+ },
+ "Mother Whale": {
+  "Water": "bba001",
+  "Electric": "bba001_zeus"
+ },
+ "Kraken": {
+  "Water": "bbg004_psid",
+  "Electric": "bbg004_zeus",
+  "Iron": "bbg004_dmtr"
+ },
+ "9810811510911663": {
+  "Wind": "bbg003_ce002",
+  "Fire": "bbg003_ce002",
+  "Water": "bbg003_ce002",
+  "Electric": "bbg003_ce002",
+  "Iron": "bbg003_ce002"
+ },
+ "Ultra": {
+  "Electric": "bbg006",
+  "Fire": "bbg006_hsta"
+ },
+ "Crystal Chamber": {
+  "Water": "xbg001_psid",
+  "Wind": "xbg001_anmi"
+ },
+ "Indivilia": {
+  "Electric": "ebg003",
+  "Wind": "ebg003_anmi_intercept"
+ },
+ "Mirror Container": {
+  "Water": "xba001"
+ },
+ "Golden Kraken": {
+  "Iron": "bbg004_golden"
+ },
+ "Massive Object": {
+  "Wind": "eba004"
+ },
+ "Behemoth": {
+  "Water": "mbg003_psid"
+ },
+ "White Ice Dragon": {
+  "Water": "mba002_whiteice_psid"
+ },
+ "Black Snake": {
+  "Fire": "bbg008_hsta"
+ },
+ "Massive Object Q": {
+  "Iron": "eba004_dmtr"
+ },
+ "Providence": {
+  "Electric": "xbg002_zeus",
+  "Fire": "xbg002_tddtest",
+  "Water": "xbg002_tddtest",
+  "Wind": "xbg002_tddtest",
+  "Iron": "xbg002_tddtest"
+ },
+ "Gluttony": {
+  "Wind": "bbg009_anmi"
+ },
+ "Hologram Kraken": {
+  "Fire": "bbg004_hologram_hsta"
+ },
+ "Ziz": {
+  "Wind": "eba005_anmi"
+ },
+ "The Merciless Judge": {
+  "Water": "bbg009_bh_psid"
+ },
+ "Queen 001": {
+  "Iron": "xba002_dmtr"
+ },
+ "Only One": {
+  "Fire": "xbg003_hsta"
+ },
+ "Altruia": {
+  "Electric": "xbg004_zeus",
+  "Water": "xbg004_psid"
+ },
+ "Egovista": {
+  "Water": "xbg005_psid"
+ },
+ "Island Eater": {
+  "Electric": "ebg001_island_zeus"
+ },
+ "Annihilio": {
+  "Iron": "xba003_dmtr"
+ },
+ "Luxurious Spider": {
+  "Wind": "bbg001_rich_anmi"
+ },
+ "Liberalio Body": {
+  "Fire": "eba002_hsta"
+ },
+ "Goddess of Victory": {
+  "Wind": "xbg006_anmi"
+ },
+ "Nostalgia": {
+  "Iron": "xba004_dmtr"
+ }
+}
