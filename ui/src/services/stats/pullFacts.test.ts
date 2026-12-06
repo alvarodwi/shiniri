@@ -31,7 +31,7 @@ const columns = (t: Tabs) => ({
   ),
 })
 // Only what the fact declares, as the loader would give it.
-const compute = (id: string, tabs: Tabs, values: Values = {}, today = TODAY) => {
+const run = (id: string, tabs: Tabs, values: Values = {}, today = TODAY) => {
   const all: Record<string, Record<string, unknown[]>> = columns(tabs)
   const declared = Object.fromEntries(
     fact(id).reads.map(({ tab, columns: names }) => [
@@ -39,8 +39,10 @@ const compute = (id: string, tabs: Tabs, values: Values = {}, today = TODAY) => 
       Object.fromEntries(names.map((n) => [n, all[tab.tab][n]])),
     ]),
   )
-  return fact(id).compute(declared, values, today).answer
+  return fact(id).compute(declared, values, today)
 }
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
 describe('per-source session facts', () => {
   // [date, pulls, tickets, totalSsr]
@@ -126,6 +128,31 @@ describe('per-source session facts', () => {
     expect(compute('pulls-packed-session', { ordinary }, o)).toBe('2 (10 Jan 2025)')
     expect(compute('pulls-packed-session', { ordinary: [ordinary[1]] }, o)).toBe('0')
     expect(compute('pulls-packed-session', {}, o)).toBeNull()
+  })
+
+  it('lists the sessions and days behind the session facts', () => {
+    expect(breakdown('pulls-current-dry-run', { ordinary }, o).rows).toEqual([
+      '13 Jan 2025 · 25 pulls',
+    ])
+    expect(
+      breakdown('pulls-surprise-packages', { ordinary }, { ...o, range: 'any period' }).rows,
+    ).toEqual(['12 Jan 2025 · 8 pulls · 2 SSRs', '10 Jan 2025 · 4 pulls · 2 SSRs'])
+    expect(
+      breakdown(
+        'pulls-payment-share',
+        { ordinary: ordinary.slice(0, 2) },
+        { ...o, payment: 'tickets', range: 'any period' },
+      ).rows,
+    ).toEqual(['3 Jan 2025 · 20 pulls · 5 tickets', '1 Jan 2025 · 10 pulls · 10 tickets'])
+    expect(
+      breakdown('pulls-vs-odds', {
+        social: [['2025-01-02', 10, 1]],
+        mold: [['2025-01-01', 'Purple Mold', 2, 0]],
+      }).rows,
+    ).toEqual([
+      '2 Jan 2025 · Social · 10 pulls · 1 SSR',
+      '1 Jan 2025 · Purple Mold · 2 opened · 0 SSRs',
+    ])
   })
 
   it('words the source in lower case', () => {
@@ -237,6 +264,29 @@ describe('AllPulls facts', () => {
     expect(compute('pulls-every-road', {})).toBeNull()
   })
 
+  it('lists the arrivals behind the AllPulls facts', () => {
+    expect(
+      breakdown('pulls-nikke-count', { all }, { ...any, nikke: 'Noah', range: 'any period' }).rows,
+    ).toEqual([
+      '2 Jan 2025 · Noah · Ordinary',
+      '2 Jan 2025 · Noah · Mold',
+      '1 Jan 2025 · Noah · Extra',
+      '1 Jan 2025 · Noah · Exchange',
+    ])
+    expect(breakdown('pulls-last-visit', { all }, { ...any, nikke: 'Frima' }).rows).toEqual([
+      '1 Jan 2025 · Frima · Event',
+    ])
+    expect(breakdown('pulls-twins', { all }).rows).toEqual([
+      '2 Jan 2025 · Noah, Noah, Alice',
+      '1 Jan 2025 · Frima, Frima',
+    ])
+    expect(breakdown('pulls-every-road', { all }).rows).toEqual([
+      'Noah, 4 sources · Exchange, Extra, Mold, Ordinary',
+      'Frima, 2 sources · Social, Event',
+      'Alice, 1 source · Event',
+    ])
+  })
+
   it('twins counts days with a repeat among chance sources', () => {
     expect(compute('pulls-twins', { all })).toBe('2')
     expect(compute('pulls-twins', { all: all.slice(2, 4) })).toBe('0')
@@ -279,6 +329,9 @@ describe('AllPulls facts', () => {
       ['2025-04-01', 'Spooky', 'Event'],
     ]
     expect(compute('pulls-found-me', { event, db: late, all: got })).toBe('1')
+    expect(breakdown('pulls-found-me', { event, db: late, all: got }).rows).toEqual([
+      '1 Apr 2025 · Alice · Mold',
+    ])
     expect(compute('pulls-found-me', { event, db: late })).toBe('0')
     expect(compute('pulls-found-me', { db: late, all: got })).toBeNull()
   })
@@ -311,6 +364,17 @@ describe('mileage facts', () => {
     expect(compute('pulls-rescued-chases', { event, exchange }, { range: 'in 2022' })).toBe('0')
   })
 
+  it('lists the rescued chases and the sparks', () => {
+    expect(breakdown('pulls-rescued-chases', { event, exchange, extra }).rows).toEqual([
+      '1 Jan 2025 · Free',
+      '1 Jan 2025 · Gold',
+    ])
+    expect(breakdown('pulls-sparks', { exchange }).rows).toEqual([
+      '31 Jan 2025 · Gold · Gold Mileage',
+      '5 Jan 2025 · Won · Gold Mileage',
+    ])
+  })
+
   it('sparks counts gold mileage exchanges', () => {
     expect(compute('pulls-sparks', { exchange })).toBe('2')
     expect(compute('pulls-sparks', { exchange }, { range: 'in 2022' })).toBe('0')
@@ -338,6 +402,14 @@ describe('wasted exchange facts', () => {
     expect(compute('overcore-wasted', tabs, { source: 'any exchange' })).toBe('3')
     expect(compute('overcore-wasted', tabs, { source: 'Gold Mileage' })).toBe('1')
     expect(compute('overcore-wasted', tabs, { source: 'Bonus Recruit' })).toBe('0')
+  })
+
+  it('lists the wasted exchanges, newest first', () => {
+    expect(breakdown('overcore-wasted', tabs, { source: 'any exchange' }).rows).toEqual([
+      '1 Feb 2025 · Noah · Silver Mileage',
+      '5 Jan 2025 · Alice · Union Chip',
+      '1 Jan 2025 · Noah · Gold Mileage',
+    ])
   })
 
   it('most-wasted names the NIKKE, tie to the earliest', () => {

@@ -13,7 +13,7 @@ import type { TabSpec } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { chasing, failed } from '@/services/stats/eventFacts'
 import { ANY_EXCHANGE, MILEAGE } from '@/services/stats/exchangeFacts'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -25,11 +25,13 @@ import { expectedX100 as moldExpectedX100, isPlain, moldSessions } from '@/servi
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   addDays,
+  best,
   cellGameDay,
-  firstMax,
+  entry,
   groupByGameDay,
   longestGap,
   most,
+  reply,
   runs,
   sum,
   topWithCount,
@@ -79,12 +81,25 @@ export function dated(cols: Columns, tab: string, first: string) {
 function sessions(cols: Columns, source: string) {
   return dated(cols, PULL_TABS[source].tab, 'date').map(({ day, get }) => ({
     day,
+    source,
     pulls: Number(get('pulls')),
     tickets: Number(get('tickets')),
     ssr: Number(get('totalSsr')),
   }))
 }
 type Session = ReturnType<typeof sessions>[number]
+type Amounts = { pulls?: number; tickets?: number; ssr?: number }
+// A session or a day as a breakdown line, with the amounts asked for.
+const amountLine = (day: string, what: string, a: Amounts) =>
+  entry(
+    formatDate(day),
+    what,
+    a.pulls !== undefined && formatPlural(a.pulls, 'pull'),
+    a.tickets !== undefined && formatPlural(a.tickets, 'ticket'),
+    a.ssr !== undefined && formatPlural(a.ssr, 'SSR'),
+  )
+const sessionRows = (list: Session[], pick: (s: Session) => Amounts) =>
+  list.map((s) => amountLine(s.day, '', pick(s))).reverse()
 
 function byDay(list: Session[]) {
   return groupByGameDay(list.map((s) => s.day)).map(([day, rows]) => ({
@@ -112,7 +127,7 @@ const payment = filter('payment', 'Payment', ['gems', 'tickets'])
 const sessionReads = (sources: string[], ...columns: string[]) =>
   sources.map((s) => ({ tab: PULL_TABS[s], columns: ['date', ...columns] }))
 
-const SESSION_FACTS: LegacyFact[] = [
+const SESSION_FACTS: Fact[] = [
   {
     id: 'pulls-biggest-day',
     category: 'Pulls',
@@ -139,7 +154,7 @@ const SESSION_FACTS: LegacyFact[] = [
     compute: (c, v, today) => {
       const inside = within(v, today)
       const list = sessions(c, v.source).filter((s) => inside(s.day))
-      if (!list.length) return null // no sessions, as opposed to a run of 0
+      if (!list.length) return reply(null) // no sessions, as opposed to a run of 0
       const dry = runs(
         list,
         (s) => !s.ssr,
@@ -158,7 +173,12 @@ const SESSION_FACTS: LegacyFact[] = [
     compute: (c, v) => {
       const list = sessions(c, v.source)
       const last = list.map((s) => s.ssr > 0).lastIndexOf(true)
-      return last < 0 ? null : formatCount(sum(list.slice(last + 1), (s) => s.pulls))
+      if (last < 0) return reply(null)
+      const since = list.slice(last + 1)
+      return reply(
+        formatCount(sum(since, (s) => s.pulls)),
+        sessionRows(since, (s) => ({ pulls: s.pulls })),
+      )
     },
   },
   {
@@ -198,8 +218,10 @@ const SESSION_FACTS: LegacyFact[] = [
     reads: sessionReads(PULL_SOURCES, 'pulls', 'totalSsr'),
     compute: (c, v, today) => {
       const inside = within(v, today)
-      const days = byDay(sessions(c, v.source))
-      return formatCount(days.filter((d) => inside(d.day) && d.pulls < 10 && d.ssr).length)
+      const days = byDay(sessions(c, v.source)).filter(
+        (d) => inside(d.day) && d.pulls < 10 && d.ssr,
+      )
+      return reply(formatCount(days.length), days.map((d) => amountLine(d.day, '', d)).reverse())
     },
   },
   {
@@ -215,7 +237,10 @@ const SESSION_FACTS: LegacyFact[] = [
       const list = sessions(c, v.source).filter((s) => inside(s.day))
       const pulls = sum(list, (s) => s.pulls)
       const tickets = sum(list, (s) => s.tickets)
-      return formatShareOf(v.payment === 'tickets' ? tickets : pulls - tickets, pulls)
+      return reply(
+        formatShareOf(v.payment === 'tickets' ? tickets : pulls - tickets, pulls),
+        sessionRows(list, (s) => ({ pulls: s.pulls, tickets: s.tickets })),
+      )
     },
   },
   {
@@ -249,16 +274,37 @@ const SESSION_FACTS: LegacyFact[] = [
       const pulled = PULL_SOURCES.flatMap((source) =>
         sessions(c, source)
           .filter((s) => inside(s.day))
-          .map((s) => ({ ssr: s.ssr, dueX100: s.pulls * PULL_ODDS[source] })),
+          .map((s) => ({
+            day: s.day,
+            ssr: s.ssr,
+            dueX100: s.pulls * PULL_ODDS[source],
+            line: amountLine(s.day, source, { pulls: s.pulls, ssr: s.ssr }),
+          })),
       )
       const molds = moldSessions(c)
         .filter((s) => inside(s.day) && isPlain(s.type))
-        .map((s) => ({ ssr: s.ssr, dueX100: moldExpectedX100([s]) }))
+        .map((s) => ({
+          day: s.day,
+          ssr: s.ssr,
+          dueX100: moldExpectedX100([s]),
+          line: entry(
+            formatDate(s.day),
+            s.type,
+            `${formatCount(s.opens)} opened`,
+            formatPlural(s.ssr, 'SSR'),
+          ),
+        }))
       const list = [...pulled, ...molds]
-      if (!list.length) return null
-      return formatVsOdds(
-        sum(list, (s) => s.ssr),
-        sum(list, (s) => s.dueX100),
+      if (!list.length) return reply(null)
+      return reply(
+        formatVsOdds(
+          sum(list, (s) => s.ssr),
+          sum(list, (s) => s.dueX100),
+        ),
+        [...list]
+          .reverse()
+          .sort((a, b) => b.day.localeCompare(a.day))
+          .map((s) => s.line),
       )
     },
   },
@@ -280,6 +326,11 @@ function select(cols: Columns, values: Values, today: string) {
     (a) => inside(a.day) && (source === ANY_SOURCE || a.source === source),
   )
 }
+type Arrival = ReturnType<typeof arrivals>[number]
+const arrivalLine = (a: Arrival) => entry(formatDate(a.day), a.nikke, a.source)
+const arrivalRows = (list: Arrival[]) => list.map(arrivalLine).reverse()
+const counted = (list: Arrival[]) => reply(formatCount(list.length), arrivalRows(list))
+
 // Chosen copies (Exchange, Extra) are no chance.
 const byChance = <T extends { source: string }>(list: T[]) =>
   list.filter((a) => CHANCE_SOURCES.includes(a.source))
@@ -333,7 +384,7 @@ const traitReads = [
   { tab: NIKKE_DATABASE_TAB, columns: ['nikke', ...ATTRIBUTES] },
 ]
 
-const ALL_FACTS: LegacyFact[] = [
+const ALL_FACTS: Fact[] = [
   {
     id: 'pulls-best-day',
     category: 'Pulls',
@@ -357,8 +408,7 @@ const ALL_FACTS: LegacyFact[] = [
     question: 'How many times have I got {nikke} from {source} {range}?',
     filters: [pulledNikke, anySource, range],
     reads: allReads('nikke', 'source'),
-    compute: (c, v, today) =>
-      formatCount(select(c, v, today).filter((a) => a.nikke === v.nikke).length),
+    compute: (c, v, today) => counted(select(c, v, today).filter((a) => a.nikke === v.nikke)),
   },
   {
     id: 'pulls-last-visit',
@@ -371,7 +421,7 @@ const ALL_FACTS: LegacyFact[] = [
       const last = select(c, v, today)
         .filter((a) => a.nikke === v.nikke)
         .at(-1)
-      return last ? formatDate(last.day) : null
+      return last ? reply(formatDate(last.day), [arrivalLine(last)]) : reply(null)
     },
   },
   {
@@ -397,7 +447,7 @@ const ALL_FACTS: LegacyFact[] = [
     reads: traitReads,
     compute: (c, v, today) => {
       const has = hasTrait(c, v.trait)
-      return formatCount(select(c, v, today).filter((a) => has(a.nikke)).length)
+      return counted(select(c, v, today).filter((a) => has(a.nikke)))
     },
   },
   {
@@ -428,7 +478,7 @@ const ALL_FACTS: LegacyFact[] = [
     ],
     compute: (c) => {
       const events = dated(c, EVENT_TAB.tab, 'date')
-      if (!events.length) return null
+      if (!events.length) return reply(null)
       const chased = new Set(events.map((e) => e.get('rateUpName')))
       const db = c[DB]
       const skipped = new Set(
@@ -442,7 +492,9 @@ const ALL_FACTS: LegacyFact[] = [
       // Event spooks are the Event facts' business; an exchange is chosen.
       const roads = ['Social', 'Ordinary', 'Mold', 'Extra']
       const found = arrivals(c).filter((a) => roads.includes(a.source) && skipped.has(a.nikke))
-      return formatCount(new Set(found.map((a) => a.nikke)).size)
+      // Each NIKKE once, by the arrival that first found her.
+      const first = found.filter((a, i) => found.findIndex((b) => b.nikke === a.nikke) === i)
+      return reply(formatCount(first.length), arrivalRows(first))
     },
   },
   {
@@ -472,8 +524,14 @@ const ALL_FACTS: LegacyFact[] = [
       const roads = new Map<string, Set<string>>()
       for (const a of arrivals(c))
         roads.set(a.nikke, (roads.get(a.nikke) ?? new Set()).add(a.source))
-      const top = firstMax([...roads], ([, sources]) => sources.size)
-      return top ? `${top[0]}, ${formatPlural(top[1].size, 'source')}` : null
+      const say = ([nikke, sources]: [string, Set<string>]) =>
+        `${nikke}, ${formatPlural(sources.size, 'source')}`
+      return best(
+        [...roads],
+        ([, sources]) => sources.size,
+        (r) => entry(say(r), [...r[1]].join(', ')),
+        say,
+      )
     },
   },
   {
@@ -488,7 +546,12 @@ const ALL_FACTS: LegacyFact[] = [
       const days = groupByGameDay(list.map((a) => a.day)).filter(
         ([, rows]) => new Set(rows.map((i) => list[i].nikke)).size < rows.length,
       )
-      return formatCount(days.length)
+      return reply(
+        formatCount(days.length),
+        days
+          .map(([day, rows]) => entry(formatDate(day), rows.map((i) => list[i].nikke).join(', ')))
+          .reverse(),
+      )
     },
   },
   {
@@ -502,13 +565,17 @@ const ALL_FACTS: LegacyFact[] = [
       const then = new Date(today)
       then.setUTCMonth(then.getUTCMonth() - AGO[v.ago])
       // A day that month lacks rolls over into the next one: there is no such date.
-      if (then.getUTCDate() !== Number(today.slice(8, 10))) return null
+      if (then.getUTCDate() !== Number(today.slice(8, 10))) return reply(null)
       const day = then.toISOString().slice(0, 10)
+      const that = arrivals(c).filter((a) => a.day === day)
       const got = new Map<string, number>()
-      for (const a of arrivals(c)) if (a.day === day) got.set(a.nikke, (got.get(a.nikke) ?? 0) + 1)
+      for (const a of that) got.set(a.nikke, (got.get(a.nikke) ?? 0) + 1)
       return got.size
-        ? [...got].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', ')
-        : null
+        ? reply(
+            [...got].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(', '),
+            arrivalRows(that),
+          )
+        : reply(null)
     },
   },
 ]
@@ -532,12 +599,15 @@ function wasted(cols: Columns) {
   })
 }
 
+const exchangeLine = (e: ReturnType<typeof exchanges>[number]) =>
+  entry(formatDate(e.day), e.nikke, e.source)
+
 const wastedReads = [
   { tab: EXCHANGE_TAB, columns: ['date', 'nikke', 'source'] },
   { tab: OVERCORE_TAB, columns: ['date', 'nikke'] },
 ]
 
-const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
+const MILEAGE_AND_WASTE_FACTS: Fact[] = [
   {
     id: 'pulls-rescued-chases',
     category: 'Pulls',
@@ -563,7 +633,10 @@ const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
         const until = addDays(chase.list[chase.list.length - 1].day, RESCUE_DAYS)
         return copies.some((x) => x.nikke === chase.rateUp && x.day >= chase.day && x.day <= until)
       })
-      return formatCount(rescued.length)
+      return reply(
+        formatCount(rescued.length),
+        rescued.map((chase) => entry(formatDate(chase.day), chase.rateUp)).reverse(),
+      )
     },
   },
   {
@@ -572,12 +645,11 @@ const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
     title: 'Sparks used',
     question: 'How many times have I sparked {range}?',
     filters: [dateRange((c) => c[EXCHANGE_TAB.tab].date)],
-    reads: [{ tab: EXCHANGE_TAB, columns: ['date', 'source'] }],
+    reads: [{ tab: EXCHANGE_TAB, columns: ['date', 'nikke', 'source'] }],
     compute: (c, v, today) => {
       const inside = within(v, today)
-      return formatCount(
-        exchanges(c).filter((e) => e.source === SPARK_SOURCE && inside(e.day)).length,
-      )
+      const sparks = exchanges(c).filter((e) => e.source === SPARK_SOURCE && inside(e.day))
+      return reply(formatCount(sparks.length), sparks.map(exchangeLine).reverse())
     },
   },
   {
@@ -595,10 +667,13 @@ const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
     ],
     reads: wastedReads,
     // The source filter applies after pairing.
-    compute: (c, v) =>
-      formatCount(
-        wasted(c).filter((e) => v.source === ANY_EXCHANGE || e.source === v.source).length,
-      ),
+    compute: (c, v) => {
+      const list = wasted(c).filter((e) => v.source === ANY_EXCHANGE || e.source === v.source)
+      return reply(
+        formatCount(list.length),
+        [...list].sort((a, b) => b.day.localeCompare(a.day)).map(exchangeLine),
+      )
+    },
   },
   {
     id: 'overcore-most-wasted',
@@ -614,4 +689,4 @@ const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
   },
 ]
 
-export const PULL_FACTS: LegacyFact[] = [...SESSION_FACTS, ...ALL_FACTS, ...MILEAGE_AND_WASTE_FACTS]
+export const PULL_FACTS: Fact[] = [...SESSION_FACTS, ...ALL_FACTS, ...MILEAGE_AND_WASTE_FACTS]
