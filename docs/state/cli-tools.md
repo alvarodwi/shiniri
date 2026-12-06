@@ -8,10 +8,12 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 ## Public surface
 
 - `cli/tools/assets.py` (a wrapper over `src/shiniri_cli/assets.py`, which `watch`'s content PR also calls):
-  `uv run python tools/assets.py [--only si|mi|boss ...]`, run from `cli/`; `--only` repeats, none = all
+  `uv run python tools/assets.py [--only si|mi|full|boss ...]`, run from `cli/`; `--only` repeats, none = all
   (`KINDS`). Downloads images into `ui/public/img/` and encodes non-WebP ones with `cwebp -q 82 -m 6`, four
-  downloads at a time. Jobs: `nikke_jobs` (`si`, the small icon per NIKKE, from the CDN Nikke list),
-  `costume_jobs` (`mi`, the costume image, from roledata) and `boss_jobs` (`boss`, from the community
+  downloads at a time. CDN webp is kept as served (`full` stays 2048×2048). Jobs: `nikke_jobs` (base `si`
+  icon per NIKKE, from the CDN Nikke list, saved as `nikke/si/c{rid}.webp`), `skin_jobs` (`si` for
+  costume skins, `mi` and `full` for every skin: `skins` yields `(rid, 00)` per NIKKE then each non-hidden
+  costume index from roledata; CDN paths in `SKIN_PATHS`, files under `nikke/<kind>/`) and `boss_jobs` (`boss`, from the community
   bestiary index `BESTIARY`; images at `BOSS_IMG`, saved flat as `img/boss/<rid>.webp`). The boss step
   also rewrites `ui/public/bosses.json` (`{name: {element: rid}}`, element keys verbatim = the boss's
   in-game property) on every good index fetch. Currency and other `img/items/` art is hand-managed, never
@@ -42,7 +44,7 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
 - Only the small `si` icon is cached for NIKKEs. Currency and item icons are on the CDN
   (`icon/{module}/{resource_id}.webp`, `docs/cdn-map.md`) but `assets.py` never fetches them. The 8 site files
   are only the 8 currencies of the shiftyspad materials panel.
-- The `si`/`mi` kinds need every roledata file. If any is missing it exits before any request (a
+- The `si`/`mi`/`full` kinds need every roledata file. If any is missing it exits before any request (a
   `--only boss` run needs neither roledata nor the Nikke list), and
   `tools/` never fetches roledata (`watch` does).
 - `names.py` never writes, not even an `AuditLog` row. It asks for header text it needs when a header
