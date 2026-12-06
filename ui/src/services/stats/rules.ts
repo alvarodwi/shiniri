@@ -14,6 +14,16 @@ export const reply = (answer: string | null, rows: string[] = [], tied: string[]
   breakdown: { tied, rows },
 })
 
+// One breakdown line: its parts joined by " · ", blanks dropped.
+export const entry = (...parts: unknown[]) =>
+  parts.filter((p) => p !== '' && p != null && p !== false).join(' · ')
+
+// A raw date cell as a breakdown line writes it.
+export function cellDate(cell: unknown) {
+  const day = cellGameDay(cell)
+  return day ? formatDate(day) : 'undated'
+}
+
 // Every item with the highest score, in the order given. Negate for lowest.
 export function allMax<T>(items: T[], score: (item: T) => number): T[] {
   let top = NaN

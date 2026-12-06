@@ -1,8 +1,8 @@
 import { EXTRA_TAB } from '@/config/sheets'
-import type { Columns, LegacyFact, Values } from '@/services/stats/facts'
-import { formatCount } from '@/services/stats/format'
+import type { Columns, Fact, Values } from '@/services/stats/facts'
+import { formatCount, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { sum } from '@/services/stats/rules'
+import { cellDate, entry, reply, sum } from '@/services/stats/rules'
 import { FREE_PULLS, GUARANTEED } from '@/types/other'
 import type { OtherType } from '@/types/other'
 
@@ -22,14 +22,19 @@ const ssrsIn = (
   ...sources: OtherType[]
 ) => {
   const within = inRange(range, today)
-  const rows = rowsFrom(cols, ...sources).filter((i) => within(cols[tab].date[i]))
-  return formatCount(sum(rows, (i) => Number(cols[tab].totalSsr[i])))
+  const t = cols[tab]
+  const rows = rowsFrom(cols, ...sources).filter((i) => within(t.date[i]))
+  const n = (i: number) => Number(t.totalSsr[i])
+  const lines = rows
+    .filter((i) => n(i) > 0)
+    .map((i) => entry(cellDate(t.date[i]), t.source[i], formatPlural(n(i), 'SSR')))
+  return reply(formatCount(sum(rows, n)), lines.reverse())
 }
 
 const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: EXTRA_TAB, columns: ['source', ...columns] }]
 
-export const EXTRA_FACTS: LegacyFact[] = [
+export const EXTRA_FACTS: Fact[] = [
   {
     id: 'extra-free-hits',
     category: 'Pulls',
@@ -44,14 +49,17 @@ export const EXTRA_FACTS: LegacyFact[] = [
     category: 'Pulls',
     title: 'Free rate-ups',
     question: 'How many times has a free pull given me the rate-up?',
-    reads: reads('rateUpName', 'ssrDetails'),
+    reads: reads('date', 'rateUpName', 'ssrDetails'),
     compute: (c) => {
       const t = c[tab]
       const hits = rowsFrom(c, FREE_PULLS).filter((i) => {
         const name = String(t.rateUpName[i] ?? '').trim()
         return name !== '' && String(t.ssrDetails[i] ?? '').trim() === name
       })
-      return formatCount(hits.length)
+      return reply(
+        formatCount(hits.length),
+        hits.map((i) => entry(cellDate(t.date[i]), t.rateUpName[i])).reverse(),
+      )
     },
   },
   {
@@ -68,9 +76,18 @@ export const EXTRA_FACTS: LegacyFact[] = [
     category: 'Pulls',
     title: 'Bonus guests',
     question: 'How many SSRs beyond the guarantee have guaranteed recruits given me?',
-    reads: reads('totalSsr'),
+    reads: reads('date', 'totalSsr', 'ssrDetails'),
     // A row is one recruit with one guarantee.
-    compute: (c) =>
-      formatCount(sum(rowsFrom(c, GUARANTEED), (i) => Math.max(Number(c[tab].totalSsr[i]) - 1, 0))),
+    compute: (c) => {
+      const t = c[tab]
+      const extra = (i: number) => Math.max(Number(t.totalSsr[i]) - 1, 0)
+      const rows = rowsFrom(c, GUARANTEED)
+      const lines = rows
+        .filter((i) => extra(i) > 0)
+        .map((i) =>
+          entry(cellDate(t.date[i]), formatPlural(extra(i), 'extra SSR'), t.ssrDetails[i]),
+        )
+      return reply(formatCount(sum(rows, extra)), lines.reverse())
+    },
   },
 ]
