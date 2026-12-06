@@ -5,6 +5,7 @@ import type { SheetsApi } from '@/services/google/sheetsApi'
 import { FACTS } from '@/services/stats/facts'
 import type { Breakdown, Fact, Values } from '@/services/stats/facts'
 import { createLoader } from '@/services/stats/loader'
+import { isCustomRange } from '@/services/stats/ranges'
 import { rollValues } from '@/services/stats/roll'
 import { sheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
@@ -79,6 +80,31 @@ export const useStatsStore = defineStore('stats', () => {
     return show(fact, api, { ...values, [id]: value }, undefined, now)
   }
 
+  // A pin's Details link. A value its filter no longer offers stays unchosen, so the card asks for
+  // it; a custom range is always taken. False for an unknown fact.
+  async function open(
+    id: string,
+    values: Values,
+    api?: SheetsApi,
+    facts: Fact[] = FACTS,
+    now?: Date,
+  ) {
+    const fact = facts.find((f) => f.id === id)
+    if (!fact) return false
+    const keep = (options: Options) =>
+      Object.fromEntries(
+        (fact.filters ?? []).flatMap((f) => {
+          const v = values[f.id]
+          const ok =
+            v !== undefined &&
+            ((f.kind === 'dateRange' && isCustomRange(v)) || options[f.id]?.includes(v))
+          return ok ? [[f.id, v]] : []
+        }),
+      )
+    await show(fact, api, {}, keep, now)
+    return true
+  }
+
   // Random draws every filter from its real options and never re-rolls on 0 or an empty card.
   async function roll(api?: SheetsApi, facts: Fact[] = FACTS, random = Math.random, now?: Date) {
     const fact = facts[Math.floor(random() * facts.length)]
@@ -97,5 +123,5 @@ export const useStatsStore = defineStore('stats', () => {
     lastPick = undefined
   }
 
-  return { card, load, show, retry, setFilter, roll, rollFilters, reset }
+  return { card, load, show, open, retry, setFilter, roll, rollFilters, reset }
 })

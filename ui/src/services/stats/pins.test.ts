@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Fact } from './facts'
-import { PIN_CAP, PIN_KEY, readPins, samePin, savePins } from './pins'
+import { PIN_CAP, PIN_KEY, detailsLink, readPins, samePin, savePins } from './pins'
 
 const facts = [{ id: 'a' }, { id: 'b' }] as Fact[]
 const store = (raw: string | null) => ({ getItem: () => raw })
@@ -66,5 +66,15 @@ describe('samePin', () => {
     ).toBe(true)
     expect(samePin({ id: 'a', values: { x: '1' } }, { id: 'a', values: { x: '2' } })).toBe(false)
     expect(samePin({ id: 'a', values: {} }, { id: 'b', values: {} })).toBe(false)
+  })
+})
+
+describe('detailsLink', () => {
+  it('carries the fact id and every value, a custom range as is', () => {
+    const pin = { id: 'a', values: { nikke: 'Rapi', range: '2025-01-01..2025-02-01' } }
+    expect(detailsLink(pin)).toEqual({
+      path: '/stats/random',
+      query: { fact: 'a', nikke: 'Rapi', range: '2025-01-01..2025-02-01' },
+    })
   })
 })

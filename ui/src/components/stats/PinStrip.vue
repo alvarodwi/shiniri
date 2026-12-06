@@ -5,7 +5,7 @@ import GlossText from '@/components/GlossText.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
 import { FACTS, fillQuestion } from '@/services/stats/facts'
-import { pinKey } from '@/services/stats/pins'
+import { detailsLink, pinKey } from '@/services/stats/pins'
 import { sheetsApi } from '@/stores/authStore'
 import { usePinStore } from '@/stores/pinStore'
 import { useStatsStore } from '@/stores/statsStore'
@@ -14,7 +14,8 @@ import { gameDay } from '@/utils/gameDay'
 // Each pinned fact answers from the shared read cache, one read at a time (the loader rate limit).
 const pins = usePinStore()
 const stats = useStatsStore()
-const answers = reactive<Record<string, string>>({})
+// Each pin's answer and how many more items tie with it.
+const answers = reactive<Record<string, { text: string; tied: number }>>({})
 
 watch(
   () => pins.pins,
@@ -23,10 +24,11 @@ watch(
       const k = pinKey(p)
       const fact = FACTS.find((f) => f.id === p.id)
       if (!fact || k in answers) continue
-      answers[k] = 'Reading…'
+      answers[k] = { text: 'Reading…', tied: 0 }
       try {
         const cols = await stats.load(sheetsApi, fact)
-        answers[k] = fact.compute(cols, p.values, gameDay(new Date())).answer ?? 'No answer'
+        const { answer, breakdown } = fact.compute(cols, p.values, gameDay(new Date()))
+        answers[k] = { text: answer ?? 'No answer', tied: Math.max(breakdown.tied.length - 1, 0) }
       } catch (e) {
         delete answers[k] // a later visit reads again
         console.error(e)
@@ -60,16 +62,28 @@ watch(
           <GlossText :text="fillQuestion(fact, p.values)" />
         </p>
         <p class="font-display pt-1 text-xl leading-tight font-semibold break-words tabular-nums">
-          {{ answers[pinKey(p)] ?? 'Unavailable' }}
+          {{ answers[pinKey(p)]?.text ?? 'Unavailable' }}
         </p>
-        <button
-          type="button"
-          class="btn-tape focus mt-auto self-end !px-3 text-xs"
-          :aria-label="`Unpin ${fact.title}`"
-          @click="pins.toggle(p)"
-        >
-          <span class="tape-emoji !text-base" aria-hidden="true">👋</span>Unpin
-        </button>
+        <p v-if="answers[pinKey(p)]?.tied" class="text-xs italic">
+          tied with {{ answers[pinKey(p)].tied }} more
+        </p>
+        <div class="mt-auto flex flex-wrap justify-end gap-2 pt-1">
+          <RouterLink
+            :to="detailsLink(p)"
+            class="btn-tape focus !px-3 text-xs"
+            :aria-label="`Details of ${fact.title}`"
+          >
+            <span class="tape-emoji !text-base" aria-hidden="true">🔍</span>Details
+          </RouterLink>
+          <button
+            type="button"
+            class="btn-tape focus !px-3 text-xs"
+            :aria-label="`Unpin ${fact.title}`"
+            @click="pins.toggle(p)"
+          >
+            <span class="tape-emoji !text-base" aria-hidden="true">👋</span>Unpin
+          </button>
+        </div>
       </StickyNote>
     </template>
   </section>

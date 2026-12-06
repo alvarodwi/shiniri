@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
@@ -34,8 +35,24 @@ const sources = (fact: Fact) => {
   const own = tabs.filter((t) => !t.endsWith('Database'))
   return (own.length ? own : tabs).join(' + ')
 }
-// No idle state: the page opens on a random fact.
-onMounted(() => {
+// No idle state: the page opens on a random fact, or on the one a pin's Details link names. The
+// link's query is dropped once read, so Back still returns to Pinned.
+const route = useRoute()
+const router = useRouter()
+const foldKey = (c: typeof store.card) =>
+  c.status === 'idle' ? '' : `${c.fact.id} ${JSON.stringify(c.values)}`
+// The card a link opened: its fold starts open.
+const linked = ref('')
+onMounted(async () => {
+  const { fact, ...rest } = route.query
+  if (fact !== undefined) router.replace({ query: {} })
+  const values = Object.fromEntries(
+    Object.entries(rest).filter((e): e is [string, string] => typeof e[1] === 'string'),
+  )
+  if (typeof fact === 'string' && (await store.open(fact, values))) {
+    linked.value = foldKey(store.card)
+    return
+  }
   if (store.card.status === 'idle') picker.roll()
 })
 // The page keeps nothing between visits.
@@ -234,8 +251,9 @@ function closeNikke() {
 
       <BreakdownFold
         v-if="store.card.status === 'ready'"
-        :key="`${store.card.fact.id} ${JSON.stringify(store.card.values)}`"
+        :key="foldKey(store.card)"
         :breakdown="store.card.breakdown"
+        :open="linked === foldKey(store.card)"
       />
 
       <div

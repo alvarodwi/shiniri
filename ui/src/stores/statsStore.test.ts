@@ -206,6 +206,37 @@ describe('statsStore', () => {
       expect(s.card.status).toBe('empty')
     })
   })
+  describe('opening from a link', () => {
+    const linked = fact({
+      id: 'linked',
+      question: 'Q {f} {range}?',
+      filters: [
+        { id: 'f', label: 'F', options: (c) => c.T.b.map(String) },
+        { id: 'range', label: 'Range', kind: 'dateRange', options: [ANY_PERIOD] },
+      ],
+      compute: (_c, v) => reply(`${v.f} ${v.range}`),
+    })
+    it('shows the fact with those values', async () => {
+      const s = useStatsStore()
+      expect(await s.open('linked', { f: '2', range: ANY_PERIOD }, fakeApi(), [linked])).toBe(true)
+      expect(s.card).toMatchObject({ status: 'ready', answer: `2 ${ANY_PERIOD}` })
+    })
+    it('takes a custom range as is', async () => {
+      const s = useStatsStore()
+      await s.open('linked', { f: '1', range: '2025-01-01..2025-02-01' }, fakeApi(), [linked])
+      expect(s.card).toMatchObject({ status: 'ready', answer: '1 2025-01-01..2025-02-01' })
+    })
+    it('leaves a value the filter no longer offers unchosen', async () => {
+      const s = useStatsStore()
+      await s.open('linked', { f: '7', range: ANY_PERIOD, extra: 'x' }, fakeApi(), [linked])
+      expect(s.card).toMatchObject({ status: 'pending', values: { range: ANY_PERIOD } })
+    })
+    it('does nothing for an unknown fact', async () => {
+      const s = useStatsStore()
+      expect(await s.open('gone', {}, fakeApi(), [linked])).toBe(false)
+      expect(s.card.status).toBe('idle')
+    })
+  })
   it('reset goes back to idle and keeps the read cache', async () => {
     const api = fakeApi()
     const s = useStatsStore()
