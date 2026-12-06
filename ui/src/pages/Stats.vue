@@ -27,7 +27,10 @@ onMounted(() => store.show(HERO.id))
       <PeriodPicker />
     </div>
     <section aria-label="Overview"><GroupBody :id="HERO.id" grid /></section>
-    <nav aria-label="Sections" class="grid grid-cols-2 gap-4 pt-1">
+    <h3 class="rule ink-soft border-t pt-4 text-xs font-semibold tracking-wide uppercase">
+      Sections
+    </h3>
+    <nav aria-label="Sections" class="grid grid-cols-3 gap-3">
       <StickyNote
         v-for="(g, i) in GROUPS"
         :key="g.id"
@@ -35,7 +38,7 @@ onMounted(() => store.show(HERO.id))
         :to="`/stats/${g.id}`"
         :index="i"
         :color="REPORT_LOOK[g.id]?.color"
-        class="focus press flex min-h-16 items-center gap-3 !py-4 text-base font-semibold"
+        class="focus press flex min-h-24 flex-col items-center justify-center gap-2 !px-2 !py-3 text-center text-sm font-semibold"
       >
         <span
           class="emoji-sticker !text-2xl"
