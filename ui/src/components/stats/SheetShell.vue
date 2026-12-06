@@ -4,7 +4,8 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import BackToTop from '@/components/BackToTop.vue'
 
 // The bottom sheet every Stats picker sits in, the same shell as the NIKKE picker: scrim, paper, a title row with room for actions, a body that scrolls on its own, and one Close at the foot.
-defineProps<{ title: string; label?: string }>()
+// `fit` sizes the sheet to its content up to about half the screen, then the body scrolls.
+defineProps<{ title: string; label?: string; fit?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 // Esc only fires from inside the dialog, so focus it on open and hand focus back on close. The page
@@ -38,7 +39,8 @@ defineExpose({ dialog })
         role="dialog"
         aria-modal="true"
         :aria-label="label ?? title"
-        class="sheet-panel paper ink relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
+        class="sheet-panel paper ink relative mx-auto flex w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
+        :class="fit ? 'max-h-[55dvh]' : 'h-[88dvh]'"
         @keydown.esc="emit('close')"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-3">

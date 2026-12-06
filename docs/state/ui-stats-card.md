@@ -15,10 +15,11 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
   `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
   look. The pick sheet's categories are pastel notes with their emoji. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
-  `FilterSheet` if the NikkeDatabase read fails. `SearchList` is `TapGroup`s: a `glyph` row for options that
-  `services/stats/optionArt.ts` knows (manufacturer, class, element, boss, burst, weapon, mold; the name
-  on hover and to screen readers), `box` words for the rest (one per line, left-aligned, for fact titles),
-  and any option `isAny` reads (`/^any\b/`) on its own line on top. `DateRangeInput` is `box` taps under
+  `FilterSheet` if the NikkeDatabase read fails. `SheetShell` is 88dvh tall unless `fit`, which sizes it to
+  its content up to 55dvh, then the body scrolls; `FilterSheet` fits when it has 12 options or fewer (a
+  longer list has a search box, so it keeps the tall sheet above the phone keyboard). `SearchList` is
+  `box` `TapGroup` words only, never icons (one per line, left-aligned, for fact titles), with any option
+  `isAny` reads (`/^any\b/`, in `services/stats/optionArt.ts`) on its own line on top. `DateRangeInput` is `box` taps under
   running heads, its `Use these dates` a `.btn-tape`. The route is `/stats/random` (see `ui-navigation.md`).
 
 ## Pins

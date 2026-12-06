@@ -2,10 +2,10 @@
 import { computed, ref } from 'vue'
 
 import TapGroup, { type TapOption } from '@/components/TapGroup.vue'
-import { isAny, optionArt } from '@/services/stats/optionArt'
+import { isAny } from '@/services/stats/optionArt'
 
-// A list of options as TapGroups: options with an icon are `glyph` stickers (the name on hover and
-// to screen readers), the rest `box` words, one per line with `rows`. `pinAny` lifts the "any …"
+// A list of options as `box` TapGroup words, one per line with `rows`; words only, so a filter
+// never mixes icons with text. `pinAny` lifts the "any …"
 // option out of the list onto its own line on top.
 // Over about 12 options a search box comes first.
 const props = defineProps<{
@@ -25,18 +25,12 @@ const matches = computed(() => {
 })
 const anyOption = computed(() => (props.pinAny ? matches.value.find(isAny) : undefined))
 const rest = computed(() => matches.value.filter((o) => o !== anyOption.value))
-const iconic = computed(() => rest.value.filter((o) => optionArt(o)))
-const plain = computed(() => rest.value.filter((o) => !optionArt(o)))
 // Enter picks the first match of a typed search. Enter that confirms IME input is left alone.
 function onEnter(e: KeyboardEvent) {
   if (!e.isComposing && query.value.trim() && matches.value.length) emit('pick', matches.value[0])
 }
 
-const tap = (list: string[]): TapOption[] =>
-  list.map((o) => {
-    const art = optionArt(o)
-    return { value: o, label: o, icon: art?.src, color: art ? !art.mono : undefined }
-  })
+const tap = (list: string[]): TapOption[] => list.map((o) => ({ value: o, label: o }))
 const on = computed(() => props.selected ?? null)
 </script>
 
@@ -60,16 +54,8 @@ const on = computed(() => props.selected ?? null)
     @pick="(o) => emit('pick', o)"
   />
   <TapGroup
-    v-if="iconic.length"
-    variant="glyph"
-    :options="tap(iconic)"
-    :selected="on"
-    :label="label"
-    @pick="(o) => emit('pick', o)"
-  />
-  <TapGroup
-    v-if="plain.length"
-    :options="tap(plain)"
+    v-if="rest.length"
+    :options="tap(rest)"
     :selected="on"
     :label="label"
     :cols="rows ? 1 : undefined"
