@@ -202,6 +202,21 @@ def test_failed_boss_art_only_logs_and_the_pr_goes_on(env, monkeypatch, capsys):
     assert "boss art failed" in capsys.readouterr().out
 
 
+def test_nikke_art_call_covers_full(env, monkeypatch):
+    store, _ = env
+    calls = []
+
+    async def record(root, store, kinds):
+        calls.append(kinds)
+        (root / "x").mkdir(parents=True, exist_ok=True)
+        (root / "x" / f"{kinds[0]}.webp").write_bytes(b"W")
+        return 0
+
+    monkeypatch.setattr(content_pr.assets, "main_async", record)
+    content_pr.run_once(store, "2026-12-03", fetch_fn=no_fetch)
+    assert calls == [("si", "mi", "full"), ("boss",)]
+
+
 def test_failed_art_is_a_failed_try_and_pushes_nothing(env, monkeypatch):
     store, origin = env
     msgs = sent(monkeypatch)

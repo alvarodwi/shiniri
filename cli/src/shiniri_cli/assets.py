@@ -1,6 +1,6 @@
-"""Cache Nikke, costume and boss images as webp in ui/public/img/ for committing, plus ui/public/bosses.json.
+"""Cache every Nikke skin image (si, mi, full) and boss images as webp in ui/public/img/ for committing, plus ui/public/bosses.json.
 
-Run from cli/: `uv run python tools/assets.py [--only si|mi|boss ...]` (a wrapper), or by `watch`'s content PR.
+Run from cli/: `uv run python tools/assets.py [--only si|mi|full|boss ...]` (a wrapper), or by `watch`'s content PR.
 Needs `cwebp` on PATH. Existing files are skipped and never deleted; delete one to refetch it.
 """
 
@@ -18,13 +18,7 @@ from typing import NamedTuple
 import httpx
 
 from .fetch import CDN_HEADERS, cdn_url
-from .roledata import (
-    costume_entries,
-    image_path,
-    missing_ids,
-    raw_name,
-    resource_ids,
-)
+from .roledata import costume_entries, missing_ids, raw_name, resource_ids
 from .store import Store, atomic_write
 
 
@@ -40,7 +34,13 @@ QUALITY = ("-q", "82", "-m", "6")
 STORE_ROOT = Path(__file__).resolve().parents[2]  # the cli/ folder
 IMG_ROOT = Path(__file__).resolve().parents[3] / "ui" / "public" / "img"
 NIKKE_LIST = "character/en/nikke_list_en_v2.json"
-KINDS = ("si", "mi", "boss")  # Nikke small, costume medium, raid boss
+KINDS = ("si", "mi", "full", "boss")  # Nikke small, medium, full art; raid boss
+# CDN path of each Nikke image kind, by resource id and skin (00 = base, then costume_index)
+SKIN_PATHS = {
+    "si": "character/si/si_c{:03}_{:02}_s.webp",
+    "mi": "character/mi/mi_c{:03}_{:02}_s.webp",
+    "full": "character/full/c{:03}_{:02}.webp",
+}
 BESTIARY = (
     "https://nkas.pages.dev/nk_data/beastiary_index.json"  # sic: the site spells it so
 )
@@ -146,16 +146,22 @@ def nikke_jobs(nikkes: list, root: Path) -> tuple[list[Job], list[str]]:
     return jobs, bad
 
 
-def costume_jobs(store: Store, root: Path) -> list[Job]:
-    """The medium image of every usable costume in the stored roledata."""
-    jobs = []
+def skins(store: Store):
+    """(resource id, skin) of every Nikke's base look and each usable costume in the stored roledata."""
     for rid in resource_ids(store):
+        yield rid, 0
         for c in costume_entries(store.load_raw(raw_name(rid), {})):
-            path = image_path(c)
-            jobs.append(
-                Job(cdn_url(path), root / "nikke" / "mi" / Path(path).name, None)
-            )
-    return jobs
+            yield c["resource_id"], c["costume_index"]
+
+
+def skin_jobs(store: Store, root: Path, kind: str) -> list[Job]:
+    """One `kind` image per skin; base `si` icons come from the CDN Nikke list instead (`nikke_jobs`)."""
+    paths = [
+        SKIN_PATHS[kind].format(rid, skin)
+        for rid, skin in skins(store)
+        if not (kind == "si" and skin == 0)
+    ]
+    return [Job(cdn_url(p), root / "nikke" / kind / Path(p).name, None) for p in paths]
 
 
 def boss_jobs(index: list, root: Path) -> tuple[dict, list[Job], list[str]]:
@@ -209,7 +215,7 @@ async def main_async(
     if shutil.which("cwebp") is None:
         print("cwebp not found on PATH (install the webp package)")
         return 1
-    if {"si", "mi"} & set(kinds):
+    if SKIN_PATHS.keys() & set(kinds):
         store = store or Store(STORE_ROOT)
         if not resource_ids(store):
             print("no Nikke list yet; run sync first")
@@ -230,8 +236,8 @@ async def main_async(
                 bad.append(
                     f"nikke list failed: {NIKKE_LIST}: {reason(e)} (site may have changed its URL scheme)"
                 )
-        if "mi" in kinds:
-            jobs += costume_jobs(store, root)
+        for kind in SKIN_PATHS.keys() & set(kinds):
+            jobs += skin_jobs(store, root, kind)
         if "boss" in kinds:
             try:
                 lookup, j, b = boss_jobs(await get_list(http, BESTIARY), root)

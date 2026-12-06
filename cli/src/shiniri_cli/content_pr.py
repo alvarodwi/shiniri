@@ -184,7 +184,9 @@ def publish_branch(
         if sheets and (lack := missing_rows(fresh, sheets)):
             raise NotReady(", ".join(lack))
         img = wt / "ui" / "public" / "img"
-        if asyncio.run(assets.main_async(root=img, store=store, kinds=("si", "mi"))):
+        if asyncio.run(
+            assets.main_async(root=img, store=store, kinds=("si", "mi", "full"))
+        ):
             raise RuntimeError(
                 "a new NIKKE, but its art failed or was skipped (see watch.log; needs cwebp)"
             )
