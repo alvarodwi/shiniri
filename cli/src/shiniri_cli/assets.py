@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
@@ -146,7 +147,7 @@ def nikke_jobs(nikkes: list, root: Path) -> tuple[list[Job], list[str]]:
     return jobs, bad
 
 
-def skins(store: Store):
+def skins(store: Store) -> Iterator[tuple[int, int]]:
     """(resource id, skin) of every Nikke's base look and each usable costume in the stored roledata."""
     for rid in resource_ids(store):
         yield rid, 0
@@ -236,7 +237,7 @@ async def main_async(
                 bad.append(
                     f"nikke list failed: {NIKKE_LIST}: {reason(e)} (site may have changed its URL scheme)"
                 )
-        for kind in SKIN_PATHS.keys() & set(kinds):
+        for kind in [k for k in SKIN_PATHS if k in kinds]:  # fixed order, for the log
             jobs += skin_jobs(store, root, kind)
         if "boss" in kinds:
             try:
