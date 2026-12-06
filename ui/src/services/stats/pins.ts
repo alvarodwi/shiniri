@@ -13,7 +13,7 @@ export const samePin = (a: Pin, b: Pin) => pinKey(a) === pinKey(b)
 // The Facts page with this pin's fact and values; the page opens it with its rows unfolded.
 export const detailsLink = (p: Pin) => ({
   path: '/stats/random',
-  query: { ...p.values, fact: p.id },
+  query: { fact: p.id, ...p.values },
 })
 
 // localStorage can throw on access (blocked site data) and hold anything, so every failure reads as

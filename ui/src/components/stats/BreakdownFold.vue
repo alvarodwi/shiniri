@@ -13,7 +13,7 @@ watch(
   (open) => open && (isOpen.value = true),
 )
 // Sections that show every line instead of the first ten.
-const all = ref(new Set<string>())
+const expanded = ref(new Set<string>())
 
 const sections = computed(() =>
   [
@@ -22,7 +22,7 @@ const sections = computed(() =>
   ].filter((s) => s.lines.length),
 )
 const shown = (s: { id: string; lines: string[] }) =>
-  all.value.has(s.id) ? s.lines : s.lines.slice(0, SHOWN)
+  expanded.value.has(s.id) ? s.lines : s.lines.slice(0, SHOWN)
 </script>
 
 <template>
@@ -45,10 +45,10 @@ const shown = (s: { id: string; lines: string[] }) =>
           </li>
         </ol>
         <button
-          v-if="s.lines.length > SHOWN && !all.has(s.id)"
+          v-if="s.lines.length > SHOWN && !expanded.has(s.id)"
           type="button"
           class="focus press self-start text-sm italic underline underline-offset-4"
-          @click="all = new Set([...all, s.id])"
+          @click="expanded = new Set([...expanded, s.id])"
         >
           Show all {{ s.lines.length }}
         </button>

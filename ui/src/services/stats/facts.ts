@@ -31,6 +31,8 @@ export type Columns = Record<string, Record<string, unknown[]>>
 // the top score, the named winner first, and is empty without a tie. See docs/decisions/0017.
 export type Breakdown = { tied: string[]; rows: string[] }
 export type Answer = { answer: string | null; breakdown: Breakdown }
+// How many items tie with the named one, for "tied with N more".
+export const tiedMore = (b: Breakdown) => Math.max(b.tied.length - 1, 0)
 // The picker lists categories in this order.
 export const CATEGORIES = [
   'Interception',

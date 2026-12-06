@@ -8,7 +8,6 @@ import {
   cellGameDay,
   daysBetween,
   entry,
-  firstMax,
   flagged,
   groupByGameDay,
   most,
@@ -686,17 +685,12 @@ export const EVENT_FACTS: Fact[] = [
       const guests = all.flatMap(spooks).filter((name) => skipped.has(name))
       const times = new Map<string, number>()
       for (const name of guests) times.set(name, (times.get(name) ?? 0) + 1)
-      const top = firstMax([...times], ([, n]) => n)
-      if (!top) return reply('0')
-      const { rows, tied } = best(
+      if (!times.size) return reply('0')
+      return best(
         [...times],
         ([, n]) => n,
         ([name, n]) => `${name}, ${formatPlural(n, 'time')}`,
-      ).breakdown
-      return reply(
-        `${formatCount(times.size)}, mostly ${top[0]} (${formatPlural(top[1], 'time')})`,
-        rows,
-        tied,
+        ([name, n]) => `${formatCount(times.size)}, mostly ${name} (${formatPlural(n, 'time')})`,
       )
     },
   },

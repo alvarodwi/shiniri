@@ -4,7 +4,7 @@ import { reactive, watch } from 'vue'
 import GlossText from '@/components/GlossText.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
-import { FACTS, fillQuestion } from '@/services/stats/facts'
+import { FACTS, fillQuestion, tiedMore } from '@/services/stats/facts'
 import { detailsLink, pinKey } from '@/services/stats/pins'
 import { sheetsApi } from '@/stores/authStore'
 import { usePinStore } from '@/stores/pinStore'
@@ -28,7 +28,7 @@ watch(
       try {
         const cols = await stats.load(sheetsApi, fact)
         const { answer, breakdown } = fact.compute(cols, p.values, gameDay(new Date()))
-        answers[k] = { text: answer ?? 'No answer', tied: Math.max(breakdown.tied.length - 1, 0) }
+        answers[k] = { text: answer ?? 'No answer', tied: tiedMore(breakdown) }
       } catch (e) {
         delete answers[k] // a later visit reads again
         console.error(e)

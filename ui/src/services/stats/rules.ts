@@ -9,6 +9,7 @@ import { gameDay } from '@/utils/gameDay'
 // A hand-filled TRUE/FALSE cell, e.g. NikkeDatabase's `limited`.
 export const flagged = (cell: unknown) => String(cell).trim().toUpperCase() === 'TRUE'
 
+// A fact's answer with the rows it came from and the items tied with it.
 export const reply = (answer: string | null, rows: string[] = [], tied: string[] = []): Answer => ({
   answer,
   breakdown: { tied, rows },

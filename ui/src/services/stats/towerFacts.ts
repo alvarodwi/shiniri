@@ -625,8 +625,8 @@ const ENTRIES: Entry[] = [
     question: 'Have I won further under the recommended CP in the campaign or in a tower {range}?',
     filters: [bothRange],
     reads: bothReads(
-      ['date', 'recommendedCp', 'teamCp'],
-      ['stageName', 'date', 'recommendedCp', 'teamCp'],
+      ['mode', 'floor', 'date', 'recommendedCp', 'teamCp'],
+      ['mode', 'stageName', 'date', 'recommendedCp', 'teamCp'],
     ),
     compute: (c, v, today) => {
       const sides = both(c, v, today)
@@ -642,11 +642,14 @@ const ENTRIES: Entry[] = [
       )
       if (!a.best) return reply(null)
       const rest = b.best ? percent(depth(b.best)) : 'none'
+      const rows = [a, b].flatMap((f) =>
+        f.best ? [entry(f.where, clearLine(f.best), `${percent(depth(f.best))} under`)] : [],
+      )
+      const tie = !!b.best && depth(b.best) === depth(a.best)
       return reply(
         `${a.where} (${percent(depth(a.best))} under, ${rest} ${a.other})`,
-        [a, b].flatMap((f) =>
-          f.best ? [entry(f.where, clearLine(f.best), `${percent(depth(f.best))} under`)] : [],
-        ),
+        rows,
+        tie ? rows : [],
       )
     },
   },

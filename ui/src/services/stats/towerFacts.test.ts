@@ -198,6 +198,20 @@ describe('Tower facts', () => {
     expect(breakdown('fastest-milestone', { tower: 'Tribe' }, EVEN).tied).toHaveLength(2)
   })
 
+  it('names a braver-mode tie between campaign and tower', () => {
+    const tied = compute('tower-braver-mode', climb, {
+      Tower: [floor('Tribe', 1, '2025-01-01 10:00:00', B, 1000, 800)],
+      Campaign: [row('Normal', 1, '1-1 STAGE', '2025-01-05 10:00:00', B, 1000, 800)],
+    }).breakdown.tied
+    expect(tied).toEqual([
+      'Tower · 1 Jan 2025 · Tribe 1F · 20% under',
+      'Campaign · 5 Jan 2025 · Normal 1-1 · 20% under',
+    ])
+    expect(
+      compute('tower-braver-mode', climb, { Tower: TOWER, Campaign: CAMPAIGN }).breakdown.tied,
+    ).toEqual([])
+  })
+
   it('has 40 Modes facts, each covered, seven reading both tabs', () => {
     const facts = FACTS.filter((f) => f.id.startsWith('tower-'))
     expect(facts).toHaveLength(40)

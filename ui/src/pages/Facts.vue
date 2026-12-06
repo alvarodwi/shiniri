@@ -11,7 +11,7 @@ import StickyNote from '@/components/StickyNote.vue'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
-import { fillQuestion } from '@/services/stats/facts'
+import { fillQuestion, tiedMore } from '@/services/stats/facts'
 import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
 import { sheetsApi } from '@/stores/authStore'
@@ -211,18 +211,16 @@ function closeNikke() {
           <span class="emoji-sticker mr-2 inline-block -rotate-6" aria-hidden="true">📖</span
           >Reading…
         </p>
-        <p
-          v-else-if="store.card.status === 'ready'"
-          class="font-display pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
-        >
-          <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
-        </p>
-        <p
-          v-if="store.card.status === 'ready' && store.card.breakdown.tied.length"
-          class="pt-1 text-sm italic"
-        >
-          tied with {{ store.card.breakdown.tied.length - 1 }} more
-        </p>
+        <template v-else-if="store.card.status === 'ready'">
+          <p
+            class="font-display pt-1 text-[2.5rem] leading-tight font-semibold text-balance break-words tabular-nums"
+          >
+            <span class="answer-mark" :style="{ '--mark': marker }">{{ store.card.answer }}</span>
+          </p>
+          <p v-if="tiedMore(store.card.breakdown)" class="pt-1 text-sm italic">
+            tied with {{ tiedMore(store.card.breakdown) }} more
+          </p>
+        </template>
         <p
           v-else-if="store.card.status === 'empty'"
           class="font-display pt-1 text-[1.75rem] leading-tight font-semibold"
