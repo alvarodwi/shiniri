@@ -375,6 +375,9 @@ One thing bought with real money. Two of the same thing bought on one day are tw
 **Costume purchase**:
 A costume, costume gacha, event pass or mission pass purchase, counted at its full price. One can give more than one costume.
 
+**Daily cost**:
+Money spent in a period divided by the calendar days in it, counted from the game's launch at the earliest and up to today at the latest. Days without play or purchases still count.
+
 **Pass lapse**:
 A day, after the first monthly pass, that no monthly pass covers. Each pass covers 30 days, and passes stack without limit.
 

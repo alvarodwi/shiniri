@@ -7,6 +7,7 @@ import { FACTS } from '@/services/stats/facts'
 import type { Columns } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { inRange } from '@/services/stats/ranges'
+import { cellGameDay } from '@/services/stats/rules'
 
 const COPY_SOURCES = ['Social', 'Event', 'Ordinary', 'Mold', 'Exchange', 'Extra']
 const ALL = ALL_PULLS_TAB.tab
@@ -87,6 +88,23 @@ export const PULLS: GroupDef = {
     {
       lines: [
         { label: 'Biggest pull day', fact: 'pulls-biggest-day' },
+        {
+          label: 'Active pull days',
+          run: {
+            reads: PULL_TABS.map((tab) => ({ tab, columns: ['date', 'pulls'] })),
+            compute: (c, r, t) => {
+              const inside = inRange(r, t)
+              const days = new Set<string>()
+              for (const tab of PULL_TABS) {
+                c[tab.tab].date.forEach((d, i) => {
+                  const day = cellGameDay(d)
+                  if (day && inside(d) && Number(c[tab.tab].pulls[i]) > 0) days.add(day)
+                })
+              }
+              return formatCount(days.size)
+            },
+          },
+        },
         { label: 'Overall luck', fact: 'pulls-vs-odds' },
         {
           label: 'Longest SSR wait (Event)',

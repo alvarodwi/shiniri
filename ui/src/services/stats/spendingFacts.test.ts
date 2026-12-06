@@ -52,6 +52,20 @@ describe('spending facts', () => {
     expect(compute('daily', [], {})).toBeNull()
   })
 
+  it('daily follows the period: its calendar days, launch to today at most', () => {
+    // 2026-11-01..28: 480,000 over 28 days
+    expect(compute('daily', ROWS, { range: 'this month' })).toBe('Rp17,143 ($1.07)')
+    // a full year with nothing bought is a real zero
+    expect(compute('daily', ROWS, { range: 'in 2024' })).toBe('Rp0 ($0.00)')
+    // a custom range before launch counts from launch: 2022-11-04..08 is 5 days
+    const launchWeek = [['2022-11-05', '30-day supply', 'Monthly Pass', 75000, 5, 'Apple']]
+    expect(compute('daily', launchWeek, { range: '2020-01-01..' }, '2022-11-08')).toBe(
+      'Rp15,000 ($1.00)',
+    )
+    // a period wholly in the future has no days
+    expect(compute('daily', ROWS, { range: 'in 2030' })).toBeNull()
+  })
+
   it('count counts rows', () => {
     expect(compute('count', ROWS, any)).toBe('5')
     expect(compute('count', ROWS, of('Costume'))).toBe('1')
