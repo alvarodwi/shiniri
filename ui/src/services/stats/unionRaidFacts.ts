@@ -2,7 +2,7 @@ import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
 import { weakTo } from '@/services/bosses/bosses'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { SLOT_NAMES } from '@/services/stats/clears'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -222,9 +222,9 @@ const progress = (...columns: string[]) => ({
 const seasonal = (...columns: string[]) => [raid('season', ...columns), progress('startDate')]
 const PROGRESS = ['mode', 'level']
 
-const fact = (f: Omit<Fact, 'category'>): Fact => ({ category: 'Raids', ...f })
+const fact = (f: Omit<LegacyFact, 'category'>): LegacyFact => ({ category: 'Raids', ...f })
 
-export const UNION_RAID_FACTS: Fact[] = [
+export const UNION_RAID_FACTS: LegacyFact[] = [
   fact({
     id: 'unionraid-union-raid-hits',
     title: 'Union raid hits',

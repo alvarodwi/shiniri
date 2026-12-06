@@ -39,7 +39,7 @@ const compute = (id: string, tabs: Tabs, values: Values = {}) => {
       Object.fromEntries(columns.map((n) => [n, all[tab.tab][n]])),
     ]),
   )
-  return fact(id).compute(declared, values, TODAY)
+  return fact(id).compute(declared, values, TODAY).answer
 }
 
 const any = { trait: 'any trait' }

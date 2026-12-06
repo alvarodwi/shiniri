@@ -6,6 +6,7 @@ import { useStatsStore } from './statsStore'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Fact } from '@/services/stats/facts'
 import { ANY_PERIOD, RANGE_PRESETS, inRange } from '@/services/stats/ranges'
+import { reply } from '@/services/stats/rules'
 
 const TAB = { spreadsheetId: 's', tab: 'T' }
 const GRID = [
@@ -20,7 +21,7 @@ const fact = (over: Partial<Fact> = {}): Fact => ({
   title: 'Title',
   question: 'Q?',
   reads: [{ tab: TAB, columns: ['b'] }],
-  compute: (c) => String(c.T.b.length),
+  compute: (c) => reply(String(c.T.b.length)),
   ...over,
 })
 const fakeApi = (grid = GRID) =>
@@ -56,14 +57,14 @@ describe('statsStore', () => {
     const api = fakeApi()
     const s = useStatsStore()
     await s.show(fact(), api)
-    await s.show(fact({ id: 'g', compute: () => '7' }), api)
+    await s.show(fact({ id: 'g', compute: () => reply('7') }), api)
     expect(api.getValues).toHaveBeenCalledTimes(2)
   })
   it('shows 0 as an answer and null as no answer', async () => {
     const s = useStatsStore()
-    await s.show(fact({ compute: () => '0' }), fakeApi())
+    await s.show(fact({ compute: () => reply('0') }), fakeApi())
     expect(s.card).toMatchObject({ status: 'ready', answer: '0' })
-    await s.show(fact({ compute: () => null }), fakeApi())
+    await s.show(fact({ compute: () => reply(null) }), fakeApi())
     expect(s.card.status).toBe('empty')
   })
   it('errors on a missing header, naming tab and header', async () => {
@@ -88,7 +89,7 @@ describe('statsStore', () => {
     const api = fakeApi(grid)
     const s = useStatsStore()
     await s.show(
-      fact({ compute: (c) => String(c.T.b.reduce((a: number, v) => a + Number(v), 0)) }),
+      fact({ compute: (c) => reply(String(c.T.b.reduce((a: number, v) => a + Number(v), 0))) }),
       api,
     )
     expect(s.card).toMatchObject({ status: 'ready', answer: '11' })
@@ -97,7 +98,7 @@ describe('statsStore', () => {
     const api = fakeApi()
     api.getValues.mockRejectedValue(new Error('boom'))
     const s = useStatsStore()
-    await s.show(fact({ compute: () => '0' }), api)
+    await s.show(fact({ compute: () => reply('0') }), api)
     expect(s.card.status).toBe('error')
     expect(s.card).not.toHaveProperty('answer')
   })
@@ -118,7 +119,7 @@ describe('statsStore', () => {
     const f = fact({
       question: 'Q {f}?',
       filters: [{ id: 'f', label: 'F', options: (c) => c.T.b.map(String) }],
-      compute: (_c, v) => v.f,
+      compute: (_c, v) => reply(v.f),
     })
     await s.roll(api, [f], () => 0.5) // 3 options -> index 1
     expect(s.card.status).toBe('error')
@@ -147,7 +148,7 @@ describe('statsStore', () => {
   })
   it('rolls a fact without re-rolling on 0', async () => {
     const s = useStatsStore()
-    await s.roll(fakeApi(), [fact({ compute: () => '0' })], () => 0.99)
+    await s.roll(fakeApi(), [fact({ compute: () => reply('0') })], () => 0.99)
     expect(s.card).toMatchObject({ status: 'ready', answer: '0' })
   })
   it('a roll over an empty catalog leaves the page blank', async () => {
@@ -160,7 +161,7 @@ describe('statsStore', () => {
       fact({
         question: 'Q {f}?',
         filters: [{ id: 'f', label: 'F', options: (c) => ['any', ...c.T.b.map(String)] }],
-        compute: (_c, v) => (v.f === 'none' ? null : v.f === 'any' ? '9' : v.f),
+        compute: (_c, v) => reply(v.f === 'none' ? null : v.f === 'any' ? '9' : v.f),
         ...over,
       })
     it('waits for a choice: no default, options derived from data', async () => {
@@ -201,7 +202,7 @@ describe('statsStore', () => {
       const s = useStatsStore()
       await s.roll(fakeApi(), [filtered()], () => 0.99) // last option '0' -> answer 0
       expect(s.card).toMatchObject({ status: 'ready', answer: '0' })
-      await s.roll(fakeApi(), [filtered({ compute: () => null })], () => 0)
+      await s.roll(fakeApi(), [filtered({ compute: () => reply(null) })], () => 0)
       expect(s.card.status).toBe('empty')
     })
   })
@@ -219,7 +220,8 @@ describe('statsStore', () => {
       question: 'Q {range}?',
       filters: [{ id: 'range', label: 'Range', options: [ANY_PERIOD, ...RANGE_PRESETS] }],
       reads: [{ tab: TAB, columns: ['date'] }],
-      compute: (c, { range }, today) => String(c.T.date.filter(inRange(range, today)).length),
+      compute: (c, { range }, today) =>
+        reply(String(c.T.date.filter(inRange(range, today)).length)),
     })
     const serial = (iso: string) => (Date.parse(iso) - Date.UTC(1899, 11, 30)) / 86_400_000
     const dates = (isos: string[], asSerial = false) =>

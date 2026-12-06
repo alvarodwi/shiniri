@@ -28,7 +28,7 @@ const columns = (rows: Row[], db: Db) => ({
   },
 })
 const compute = (id: string, rows: Row[], values: Record<string, string> = {}, db: Db = DB) =>
-  fact(id).compute(columns(rows, db), values, '2026-11-28')
+  fact(id).compute(columns(rows, db), values, '2026-11-28').answer
 
 const DB: Db = [
   ['Frima', 'SSR', false, false, '2024-01-01'],

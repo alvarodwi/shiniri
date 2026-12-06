@@ -1,5 +1,5 @@
 import { PROFILE_TAB } from '@/config/sheets'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -118,7 +118,7 @@ const reads = (...columns: string[]) => [{ tab: PROFILE_TAB, columns: ['date', .
 const growthReads = reads(...new Set(Object.values(WHAT).flat()))
 const timingReads = reads('takenAt', 'dailyDone')
 
-export const PROFILE_FACTS: Fact[] = [
+export const PROFILE_FACTS: LegacyFact[] = [
   {
     id: 'profile-change',
     category: 'Progress',

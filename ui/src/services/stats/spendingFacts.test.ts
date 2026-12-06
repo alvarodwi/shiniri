@@ -23,7 +23,7 @@ const compute = (
     },
     values,
     today,
-  )
+  ).answer
 
 const ROWS = [
   ['2025-01-05', '30-day supply', 'Monthly Pass', 75000, 5, 'Apple'],

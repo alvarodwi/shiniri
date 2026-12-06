@@ -1,5 +1,5 @@
 import { EXCHANGE_TAB } from '@/config/sheets'
-import type { Columns, Fact, Filter } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter } from '@/services/stats/facts'
 import { formatPlural } from '@/services/stats/format'
 import {
   cellGameDay,
@@ -35,7 +35,7 @@ const sourceFilter = (options: string[]): Filter => ({
 })
 const reads = (...columns: string[]) => [{ tab: EXCHANGE_TAB, columns: ['source', ...columns] }]
 
-export const EXCHANGE_FACTS: Fact[] = [
+export const EXCHANGE_FACTS: LegacyFact[] = [
   {
     id: 'exchange-longest-liberation-wait',
     category: 'Pulls',

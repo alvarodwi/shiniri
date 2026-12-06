@@ -1,6 +1,6 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatLarge,
@@ -140,7 +140,7 @@ const range = dateRange((cols) => cols[tab].month, { quick: false })
 const reads = (...columns: string[]) => [{ tab: SOLO_RAID_TAB, columns }]
 const RESULT = ['season', 'month', 'boss', 'rank']
 
-export const SOLO_RAID_FACTS: Fact[] = [
+export const SOLO_RAID_FACTS: LegacyFact[] = [
   {
     id: 'soloraid-frames',
     category: 'Raids',

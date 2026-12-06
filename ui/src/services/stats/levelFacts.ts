@@ -1,6 +1,6 @@
 import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
-import type { Columns, Fact } from '@/services/stats/facts'
+import type { Columns, LegacyFact } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { addDays, cellGameDay, daysBetween, firstMax, groupByGameDay } from '@/services/stats/rules'
@@ -40,7 +40,7 @@ function jumps(cols: Columns) {
 const range = dateRange((cols) => cols[tab].date)
 const reads = [{ tab: LEVEL_TAB, columns: ['synchroLevel', 'date'] }]
 
-export const LEVEL_FACTS: Fact[] = [
+export const LEVEL_FACTS: LegacyFact[] = [
   {
     id: 'levellog-pace',
     category: 'Progress',

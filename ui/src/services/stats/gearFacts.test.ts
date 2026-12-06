@@ -27,7 +27,7 @@ const compute = (
       ),
     ]),
   )
-  return fact(id).compute(cols, values, '2026-11-27')
+  return fact(id).compute(cols, values, '2026-11-27').answer
 }
 
 const SI = 'Special Interception'

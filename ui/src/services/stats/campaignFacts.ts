@@ -28,7 +28,7 @@ import {
   within,
 } from '@/services/stats/clears'
 import type { Clear } from '@/services/stats/clears'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatDuration, formatPlural } from '@/services/stats/format'
 import { firstMax, median } from '@/services/stats/rules'
 
@@ -159,7 +159,7 @@ const cpReads = reads('mode', 'chapter', 'stageName', 'recommendedCp', 'teamCp')
 const timeReads = reads('mode', 'chapter', 'stageName', 'date')
 const stageReads = reads('mode', 'stageName', 'date')
 
-type Entry = Omit<Fact, 'id' | 'category'> & { slug: string }
+type Entry = Omit<LegacyFact, 'id' | 'category'> & { slug: string }
 const ENTRIES: Entry[] = [
   {
     slug: 'favourite-nikke',
@@ -454,7 +454,7 @@ const ENTRIES: Entry[] = [
   },
 ]
 
-export const CAMPAIGN_FACTS: Fact[] = ENTRIES.map(({ slug, ...fact }) => ({
+export const CAMPAIGN_FACTS: LegacyFact[] = ENTRIES.map(({ slug, ...fact }) => ({
   ...fact,
   id: `campaign-${slug}`,
   category: 'Modes',

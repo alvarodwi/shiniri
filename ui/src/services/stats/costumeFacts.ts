@@ -1,6 +1,6 @@
 import { COSTUME_DATABASE_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -66,7 +66,7 @@ const sourceBeforeNoun: Filter = { ...source, say: (v) => (v === ANY_SOURCE ? ''
 
 const reads = (...columns: string[]) => [{ tab: COSTUME_DATABASE_TAB, columns }]
 
-export const COSTUME_FACTS: Fact[] = [
+export const COSTUME_FACTS: LegacyFact[] = [
   {
     id: 'costume-owned',
     category: 'Database',

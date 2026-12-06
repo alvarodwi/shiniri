@@ -1,6 +1,6 @@
 import { ANOMALY_TAB, SPECIAL_TAB } from '@/config/sheets'
 import { distinct, select as anomalyRuns, sumModules } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { firstMax, groupByGameDay, streak } from '@/services/stats/rules'
@@ -65,7 +65,7 @@ const bothReads = (anomaly: string[], special: string[]) => [
   { tab: SPECIAL_TAB, columns: ['date', ...special] },
 ]
 
-export const SPECIAL_FACTS: Fact[] = [
+export const SPECIAL_FACTS: LegacyFact[] = [
   {
     id: 'special-runs',
     category: 'Interception',

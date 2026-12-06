@@ -1,5 +1,5 @@
 import { NIKKE_DATABASE_TAB, ORDINARY_TAB } from '@/config/sheets'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural, formatShareOf } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
@@ -64,7 +64,7 @@ const withDb = (ordinary: string[], db: string[]) => [
   { tab: NIKKE_DATABASE_TAB, columns: ['nikke', ...db] },
 ]
 
-export const ORDINARY_FACTS: Fact[] = [
+export const ORDINARY_FACTS: LegacyFact[] = [
   {
     id: 'ordinary-pulls',
     category: 'Pulls',

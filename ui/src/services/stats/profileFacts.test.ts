@@ -13,7 +13,7 @@ const compute = (id: string, rows: Row[], values: Record<string, string>) =>
     },
     values,
     '2026-11-27',
-  )
+  ).answer
 
 // takenAt is WIB; server time is two hours later
 const row = (date: string, freeGems: number, time: string, dailyDone: boolean): Row => ({

@@ -1,6 +1,6 @@
 import { MOLD_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { SHARDS_PER_PERFECT, hqShards } from '@/services/molds/moldRows'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -134,7 +134,7 @@ const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: MOLD_TAB, columns: ['date', ...columns] }]
 const typedReads = reads('moldType', 'pulls', 'totalSsr')
 
-export const MOLD_FACTS: Fact[] = [
+export const MOLD_FACTS: LegacyFact[] = [
   {
     id: 'mold-opened',
     category: 'Pulls',

@@ -1,6 +1,6 @@
 import { ACQUISITION_LOG_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
@@ -97,7 +97,7 @@ function firstMaxCore(cols: Columns, values: Values, recordedOnly: boolean) {
   return first ? `${first.nikke}, ${formatDate(first.day)}` : null
 }
 
-export const ACQUISITION_FACTS: Fact[] = [
+export const ACQUISITION_FACTS: LegacyFact[] = [
   {
     id: 'acquisition-copy-date',
     category: 'Roster',

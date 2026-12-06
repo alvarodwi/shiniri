@@ -26,7 +26,7 @@ watch(
       answers[k] = 'Reading…'
       try {
         const cols = await stats.load(sheetsApi, fact)
-        answers[k] = fact.compute(cols, p.values, gameDay(new Date())) ?? 'No answer'
+        answers[k] = fact.compute(cols, p.values, gameDay(new Date())).answer ?? 'No answer'
       } catch (e) {
         delete answers[k] // a later visit reads again
         console.error(e)

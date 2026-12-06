@@ -26,7 +26,11 @@ import { UNION_RAID_FACTS } from '@/services/stats/unionRaidFacts'
 // A fact is the code-defined catalog entry; see docs/decisions/0008. `reads` names the tab and the
 // header-named columns it needs; compute gets those columns (cells below the header) per tab name.
 export type Columns = Record<string, Record<string, unknown[]>>
-export type Answer = string | null // null = no answer; "0" is a real answer
+// answer: null = no answer; "0" is a real answer. The breakdown shows what made it, one line each:
+// rows are the inputs (newest first, or best first for a superlative); tied lists every item sharing
+// the top score, the named winner first, and is empty without a tie. See docs/decisions/0017.
+export type Breakdown = { tied: string[]; rows: string[] }
+export type Answer = { answer: string | null; breakdown: Breakdown }
 // The picker lists categories in this order.
 export const CATEGORIES = [
   'Interception',
@@ -62,6 +66,20 @@ export type Fact = {
   reads: { tab: Pick<TabSpec, 'spreadsheetId' | 'tab'>; columns: string[] }[]
   compute: (cols: Columns, values: Values, today: string) => Answer // today = game day, YYYY-MM-DD
 }
+
+// shortcut: tab files not yet on the breakdown return the bare answer; wrapped until every tab lands.
+export type LegacyFact = Omit<Fact, 'compute'> & {
+  compute: (cols: Columns, values: Values, today: string) => Answer | string | null
+}
+const legacy = (f: LegacyFact): Fact => ({
+  ...f,
+  compute: (cols, values, today) => {
+    const r = f.compute(cols, values, today)
+    return r !== null && typeof r === 'object'
+      ? r
+      : { answer: r, breakdown: { tied: [], rows: [] } }
+  },
+})
 
 export const fillQuestion = (
   { question, filters }: Pick<Fact, 'question' | 'filters'>,
@@ -100,4 +118,4 @@ export const FACTS: Fact[] = [
   ...ROSTER_FACTS,
   ...SPENDING_FACTS,
   ...COSTUME_FACTS,
-]
+].map(legacy)

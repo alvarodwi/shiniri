@@ -1,7 +1,7 @@
 import { NIKKE_DATABASE_TAB, ROSTER_LOG_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { GOALS } from '@/services/stats/eventFacts'
-import type { Columns, Fact, Filter } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter } from '@/services/stats/facts'
 import { formatCount, formatPlural } from '@/services/stats/format'
 import {
   ANY_TRAIT,
@@ -73,7 +73,7 @@ const dbReads = (...columns: string[]) => ({
 })
 const traitReads = [logReads, dbReads(...ATTRIBUTES)]
 
-export const ROSTER_FACTS: Fact[] = [
+export const ROSTER_FACTS: LegacyFact[] = [
   {
     id: 'roster-collection',
     category: 'Roster',

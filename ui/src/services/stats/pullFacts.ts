@@ -13,7 +13,7 @@ import type { TabSpec } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { chasing, failed } from '@/services/stats/eventFacts'
 import { ANY_EXCHANGE, MILEAGE } from '@/services/stats/exchangeFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -112,7 +112,7 @@ const payment = filter('payment', 'Payment', ['gems', 'tickets'])
 const sessionReads = (sources: string[], ...columns: string[]) =>
   sources.map((s) => ({ tab: PULL_TABS[s], columns: ['date', ...columns] }))
 
-const SESSION_FACTS: Fact[] = [
+const SESSION_FACTS: LegacyFact[] = [
   {
     id: 'pulls-biggest-day',
     category: 'Pulls',
@@ -333,7 +333,7 @@ const traitReads = [
   { tab: NIKKE_DATABASE_TAB, columns: ['nikke', ...ATTRIBUTES] },
 ]
 
-const ALL_FACTS: Fact[] = [
+const ALL_FACTS: LegacyFact[] = [
   {
     id: 'pulls-best-day',
     category: 'Pulls',
@@ -537,7 +537,7 @@ const wastedReads = [
   { tab: OVERCORE_TAB, columns: ['date', 'nikke'] },
 ]
 
-const MILEAGE_AND_WASTE_FACTS: Fact[] = [
+const MILEAGE_AND_WASTE_FACTS: LegacyFact[] = [
   {
     id: 'pulls-rescued-chases',
     category: 'Pulls',
@@ -614,4 +614,4 @@ const MILEAGE_AND_WASTE_FACTS: Fact[] = [
   },
 ]
 
-export const PULL_FACTS: Fact[] = [...SESSION_FACTS, ...ALL_FACTS, ...MILEAGE_AND_WASTE_FACTS]
+export const PULL_FACTS: LegacyFact[] = [...SESSION_FACTS, ...ALL_FACTS, ...MILEAGE_AND_WASTE_FACTS]

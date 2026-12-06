@@ -1,6 +1,6 @@
 import { SPENDING_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -94,7 +94,7 @@ const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: SPENDING_TAB, columns }]
 const prices = ['priceIdr', 'priceUsd']
 
-export const SPENDING_FACTS: Fact[] = [
+export const SPENDING_FACTS: LegacyFact[] = [
   {
     id: 'spending-total',
     category: 'Spending',

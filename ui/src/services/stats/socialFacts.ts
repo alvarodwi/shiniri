@@ -1,5 +1,5 @@
 import { NIKKE_DATABASE_TAB, SOCIAL_TAB } from '@/config/sheets'
-import type { Columns, Fact } from '@/services/stats/facts'
+import type { Columns, LegacyFact } from '@/services/stats/facts'
 import { formatCount, formatDate, formatShareOf } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { firstMax, flagged, groupByGameDay } from '@/services/stats/rules'
@@ -17,7 +17,7 @@ const rowsIn = (cols: Columns, range: string | undefined, today: string) => {
 const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: SOCIAL_TAB, columns: ['date', ...columns] }]
 
-export const SOCIAL_FACTS: Fact[] = [
+export const SOCIAL_FACTS: LegacyFact[] = [
   {
     id: 'social-pulls',
     category: 'Pulls',

@@ -5,7 +5,7 @@ import {
   ROSTER_LOG_TAB,
 } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, dated, traits, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
@@ -87,7 +87,7 @@ const traitRead = { tab: NIKKE_DATABASE_TAB, columns: ['nikke', ...ATTRIBUTES] }
 const pullReads = { tab: ALL_PULLS_TAB, columns: ['date', 'nikke', 'copy'] }
 const historyReads = [pullReads, { tab: ROSTER_LOG_TAB, columns: ['date', 'nikke', 'copies'] }]
 
-export const DUPE_FACTS: Fact[] = [
+export const DUPE_FACTS: LegacyFact[] = [
   {
     id: 'dupes-total',
     category: 'Roster',

@@ -9,7 +9,7 @@ const compute = (id: string, rows: unknown[][], values: Record<string, string>) 
     { LevelLog: { synchroLevel: rows.map((r) => r[0]), date: rows.map((r) => r[1]) } },
     values,
     '2026-11-27',
-  )
+  ).answer
 
 const ROWS = [
   [750, '2025-12-02'],

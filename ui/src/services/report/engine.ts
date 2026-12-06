@@ -49,7 +49,7 @@ function ask(
   const fact = factOf(line.fact!)
   const period = periodValues(fact, year)
   return {
-    value: fact.compute(cols, { ...line.values, ...extra, ...period }, today),
+    value: fact.compute(cols, { ...line.values, ...extra, ...period }, today).answer,
     dated: Object.keys(period).length > 0,
   }
 }

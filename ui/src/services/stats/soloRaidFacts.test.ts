@@ -11,7 +11,7 @@ const cols = (id: string, rows: Row[]) => ({
   ),
 })
 const compute = (id: string, rows: Row[], values: Record<string, string> = {}) =>
-  fact(id).compute(cols(id, rows), values, '2026-11-28')
+  fact(id).compute(cols(id, rows), values, '2026-11-28').answer
 
 // out of season order on purpose
 const ROWS: Row[] = [

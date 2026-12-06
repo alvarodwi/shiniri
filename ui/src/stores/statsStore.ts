@@ -3,7 +3,7 @@ import { ref } from 'vue'
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { FACTS } from '@/services/stats/facts'
-import type { Answer, Fact, Values } from '@/services/stats/facts'
+import type { Breakdown, Fact, Values } from '@/services/stats/facts'
 import { createLoader } from '@/services/stats/loader'
 import { rollValues } from '@/services/stats/roll'
 import { sheetsApi } from '@/stores/authStore'
@@ -15,7 +15,14 @@ export type Card =
   | { status: 'idle' }
   | { status: 'loading'; fact: Fact; values: Values }
   | { status: 'pending'; fact: Fact; values: Values; options: Options }
-  | { status: 'ready'; fact: Fact; values: Values; options: Options; answer: Answer }
+  | {
+      status: 'ready'
+      fact: Fact
+      values: Values
+      options: Options
+      answer: string
+      breakdown: Breakdown
+    }
   | { status: 'empty'; fact: Fact; values: Values; options: Options }
   | { status: 'error'; fact: Fact; values: Values; error: string }
 
@@ -45,11 +52,11 @@ export const useStatsStore = defineStore('stats', () => {
       const allFiltersChosen = (fact.filters ?? []).every((f) => chosen[f.id] !== undefined)
       if (!allFiltersChosen)
         return (card.value = { status: 'pending', fact, values: chosen, options })
-      const answer: Answer = fact.compute(cols, chosen, gameDay(now))
+      const { answer, breakdown } = fact.compute(cols, chosen, gameDay(now))
       card.value =
         answer === null
           ? { status: 'empty', fact, values: chosen, options }
-          : { status: 'ready', fact, values: chosen, options, answer }
+          : { status: 'ready', fact, values: chosen, options, answer, breakdown }
     } catch (e) {
       card.value = {
         status: 'error',

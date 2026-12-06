@@ -17,7 +17,7 @@ const compute = (id: string, rows: unknown[][], range?: string) =>
     },
     range ? { range } : {},
     '2026-11-28',
-  )
+  ).answer
 
 const ROWS = [
   ['2025-05-01', 'Free Pulls', 'Alice', 1, 'Alice'],

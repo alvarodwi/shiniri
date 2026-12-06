@@ -3,7 +3,7 @@ import { EXCHANGE_TAB, MOLD_TAB, NIKKE_DATABASE_TAB, OVERCORE_TAB } from '@/conf
 import { painLevel } from '@/services/overcore/overcore'
 import type { OvercoreSource } from '@/services/overcore/overcore'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, dated, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
@@ -110,7 +110,7 @@ const ofTrait = (cols: Columns, value: string) => {
   return (o: { nikke: string }) => has(o.nikke)
 }
 
-export const OVERCORE_FACTS: Fact[] = [
+export const OVERCORE_FACTS: LegacyFact[] = [
   {
     id: 'overcore-pain-total',
     category: 'Overcore',

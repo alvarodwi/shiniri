@@ -28,7 +28,7 @@ const compute = (
     },
     values,
     today,
-  )
+  ).answer
 
 const DB: unknown[][] = [
   ['Alice', 'SSR', false],

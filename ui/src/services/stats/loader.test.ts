@@ -4,6 +4,7 @@ import { createLoader } from './loader'
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Fact } from '@/services/stats/facts'
+import { reply } from '@/services/stats/rules'
 
 const TAB = { spreadsheetId: 's', tab: 'T' }
 const fact: Fact = {
@@ -12,7 +13,7 @@ const fact: Fact = {
   title: 'Title',
   question: 'Q?',
   reads: [{ tab: TAB, columns: ['b'] }],
-  compute: () => '0',
+  compute: () => reply('0'),
 }
 const api = (getValues: ReturnType<typeof vi.fn>) => ({ getValues }) as unknown as SheetsApi
 const ok = vi.fn(async (_id: string, range: string) =>

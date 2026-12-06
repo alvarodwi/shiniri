@@ -1,5 +1,5 @@
 import { FURNACE_TAB } from '@/config/sheets'
-import type { Columns, Fact, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Values } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { ANY, kindFilters, kindName, manufacturerFilter, matches } from '@/services/stats/gearFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
@@ -54,7 +54,7 @@ const sacrificeColumns = (...parts: (keyof Sacrifice)[]) =>
   [1, 2].flatMap((n) => parts.map((p) => sacrificeColumn(n, p)))
 const kindColumns = sacrificeColumns('class', 'manufacturer', 'slot')
 
-export const FURNACE_FACTS: Fact[] = [
+export const FURNACE_FACTS: LegacyFact[] = [
   {
     id: 'furnace-sacrificed',
     category: 'Gear',

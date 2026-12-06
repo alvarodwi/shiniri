@@ -22,7 +22,7 @@ const compute = (id: string, rows: unknown[][], range = 'any period', db: unknow
     },
     { range },
     '2026-11-28',
-  )
+  ).answer
 
 const ROWS = [
   ['2025-12-23', 100, 2, 'Frima, Biscuit'],

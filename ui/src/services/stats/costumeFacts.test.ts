@@ -13,7 +13,7 @@ const cols = (rows: unknown[][]) => ({
   },
 })
 const compute = (id: string, rows: unknown[][], values: Record<string, string> = {}) =>
-  fact(id).compute(cols(rows), values, '2026-11-28')
+  fact(id).compute(cols(rows), values, '2026-11-28').answer
 
 const ROWS = [
   ['Rapi', 'Unique', 'Costume Gacha', true],
@@ -105,7 +105,7 @@ const dated = (id: string, values: Record<string, string> = {}, rows = DATED) =>
     },
     values,
     '2026-11-28',
-  )
+  ).answer
 
 describe('costume date and price facts', () => {
   it('oldest-gap names the earliest released unowned costume', () => {

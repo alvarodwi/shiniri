@@ -11,7 +11,7 @@ const compute = (id: string, rows: unknown[][], values: Record<string, string>) 
   const cols = Object.fromEntries(
     columns.map((name) => [name, rows.map((r) => r[FURNACE_TAB.headers.indexOf(name)])]),
   )
-  return fact(id).compute({ Furnace: cols }, values, '2026-11-27')
+  return fact(id).compute({ Furnace: cols }, values, '2026-11-27').answer
 }
 
 // date, target, sacrifice 1 (class, manufacturer, slot), sacrifice 2, result (class, slot)

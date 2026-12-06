@@ -1,6 +1,6 @@
 import { EVENT_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural, formatShareOf } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
@@ -179,7 +179,7 @@ function onOdds(cols: Columns, values: Values, today: string) {
 const spookList = (cols: Columns, values: Values, today: string) =>
   chasing(cols, values, today).flatMap((c) => c.list.flatMap(spooks))
 
-export const EVENT_FACTS: Fact[] = [
+export const EVENT_FACTS: LegacyFact[] = [
   {
     id: 'event-pulls',
     category: 'Pulls',

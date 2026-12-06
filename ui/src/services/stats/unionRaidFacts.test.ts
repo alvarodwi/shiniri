@@ -79,7 +79,7 @@ const HITS = [
 const NONE: Row[] = [hit(45, 1, 'normal', { nickname: 'other', slot1: '', slot2: '' })]
 
 const compute = (id: string, values: Record<string, string> = {}, hits = HITS, seasons = SEASONS) =>
-  fact(id).compute(cols(id, hits, seasons), values, '2026-11-28')
+  fact(id).compute(cols(id, hits, seasons), values, '2026-11-28').answer
 
 const any = { season: 'any season' }
 const in46 = { season: 'season 46' }

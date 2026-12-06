@@ -31,7 +31,7 @@ const columns = (id: string, tabs: Tabs): Columns =>
     ]),
   )
 const compute = (id: string, tabs: Tabs, values: Values = {}) =>
-  fact(id).compute(columns(id, tabs), values, TODAY)
+  fact(id).compute(columns(id, tabs), values, TODAY).answer
 
 const over = (date: string, source: string, nikke: string, notes = '') => [
   date,
@@ -150,7 +150,7 @@ describe('overcore record facts', () => {
         columns('blessed-streak', { Overcore: closed }),
         {},
         '2024-09-01',
-      ),
+      ).answer,
     ).toBe('120 (2 May 2024 to 30 Aug 2024)')
     expect(compute('blessed-streak', tabs)).toBe('818 (1 Sep 2024 to 28 Nov 2026)')
     expect(compute('blessed-streak', { Overcore: [over(TODAY, 'Event', 'A')] })).toBe('0')

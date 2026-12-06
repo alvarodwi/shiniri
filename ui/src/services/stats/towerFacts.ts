@@ -29,7 +29,7 @@ import {
   within,
 } from '@/services/stats/clears'
 import type { Clear } from '@/services/stats/clears'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatDate,
@@ -194,7 +194,7 @@ const cpReads = reads('mode', 'floor', 'date', 'recommendedCp', 'teamCp')
 const floorReads = reads('mode', 'floor', 'date')
 const dayReads = reads('mode', 'date')
 
-type Entry = Omit<Fact, 'category'>
+type Entry = Omit<LegacyFact, 'category'>
 const ENTRIES: Entry[] = [
   {
     id: 'tower-favourite-nikke',
@@ -625,4 +625,4 @@ const ENTRIES: Entry[] = [
   },
 ]
 
-export const TOWER_FACTS: Fact[] = ENTRIES.map((fact) => ({ ...fact, category: 'Modes' }))
+export const TOWER_FACTS: LegacyFact[] = ENTRIES.map((fact) => ({ ...fact, category: 'Modes' }))

@@ -1,5 +1,5 @@
 import { EXTRA_TAB } from '@/config/sheets'
-import type { Columns, Fact, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Values } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { sum } from '@/services/stats/rules'
@@ -29,7 +29,7 @@ const ssrsIn = (
 const range = dateRange((cols) => cols[tab].date)
 const reads = (...columns: string[]) => [{ tab: EXTRA_TAB, columns: ['source', ...columns] }]
 
-export const EXTRA_FACTS: Fact[] = [
+export const EXTRA_FACTS: LegacyFact[] = [
   {
     id: 'extra-free-hits',
     category: 'Pulls',

@@ -39,7 +39,7 @@ const compute = (id: string, tabs: Tabs, values: Values = {}, today = TODAY) => 
       Object.fromEntries(names.map((n) => [n, all[tab.tab][n]])),
     ]),
   )
-  return fact(id).compute(declared, values, today)
+  return fact(id).compute(declared, values, today).answer
 }
 
 describe('per-source session facts', () => {

@@ -1,6 +1,6 @@
 import { GEAR_TAB, SPECIAL_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { cellGameDay, daysBetween, firstMax, topWithCount } from '@/services/stats/rules'
@@ -130,7 +130,7 @@ const specialRange = dateRange((cols) => cols[SPECIAL_TAB.tab].date, { quick: fa
 const reads = [{ tab: GEAR_TAB, columns: ['date', 'source', 'class', 'manufacturer', 'slot'] }]
 const specialReads = [...reads, { tab: SPECIAL_TAB, columns: ['date', 'boss'] }]
 
-export const GEAR_FACTS: Fact[] = [
+export const GEAR_FACTS: LegacyFact[] = [
   {
     id: 'gear-pieces',
     category: 'Gear',

@@ -127,7 +127,7 @@ const CASES: [string, Values, string | null, Row[]?][] = [
 
 describe('Campaign facts', () => {
   it.each(CASES)('%s %o is %s', (slug, values, expected, rows = CAMPAIGN) => {
-    expect(compute(`campaign-${slug}`, values, { Campaign: rows })).toBe(expected)
+    expect(compute(`campaign-${slug}`, values, { Campaign: rows }).answer).toBe(expected)
   })
 
   it('has 32 Modes facts, each covered', () => {

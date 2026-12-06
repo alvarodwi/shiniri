@@ -164,12 +164,12 @@ const BOTH: [string, Values, string | null, Row[]?, Row[]?][] = [
 
 describe('Tower facts', () => {
   it.each(CASES)('%s %o is %s', (slug, values, expected, rows = TOWER, today = undefined) => {
-    expect(compute(`tower-${slug}`, values, { Tower: rows }, today)).toBe(expected)
+    expect(compute(`tower-${slug}`, values, { Tower: rows }, today).answer).toBe(expected)
   })
 
   it.each(BOTH)('%s %o is %s', (slug, values, expected, tower = TOWER, campaign = CAMPAIGN) => {
     const id = `tower-${slug}`
-    expect(compute(id, values, { Tower: tower, Campaign: campaign })).toBe(expected)
+    expect(compute(id, values, { Tower: tower, Campaign: campaign }).answer).toBe(expected)
   })
 
   it('has 40 Modes facts, each covered, seven reading both tabs', () => {

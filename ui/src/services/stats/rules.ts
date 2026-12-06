@@ -1,6 +1,6 @@
 import { NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { SHEETS_EPOCH, cellToIsoDate } from '@/services/anomaly/anomalyRows'
-import type { Columns } from '@/services/stats/facts'
+import type { Answer, Columns } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { gameDay } from '@/utils/gameDay'
 
@@ -9,20 +9,59 @@ import { gameDay } from '@/utils/gameDay'
 // A hand-filled TRUE/FALSE cell, e.g. NikkeDatabase's `limited`.
 export const flagged = (cell: unknown) => String(cell).trim().toUpperCase() === 'TRUE'
 
+export const reply = (answer: string | null, rows: string[] = [], tied: string[] = []): Answer => ({
+  answer,
+  breakdown: { tied, rows },
+})
+
+// Every item with the highest score, in the order given. Negate for lowest.
+export function allMax<T>(items: T[], score: (item: T) => number): T[] {
+  let top = NaN
+  let out: T[] = []
+  for (const item of items) {
+    const s = score(item)
+    if (!out.length || s > top) [top, out] = [s, [item]]
+    else if (s === top) out.push(item)
+  }
+  return out
+}
+
 // Highest score; a tie goes to the earliest item, so pass items in row order. Negate for lowest.
-export function firstMax<T>(items: T[], score: (item: T) => number): T | undefined {
-  let best: T | undefined
-  for (const item of items) if (best === undefined || score(item) > score(best)) best = item
-  return best
+export const firstMax = <T>(items: T[], score: (item: T) => number): T | undefined =>
+  allMax(items, score)[0]
+
+// Best first; equal scores keep their order.
+export const byScore = <T>(items: T[], score: (item: T) => number) =>
+  [...items].sort((a, b) => score(b) - score(a))
+
+// The tied lines: every top item, the named winner first; empty without a tie.
+export function tiedLines<T>(items: T[], score: (item: T) => number, line: (item: T) => string) {
+  const top = allMax(items, score)
+  return top.length > 1 ? top.map(line) : []
+}
+
+// The highest-scoring item, named by `say` (else its line); every item as a row, best first.
+export function best<T>(
+  items: T[],
+  score: (item: T) => number,
+  line: (item: T) => string,
+  say: (item: T) => string | null = line,
+): Answer {
+  const top = firstMax(items, score)
+  if (top === undefined) return reply(null)
+  return reply(say(top), byScore(items, score).map(line), tiedLines(items, score, line))
 }
 
 // "Tetra, 14 drops": the most frequent non-blank cell; no answer when all are blank.
-export function topWithCount(cells: unknown[], unit: string, plural?: string): string | null {
+export function topWithCount(cells: unknown[], unit: string, plural?: string): Answer {
   const counts = new Map<string, number>()
   for (const c of cells)
     if (c !== '' && c != null) counts.set(String(c), (counts.get(String(c)) ?? 0) + 1)
-  const top = firstMax([...counts], ([, n]) => n)
-  return top ? `${top[0]}, ${formatPlural(top[1], unit, plural)}` : null
+  return best(
+    [...counts],
+    ([, n]) => n,
+    ([name, n]) => `${name}, ${formatPlural(n, unit, plural)}`,
+  )
 }
 
 // The instant of a raw WIB timestamp cell (text, or a serial with a time); NaN for anything else,
@@ -73,16 +112,15 @@ export const gapsBetween = (days: string[], today: string) =>
   })
 
 // "31 days, from 1 Jan 2026": the widest step between days, the one still running included.
-export function longestGap(days: string[], today: string) {
-  const best = firstMax(gapsBetween(days, today), (g) => g.n)
-  return best ? `${formatPlural(best.n, 'day')}, from ${formatDate(best.from)}` : null
-}
+export const longestGap = (days: string[], today: string) =>
+  best(
+    gapsBetween(days, today),
+    (g) => g.n,
+    (g) => `${formatPlural(g.n, 'day')}, from ${formatDate(g.from)}`,
+  )
 
 // "6 days, from 3 Oct 2023": the longest run of consecutive calendar dates that match.
-export function streak<T extends { day: string }>(
-  list: T[],
-  match: (d: T) => boolean,
-): string | null {
+export function streak<T extends { day: string }>(list: T[], match: (d: T) => boolean): Answer {
   const streaks: { from: string; length: number }[] = []
   let next = NaN // the date that would extend the current streak
   for (const d of list) {
@@ -92,8 +130,11 @@ export function streak<T extends { day: string }>(
     else streaks.push({ from: d.day, length: 1 })
     next = at + DAY
   }
-  const best = firstMax(streaks, (s) => s.length)
-  return best ? `${formatPlural(best.length, 'day')}, from ${formatDate(best.from)}` : null
+  return best(
+    streaks,
+    (s) => s.length,
+    (s) => `${formatPlural(s.length, 'day')}, from ${formatDate(s.from)}`,
+  )
 }
 
 export function median(numbers: number[]) {
@@ -124,11 +165,16 @@ export function runs<T extends { day: string }>(
   return out
 }
 
-// "300 (1 Jan 2026)": the highest `n` with what it was; a highest of 0 is just "0".
-export function most<T extends { n: number }>(list: T[], name: (item: T) => string): string | null {
-  const best = firstMax(list, (x) => x.n)
-  if (!best) return null
-  return best.n ? `${formatCount(best.n)} (${name(best)})` : '0'
+// "300 (1 Jan 2026)": the highest `n` with what it was; a highest of 0 is just "0", with no rows.
+export function most<T extends { n: number }>(list: T[], name: (item: T) => string): Answer {
+  if (!list.length) return reply(null)
+  const counted = list.filter((x) => x.n)
+  if (!counted.length) return reply('0')
+  return best(
+    counted,
+    (x) => x.n,
+    (x) => `${formatCount(x.n)} (${name(x)})`,
+  )
 }
 
 // How many of the non-limited SSRs, overspec included, `got` never names; null for an empty pool.

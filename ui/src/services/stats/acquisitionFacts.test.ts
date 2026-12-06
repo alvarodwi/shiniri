@@ -39,7 +39,7 @@ const compute = (id: string, rows: unknown[][], values: Values = {}, db: unknown
       Object.fromEntries(columns.map((n) => [n, all[tab.tab][n]])),
     ]),
   )
-  return fact(id).compute(declared, values, TODAY)
+  return fact(id).compute(declared, values, TODAY).answer
 }
 
 describe('acquisition facts', () => {

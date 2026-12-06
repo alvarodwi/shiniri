@@ -1,5 +1,5 @@
 import { ANOMALY_TAB } from '@/config/sheets'
-import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { cellGameDay, firstMax, groupByGameDay, topWithCount } from '@/services/stats/rules'
@@ -93,7 +93,7 @@ const range = dateRange((cols) => cols[tab].date)
 
 const reads = (...columns: string[]) => [{ tab: ANOMALY_TAB, columns: ['date', ...columns] }]
 
-export const ANOMALY_FACTS: Fact[] = [
+export const ANOMALY_FACTS: LegacyFact[] = [
   {
     id: 'anomaly-runs',
     category: 'Interception',

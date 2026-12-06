@@ -35,7 +35,7 @@ const columns = (id: string, tabs: Tabs): Columns =>
     ]),
   )
 const compute = (id: string, tabs: Tabs, values: Values = {}) =>
-  fact(id).compute(columns(id, tabs), values, TODAY)
+  fact(id).compute(columns(id, tabs), values, TODAY).answer
 
 const db = (code: number, name: string, maker: string, element: string, extra: unknown[] = []) => [
   code,

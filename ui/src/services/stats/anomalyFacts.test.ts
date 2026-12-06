@@ -21,7 +21,7 @@ const run = (id: string, rows: Row[], values: Record<string, string> = {}) => {
   const Anomaly = Object.fromEntries(
     columns.map((name) => [name, rows.map((r) => r[HEADERS.indexOf(name)] ?? '')]),
   )
-  return fact(id).compute({ Anomaly }, values, '2026-11-27')
+  return fact(id).compute({ Anomaly }, values, '2026-11-27').answer
 }
 
 const any = { boss: 'any boss', range: 'any period' }

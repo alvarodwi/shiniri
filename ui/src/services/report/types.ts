@@ -1,4 +1,7 @@
-import type { Answer, Columns, Fact, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Values } from '@/services/stats/facts'
+
+// A fact's answer line only: the report shows no breakdown.
+type Answer = string | null
 
 // A report line asks one fact (or one custom `run`) for the period's value. `values` fix the fact's
 // other filters; the period goes in as `range` (or `season` for union raid facts). `each` turns the
