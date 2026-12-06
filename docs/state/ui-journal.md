@@ -88,7 +88,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 ## Known gaps
 
 - Raid boss art covers raptures graded `Boss` or `Centurion` in the bestiary, which is every Union Raid
-  boss the CLI fetched; a hand-logged season naming another grade shows its initial.
+  boss the CLI fetched; a hand-logged season naming another grade shows its initial. The bestiary has
+  both `Thermite β` and `Thermite B` (one image, split elements); no season from Union Raid 35 on uses
+  either, so which spelling wins is undecided.
 
 - Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
   spec and was dropped. (unconfirmed whether still wanted)
