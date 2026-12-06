@@ -94,7 +94,7 @@ const DATED = [
   ['Noir', 'Undated', 'Epic', 'Cash Shop', false, '', 5],
   ['Viper', 'Old', 'Epic', 'Event Pass', 'FALSE', '2024-03-01', 4],
 ]
-const dated = (id: string, values: Record<string, string> = {}, rows = DATED) =>
+const runDated = (id: string, values: Record<string, string> = {}, rows = DATED) =>
   fact(id).compute(
     {
       CostumeDatabase: Object.fromEntries(
@@ -105,9 +105,49 @@ const dated = (id: string, values: Record<string, string> = {}, rows = DATED) =>
     },
     values,
     '2026-11-28',
-  ).answer
+  )
+const dated = (...args: Parameters<typeof runDated>) => runDated(...args).answer
+const breakdown = (...args: Parameters<typeof runDated>) => runDated(...args).breakdown
 
 describe('costume date and price facts', () => {
+  it('lists the costumes behind each answer', () => {
+    const any = { grade: 'any grade', source: 'any source' }
+    expect(breakdown('owned', any).rows).toEqual([
+      'Marian · Future · 1 Jun 2025',
+      'Rapi · Red Hood · 10 Jan 2024',
+    ])
+    expect(breakdown('skipped-passes').rows).toEqual([
+      'Anis · Sparkling · 1 Mar 2024',
+      'Viper · Old · 1 Mar 2024',
+      'Neon · Blue Ocean · 1 Feb 2024',
+    ])
+    expect(breakdown('completion', { source: 'Cash Shop' }).rows).toEqual([
+      'Pepper · Soon · 1 Jan 2099 · missing',
+      'Marian · Future · 1 Jun 2025 · owned',
+      'Rapi · Red Hood · 10 Jan 2024 · owned',
+      'Noir · Undated · missing',
+    ])
+    expect(breakdown('dressed').rows).toEqual(['Rapi', 'Marian'])
+    expect(breakdown('oldest-gap')).toEqual({
+      tied: [],
+      rows: [
+        'Neon, Blue Ocean, 1 Feb 2024',
+        'Anis, Sparkling, 1 Mar 2024',
+        'Viper, Old, 1 Mar 2024',
+      ],
+    })
+    expect(breakdown('drought').rows).toEqual([
+      '457 days, 1 Mar 2024 to 1 Jun 2025',
+      '29 days, 1 Feb 2024 to 1 Mar 2024',
+      '22 days, 10 Jan 2024 to 1 Feb 2024',
+    ])
+    expect(breakdown('upcoming').rows).toEqual(['Pepper · Soon · 1 Jan 2099'])
+    expect(breakdown('skipped-value').rows).toEqual([
+      'Anis · Sparkling · 1 Mar 2024 · $10.50',
+      'Viper · Old · 1 Mar 2024 · $4.00',
+    ])
+  })
+
   it('oldest-gap names the earliest released unowned costume', () => {
     expect(dated('oldest-gap')).toBe('Neon, Blue Ocean, 1 Feb 2024')
     expect(dated('oldest-gap', {}, DATED.slice(0, 1))).toBeNull()
