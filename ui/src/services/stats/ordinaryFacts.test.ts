@@ -5,7 +5,7 @@ import { FACTS } from './facts'
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Ordinary: [date, gems, tickets, pulls, totalSsr, ssrDetails];
 // NikkeDatabase: [nikke, rarity, limited, overspec]
-const compute = (
+const run = (
   id: string,
   rows: unknown[][],
   values: Record<string, string> = {},
@@ -31,7 +31,9 @@ const compute = (
     },
     values,
     today,
-  ).answer
+  )
+const compute = (...args: Parameters<typeof run>) => run(...args).answer
+const rows = (...args: Parameters<typeof run>) => run(...args).breakdown.rows
 
 const DB: unknown[][] = [
   ['Alice', 'SSR', false, true],
@@ -115,6 +117,33 @@ describe('ordinary facts', () => {
 
   it('a splurge today is 0 days old', () => {
     expect(compute('last-splurge', ROWS, {}, DB, '2026-03-01')).toBe('0 days (1 Mar 2026)')
+  })
+
+  it('lists the sessions behind each answer, newest first', () => {
+    const any = { range: 'any period' }
+    expect(rows('pulls', ROWS, { ...any, currency: 'gems' })).toEqual([
+      '1 Mar 2026 · 300 gems · Frima',
+      '5 Jan 2026 · 3,000 gems · Frima',
+      '23 Dec 2025 · 150 gems',
+    ])
+    expect(rows('ssr', ROWS, any)).toEqual([
+      '1 Mar 2026 · 1 SSR · Frima',
+      '5 Jan 2026 · 1 SSR · Frima',
+      '23 Dec 2025 · 2 SSRs · Alice, Frima',
+    ])
+    expect(rows('luck', DRY, any)).toEqual(['1 Jan 2026 · 10 pulls · 0 SSRs'])
+    expect(rows('pilgrim-share', ROWS, { range: 'in 2025' })).toEqual([
+      '23 Dec 2025 · Frima',
+      '23 Dec 2025 · Alice · Pilgrim',
+    ])
+    expect(rows('pilgrim-drought', ROWS)).toEqual([
+      '1 Mar 2026 · 30 pulls · Frima',
+      '1 Feb 2026 · 20 pulls',
+      '5 Jan 2026 · 15 pulls · Frima',
+    ])
+    expect(rows('splurges', TIED, any)).toEqual(['2 Jan 2026 · 300 gems', '1 Jan 2026 · 300 gems'])
+    expect(rows('last-splurge', ROWS)).toEqual(['1 Mar 2026 · 300 gems · Frima'])
+    expect(rows('missing', ROWS)).toEqual(['Noah', 'Pepper'])
   })
 
   it('has all 12 facts in Pulls', () => {
