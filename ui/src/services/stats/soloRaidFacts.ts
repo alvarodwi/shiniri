@@ -1,6 +1,6 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import { distinct } from '@/services/stats/anomalyFacts'
-import type { Columns, LegacyFact, Filter, Values } from '@/services/stats/facts'
+import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
   formatLarge,
@@ -9,7 +9,7 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
-import { cellGameDay, firstMax } from '@/services/stats/rules'
+import { allMax, best, cellGameDay, entry, reply, tiedLines } from '@/services/stats/rules'
 import { WEAKNESSES } from '@/types/soloRaid'
 
 const { tab } = SOLO_RAID_TAB
@@ -77,7 +77,18 @@ const monthOf = (s: Season) => (seasonDay(s) ? formatMonth(seasonDay(s)) : null)
 const showSeason = (s: Season) =>
   `${s.boss} (${[`season ${s.season}`, monthOf(s)].filter(Boolean).join(', ')})`
 
-const showResult = (s: Ranked | undefined) => (s ? `${showRank(s)}, ${showSeason(s)}` : null)
+const showResult = (s: Ranked) => `${showRank(s)}, ${showSeason(s)}`
+// A season as a breakdown line: only what the fact read.
+const seasonLine = (s: Season) =>
+  entry(
+    s.season > 0 && `season ${s.season}`,
+    monthOf(s),
+    s.boss,
+    s.rank && showRank(s as Ranked),
+    s.damage && formatLarge(s.damage),
+  )
+// Seasons as rows, newest first.
+const seasonRows = (list: Season[]) => list.map(seasonLine).reverse()
 // The ranked seasons that gave the chosen frame.
 const framed = (cols: Columns, values: Values, today: string) =>
   ranked(select(cols, values, today)).filter((s) => `tier ${tier(s.rank)}` === values.frame)
@@ -140,7 +151,7 @@ const range = dateRange((cols) => cols[tab].month, { quick: false })
 const reads = (...columns: string[]) => [{ tab: SOLO_RAID_TAB, columns }]
 const RESULT = ['season', 'month', 'boss', 'rank']
 
-export const SOLO_RAID_FACTS: LegacyFact[] = [
+export const SOLO_RAID_FACTS: Fact[] = [
   {
     id: 'soloraid-frames',
     category: 'Raids',
@@ -148,7 +159,10 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     question: 'How many {frame} frames have I got {range}?',
     filters: [frame, range],
     reads: reads('month', 'rank'),
-    compute: (c, v, today) => formatCount(framed(c, v, today).length),
+    compute: (c, v, today) => {
+      const list = framed(c, v, today)
+      return reply(formatCount(list.length), seasonRows(list))
+    },
   },
   {
     id: 'soloraid-last-frame',
@@ -159,7 +173,7 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     reads: reads(...RESULT, 'weakness'),
     compute: (c, v, today) => {
       const last = framed(c, v, today).at(-1)
-      return last ? showSeason(last) : null
+      return last ? reply(showSeason(last), [seasonLine(last)]) : reply(null)
     },
   },
   {
@@ -170,11 +184,11 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     filters: [range],
     reads: reads(...RESULT),
     compute: (c, v, today) =>
-      showResult(
-        firstMax(
-          ranked(select(c, v, today)).filter((s) => tier(s.rank) < 3),
-          rankScore,
-        ),
+      best(
+        ranked(select(c, v, today)).filter((s) => tier(s.rank) < 3),
+        rankScore,
+        seasonLine,
+        showResult,
       ),
   },
   {
@@ -184,13 +198,23 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     question: "What is the most seasons in a row I've gone without a tier 3 frame?",
     reads: reads('season', 'rank'),
     compute: (c) => {
-      let current = 0
-      let longest = 0
+      const droughts: Ranked[][] = []
+      let current: Ranked[] = []
       for (const s of ranked(seasons(c))) {
-        current = tier(s.rank) === 3 ? 0 : current + 1
-        longest = Math.max(longest, current)
+        if (tier(s.rank) === 3) current = []
+        else {
+          if (!current.length) droughts.push(current)
+          current.push(s)
+        }
       }
-      return formatCount(longest)
+      const [longest] = allMax(droughts, (d) => d.length)
+      const span = (d: Ranked[]) =>
+        d.length > 1 ? `seasons ${d[0].season} to ${d.at(-1)!.season}` : `season ${d[0].season}`
+      return reply(
+        formatCount(longest?.length ?? 0),
+        longest ? seasonRows(longest) : [],
+        tiedLines(droughts, (d) => d.length, span),
+      )
     },
   },
   {
@@ -202,7 +226,7 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     reads: reads('month', 'weakness', 'rank'),
     compute: (c, v, today) => {
       const list = ranked(select(c, v, today))
-      return list.length ? showAverage(list) : null
+      return list.length ? reply(showAverage(list), seasonRows(list)) : reply(null)
     },
   },
   {
@@ -216,8 +240,11 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
       const groups = new Map<string, Ranked[]>()
       for (const s of ranked(select(c, v, today)))
         if (s.weakness) groups.set(s.weakness, [...(groups.get(s.weakness) ?? []), s])
-      const best = firstMax([...groups], ([, list]) => -meanRank(list))
-      return best ? `${best[0]}, ${showAverage(best[1])}` : null
+      return best(
+        [...groups],
+        ([, list]) => -meanRank(list),
+        ([name, list]) => `${name}, ${showAverage(list)}`,
+      )
     },
   },
   {
@@ -227,7 +254,7 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     question: 'What is my best rank against {weakness} {range}?',
     filters: [weakness, range],
     reads: reads(...RESULT, 'weakness'),
-    compute: (c, v, today) => showResult(firstMax(ranked(select(c, v, today)), rankScore)),
+    compute: (c, v, today) => best(ranked(select(c, v, today)), rankScore, seasonLine, showResult),
   },
   {
     id: 'soloraid-top-damage',
@@ -237,11 +264,12 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     filters: [weakness, range],
     reads: reads('season', 'month', 'boss', 'weakness', 'damage'),
     compute: (c, v, today) => {
-      const best = firstMax(
+      return best(
         select(c, v, today).filter((s) => s.damage !== null),
         (s) => s.damage!,
+        seasonLine,
+        (s) => `${formatLarge(s.damage!)}, ${showSeason(s)}`,
       )
-      return best ? `${formatLarge(best.damage!)}, ${showSeason(best)}` : null
     },
   },
   {
@@ -255,9 +283,11 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
       const last = ranked(seasons(c))
         .filter((s) => s.boss === v.boss)
         .at(-1)
-      if (!last) return null
+      if (!last) return reply(null)
       const month = monthOf(last)
-      return `${showRank(last)}, season ${last.season}${month ? ` (${month})` : ''}`
+      return reply(`${showRank(last)}, season ${last.season}${month ? ` (${month})` : ''}`, [
+        seasonLine(last),
+      ])
     },
   },
   {
@@ -269,11 +299,21 @@ export const SOLO_RAID_FACTS: LegacyFact[] = [
     reads: reads('month', 'damage'),
     compute: (c, v) => {
       const map = damages(c)
-      if (!comparable(map, v.period)) return null
+      if (!comparable(map, v.period)) return reply(null)
       const before = mean(map.get(periodBefore(v.period))!)
       const now = mean(map.get(v.period)!)
       const growth = Math.round(((now - before) / before) * 100) || 0 // never -0
-      return `${formatSigned(growth)} (${formatLarge(before)} to ${formatLarge(now)})`
+      const both = [v.period, periodBefore(v.period)]
+      const used = seasons(c).filter(
+        (s) =>
+          s.damage !== null &&
+          seasonDay(s) &&
+          periodsOf(seasonDay(s)).some((p) => both.includes(p)),
+      )
+      return reply(
+        `${formatSigned(growth)} (${formatLarge(before)} to ${formatLarge(now)})`,
+        seasonRows(used),
+      )
     },
   },
 ]
