@@ -46,6 +46,10 @@ BESTIARY = (
 )
 BOSS_IMG = "https://nkas.einkk.moe/monsters/si_{}.png"
 SAFE_RID = re.compile(r"[A-Za-z0-9_]+")  # a third-party id becomes a file name
+RAID_GRADES = {
+    "Boss",
+    "Centurion",
+}  # bestiary grades of every Union Raid boss fetched so far (#88)
 
 
 def cwebp(data: bytes, args: tuple[str, ...]) -> bytes:
@@ -154,11 +158,8 @@ def costume_jobs(store: Store, root: Path) -> list[Job]:
     return jobs
 
 
-RAID_GRADES = {"Boss", "Centurion"}  # every Union Raid boss is one of these
-
-
 def boss_jobs(index: list, root: Path) -> tuple[dict, list[Job], list[str]]:
-    """The `{name: {element: rid}}` lookup of raid boss entries (graded `Boss` or `Centurion`), a job per image, and one message per bad entry."""
+    """The `{name: {element: rid}}` lookup of entries graded in `RAID_GRADES`, a job per image, and one message per bad entry."""
     lookup, jobs, bad = {}, [], []
     for i, e in enumerate(index):
         if isinstance(e, dict) and e.get("grade") not in RAID_GRADES:

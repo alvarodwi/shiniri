@@ -33,7 +33,8 @@ Scripts in `cli/tools/` that the owner runs by hand on their own machine. They a
   `cwebp` is not on PATH, whatever the kinds. `tests/test_assets.py`.
 - Kinds are independent: a failed Nikke list or bestiary index is one line naming the URL and counts as a
   failure, but the other kinds still run. Any failure (an image, a list, a bad entry) makes the exit code 1.
-- Boss: only entries graded `Boss` or `Centurion` (`RAID_GRADES`, every Union Raid boss is one) count; one job per distinct rid. An entry with no name, a `rid`
+- Boss: only entries graded `Boss` or `Centurion` (`RAID_GRADES`, every Union Raid boss fetched so far)
+  count; one job per distinct rid. An entry with no name, a `rid`
   that is not a dict of strings, or a rid outside `[A-Za-z0-9_]` (it becomes a file name, `SAFE_RID`) is
   skipped and reported. A broken or non-list index leaves `bosses.json` untouched.
 - A download counts only when the response has an `image/*` content type: an unknown site file (not a CDN path)
