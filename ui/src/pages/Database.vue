@@ -2,10 +2,11 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
+import AttrIcon from '@/components/nikke/AttrIcon.vue'
 import NikkeFilters from '@/components/nikke/NikkeFilters.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { skinArt, skinsByRid } from '@/services/costume/costumeDatabase'
-import { attrIcon, filterNikkes, noFilters } from '@/services/nikke/nikkeDatabase'
+import { attrIcon, attrLabel, filterNikkes, noFilters } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
 import { useNikkeStore } from '@/stores/nikkeStore'
@@ -63,7 +64,59 @@ const strip = computed(() => {
     })),
   ]
 })
+// The element's note colour: the backdrop behind the print.
+const TINT: Record<string, string> = {
+  fire: 'apricot',
+  water: 'blue',
+  wind: 'mint',
+  electronic: 'yellow',
+  iron: 'pink',
+}
+const tint = (n: Nikke) => `var(--note-${TINT[n.element.toLowerCase()] ?? 'yellow'})`
 const bigKey = (n: Nikke, s: number) => `full-${n.resourceId}-${s}`
+// The prints are cut-outs on same-size canvases, with the figure at different heights and sides.
+// Once a print loads, find where the figure really is and put its feet on one shared baseline and
+// its middle in the middle of the window, so a short Nikke stands lower than a tall one and wide
+// poses (hair, a gun) are not cut by the window.
+const BASELINE = 0.95
+const placed = ref<Record<string, { bottom: number; mid: number }>>({})
+function measure(e: Event, key: string) {
+  const size = 256
+  const g = Object.assign(document.createElement('canvas'), {
+    width: size,
+    height: size,
+  }).getContext('2d', { willReadFrequently: true })
+  if (!g) return
+  try {
+    g.drawImage(e.target as HTMLImageElement, 0, 0, size, size)
+    const px = g.getImageData(0, 0, size, size).data
+    let bottom = -1
+    let left = size
+    let right = -1
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        if (px[(y * size + x) * 4 + 3]! > 20) {
+          bottom = y
+          left = Math.min(left, x)
+          right = Math.max(right, x)
+        }
+      }
+    }
+    if (bottom >= 0) {
+      placed.value[key] = { bottom: (bottom + 1) / size, mid: (left + right + 1) / 2 / size }
+    }
+  } catch {
+    // shortcut: a tainted canvas leaves the print where the art put it; none expected, same origin
+  }
+}
+// Percentages of the print's own size, so they hold at any window height.
+const fit = (n: Nikke, s: number) => {
+  const p = placed.value[bigKey(n, s)]
+  return {
+    '--tx': `calc(-50% + ${((0.5 - (p?.mid ?? 0.5)) * 100).toFixed(1)}%)`,
+    '--drop': `${((BASELINE - (p?.bottom ?? BASELINE)) * 100).toFixed(1)}%`,
+  }
+}
 function view(n: Nikke) {
   picked.value = n
   skin.value = 0
@@ -151,12 +204,12 @@ onUnmounted(() => observer?.disconnect())
             </span>
             <span class="mt-2.5 block truncate text-sm font-semibold">{{ n.name }}</span>
             <span class="mt-1 flex gap-1" aria-hidden="true">
-              <img
+              <AttrIcon
                 v-for="k in ATTRS"
                 :key="k"
                 :src="attrIcon(k, n[k])"
-                alt=""
-                class="tap-glyph size-4"
+                :chip="k !== 'element' && k !== 'burst'"
+                class="size-5 shrink-0"
                 :class="{ hidden: !n[k] }"
               />
             </span>
@@ -174,76 +227,88 @@ onUnmounted(() => observer?.disconnect())
       :aria-label="picked?.name ?? 'Nikke'"
       @close="picked = null"
     >
-      <div v-if="picked" class="flex flex-col items-center gap-4">
-        <img
-          v-if="hasArt(picked) && !broken.has(bigKey(picked, skin))"
-          :key="bigKey(picked, skin)"
-          :src="skinArt('full', rid(picked), skin)"
-          alt=""
-          class="viewer-print photo-sticker block aspect-[1/2] h-[min(46dvh,30rem)] w-auto"
-          :style="tilt(picked)"
-          @error="broken.add(bigKey(picked, skin))"
-        />
-        <ul v-if="strip.length > 1" class="flex max-w-full gap-2 overflow-x-auto px-1 py-1">
-          <li v-for="s in strip" :key="s.skin" class="w-12 shrink-0">
-            <button
-              type="button"
-              class="focus block w-full"
-              :class="{ 'opacity-45': !s.owned }"
-              :aria-pressed="skin === s.skin"
-              :aria-label="`${s.label}${s.owned ? '' : ', not owned'}`"
-              :title="s.label"
-              @click="skin = s.skin"
-            >
+      <div
+        v-if="picked"
+        class="grid gap-4"
+        :style="{ '--el': tint(picked), '--reserve': strip.length > 1 ? '25.5rem' : '20.25rem' }"
+      >
+        <div class="relative flex min-w-0 flex-col items-center gap-4">
+          <div v-if="hasArt(picked)" class="stage">
+            <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
+            <ul v-if="strip.length > 1" class="skins flex gap-2 overflow-x-auto">
+              <li v-for="s in strip" :key="s.skin" class="w-9 shrink-0">
+                <button
+                  type="button"
+                  class="focus block w-full"
+                  :class="{ 'opacity-45': !s.owned }"
+                  :aria-pressed="skin === s.skin"
+                  :aria-label="`${s.label}${s.owned ? '' : ', not owned'}`"
+                  :title="s.label"
+                  @click="skin = s.skin"
+                >
+                  <img
+                    v-if="!broken.has(`mi-${picked.resourceId}-${s.skin}`)"
+                    :src="skinArt('mi', rid(picked), s.skin)"
+                    alt=""
+                    loading="lazy"
+                    class="photo-print block aspect-[1/2] w-full object-cover"
+                    :class="{ 'photo-sticker': skin === s.skin }"
+                    @error="broken.add(`mi-${picked.resourceId}-${s.skin}`)"
+                  />
+                  <span
+                    v-else
+                    class="photo-slot ink-soft grid aspect-[1/2] w-full place-items-center"
+                  >
+                    {{ s.skin }}
+                  </span>
+                  <span v-if="!s.owned && s.price !== null" class="block text-center text-xs">
+                    {{ s.price ? `$${s.price}` : 'Free' }}
+                  </span>
+                </button>
+              </li>
+            </ul>
+            <div class="window">
               <img
-                v-if="!broken.has(`mi-${picked.resourceId}-${s.skin}`)"
-                :src="skinArt('mi', rid(picked), s.skin)"
+                v-if="!broken.has(bigKey(picked, skin))"
+                :key="bigKey(picked, skin)"
+                :src="skinArt('full', rid(picked), skin)"
                 alt=""
-                loading="lazy"
-                class="photo-print block aspect-square w-full object-cover object-top"
-                :class="{ 'photo-sticker': skin === s.skin }"
-                @error="broken.add(`mi-${picked.resourceId}-${s.skin}`)"
+                class="viewer-print fig block"
+                :style="fit(picked, skin)"
+                @load="measure($event, bigKey(picked, skin))"
+                @error="broken.add(bigKey(picked, skin))"
               />
-              <span v-else class="photo-slot ink-soft grid aspect-square w-full place-items-center">
-                {{ s.skin }}
+              <span
+                v-else
+                class="photo-slot ink-soft grid h-full w-full place-items-center text-5xl"
+              >
+                {{ picked.name.charAt(0) }}
               </span>
-              <span v-if="!s.owned && s.price !== null" class="block text-center text-xs">
-                {{ s.price ? `$${s.price}` : 'Free' }}
-              </span>
-            </button>
-          </li>
-        </ul>
-        <StickyNote :index="0" class="w-full" aria-label="Details">
-          <p class="font-display text-2xl leading-tight font-semibold">{{ picked.name }}</p>
-          <p v-if="picked.limited || picked.overspec" class="text-sm italic">
-            {{
-              [picked.limited && 'Limited', picked.overspec && 'Overspec']
-                .filter(Boolean)
-                .join(' · ')
-            }}
+            </div>
+            <ul class="icons relative flex justify-center gap-2">
+              <li v-for="k in ATTRS" :key="k" :title="attrLabel(k, picked[k])" class="icon-slot">
+                <AttrIcon
+                  :src="attrIcon(k, picked[k])"
+                  :alt="`${k}: ${picked[k]}`"
+                  :chip="k !== 'element' && k !== 'burst'"
+                  class="size-full"
+                />
+              </li>
+            </ul>
+          </div>
+        </div>
+        <StickyNote :index="0" class="card w-full" aria-label="Details">
+          <p class="badges flex items-center gap-1.5">
+            <span v-if="picked.limited" class="badge badge-stamp">Limited</span>
+            <span v-if="picked.overspec" class="badge badge-stamp">Overspec</span>
+            <span v-if="picked.rarity" class="badge badge-seal font-display">{{
+              picked.rarity
+            }}</span>
           </p>
-          <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-sm">
-            <template
-              v-for="[label, value] in [
-                ['Rarity', picked.rarity],
-                ['Maker', picked.manufacturer],
-                ['Class', picked.class],
-                ['Weapon', picked.weapon],
-                ['Element', picked.element],
-                ['Burst', picked.burst],
-              ]"
-              :key="label"
-            >
-              <template v-if="value">
-                <dt>{{ label }}</dt>
-                <dd>{{ value }}</dd>
-              </template>
-            </template>
-            <template v-if="picked.releaseDate">
-              <dt>Released</dt>
-              <dd class="tabular-nums">{{ dayLabel(picked.releaseDate) }}</dd>
-            </template>
-          </dl>
+          <p class="card-name font-display leading-tight font-semibold">{{ picked.name }}</p>
+          <p v-if="picked.releaseDate" class="mt-1 text-xs tabular-nums">
+            Released {{ dayLabel(picked.releaseDate) }}
+          </p>
           <div class="mt-3 flex justify-end">
             <button type="button" class="btn-tape focus" @click="viewer?.close()">Close</button>
           </div>
@@ -256,7 +321,8 @@ onUnmounted(() => observer?.disconnect())
 <style scoped>
 .viewer {
   max-height: 100dvh;
-  overflow: visible;
+  /* The big print plus the note can outgrow a short phone; scroll instead of clipping. */
+  overflow-y: auto;
   border: 0;
   outline: none;
   background: none;
@@ -268,6 +334,119 @@ onUnmounted(() => observer?.disconnect())
 .viewer[open] .viewer-print {
   animation: lift 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* A sheet of the element's note paper: the skin strip along its top, then a window onto the print
+   (a die-cut sticker, the whole canvas shown, never cropped to a box), the name set huge up the
+   margin. The details note overlaps the sheet's empty lower margin, on every screen size. */
+.stage {
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 0.5rem;
+  overflow: hidden;
+  padding: 0.5rem 0 3.75rem;
+  background: var(--el);
+  box-shadow: var(--paper-shadow);
+  rotate: -1.2deg;
+}
+.stage-name {
+  position: absolute;
+  inset-block: 0.5rem;
+  right: 0.25rem;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--note-ink);
+  opacity: 0.16;
+  pointer-events: none;
+}
+.skins {
+  position: relative;
+  padding: 0.25rem 0.5rem;
+}
+/* On a desktop the dialog fits the viewport (the print shrinks to leave room for the strip and the
+   note); on a phone the print keeps its size and the dialog scrolls. */
+.window {
+  --h: min(60dvh, 36rem);
+  position: relative;
+  height: var(--h);
+}
+@media (min-width: 768px) {
+  .window {
+    --h: max(14rem, min(calc(100dvh - var(--reserve)), 36rem));
+  }
+}
+/* The canvas is square, so it is wider than the window and the window shows its middle part. */
+.fig {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: none;
+  height: 100%;
+  aspect-ratio: 1;
+  translate: var(--tx, -50%) var(--drop, 0%);
+  rotate: 2deg;
+  filter: drop-shadow(2px 0 0 var(--keyline)) drop-shadow(-2px 0 0 var(--keyline))
+    drop-shadow(0 2px 0 var(--keyline)) drop-shadow(0 -2px 0 var(--keyline))
+    drop-shadow(0 8px 8px rgb(0 0 0 / 0.3));
+}
+.viewer .card {
+  position: relative;
+  margin-top: -3rem;
+}
+.viewer .card-name {
+  font-size: 1.625rem;
+  /* The badges hang over the top-right corner; keep a long name clear of them. */
+  padding-right: 0.5rem;
+}
+.badges {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  translate: 0 -55%;
+}
+/* The five attributes: stickers laid under the figure's feet, alternately tilted. */
+.icons li:nth-child(odd) {
+  rotate: -4deg;
+}
+.icons li:nth-child(even) {
+  rotate: 3deg;
+}
+.icon-slot {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+/* Rarity as a red wax seal, Limited and Overspec as stamped tags. */
+.badge {
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.badge-seal {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--seal);
+  color: var(--seal-text);
+  box-shadow: 0 2px 4px rgb(42 36 30 / 0.3);
+  rotate: -8deg;
+}
+.badge-stamp {
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--seal);
+  border-radius: 3px;
+  color: var(--seal);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  rotate: 4deg;
+}
 @keyframes lift {
   from {
     opacity: 0;
@@ -278,5 +457,9 @@ onUnmounted(() => observer?.disconnect())
   .viewer[open] .viewer-print {
     animation: none;
   }
+}
+/* The chip hexagon is drawn by AttrIcon; the sticker shadow follows its shape. */
+.icon-slot {
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.3));
 }
 </style>
