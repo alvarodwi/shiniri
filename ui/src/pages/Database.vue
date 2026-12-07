@@ -196,12 +196,17 @@ onUnmounted(() => observer?.disconnect())
               @click="skin = s.skin"
             >
               <img
+                v-if="!broken.has(`mi-${picked.resourceId}-${s.skin}`)"
                 :src="skinArt('mi', rid(picked), s.skin)"
                 alt=""
                 loading="lazy"
                 class="photo-print block aspect-square w-full object-cover object-top"
                 :class="{ 'photo-sticker': skin === s.skin }"
+                @error="broken.add(`mi-${picked.resourceId}-${s.skin}`)"
               />
+              <span v-else class="photo-slot ink-soft grid aspect-square w-full place-items-center">
+                {{ s.skin }}
+              </span>
               <span v-if="!s.owned && s.price !== null" class="block text-center text-xs">
                 {{ s.price ? `$${s.price}` : 'Free' }}
               </span>
