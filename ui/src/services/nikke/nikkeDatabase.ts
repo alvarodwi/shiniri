@@ -78,15 +78,26 @@ export function nikkeIcon(resourceId: string): string | null {
     : null
 }
 
-export const FILTER_KEYS = ['manufacturer', 'class', 'weapon', 'element', 'burst'] as const
+// The picker offers the first five; the database page adds rarity and the two toggles.
+export const FILTER_KEYS = [
+  'manufacturer',
+  'class',
+  'weapon',
+  'element',
+  'burst',
+  'rarity',
+] as const
 export type FilterKey = (typeof FILTER_KEYS)[number]
-export type Filters = Record<FilterKey, string[]>
+export type Filters = Record<FilterKey, string[]> & { limited: boolean; overspec: boolean }
 export const noFilters = (): Filters => ({
   manufacturer: [],
   class: [],
   weapon: [],
   element: [],
   burst: [],
+  rarity: [],
+  limited: false,
+  overspec: false,
 })
 
 // Filter + name search for the picker sheet, in sheet order. Within one attribute the picks are
@@ -96,6 +107,8 @@ export function filterNikkes(nikkes: Nikke[], query: string, filters: Filters): 
   return nikkes.filter(
     (n) =>
       n.name.toLowerCase().includes(q) &&
+      (!filters.limited || n.limited) &&
+      (!filters.overspec || n.overspec) &&
       FILTER_KEYS.every(
         (k) => !filters[k].length || filters[k].some((v) => v.toLowerCase() === n[k].toLowerCase()),
       ),
@@ -133,6 +146,7 @@ const ATTR_ORDER: Record<FilterKey, string[]> = {
   weapon: ['ar', 'smg', 'sg', 'sr', 'rl', 'mg'],
   element: ['fire', 'water', 'wind', 'iron', 'electronic'],
   burst: ['step1', 'step2', 'step3', 'allstep'],
+  rarity: ['ssr', 'sr', 'r'],
 }
 
 // Short name under an icon: AR, Fire, I, II, III, All.
@@ -146,7 +160,7 @@ export function attrLabel(key: FilterKey, value: string): string {
 }
 
 // Icon file for any filterable value: Step1..3 -> burst1..3, AllStep -> burstp, Electronic -> electric.
-export function attrIcon(key: FilterKey, value: string): string {
+export function attrIcon(key: Exclude<FilterKey, 'rarity'>, value: string): string {
   const v = value.trim().toLowerCase()
   const file =
     key === 'burst'

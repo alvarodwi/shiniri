@@ -1,0 +1,44 @@
+# UI page: Database
+
+## Purpose
+
+A read-only browser of every Nikke with the full art, at `/info/database` (nav label "Database", Info group after Log).
+Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is written to the sheet. Paths are under `ui/src/`.
+
+## Public surface
+
+- Page: `pages/Database.vue`. Stores: `stores/nikkeStore.ts` (`readNikkes`, `error` and `status`, no cache) and
+  `costumeStore` (the skins). Route in `router/index.ts`, entry in `router/nav.ts` (`nav.test.ts`).
+- Filters: `components/nikke/NikkeFilters.vue`, shared with the picker (`NikkeSheet.vue`); `extra` adds Rarity and the
+  Limited / Overspec toggles, which only this page uses. Logic is `filterNikkes`, `facetCounts`, `FILTER_KEYS` in
+  `services/nikke/nikkeDatabase.ts` (`nikkeDatabase.test.ts` keeps the picker's five-filter results unchanged).
+- Skins: `parseSkin`, `skinsByRid`, `skinArt` in `services/costume/costumeDatabase.ts`. A costume joins on `rid`
+  (`Nikke.resourceId`), never on the name, because the owner renames collab names by hand.
+- Attribute icons: `components/nikke/AttrIcon.vue` with `services/nikke/iconFit.ts` (`iconFit.test.ts`).
+
+## Invariants and rules
+
+- List: newest `releaseDate` first, undated last, stable. 24 cards at a time through an IntersectionObserver, `BackToTop`,
+  `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows a letter tile
+  (the `broken` set). The five attribute icons sit under the name.
+- Viewer: a native `<dialog>` (focus trap, Esc, inert page). Large art `full/c{rid}_{skin}.webp`, a strip of skins
+  (base always owned, unowned dimmed with grade and `priceUsd`), the five attribute icons as stickers under the figure's
+  feet, a rarity seal and Limited / Overspec stamps. The figure is placed by its drawn pixels (`measure`, `BASELINE`),
+  not its canvas. A missing `full` file leaves the text only. A failed costume read leaves base skins only.
+- Attribute icons: the manufacturer, class and weapon glyphs are white, so `AttrIcon` (`chip`) sets them on a
+  pointy-top hexagon in keyline and sepia, the shape of the coloured element and burst icons. Rim, inset and glyph size
+  are percentages of the box, so a chip and a coloured hex match at every size. The glyph is centred by its drawn bounds
+  (`measureIcon`, cached per URL); on a blocked canvas the image falls back to `object-fit: contain`.
+
+## Owns
+
+Nothing. `ui/public/img/nikke/full/` (committed art, ADR 0007 in `docs/decisions/`) grows by about 135 KB per new skin.
+
+## Gotchas
+
+- `measure` and `measureIcon` read pixels, so the art must be same-origin.
+- The Costumes page stays owned-only (ADR 0015); do not add unowned costumes there.
+
+## Known gaps
+
+No deep links from Costumes or Banners, no Costume tab, no stats beyond the sheet columns.

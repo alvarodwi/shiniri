@@ -16,7 +16,7 @@ test next to each store and rows file. Tabs and headers are in `config/sheets.ts
 Shared pieces:
 
 - Nikke names: `services/nikke/nikkeDatabase.ts` (`readNikkes`, `filterNikkes`, `attrOptions`, `attrIcon`, `attrLabel`, `nikkeIcon`) and
-  `nikkePool.ts` (`ssrPool`), picked with `components/nikke/NikkePicker.vue`. Reads the CLI-written
+  `nikkePool.ts` (`ssrPool`), picked with `components/nikke/NikkePicker.vue`, whose search and filter panel is `NikkeFilters.vue`, shared with the Database page. Reads the CLI-written
   `NikkeDatabase` tab and caches nothing. `Nikke.limited` and `Nikke.overspec` are true only for a `TRUE` cell.
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`).

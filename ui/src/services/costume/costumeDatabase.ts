@@ -98,3 +98,33 @@ export function byReleaseMonth(costumes: Costume[]): MonthGroup[] {
   }
   return groups
 }
+
+// `character/mi/mi_c{rid:03}_{skin:02}_s.webp` (the CLI's image_path), parsed once so a Nikke's
+// skins can be joined on rid, not on the name the owner may rename.
+const SKIN_IMAGE = /^character\/mi\/mi_c(\d+)_(\d+)_s\.webp$/
+
+export function parseSkin(image: string): { rid: number; skin: number } | null {
+  const m = SKIN_IMAGE.exec(image.trim())
+  return m ? { rid: Number(m[1]), skin: Number(m[2]) } : null
+}
+
+export type Skin = { skin: number; costume: Costume }
+
+// Costumes grouped by rid, skin ascending. Unparseable paths and skin 0 (the base, which the
+// Nikke row owns) are left out.
+export function skinsByRid(costumes: Costume[]): Map<number, Skin[]> {
+  const out = new Map<number, Skin[]>()
+  for (const costume of costumes) {
+    const p = parseSkin(costume.image)
+    if (!p || p.skin === 0) continue
+    out.set(p.rid, [...(out.get(p.rid) ?? []), { skin: p.skin, costume }])
+  }
+  for (const list of out.values()) list.sort((a, b) => a.skin - b.skin)
+  return out
+}
+
+// Thumbnail (`mi`) or whole-body (`full`) art of one skin.
+export const skinArt = (kind: 'mi' | 'full', rid: number, skin: number): string => {
+  const id = `c${String(rid).padStart(3, '0')}_${String(skin).padStart(2, '0')}`
+  return `${import.meta.env.BASE_URL}img/nikke/${kind}/${kind === 'mi' ? `mi_${id}_s` : id}.webp`
+}
