@@ -2,19 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
-import StickyNote from '@/components/StickyNote.vue'
-import TapGroup from '@/components/TapGroup.vue'
-import {
-  attrIcon,
-  attrLabel,
-  attrOptions,
-  facetCounts,
-  FILTER_KEYS,
-  filterNikkes,
-  nikkeIcon,
-  noFilters,
-} from '@/services/nikke/nikkeDatabase'
-import type { FilterKey, Nikke } from '@/services/nikke/nikkeDatabase'
+import NikkeFilters from '@/components/nikke/NikkeFilters.vue'
+import { FILTER_KEYS, filterNikkes, nikkeIcon, noFilters } from '@/services/nikke/nikkeDatabase'
+import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { stickerStyle } from '@/utils/sticker'
 
 // The picker's bottom sheet: a portrait grid with search and attribute filters. Portraits lie flat
@@ -31,38 +21,8 @@ const emit = defineEmits<{
 const query = ref('')
 const filters = ref(noFilters())
 const results = computed(() => filterNikkes(props.nikkes, query.value, filters.value))
+// Rarity and the toggles are never set here, so only the picker's five filters count.
 const activeCount = computed(() => FILTER_KEYS.reduce((n, k) => n + filters.value[k].length, 0))
-const facets = computed(() => facetCounts(props.nikkes, query.value, filters.value))
-// Every attribute at once, in the order a player reads a unit, behind one Filters toggle.
-const GROUPS: { key: FilterKey; label: string }[] = [
-  { key: 'manufacturer', label: 'Maker' },
-  { key: 'burst', label: 'Burst' },
-  { key: 'class', label: 'Class' },
-  { key: 'element', label: 'Element' },
-  { key: 'weapon', label: 'Weapon' },
-]
-const open = ref(false)
-const groups = computed(() =>
-  GROUPS.map((g) => ({
-    ...g,
-    options: attrOptions(props.nikkes, g.key).map((v) => ({
-      value: v,
-      label: attrLabel(g.key, v),
-      icon: attrIcon(g.key, v),
-      color: g.key === 'element', // element icons are already coloured
-      dim: dead(g.key, v),
-    })),
-  })),
-)
-// The panel scrolls away with the grid, so opening it brings the top back into view.
-function toggleOpen() {
-  open.value = !open.value
-  if (open.value) scroller.value?.scrollTo({ top: 0 })
-}
-// An option nobody matches under the current combination is dimmed, unless it is already on (so it can
-// still be turned off).
-const dead = (key: FilterKey, v: string) =>
-  !filters.value[key].includes(v) && !facets.value[key].get(v)
 const counts = computed(() => {
   const m = new Map<string, number>()
   for (const name of props.picked) m.set(name, (m.get(name) ?? 0) + 1)
@@ -77,12 +37,6 @@ const trayIcon = (name: string) => {
   const n = byName.value.get(name)
   return n ? icon(n) : null
 }
-
-function toggle(key: FilterKey, value: string) {
-  const on = filters.value[key]
-  filters.value[key] = on.includes(value) ? on.filter((v) => v !== value) : [...on, value]
-}
-const clear = () => (filters.value = noFilters())
 
 function tap(name: string) {
   emit('pick', name)
@@ -175,62 +129,13 @@ onBeforeUnmount(() => {
       <!-- Everything between the selection and Done scrolls as one, so a short phone never loses the
            grid: the search and the filter line stick. -->
       <div ref="scroller" class="min-h-0 grow overflow-y-auto">
-        <div class="paper sticky top-0 z-10 px-4 pt-2 pb-1">
-          <input
-            v-model="query"
-            type="search"
-            autocomplete="off"
-            aria-label="Search Nikke"
-            placeholder="Search name"
-            class="input-line w-full"
-            @keydown.enter="onEnter"
-          />
-
-          <!-- One toggle sticks with the search; a superscript counts what is on, and Clear sits at the
-               far end, away from the portraits. -->
-          <div class="filter-line flex items-center justify-between pt-2">
-            <button
-              type="button"
-              class="chapter-tab focus -ml-1"
-              :aria-expanded="open"
-              aria-controls="nikke-filters"
-              @click="toggleOpen"
-            >
-              Filters<sup v-if="activeCount" class="ml-0.5 tabular-nums">{{ activeCount }}</sup>
-              <svg
-                v-if="open"
-                class="tap-mark chapter-mark"
-                viewBox="0 0 100 8"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <path d="M3 5 C18 3 38 6 58 4.5 C74 3.5 88 5.5 97 3" />
-              </svg>
-            </button>
-            <button v-if="activeCount" type="button" class="btn-tape focus" @click="clear">
-              <span class="tape-emoji -rotate-8" aria-hidden="true">🧹</span>Clear filters
-            </button>
-          </div>
-        </div>
-
-        <!-- All five attributes at once on a yellow note, so the glyphs sit in note ink in both
-             themes and every element colour still reads; it scrolls away with the grid. -->
-        <div v-if="open" class="px-4 pt-2 pb-1">
-          <StickyNote id="nikke-filters" tag="div" color="yellow" role="group" aria-label="Filters">
-            <div class="flex flex-wrap gap-x-4">
-              <div v-for="g in groups" :key="g.key">
-                <div class="ink-soft pt-1 text-xs">{{ g.label }}</div>
-                <TapGroup
-                  variant="glyph"
-                  :label="g.label"
-                  :options="g.options"
-                  :selected="filters[g.key]"
-                  @pick="toggle(g.key, $event)"
-                />
-              </div>
-            </div>
-          </StickyNote>
-        </div>
+        <NikkeFilters
+          v-model:query="query"
+          v-model:filters="filters"
+          :nikkes="nikkes"
+          :scroller="scroller"
+          @enter="onEnter"
+        />
 
         <p class="ink-soft flex min-h-11 items-center px-4 text-sm tabular-nums" role="status">
           {{ results.length }} of {{ nikkes.length }}

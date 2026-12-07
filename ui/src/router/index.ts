@@ -5,6 +5,7 @@ import { NOT_FOUND, REDIRECTS } from './redirects'
 import Anomaly from '@/pages/Anomaly.vue'
 import Banners from '@/pages/Banners.vue'
 import Costumes from '@/pages/Costumes.vue'
+import Database from '@/pages/Database.vue'
 import Equip from '@/pages/Equip.vue'
 import Facts from '@/pages/Facts.vue'
 import Gear from '@/pages/Gear.vue'
@@ -39,6 +40,7 @@ export const router = createRouter({
     { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },
     { path: '/info/log', component: Log },
+    { path: '/info/database', component: Database },
     NOT_FOUND,
   ],
 })

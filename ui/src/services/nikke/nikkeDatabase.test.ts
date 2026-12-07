@@ -210,3 +210,31 @@ describe('facetCounts', () => {
     expect(facetCounts(list, 'c', noFilters()).element.get('fire')).toBeUndefined()
   })
 })
+
+describe('database page filters', () => {
+  const nikke = (name: string, over: Partial<Nikke>): Nikke => ({
+    ...toNikkes([['1', name]])[0],
+    ...over,
+  })
+  const list = [
+    nikke('A', { rarity: 'SSR', limited: true }),
+    nikke('B', { rarity: 'SR', overspec: true }),
+    nikke('C', { rarity: 'SSR', limited: true, overspec: true }),
+  ]
+  const names = (f: object) => filterNikkes(list, '', { ...noFilters(), ...f }).map((n) => n.name)
+
+  it('filters by rarity, case-insensitively', () => {
+    expect(names({ rarity: ['ssr'] })).toEqual(['A', 'C'])
+  })
+  it('limited and overspec each narrow, and together AND', () => {
+    expect(names({ limited: true })).toEqual(['A', 'C'])
+    expect(names({ overspec: true })).toEqual(['B', 'C'])
+    expect(names({ limited: true, overspec: true })).toEqual(['C'])
+  })
+  it('counts rarity chips against the toggles', () => {
+    expect(facetCounts(list, '', { ...noFilters(), overspec: true }).rarity.get('ssr')).toBe(1)
+  })
+  it('leaves the picker filters alone when the new ones are off', () => {
+    expect(names({})).toEqual(['A', 'B', 'C'])
+  })
+})

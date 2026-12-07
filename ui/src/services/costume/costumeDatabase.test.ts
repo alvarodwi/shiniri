@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  parseSkin,
+  skinArt,
+  skinsByRid,
   byReleaseMonth,
   costumeImage,
   newestReleaseFirst,
@@ -173,5 +176,27 @@ describe('newestReleaseFirst and byReleaseMonth', () => {
       ['', ['2', '5']],
     ])
     expect(byReleaseMonth([])).toEqual([])
+  })
+})
+
+describe('skins', () => {
+  const c = (image: string): Costume => ({ ...toCostumes([['1', 'N']])[0], image })
+  it('parses rid and skin from the image path', () => {
+    expect(parseSkin('character/mi/mi_c010_02_s.webp')).toEqual({ rid: 10, skin: 2 })
+    expect(parseSkin('character/mi/oops.webp')).toBeNull()
+  })
+  it('groups by rid, skin ascending, dropping unparseable paths and the base skin', () => {
+    const a = c('character/mi/mi_c010_02_s.webp')
+    const b = c('character/mi/mi_c010_01_s.webp')
+    const map = skinsByRid([a, b, c('nope'), c('character/mi/mi_c010_00_s.webp')])
+    expect(map.get(10)).toEqual([
+      { skin: 1, costume: b },
+      { skin: 2, costume: a },
+    ])
+    expect(map.size).toBe(1)
+  })
+  it('swaps the path for the thumbnail and the full art', () => {
+    expect(skinArt('mi', 10, 1)).toMatch(/img\/nikke\/mi\/mi_c010_01_s\.webp$/)
+    expect(skinArt('full', 10, 1)).toMatch(/img\/nikke\/full\/c010_01\.webp$/)
   })
 })
