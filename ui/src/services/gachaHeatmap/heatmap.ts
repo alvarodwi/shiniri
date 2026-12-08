@@ -16,6 +16,35 @@ export const LIMITS: Record<Kind, { minWeekday: number; fullStrength: number }> 
   molds: { minWeekday: MIN_WEEKDAY_OPENS, fullStrength: FULL_STRENGTH_OPENS },
 }
 
+// One narrowing per view. Pulls: a source tab. Molds: a group of mold types; Yellow is the retired
+// HQ with the same odds, and the manufacturer molds share theirs.
+export const ALL = 'all'
+export const FILTERS: Record<Kind, { value: string; label: string }[]> = {
+  pulls: [
+    { value: ALL, label: 'All' },
+    { value: 'social', label: 'Social' },
+    { value: 'event', label: 'Event' },
+    { value: 'ordinary', label: 'Ordinary' },
+  ],
+  molds: [
+    { value: ALL, label: 'All' },
+    { value: 'hq', label: 'HQ' },
+    { value: 'purple', label: 'Purple' },
+    { value: 'manufacturer', label: 'Manufacturer' },
+  ],
+}
+const PULL_TAB: Record<string, typeof SOCIAL_TAB> = {
+  social: SOCIAL_TAB,
+  event: EVENT_TAB,
+  ordinary: ORDINARY_TAB,
+}
+const moldGroup = (type: string) =>
+  type === 'HQ Mold' || type === 'Yellow Mold'
+    ? 'hq'
+    : type === 'Purple Mold'
+      ? 'purple'
+      : 'manufacturer'
+
 export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const SOURCES: Record<Kind, (typeof SOCIAL_TAB)[]> = {
   pulls: [SOCIAL_TAB, EVENT_TAB, ORDINARY_TAB],
@@ -106,10 +135,12 @@ export function buildHeatmap(
   range: string,
   today: string,
   kind: Kind = 'pulls',
+  filter: string = ALL,
 ): Heatmap {
   const within = inRange(range, today)
   const byDay = new Map<string, Day>()
   for (const tab of SOURCES[kind]) {
+    if (kind === 'pulls' && filter !== ALL && PULL_TAB[filter] !== tab) continue
     const c = cols[tab.tab]
     ;(c?.date ?? []).forEach((cell, i) => {
       const day = cellGameDay(cell)
@@ -120,6 +151,7 @@ export function buildHeatmap(
         // Perfect molds always hit and unknown types have no odds: neither says anything about luck.
         const odds = ODDS[c!.moldType?.[i] as keyof typeof ODDS]
         if (typeof odds !== 'number' || odds >= 100) return
+        if (filter !== ALL && moldGroup(String(c!.moldType?.[i])) !== filter) return
         at.expected = (at.expected ?? 0) + (opens * odds) / 100
       }
       at.pulls += opens
