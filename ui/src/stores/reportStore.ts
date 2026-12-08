@@ -5,7 +5,7 @@ import type { SheetsApi } from '@/services/google/sheetsApi'
 import { GROUPS, HERO } from '@/services/report'
 import { ALL_TIME, computeGroup, isNothing } from '@/services/report/engine'
 import type { BlockResult, GroupDef } from '@/services/report/types'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { useStatsStore } from '@/stores/statsStore'
 import { gameDay } from '@/utils/gameDay'
 
@@ -60,14 +60,14 @@ export const useReportStore = defineStore('report', () => {
   }
 
   // No-op while loading or once loaded; an errored group loads again (Retry).
-  async function show(id: string, api: SheetsApi = sheetsApi, now: Date = new Date()) {
+  async function show(id: string, api: SheetsApi = cachedSheetsApi, now: Date = new Date()) {
     const status = groups.value[id]?.status
     if (status && status !== 'error') return
     groups.value[id] = { status: 'loading' }
     await queued(() => settle(id, api, now))
   }
 
-  async function setPeriod(next: string, api: SheetsApi = sheetsApi, now: Date = new Date()) {
+  async function setPeriod(next: string, api: SheetsApi = cachedSheetsApi, now: Date = new Date()) {
     period.value = next
     const loaded = Object.entries(groups.value).filter(
       ([, s]) => s.status === 'ready' || s.status === 'empty',

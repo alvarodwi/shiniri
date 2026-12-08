@@ -7,7 +7,7 @@ import type { SheetsApi } from '@/services/google/sheetsApi'
 import { nikkeIcon, readNikkes } from '@/services/nikke/nikkeDatabase'
 import { GACHA_RECAP_READS, gachaRecap } from '@/services/recap/gachaRecap'
 import type { GachaRecap } from '@/services/recap/gachaRecap'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { useStatsStore } from '@/stores/statsStore'
 
 export type GachaRecapState =
@@ -21,7 +21,7 @@ export const useGachaRecapStore = defineStore('gachaRecap', () => {
   const stats = useStatsStore()
   const state = ref<GachaRecapState>({ status: 'loading' })
 
-  async function load(api: SheetsApi = sheetsApi) {
+  async function load(api: SheetsApi = cachedSheetsApi) {
     state.value = { status: 'loading' }
     try {
       const cols = await stats.load(api, { reads: GACHA_RECAP_READS })

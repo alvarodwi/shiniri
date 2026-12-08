@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { RECAP_READS, recap } from '@/services/recap/recap'
 import type { Recap } from '@/services/recap/recap'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { useStatsStore } from '@/stores/statsStore'
 
 export type RecapState =
@@ -15,7 +15,7 @@ export const useRecapStore = defineStore('recap', () => {
   const stats = useStatsStore()
   const state = ref<RecapState>({ status: 'loading' })
 
-  async function load(api: SheetsApi = sheetsApi) {
+  async function load(api: SheetsApi = cachedSheetsApi) {
     state.value = { status: 'loading' }
     try {
       state.value = { status: 'ready', recap: recap(await stats.load(api, { reads: RECAP_READS })) }

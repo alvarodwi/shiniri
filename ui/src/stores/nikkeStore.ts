@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 
 export const useNikkeStore = defineStore('nikke', {
   state: () => ({
@@ -14,7 +14,7 @@ export const useNikkeStore = defineStore('nikke', {
 
   actions: {
     // Read-only; the sheet is the only copy.
-    async load(api: SheetsApi = sheetsApi) {
+    async load(api: SheetsApi = cachedSheetsApi) {
       if (this.status === 'loading') return
       this.status = 'loading'
       this.error = null

@@ -14,8 +14,8 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
 - The writer is `writeTabsAtEnd` in `src/services/sheets/tabWriter.ts`. It does one
   `values:batchUpdate` for all tabs of a save, so a save lands everywhere or nowhere. The
   `AuditLog` tab is configured in `SPREADSHEETS`. Growing a short grid is `SheetsApi.ensureRows`.
-- The web app never keeps a local copy of log data either (no localStorage or IndexedDB cache of
-  rows). The browser keeps only the theme.
+- The browser keeps the theme and a disposable IndexedDB read cache (`services/google/readCache.ts`,
+  ADR 0018). Read-only pages take `cachedSheetsApi`; anything that decides a write takes `sheetsApi`.
 - In development, `.env.local` points at a copy of the journal, never the real sheet.
 
 ## Adding a form

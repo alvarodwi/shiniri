@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import { ALL, buildHeatmap, READS, type Heatmap, type Kind } from '@/services/gachaHeatmap/heatmap'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { ANY_PERIOD } from '@/services/stats/ranges'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { useStatsStore } from '@/stores/statsStore'
 import { gameDay } from '@/utils/gameDay'
 
@@ -24,7 +24,7 @@ export const useGachaHeatmapStore = defineStore('gachaHeatmap', () => {
   const filter = ref(ALL)
 
   // Reruns if the view or filter changed while it was reading, so a slow read never shows a stale one.
-  async function show(api: SheetsApi = sheetsApi, now: Date = new Date()) {
+  async function show(api: SheetsApi = cachedSheetsApi, now: Date = new Date()) {
     state.value = { status: 'loading' }
     try {
       for (;;) {

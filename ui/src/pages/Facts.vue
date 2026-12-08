@@ -13,7 +13,7 @@ import { CATEGORY_LOOK } from '@/services/stats/categoryLook'
 import { fillQuestion, tiedMore } from '@/services/stats/facts'
 import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { usePickerStore } from '@/stores/pickerStore'
 import { useStatsStore } from '@/stores/statsStore'
 import { NOTE_COLORS } from '@/utils/sticker'
@@ -93,7 +93,7 @@ watch(
   async (need) => {
     if (!need) return
     try {
-      database.value = await readNikkes(sheetsApi)
+      database.value = await readNikkes(cachedSheetsApi)
     } catch {
       database.value = []
     }
