@@ -13,6 +13,7 @@ days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Pat
   `{ asOf, columns: [Week, Month] }`, or `null` when fewer than two snapshots exist (page says "Needs two
   daily snapshots"). Each column is `{ title, span, sections: [{ title, rows: [{ label, value, change }] }] }`.
   Tests: `services/recap/recap.test.ts`.
+- Shared helpers (`snapshots`, `period`, `datedRows`) live in `services/recap/period.ts`; `ui-gacha-recap.md` uses them too.
 - Store: `stores/recapStore.ts` reads the three tabs through the Facts loader and shares the stats read
   cache (`useStatsStore`). Loading, error (with Retry) and ready states.
 
@@ -45,4 +46,4 @@ days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Pat
 
 ## Known gaps
 
-- No Gacha recap. No calendar periods or other ranges.
+- No calendar periods or other ranges. The Gacha side is `ui-gacha-recap.md`.

@@ -88,3 +88,4 @@
 | 2026-11-18-blablalink-cli-design.md | cli-shell | partially | 2026-11-20-clears-to-sheet.md |
 | 2026-11-17-anomaly-logger.md | ui-pages | implemented (lock replaced) | 2026-11-19-anomaly-once-a-day-design.md |
 | 2026-11-17-anomaly-logger-design.md | ui-pages | implemented (lock replaced) | 2026-11-19-anomaly-once-a-day-design.md |
+| 2026-12-08-gacha-recap.md | ui-gacha-recap | implemented |  |

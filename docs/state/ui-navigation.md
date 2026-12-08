@@ -8,9 +8,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Public surface
 
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
-  Groups are Journal (Anomaly, Gear, Equip, Level, Outpost, Raid, Recap), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log, Database)
+  Groups are Journal (Anomaly, Gear, Equip, Level, Outpost, Raid, Recap), Gacha (Pulls, Costumes, Banners, Spending, Recap), Info (News, Log, Database)
   and Stats (Facts, Report). The open sub-page is `linkOf`: an exact path, else the link the path sits under, so `/stats/<group>` underlines Report.
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/recap` is `ui-recap.md`; `/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*`, `/info/news`, `/info/log`, `/info/database` (`ui-database.md`), `/stats/random`, `/stats`, `/stats/:group`. `/facts` and the retired `/stats/pinned` redirect to `/stats/random`. Hash history.
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/recap` is `ui-recap.md`; `/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`), `/gacha/*` (`/gacha/recap` is `ui-gacha-recap.md`), `/info/news`, `/info/log`, `/info/database` (`ui-database.md`), `/stats/random`, `/stats`, `/stats/:group`. `/facts` and the retired `/stats/pinned` redirect to `/stats/random`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
