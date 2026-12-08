@@ -15,7 +15,7 @@ import {
   toRow,
 } from '@/services/spending/spendingRows'
 import type { Purchase } from '@/services/spending/spendingRows'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi, sheetsApi } from '@/stores/authStore'
 import type { SpendingEntry } from '@/types/spending'
 import { wibTimestamp } from '@/utils/wibTimestamp'
 
@@ -70,7 +70,7 @@ export const useSpendingStore = defineStore('spending', {
 
   actions: {
     // Runs on every visit to the page, so it must not undo a save in flight or a typed entry.
-    async load(api: SheetsApi = sheetsApi): Promise<boolean> {
+    async load(api: SheetsApi = cachedSheetsApi): Promise<boolean> {
       if (this.status === 'saving') return false
       this.status = 'loading'
       this.error = null

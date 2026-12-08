@@ -5,7 +5,7 @@ import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { readUnionRaid } from '@/services/unionRaid/unionView'
 import type { SeasonRow, UnionHit } from '@/services/unionRaid/unionView'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 
 // One read per session (the cli writes a season once, after it locks); a failed read can be retried.
 export const useUnionRaidStore = defineStore('unionRaid', {
@@ -17,7 +17,7 @@ export const useUnionRaidStore = defineStore('unionRaid', {
     error: null as string | null,
   }),
   actions: {
-    async load(api: SheetsApi = sheetsApi) {
+    async load(api: SheetsApi = cachedSheetsApi) {
       if (this.status === 'loading' || this.status === 'ready') return
       this.status = 'loading'
       this.error = null

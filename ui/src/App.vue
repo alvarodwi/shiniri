@@ -3,7 +3,7 @@ import { computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { NAV, groupOf, linkOf } from '@/router/nav'
-import { useAuthStore } from '@/stores/authStore'
+import { readCache, useAuthStore } from '@/stores/authStore'
 import { useTheme } from '@/utils/theme'
 
 const auth = useAuthStore()
@@ -15,6 +15,10 @@ const base = import.meta.env.BASE_URL
 const MockBanner = __MOCK__
   ? defineAsyncComponent(() => import('@/components/MockBanner.vue'))
   : null
+const staleAge = computed(() => {
+  const at = readCache.staleReadAt.value
+  return at === null ? null : Math.max(1, Math.round((Date.now() - at) / 3600000))
+})
 const group = computed(() => groupOf(route.path))
 const openLink = computed(() => group.value && linkOf(group.value, route.path))
 </script>
@@ -100,6 +104,10 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
       </nav>
     </header>
     <component :is="MockBanner" v-if="MockBanner" />
+
+    <p v-if="staleAge !== null" class="ink-soft px-4 pt-2 text-sm italic" role="status">
+      Google's rate limit hit: from cache, {{ staleAge }} h old.
+    </p>
 
     <RouterView v-if="auth.signedIn" />
 

@@ -6,7 +6,7 @@ import { FACTS } from '@/services/stats/facts'
 import type { Breakdown, Fact, Values } from '@/services/stats/facts'
 import { createLoader } from '@/services/stats/loader'
 import { rollValues } from '@/services/stats/roll'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
 
 // options: each filter's real options; pending: filters not all chosen yet, so no answer.
@@ -36,7 +36,7 @@ export const useStatsStore = defineStore('stats', () => {
   // chooseValues: values to use once the options are known (random); else the given ones.
   async function show(
     fact: Fact,
-    api: SheetsApi = sheetsApi,
+    api: SheetsApi = cachedSheetsApi,
     values: Values = {},
     chooseValues?: (options: Options) => Values,
     now: Date = new Date(),

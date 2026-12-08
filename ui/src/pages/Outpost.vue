@@ -38,7 +38,7 @@ import {
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
-import { sheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi } from '@/stores/authStore'
 import { stickerStyle } from '@/utils/sticker'
 
 // A new key: the old one held one count per box size, shared by every resource.
@@ -66,9 +66,9 @@ const counts = ref<Counts>(readCounts())
 onMounted(async () => {
   try {
     const [rates, last, levelCosts] = await Promise.all([
-      readRates(sheetsApi),
-      readLatest(sheetsApi),
-      readLevelCosts(sheetsApi).catch((e) => {
+      readRates(cachedSheetsApi),
+      readLatest(cachedSheetsApi),
+      readLevelCosts(cachedSheetsApi).catch((e) => {
         costsError.value = e instanceof Error ? e.message : String(e)
         return new Map<number, Rates>()
       }),

@@ -42,6 +42,7 @@ export const NAV: NavGroup[] = [
       { to: '/info/news', label: 'News', icon: 'i-ph-newspaper-duotone' },
       { to: '/info/log', label: 'Log', icon: 'i-ph-scroll-duotone' },
       { to: '/info/database', label: 'Database', icon: 'i-ph-database-duotone' },
+      { to: '/info/data', label: 'Data', icon: 'i-ph-hard-drives-duotone' },
     ],
   },
   {
