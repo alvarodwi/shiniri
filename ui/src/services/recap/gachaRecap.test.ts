@@ -162,6 +162,7 @@ describe('costume matching', () => {
     expect(matchCostume(list, 'Anis', '2026-07-01', null)?.costumeId).toBe('2')
     expect(matchCostume(list, 'Anis', '2025-01-01', null)).toBeNull()
     expect(matchCostume(list, 'Noah', '2026-07-01', null)).toBeNull()
+    expect(matchCostume([list[3]], 'Anis', '2026-07-01', null)).toBeNull() // released after: no guess
   })
 
   it('breaks a release tie by price', () => {

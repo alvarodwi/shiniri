@@ -83,7 +83,7 @@ export function matchCostume(
 ): Costume | null {
   const own = costumes.filter((c) => c.owned && c.nikke === nikke)
   const before = own.filter((c) => c.releaseDate && c.releaseDate <= day)
-  if (!before.length) return own.length === 1 ? own[0] : null
+  if (!before.length) return null
   const newest = before.reduce((m, c) => (c.releaseDate > m ? c.releaseDate : m), '')
   const top = before.filter((c) => c.releaseDate === newest)
   if (top.length === 1) return top[0]
