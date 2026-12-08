@@ -23,7 +23,7 @@ const toggle = (t: string) => (open.value = open.value === t ? '' : t)
       <button
         v-else-if="s.term"
         type="button"
-        class="focus cursor-help underline decoration-dotted underline-offset-4"
+        class="focus cursor-help text-[length:inherit] tracking-[inherit] [text-transform:inherit] underline decoration-dotted underline-offset-4"
         :class="open === s.term ? 'decoration-solid' : ''"
         :title="define(s.term)"
         :aria-expanded="open === s.term"
@@ -36,9 +36,9 @@ const toggle = (t: string) => (open.value = open.value === t ? '' : t)
     <span
       v-if="open && !hover"
       role="note"
-      class="rule mt-2 block border px-3 py-2 text-sm text-pretty"
+      class="rule mt-2 block w-64 max-w-[calc(100vw-5rem)] border px-3 py-2 text-left text-sm leading-snug font-normal tracking-normal text-pretty break-words whitespace-normal normal-case not-italic"
     >
-      <b class="capitalize">{{ open }}.</b> {{ define(open) }}
+      <b class="ink capitalize">{{ open }}.</b> {{ define(open) }}
     </span>
   </span>
 </template>

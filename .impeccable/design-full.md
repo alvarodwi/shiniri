@@ -365,6 +365,7 @@ Colours live as CSS variables in `ui/src/styles/app.css` (`--page`, `--ink`, `--
 - **Do** lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.
 - **Do** let Facts and the report be the loud pages: a pastel and an emoji per category, the card a note with its emoji sticker, the answer or total under a highlighter swipe.
 - **Do** keep every element inside the column on desktop; `fixed` offsets from the column edge.
+- Do gloss game terms with `GlossText`: a dotted underline that inherits the case, tracking and size of the label around it (a button must say so with `inherit`, or an uppercase `running-head` loses its caps), and a tap note that resets to normal-case sentence text at `w-64`, capped to the viewport. Where the label sits in a half-width note, the note fills the label's own width so it never reaches the card edge.
 
 ### Don't:
 - **Don't** use a sans-serif face anywhere.

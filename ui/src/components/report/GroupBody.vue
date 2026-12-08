@@ -59,7 +59,7 @@ const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
           aria-hidden="true"
           >{{ HERO_EMOJI[r.label] }}</span
         >
-        <span class="running-head pr-5"><GlossText :text="r.label" /></span>
+        <span class="running-head pr-5 [&_[role=note]]:w-full"><GlossText :text="r.label" /></span>
         <span class="font-display text-[2rem] leading-tight font-semibold tabular-nums">{{
           show(r.value)
         }}</span>
