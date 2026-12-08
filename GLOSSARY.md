@@ -309,7 +309,7 @@ _Avoid_: Year filter, date range
 ## Recap
 
 **Recap**:
-The Journal page of rolling 7- and 30-day changes since the last `Profile` snapshot.
+The Journal page of changes over the last 7 and 30 days, up to the latest `Profile` snapshot.
 
 ## Progress
 

@@ -117,7 +117,7 @@ const stage = (label: string, key: string, from: Snapshot, to: Snapshot): RecapR
   const [a, b] = [from[key], to[key]]
   return blank(a) || blank(b) || String(a) === String(b)
     ? []
-    : [{ label, value: String(b), change: `${a} → ${b}` }]
+    : [{ label, value: null, change: `${a} → ${b}` }]
 }
 
 const resource = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {

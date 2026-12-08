@@ -79,7 +79,7 @@ describe('recap', () => {
       }),
     ])
     expect(rows(r, 'Week', 'Stages')).toEqual([
-      { label: 'Normal campaign', value: '40-12', change: '40-10 → 40-12' },
+      { label: 'Normal campaign', value: null, change: '40-10 → 40-12' },
       { label: 'Tribe tower', value: '103', change: '+3 floors' },
     ])
     expect(rows(r, 'Week', 'Recycle room and outpost').map((x) => x.label)).toEqual([

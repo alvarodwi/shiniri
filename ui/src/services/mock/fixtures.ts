@@ -146,6 +146,7 @@ export const MOCK_SHEETS = sheets([
         synchroLevel: 800 + i,
         easyCampaign: '50-36',
         normalCampaign: i < 3 ? '40-10' : '40-12',
+        hardCampaign: i < 3 ? '10-5' : '10-8',
         tribeTower: 100 + i,
         recyclePersonal: 30 + (i > 2 ? 1 : 0),
         recycleTetra: 20,
