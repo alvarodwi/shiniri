@@ -32,6 +32,7 @@ export const NAV: NavGroup[] = [
       { to: '/gacha/costumes', label: 'Costumes', icon: 'i-ph-t-shirt-duotone' },
       { to: '/gacha/banners', label: 'Banners', icon: 'i-ph-flag-banner-duotone' },
       { to: '/gacha/spending', label: 'Spending', icon: 'i-ph-coins-duotone' },
+      { to: '/gacha/recap', label: 'Recap', icon: 'i-ph-clock-counter-clockwise-duotone' },
     ],
   },
   {
