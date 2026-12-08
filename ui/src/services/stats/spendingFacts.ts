@@ -314,7 +314,7 @@ export const SPENDING_FACTS: Fact[] = [
   {
     id: 'spending-victim',
     category: 'Spending',
-    title: 'Biggest weakness',
+    title: 'Top NIKKE by spend',
     question: 'Which NIKKE have I spent the most on {range}?',
     filters: [range],
     reads: reads('date', 'packageName', 'type', ...prices),

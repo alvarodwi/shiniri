@@ -20,7 +20,7 @@ export const SPENDING: GroupDef = {
         { label: 'Pass lapses', fact: 'spending-pass-lapse' },
         { label: 'Costume money', fact: 'spending-costume-total' },
         { label: 'Average costume price', fact: 'spending-costume-average' },
-        { label: 'Biggest weakness', fact: 'spending-victim' },
+        { label: 'Top NIKKE by spend', fact: 'spending-victim' },
         { label: 'Daily cost', fact: 'spending-daily' },
       ],
     },
