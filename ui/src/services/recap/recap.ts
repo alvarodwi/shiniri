@@ -1,7 +1,8 @@
 import { ANOMALY_TAB, GEAR_TAB, PROFILE_TAB } from '@/config/sheets'
+import { blank, datedRows, num, period, snapshots } from '@/services/recap/period'
+import type { Snapshot } from '@/services/recap/period'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatDate, formatSigned } from '@/services/stats/format'
-import { addDays, cellGameDay } from '@/services/stats/rules'
+import { formatCount, formatSigned } from '@/services/stats/format'
 import { ANOMALY_SOURCE, GEAR_SOURCES } from '@/types/gear'
 
 // What the Recap page reads, in the shape the Facts loader takes.
@@ -47,11 +48,6 @@ export type RecapColumn = {
 }
 export type Recap = { asOf: string; columns: RecapColumn[] } | null // null = fewer than two snapshots
 
-type Snapshot = Record<string, unknown> & { day: string }
-
-const blank = (cell: unknown) => cell === '' || cell === null || cell === undefined
-const num = (cell: unknown) => (blank(cell) || Number.isNaN(Number(cell)) ? null : Number(cell))
-
 const STAGES = [
   ['Easy campaign', 'easyCampaign'],
   ['Normal campaign', 'normalCampaign'],
@@ -81,31 +77,6 @@ const RESOURCES = [
   ['Core dust', 'coreDust'],
 ] as const
 
-// Dated rows of one tab, as [game day, row index] for every row with a readable date.
-const datedRows = (cols: Record<string, unknown[]> | undefined) =>
-  (cols?.date ?? []).flatMap((cell, i) => {
-    const day = cellGameDay(cell)
-    return day ? [{ day, i }] : []
-  })
-
-// The latest snapshot of each game day, oldest first.
-function snapshots(cols: Record<string, unknown[]> | undefined): Snapshot[] {
-  const byDay = new Map<string, Snapshot>()
-  for (const { day, i } of datedRows(cols))
-    byDay.set(day, {
-      day,
-      ...Object.fromEntries(SNAPSHOT_COLUMNS.map((c) => [c, cols![c][i]])),
-    })
-  return [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day))
-}
-
-// "3 to 10 Dec"; "28 Nov 2026 to 5 Dec 2026" across months (formatDate carries the year).
-function spanText(from: string, to: string) {
-  const [a, b] = [formatDate(from), formatDate(to)]
-  if (from.slice(0, 7) === to.slice(0, 7)) return `${a.split(' ')[0]} to ${b}`
-  return `${a} to ${b}`
-}
-
 const level = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {
   const [a, b] = [num(from[key]), num(to[key])]
   return a === null || b === null || a === b
@@ -128,11 +99,7 @@ const resource = (label: string, key: string, from: Snapshot, to: Snapshot): Rec
 }
 
 function column(title: string, days: number, list: Snapshot[], cols: Columns): RecapColumn {
-  const latest = list[list.length - 1]
-  const cutoff = addDays(latest.day, -days)
-  const older = list.filter((s) => s.day <= cutoff)
-  const base = older.length ? older[older.length - 1] : list[0]
-  const inSpan = (day: string) => day > base.day && day <= latest.day
+  const { base, latest, span, inSpan } = period(list, days)
 
   const modules = datedRows(cols.Anomaly)
     .filter((r) => inSpan(r.day))
@@ -185,14 +152,14 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
   ]
   return {
     title,
-    span: older.length ? spanText(base.day, latest.day) : `since ${formatDate(base.day)}`,
+    span,
     sections,
   }
 }
 
 // Week and Month, both anchored on the latest Profile snapshot (never on today).
 export function recap(cols: Columns): Recap {
-  const list = snapshots(cols.Profile)
+  const list = snapshots(cols.Profile, SNAPSHOT_COLUMNS)
   if (list.length < 2) return null
   return {
     asOf: list[list.length - 1].day,

@@ -21,11 +21,13 @@ export const hqShards = (busts: number, perfectsOpened: number): number =>
 export const HQ_SHARDS_AT = { date: '2026-12-02', shards: 2 }
 
 // Shards held: the calibration plus HQ busts in and HQ Perfect opens out since it. Header row included.
-export function hqShardsOf(rows: unknown[][]): number {
+// `upTo` (YYYY-MM-DD, inclusive) reads the balance as of that day; callers pass none before the calibration.
+export function hqShardsOf(rows: unknown[][], upTo = '9999-12-31'): number {
   let busts = 0
   let perfects = 0
   for (const r of rows.slice(1)) {
-    if (cellToIsoDate(String(r[0] ?? '')) < HQ_SHARDS_AT.date) continue
+    const day = cellToIsoDate(String(r[0] ?? ''))
+    if (day < HQ_SHARDS_AT.date || day > upTo) continue
     const type = String(r[1] ?? '').trim()
     const opens = Number(r[2]) || 0
     if (type === 'HQ Mold') busts += opens - (Number(r[3]) || 0)
@@ -71,10 +73,12 @@ export function towerGain(family: string, perfect: boolean, from: number, to: nu
 
 // Shards held per tower mold: the calibration, plus floors climbed between the Profile row at the
 // calibration date and the newest one, minus 50 per mold opened in Mold rows after that date.
-// Header rows included. Null when Profile has no row to start from.
+// Header rows included. Null when Profile has no row to start from. `upTo` (inclusive) reads the
+// balance as of that day; callers pass none before the calibration.
 export function towerShardsOf(
   moldRows: unknown[][],
   profileRows: unknown[][],
+  upTo = '9999-12-31',
 ): Record<TowerShardKey, number> | null {
   const head = (profileRows[0] ?? []).map(String)
   const dated = profileRows.slice(1).map((r) => ({ r, day: cellToIsoDate(String(r[0] ?? '')) }))
@@ -87,11 +91,12 @@ export function towerShardsOf(
       col >= 0 && /^\d+$/.test(String(r[col] ?? '').trim()) ? [{ day, floor: Number(r[col]) }] : [],
     )
     const base = floors.filter((f) => f.day <= TOWER_SHARDS_AT.date).at(-1)
-    const now = floors.at(-1)
+    const now = floors.filter((f) => f.day <= upTo).at(-1)
     if (!base || !now) return null
     let opened = 0
     for (const r of moldRows.slice(1)) {
-      if (cellToIsoDate(String(r[0] ?? '')) > TOWER_SHARDS_AT.date && String(r[1]).trim() === key)
+      const day = cellToIsoDate(String(r[0] ?? ''))
+      if (day > TOWER_SHARDS_AT.date && day <= upTo && String(r[1]).trim() === key)
         opened += Number(r[2]) || 0
     }
     out[key] =

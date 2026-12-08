@@ -37,7 +37,7 @@ describe('groupOf', () => {
       'Raid',
       'Recap',
     ])
-    expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
+    expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending', 'Recap'])
     expect(links('stats')).toEqual(['Facts', 'Report'])
   })
 })

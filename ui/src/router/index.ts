@@ -8,6 +8,7 @@ import Costumes from '@/pages/Costumes.vue'
 import Database from '@/pages/Database.vue'
 import Equip from '@/pages/Equip.vue'
 import Facts from '@/pages/Facts.vue'
+import GachaRecap from '@/pages/GachaRecap.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
@@ -35,6 +36,7 @@ export const router = createRouter({
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },
     { path: '/gacha/banners', component: Banners },
+    { path: '/gacha/recap', component: GachaRecap },
     { path: '/stats/random', component: Facts },
     { path: '/stats', component: Stats },
     { path: '/stats/:group', component: StatsGroup },
