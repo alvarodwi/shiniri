@@ -1,17 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { Breakdown } from '@/services/stats/facts'
 
-const props = defineProps<{ breakdown: Breakdown; open?: boolean }>()
+const props = defineProps<{ breakdown: Breakdown }>()
 
 const SHOWN = 10
-const isOpen = ref(props.open ?? false)
-// A pin's link marks the card once it has loaded.
-watch(
-  () => props.open,
-  (open) => open && (isOpen.value = true),
-)
+const isOpen = ref(false)
 // Sections that show every line instead of the first ten.
 const expanded = ref(new Set<string>())
 

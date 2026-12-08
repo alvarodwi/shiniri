@@ -12,7 +12,7 @@ describe('groupOf', () => {
   it('returns null for an unknown path', () => {
     expect(groupOf('/nowhere')).toBeNull()
   })
-  it('puts Info, Stats last; Stats holds Random, Pinned and the Report', () => {
+  it('puts Info, Stats last; Stats holds Random and the Report', () => {
     const keys = NAV.map((g) => g.key)
     expect(keys.slice(-2)).toEqual(['info', 'stats'])
     expect(groupOf('/stats')?.key).toBe('stats')
@@ -22,7 +22,6 @@ describe('groupOf', () => {
   it('marks the open sub-page, a Report section under Report', () => {
     const stats = NAV.find((g) => g.key === 'stats')!
     expect(linkOf(stats, '/stats/random')?.label).toBe('Facts')
-    expect(linkOf(stats, '/stats/pinned')?.label).toBe('Pinned')
     expect(linkOf(stats, '/stats')?.label).toBe('Report')
     expect(linkOf(stats, '/stats/pulls')?.label).toBe('Report')
   })
@@ -31,6 +30,6 @@ describe('groupOf', () => {
     expect(links('info')).toEqual(['News', 'Log', 'Database'])
     expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Level', 'Outpost', 'Raid'])
     expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
-    expect(links('stats')).toEqual(['Facts', 'Pinned', 'Report'])
+    expect(links('stats')).toEqual(['Facts', 'Report'])
   })
 })

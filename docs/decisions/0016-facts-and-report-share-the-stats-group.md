@@ -1,4 +1,6 @@
-# 0016 Facts, pins and the report share one Stats nav group
+# 0016 Facts and the report share one Stats nav group
+
+> Pins were removed later (per-browser, single user), so the Stats group is Facts and Report. `/stats/pinned` redirects to `/stats/random`. The text below is the original decision.
 
 ## Context
 Facts and the Stats report were separate top-level groups, and pins sat above the Facts card. With

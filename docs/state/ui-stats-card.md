@@ -2,7 +2,7 @@
 
 ## Purpose
 
-What the viewer sees and does on `/stats/random` and `/stats/pinned`: the card, its states, the pick sheet and the filter
+What the viewer sees and does on `/stats/random`: the card, its states, the pick sheet and the filter
 panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`. Paths are under
 `ui/src/`.
 
@@ -11,7 +11,7 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 - `stores/statsStore.ts`: `useStatsStore`, the card (`show`, `open`, `retry`, `setFilter`, `roll`,
   `reset`). `stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
   The picker imports the card store, never the other way round.
-- `pages/Facts.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). A `fact` query (a pin's Details link) instead calls `statsStore.open(id, values)`: that fact with those values, a value its filter no longer offers left unchosen (so the card is `pending` on it), a custom range always taken. An unknown id rolls as usual. The page drops the query with `router.replace` first, so Back still returns to Pinned. The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pins and the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize, Pin and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
+- `pages/Facts.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
   `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
   look. The pick sheet's categories are pastel notes with their emoji. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
@@ -21,18 +21,13 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
   `isAny` reads (`/^any\b/`, in `services/stats/optionArt.ts`) on its own line on top. `DateRangeInput` is `box` taps under
   running heads, its `Use these dates` a `.btn-tape`. The route is `/stats/random` (see `ui-navigation.md`).
 
-## Pins
-
-- `stores/pinStore.ts` (`usePinStore`) holds up to `PIN_CAP` (6) pins, each `{ id, values }` (the fact and the filter values it was pinned under), in `localStorage` under `PIN_KEY` (`services/stats/pins.ts`). This browser only: no server copy, so a new device has none. `readPins` drops ids missing from `FACTS`, malformed entries and anything past the cap, and reads nothing when storage is blocked.
-- Each pin is a small `StickyNote` in its category's pastel. The card shows Pin / Unpin once it is `ready` or `empty`; at the cap Pin is disabled with a message. `components/stats/PinStrip.vue` is the whole of `pages/Pinned.vue` (`/stats/pinned`, a "n of 6" count by the title, an empty line linking to Facts); it answers each pin through `statsStore.load` (shared cache), one at a time, with "tied with N more" under a tied answer and no fold. Each pin has "🔍 Details" beside Unpin, linking to `detailsLink(pin)` (`/stats/random?fact=<id>&<filterId>=<value>…`, in `pins.ts`). Tests: `pins.test.ts`, `pinStore.test.ts`, and the open path in `statsStore.test.ts`.
-
 ## Breakdown fold
 
 `components/stats/BreakdownFold.vue`, under the answer of a `ready` card: "Show the rows ✏️" /
 "Hide the rows", collapsed, absent when `tied` and `rows` are both empty. Inside, Tied (N) with the
 winner marked "(the answer)", then Rows (N), as running heads; each shows 10 lines, then
 "Show all N"; the fold scrolls past half the screen. It is keyed on the fact and values, so a new
-card starts folded; a card opened from a Details link starts unfolded. Above it, "tied with N more"
+card starts folded. Above it, "tied with N more"
 (`tiedMore`) when there is a tie. Not component-tested (no Vue test library); checked in mock mode.
 
 ## Card states

@@ -15,7 +15,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   `values:batchUpdate` for all tabs of a save, so a save lands everywhere or nowhere. The
   `AuditLog` tab is configured in `SPREADSHEETS`. Growing a short grid is `SheetsApi.ensureRows`.
 - The web app never keeps a local copy of log data either (no localStorage or IndexedDB cache of
-  rows). The browser keeps only the theme and Facts pins (ids and filter values).
+  rows). The browser keeps only the theme.
 - In development, `.env.local` points at a copy of the journal, never the real sheet.
 
 ## Adding a form
@@ -44,7 +44,7 @@ dashboard), label every input, and hide sheet links on small screens.
 
 - `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`, run from `ui/`.
   `yarn check` is Prettier only; `yarn typecheck` is the fast type check (`vue-tsc -b`, the first half of `build`).
-- Facts (`/stats/random`, pins on `/stats/pinned`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013.
+- Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013.
 - A pre-commit hook (`.githooks/pre-commit`) runs `check`, `lint` (warnings fail), `typecheck` and `test`
   when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in

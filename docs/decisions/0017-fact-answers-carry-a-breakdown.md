@@ -9,7 +9,7 @@ A fact gave one line and no way to see which rows made it. Ties went silently to
   is the same string as before.
 - Ties still go to the earliest item. `allMax` in `rules.ts` returns every top item; the superlative
   helpers are built on it and put the others in `tied`.
-- "tied with N more" is rendered by the Facts card and the pins from `tied.length`, never baked into
+- "tied with N more" is rendered by the Facts card from `tied.length`, never baked into
   `answer`, so the Stats report (which reads `answer` only) is unchanged.
 
 ## Rejected
