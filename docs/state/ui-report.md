@@ -11,4 +11,4 @@
 - A line reads only the fact's `.answer` string (never the breakdown or its ties), so its value is the fact's own wording; shares and the sum read the first number in it (`num`).
 - A `run` line also takes `undated` (ignores the period, like Untracked first copies), `note` (its own muted sub-line, like SSRs owned "at start"), or `runRows` for a line that makes several rows (hard hits by level). Chases are split into won, rescued and failed that never overlap; the facts count rescued as part of failed, so failed here is the difference. Longest SSR wait, longest dry run and surprise packages are Event only, because the fact has no any-source option. `groups.test.ts` checks every line's fact id, values and `each` filter against the real options.
 - A line a fact can't reduce cleanly to a period value is cut or adjusted in the group file, not in the fact.
-- The Stats nav group also links the Gacha Heatmap (`/stats/gacha-heatmap`, `ui-gacha-heatmap.md`), which shares this store's period.
+- The Stats nav group also links the Gacha Heatmap (`/stats/gacha-heatmap`, `ui-gacha-heatmap.md`), which is always all time and does not use this store.

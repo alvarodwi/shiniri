@@ -19,6 +19,14 @@ const cols = (social: Rows = [], event: Rows = [], ordinary: Rows = []): Columns
 })
 const build = (c: Columns, range = ANY_PERIOD) => buildHeatmap(c, range, TODAY)
 
+describe('buildHeatmap filter', () => {
+  it('keeps one source tab', () => {
+    const c = cols([['2026-12-03', 10, 1]], [['2026-12-03', 20, 2]], [['2026-12-03', 30, 3]])
+    const only = (f: string) => buildHeatmap(c, ANY_PERIOD, TODAY, 'pulls', f).overall.pulls
+    expect([only('all'), only('social'), only('event'), only('ordinary')]).toEqual([60, 10, 20, 30])
+  })
+})
+
 describe('buildHeatmap', () => {
   it('sums the three tabs per game day', () => {
     const h = build(cols([['2026-12-03', 10, 1]], [['2026-12-03', 20, 2]], [['2026-12-03', 30, 3]]))
@@ -235,5 +243,22 @@ describe('molds view', () => {
     expect(cellTone(d(5, 2.1), null, 10)).toEqual({ hue: 'better', strength: 1 })
     expect(cellTone(d(1, 2.1), null, 10)).toEqual({ hue: 'worse', strength: 1 })
     expect(cellTone({ ...d(2, 2), pulls: 5 }, null, 10)).toEqual({ hue: 'even', strength: 0.5 })
+  })
+})
+
+describe('buildHeatmap mold filter', () => {
+  const c = {
+    Mold: {
+      date: ['2026-12-03', '2026-12-03', '2026-12-03', '2026-12-03', '2026-12-03'],
+      moldType: ['HQ Mold', 'Yellow Mold', 'Purple Mold', 'Tetra Mold', 'HQ Perfect Mold'],
+      pulls: [1, 2, 4, 8, 16],
+      totalSsr: [0, 0, 0, 0, 0],
+    },
+  } as unknown as Columns
+  const opens = (f: string) => buildHeatmap(c, ANY_PERIOD, TODAY, 'molds', f).overall.pulls
+  it('groups HQ with the retired Yellow, Purple, and the manufacturer molds', () => {
+    expect([opens('all'), opens('hq'), opens('purple'), opens('manufacturer')]).toEqual([
+      15, 3, 4, 8,
+    ])
   })
 })

@@ -13,7 +13,12 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
   and a `moldType` with no entry in `ODDS` is skipped. Each row adds `pulls * odds / 100` to the
   day's `expected` SSR. `ODDS` lives in `services/molds/moldRows.ts`, shared with the Facts engine
   (`moldFacts.ts`).
-- Weekday is parsed from the `YYYY-MM-DD` string as UTC, Monday first. Period filtering is `inRange`.
+- Filter: `buildHeatmap(..., kind, filter = 'all')`, `FILTERS[kind]` lists the choices. Pulls: All,
+  Social, Event or Ordinary (one source tab). Molds: All, HQ (HQ plus the retired Yellow, same
+  odds), Purple, or Manufacturer (Pilgrim, Elysion, Missilis, Tetra). Perfect molds stay out. It
+  narrows the rows before the days, weekday tallies, overall rate and `best` are built, so the
+  tones are judged against the filtered overall rate.
+- Weekday is parsed from the `YYYY-MM-DD` string as UTC, Monday first. `buildHeatmap` still takes a range (`inRange`); the page passes `ANY_PERIOD`.
 - Blank or non-numeric `pulls`/`totalSsr` count as 0; undated rows are out of range.
 
 ## Public surface
@@ -26,9 +31,10 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
   or below the cell's `expected`, else overall rate times its pulls) and strength
   (`min(pulls / fullStrength, 1)`). `LIMITS[kind]` holds the thresholds. `READS` is what the loader reads.
 - `stores/gachaHeatmapStore.ts`: `show(api, now)` with `state` (loading, ready, empty, error) and
-  `view` (`'pulls' | 'molds'`, default Pulls, not kept between visits). It uses
-  `reportStore.period` (All time or a year) and reruns if the period or view changes mid-read.
-- `pages/GachaHeatmap.vue`: period picker, the toggle, a `StickyNote` per year, a weekday note.
+  `view` (`'pulls' | 'molds'`, default Pulls, not kept between visits) and `filter` (default `'all'`;
+  the page resets it when the view changes). It uses
+  always All time (no period picker: a year left too many weekdays under the minimum) and reruns if the view or filter changes mid-read.
+- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a `StickyNote` per year, a weekday note.
 
 ## Invariants
 

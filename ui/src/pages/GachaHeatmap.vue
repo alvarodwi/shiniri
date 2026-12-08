@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import PeriodPicker from '@/components/report/PeriodPicker.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
+  ALL,
   cellTone,
+  FILTERS,
   MONTHS,
   WEEKDAYS,
   LIMITS,
@@ -15,10 +16,8 @@ import {
   type Grid,
 } from '@/services/gachaHeatmap/heatmap'
 import { useGachaHeatmapStore } from '@/stores/gachaHeatmapStore'
-import { useReportStore } from '@/stores/reportStore'
 
 const store = useGachaHeatmapStore()
-const report = useReportStore()
 const scrollers = ref<HTMLElement[]>([])
 
 const load = () =>
@@ -26,7 +25,6 @@ const load = () =>
     .show()
     .then(() => nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth))))
 onMounted(load)
-watch(() => report.period, load)
 
 const VIEWS = [
   { value: 'pulls', label: 'Pulls' },
@@ -35,23 +33,61 @@ const VIEWS = [
 const noun = computed(() => (store.view === 'molds' ? 'molds' : 'pulls'))
 const pick = (v: string) => {
   store.view = v as Kind
+  store.filter = ALL
 }
-watch(() => store.view, load)
+watch(() => [store.view, store.filter], load)
 
 const heatmap = computed(() => (store.state.status === 'ready' ? store.state.heatmap : null))
 const pct = (rate: number | null) => (rate === null ? '–' : `${(rate * 100).toFixed(2)}%`)
 const signed = (diff: number | null) =>
   diff === null ? '–' : `${diff >= 0 ? '+' : '−'}${Math.abs(diff * 100).toFixed(2)} pts`
 const signedCount = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`
-const label = (d: Day) => {
+const heading = (d: Day) => {
   const [y, m, day] = d.day.split('-').map(Number)
-  const head = `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTHS[m! - 1]} ${y} · ${d.pulls} ${noun.value} · ${d.ssr} SSR`
+  return `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTHS[m! - 1]} ${y}`
+}
+const label = (d: Day) => {
+  const head = `${heading(d)} · ${d.pulls} ${noun.value} · ${d.ssr} SSR`
   if (d.expected !== undefined)
     return `${head} · ${d.expected.toFixed(1)} expected · ${signedCount(d.ssr - d.expected)}`
   return d.pulls ? `${head} · ${pct(d.ssr / d.pulls)}` : head
 }
+// The day's figures as the note shows them, and the one-line verdict pencilled under them.
+const figures = (d: Day) => [
+  { value: String(d.pulls), name: noun.value },
+  { value: String(d.ssr), name: 'SSR' },
+  d.expected !== undefined
+    ? { value: d.expected.toFixed(1), name: 'expected' }
+    : { value: pct(d.pulls ? d.ssr / d.pulls : null), name: 'rate' },
+]
+// The note takes the cell's own verdict as its paper: mint beats the odds, apricot trails them.
+const paper = (d: Day) => {
+  const hue = cellTone(d, heatmap.value?.overall.rate ?? null, LIMITS[store.view].fullStrength)?.hue
+  return ({ better: 'mint', worse: 'apricot' } as const)[hue as 'better'] ?? 'yellow'
+}
+const verdict = (d: Day) => {
+  if (d.expected !== undefined) return `${signedCount(d.ssr - d.expected)} SSR against the odds`
+  const overall = heatmap.value?.overall.rate
+  return d.pulls && overall != null
+    ? `${signed(d.ssr / d.pulls - overall)} against the overall rate`
+    : ''
+}
 const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(', '))
-const picked = ref('')
+const picked = ref<Day | null>(null)
+// Half-track bar for a weekday's diff: grows right when lucky, left when not, scaled to the widest.
+const reach = computed(() =>
+  Math.max(
+    1e-9,
+    ...(heatmap.value?.weekdays ?? []).map((w) =>
+      w.diff === null || w.pulls < LIMITS[store.view].minWeekday ? 0 : Math.abs(w.diff),
+    ),
+  ),
+)
+const bar = (diff: number) => ({
+  width: `${(Math.abs(diff) / reach.value) * 50}%`,
+  [diff >= 0 ? 'left' : 'right']: '50%',
+  background: diff >= 0 ? '#1f7a45' : '#b8431f',
+})
 const style = (cell: Day | null, grid: Grid) => {
   const tone = cellTone(cell, heatmap.value?.overall.rate ?? null, LIMITS[store.view].fullStrength)
   if (!tone) return {}
@@ -65,11 +101,14 @@ const style = (cell: Day | null, grid: Grid) => {
 
 <template>
   <main class="flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-4 pb-10">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="page-title">Gacha Heatmap</h2>
-      <PeriodPicker />
-    </div>
+    <h2 class="page-title">Gacha Heatmap</h2>
     <TapGroup label="View" :options="VIEWS" :selected="store.view" @pick="pick" />
+    <TapGroup
+      :label="store.view === 'molds' ? 'Mold type' : 'Source'"
+      :options="FILTERS[store.view]"
+      :selected="store.filter"
+      @pick="(v) => (store.filter = v)"
+    />
 
     <p v-if="store.state.status === 'loading'" class="ink-soft italic">Loading…</p>
     <div v-else-if="store.state.status === 'error'" class="flex items-center gap-3">
@@ -88,45 +127,67 @@ const style = (cell: Day | null, grid: Grid) => {
         <h3 class="running-head">{{ g.year }}</h3>
         <div :ref="(el) => el && (scrollers[gi] = el as HTMLElement)" class="overflow-x-auto pb-1">
           <div
-            class="relative h-4 text-xs"
-            :style="{ width: `${g.weeks.length * 1.1}rem`, marginLeft: '2rem' }"
+            class="relative h-5 text-sm"
+            :style="{ width: `${g.weeks.length * 2}rem`, marginLeft: '2.5rem' }"
           >
             <span
               v-for="m in g.months"
               :key="m.label"
               class="absolute"
-              :style="{ left: `${m.week * 1.1}rem` }"
+              :style="{ left: `${m.week * 2}rem` }"
               >{{ m.label }}</span
             >
           </div>
           <div class="flex">
-            <div class="grid w-8 shrink-0 grid-rows-7 gap-0.5 text-xs" aria-hidden="true">
-              <span v-for="(w, i) in WEEKDAYS" :key="w" class="h-3 leading-3">{{
+            <div class="grid w-10 shrink-0 grid-rows-7 gap-0.5 text-sm" aria-hidden="true">
+              <span v-for="(w, i) in WEEKDAYS" :key="w" class="h-7 leading-7">{{
                 i === 0 || i === 2 || i === 4 ? w : ''
               }}</span>
             </div>
             <div
               v-for="(week, wi) in g.weeks"
               :key="wi"
-              class="mr-0.5 grid shrink-0 grid-rows-7 gap-0.5"
+              class="mr-1 grid shrink-0 grid-rows-7 gap-0.5"
             >
               <template v-for="(cell, ci) in week" :key="ci">
                 <button
                   v-if="cell"
                   type="button"
-                  class="focus size-3 rounded-sm border border-current/15"
+                  class="focus size-7 rounded-sm border border-current/15"
+                  :class="
+                    picked?.day === cell.day && 'outline outline-2 outline-offset-1 outline-current'
+                  "
                   :style="style(cell, g)"
                   :aria-label="label(cell)"
                   :title="label(cell)"
-                  @click="picked = label(cell)"
+                  @click="picked = cell"
                 />
-                <span v-else class="size-3" />
+                <span v-else class="size-7" />
               </template>
             </div>
           </div>
         </div>
       </StickyNote>
-      <p class="min-h-5 text-sm" aria-live="polite">{{ picked || 'Tap a day for its counts.' }}</p>
+      <StickyNote
+        v-if="picked"
+        :key="picked.day"
+        :color="paper(picked)"
+        class="stick-on flex flex-col gap-2"
+      >
+        <h3 class="font-display text-xl">{{ heading(picked) }}</h3>
+        <dl class="flex gap-6" aria-live="polite">
+          <div v-for="f in figures(picked)" :key="f.name" class="flex flex-col-reverse">
+            <dt class="text-sm">{{ f.name }}</dt>
+            <dd class="font-display m-0 mb-1 text-3xl leading-none font-semibold tabular-nums">
+              {{ f.value }}
+            </dd>
+          </div>
+        </dl>
+        <p v-if="verdict(picked)" class="font-hand text-sm font-semibold tabular-nums">
+          {{ verdict(picked) }}
+        </p>
+      </StickyNote>
+      <p v-else class="text-sm" aria-live="polite">Tap a day for its counts.</p>
       <p class="text-xs italic">
         {{
           store.view === 'molds'
@@ -135,30 +196,47 @@ const style = (cell: Day | null, grid: Grid) => {
         }}
       </p>
 
-      <StickyNote :index="heatmap.grids.length" class="flex flex-col gap-2">
-        <h3 class="running-head">
-          {{ best ? `Luckiest day: ${best}` : `Too few ${noun} to call a lucky day` }}
-        </h3>
-        <div
-          v-for="(w, i) in heatmap.weekdays"
-          :key="i"
-          class="flex flex-wrap items-baseline gap-x-2"
-        >
-          <span class="w-10">{{ WEEKDAYS[i] }}</span>
-          <span v-if="w.expected !== undefined" class="tabular-nums"
-            >{{ w.pulls }} molds · {{ w.ssr }} SSR · {{ w.expected.toFixed(1) }} expected</span
-          >
-          <span v-else class="tabular-nums"
-            >{{ w.pulls }} pulls · {{ w.ssr }} SSR · {{ pct(w.rate) }}</span
-          >
-          <span v-if="w.pulls < LIMITS[store.view].minWeekday" class="text-xs italic"
-            >too few to tell</span
-          >
-          <span v-else class="text-xs tabular-nums"
-            >{{ w.expected !== undefined ? `${signedCount(w.ssr - w.expected)} · ` : ''
-            }}{{ signed(w.diff) }}</span
-          >
+      <StickyNote
+        :index="heatmap.grids.length"
+        :color="best ? 'mint' : undefined"
+        class="flex flex-col gap-4"
+      >
+        <div v-if="best">
+          <h3 class="text-sm">Luckiest day</h3>
+          <p class="font-display text-5xl leading-tight font-semibold">{{ best }}</p>
         </div>
+        <h3 v-else class="running-head">Too few {{ noun }} to call a lucky day</h3>
+        <ol class="m-0 flex list-none flex-col gap-3 p-0">
+          <li
+            v-for="(w, i) in heatmap.weekdays"
+            :key="i"
+            class="grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-3"
+            :class="heatmap.best?.includes(i) && 'font-semibold'"
+          >
+            <span>{{ WEEKDAYS[i] }}</span>
+            <span
+              v-if="w.diff !== null && w.pulls >= LIMITS[store.view].minWeekday"
+              class="relative h-3 border-x border-current/30"
+              aria-hidden="true"
+            >
+              <span class="absolute inset-y-0 left-1/2 w-px bg-current/40" />
+              <span class="absolute inset-y-0.5 rounded-sm" :style="bar(w.diff)" />
+            </span>
+            <span v-else class="text-xs italic">too few to tell</span>
+            <span class="text-sm tabular-nums">{{
+              w.pulls < LIMITS[store.view].minWeekday
+                ? ''
+                : w.expected !== undefined
+                  ? signedCount(w.ssr - w.expected)
+                  : signed(w.diff)
+            }}</span>
+            <span class="col-start-2 col-end-4 text-xs font-normal tabular-nums">{{
+              w.expected !== undefined
+                ? `${w.pulls} molds · ${w.ssr} SSR · ${w.expected.toFixed(1)} expected`
+                : `${w.pulls} pulls · ${w.ssr} SSR · ${pct(w.rate)}`
+            }}</span>
+          </li>
+        </ol>
       </StickyNote>
     </template>
   </main>
