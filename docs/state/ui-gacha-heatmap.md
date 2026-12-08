@@ -33,8 +33,8 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
 - `stores/gachaHeatmapStore.ts`: `show(api, now)` with `state` (loading, ready, empty, error) and
   `view` (`'pulls' | 'molds'`, default Pulls, not kept between visits) and `filter` (default `'all'`;
   the page resets it when the view changes). It uses
-  always All time (no period picker: a year left too many weekdays under the minimum) and reruns if the view or filter changes mid-read.
-- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a `StickyNote` per year, a weekday note.
+  always All time (no period picker: a year left too many weekdays under the minimum; the year stepper only picks which grid shows) and reruns if the view or filter changes mid-read.
+- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a `SeasonStepper` (label Year) that steps one year's `StickyNote` at a time, newest first (the grid only; a year change clears the picked day), and the weekday note, which still counts every year.
 
 ## Invariants
 

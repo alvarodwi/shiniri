@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
@@ -72,6 +73,20 @@ const verdict = (d: Day) => {
     ? `${signed(d.ssr / d.pulls - overall)} against the overall rate`
     : ''
 }
+// One year at a time, stepped like a raid season; the weekday note below still counts every year.
+const years = computed(() => (heatmap.value?.grids ?? []).map((g) => Number(g.year)).reverse())
+const chosen = ref<number>()
+const year = computed(() =>
+  chosen.value !== undefined && years.value.includes(chosen.value)
+    ? chosen.value
+    : years.value[years.value.length - 1]!,
+)
+const grid = computed(() => heatmap.value?.grids.find((g) => Number(g.year) === year.value))
+const pickYear = (y: number) => {
+  chosen.value = y
+  picked.value = null
+  nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth)))
+}
 const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(', '))
 const picked = ref<Day | null>(null)
 // Half-track bar for a weekday's diff: grows right when lucky, left when not, scaled to the widest.
@@ -118,20 +133,15 @@ const style = (cell: Day | null, grid: Grid) => {
     <p v-else-if="store.state.status === 'empty'" class="italic">Nothing logged</p>
 
     <template v-else-if="heatmap">
-      <StickyNote
-        v-for="(g, gi) in heatmap.grids"
-        :key="g.year"
-        :index="gi"
-        class="flex flex-col gap-2"
-      >
-        <h3 class="running-head">{{ g.year }}</h3>
-        <div :ref="(el) => el && (scrollers[gi] = el as HTMLElement)" class="overflow-x-auto pb-1">
+      <SeasonStepper v-if="grid" :seasons="years" :season="year" label="Year" @pick="pickYear" />
+      <StickyNote v-if="grid" :key="grid.year" :index="0" class="flex flex-col gap-2">
+        <div :ref="(el) => el && (scrollers[0] = el as HTMLElement)" class="overflow-x-auto pb-1">
           <div
             class="relative h-5 text-sm"
-            :style="{ width: `${g.weeks.length * 2}rem`, marginLeft: '2.5rem' }"
+            :style="{ width: `${grid.weeks.length * 2}rem`, marginLeft: '2.5rem' }"
           >
             <span
-              v-for="m in g.months"
+              v-for="m in grid.months"
               :key="m.label"
               class="absolute"
               :style="{ left: `${m.week * 2}rem` }"
@@ -145,7 +155,7 @@ const style = (cell: Day | null, grid: Grid) => {
               }}</span>
             </div>
             <div
-              v-for="(week, wi) in g.weeks"
+              v-for="(week, wi) in grid.weeks"
               :key="wi"
               class="mr-1 grid shrink-0 grid-rows-7 gap-0.5"
             >
@@ -157,7 +167,7 @@ const style = (cell: Day | null, grid: Grid) => {
                   :class="
                     picked?.day === cell.day && 'outline outline-2 outline-offset-1 outline-current'
                   "
-                  :style="style(cell, g)"
+                  :style="style(cell, grid)"
                   :aria-label="label(cell)"
                   :title="label(cell)"
                   @click="picked = cell"
@@ -196,11 +206,7 @@ const style = (cell: Day | null, grid: Grid) => {
         }}
       </p>
 
-      <StickyNote
-        :index="heatmap.grids.length"
-        :color="best ? 'mint' : undefined"
-        class="flex flex-col gap-4"
-      >
+      <StickyNote :index="1" :color="best ? 'mint' : undefined" class="flex flex-col gap-4">
         <div v-if="best">
           <h3 class="text-sm">Luckiest day</h3>
           <p class="font-display text-5xl leading-tight font-semibold">{{ best }}</p>
