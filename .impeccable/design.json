@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T05:58:34+00:00",
+  "generatedAt": "2026-12-08T07:25:01.780413Z",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -415,6 +415,11 @@
         "name": "The Sticker Pick Rule",
         "body": "A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. Prefer these over the boxed ink-fill taps when refactoring a text, number or icon choice; only the `chip` filter rows stay boxed for now. NikkeSheet's attribute filters sit behind one `Filters` toggle under the search (pencil underline when open, a superscript counting every pick); open, all five attributes (Maker · Burst · Class · Element · Weapon) show at once as labelled `glyph` rows on a yellow note (note ink keeps the glyphs legible at night, and every element colour reads on yellow) that scrolls away with the grid, because seeing every attribute beats hunting through tabs. Its Clear filters tape sits at the far end of the toggle line, never beside the portraits. Switching sub-pages is not a choice: that is Chapter tabs, marked with a pencil underline. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry, not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).",
         "section": "components"
+      },
+      {
+        "name": "The Ledger Rule",
+        "body": "On the Recap page the change is the loudest thing on its line: Zen Old Mincho at 2.25rem, with the label beside it; the span's change count is 6rem, counting up once. Game art is a 3.5rem sticker overhanging the note edge. Forms keep labels first.",
+        "section": "typography"
       }
     ],
     "dos": [
