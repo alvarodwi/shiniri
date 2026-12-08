@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { NAV, groupOf, linkOf } from '@/router/nav'
@@ -19,6 +19,11 @@ const staleAge = computed(() => {
   const at = readCache.staleReadAt.value
   return at === null ? null : Math.max(1, Math.round((Date.now() - at) / 3600000))
 })
+// The stale line belongs to the page whose read hit the limit.
+watch(
+  () => route.path,
+  () => (readCache.staleReadAt.value = null),
+)
 const group = computed(() => groupOf(route.path))
 const openLink = computed(() => group.value && linkOf(group.value, route.path))
 </script>

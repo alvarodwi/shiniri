@@ -287,3 +287,15 @@ describe('writeTabsAtEnd', () => {
     expect(api.batchUpdateValues).not.toHaveBeenCalled()
   })
 })
+
+describe('writer reads are never cached', () => {
+  it('reads the live rows even when the read cache holds an old copy', async () => {
+    const { createReadCache, memoryStore } = await import('@/services/google/readCache')
+    const live = fakeApi({ [HEADER]: [[...tab.headers]], [COL_A]: [['date'], ['a']] })
+    const cache = createReadCache(live, memoryStore(), 'v')
+    await cache.api.getValues('sid', COL_A, 'UNFORMATTED_VALUE') // an old copy is cached
+    live.getValues.mockClear()
+    await write(live, [{ tab, rows: [['d', 'b', 'n', '']] }])
+    expect(live.getValues).toHaveBeenCalledWith('sid', COL_A, 'UNFORMATTED_VALUE')
+  })
+})
