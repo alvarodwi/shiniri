@@ -14,9 +14,10 @@ UI:
   spreadsheet plus its audit row. Returns `{ updatedRanges }` for the data tabs only.
 - Reads used by forms and the Log: `readColumnA`, `readRows`, `nextEmptyRow`, `checkHeaders`,
   `columnLetter` (same file). Errors: `HeaderMismatchError`, `TargetNotEmptyError`.
-- `SheetsApi` (`getValues`, `batchGetValues` (optional, read-only, used by the stats loader), `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
+- `SheetsApi` (`getValues`, `batchGetValues` (optional on an implementation; the proxy always forwards it), `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
-  `ui/src/stores/authStore.ts`.
+  `ui/src/stores/authStore.ts`. After a successful `batchUpdateValues` it drops the read cache's
+  entries for every tab written, AuditLog included (`ui-read-cache.md`).
 - Token Worker: `ui/src/worker.ts` (`verifyAccessJwt`, `mintToken`, tested in `worker.test.ts`) serves
   `GET /api/token`, configured by `ui/wrangler.jsonc`. It checks the Access JWT (RS256, `aud`, issuer,
   `exp`) and answers 403 on any failure, then mints a `spreadsheets` token from the service account
