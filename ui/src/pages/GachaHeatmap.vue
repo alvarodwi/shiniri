@@ -101,7 +101,7 @@ const style = (cell: Day | null, grid: Grid) => {
 
 <template>
   <main class="flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-4 pb-10">
-    <h2 class="page-title">Gacha Heatmap</h2>
+    <h2 class="page-title">Heatmap</h2>
     <TapGroup label="View" :options="VIEWS" :selected="store.view" @pick="pick" />
     <TapGroup
       :label="store.view === 'molds' ? 'Mold type' : 'Source'"

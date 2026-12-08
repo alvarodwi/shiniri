@@ -1,4 +1,4 @@
-# Gacha Heatmap (`/stats/gacha-heatmap`)
+# Heatmap (`/stats/heatmap`)
 
 A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to see which weekday is
 "lucky". A Pulls/Molds toggle (`TapGroup`) switches the view. Read-only: no sheet change, no write.

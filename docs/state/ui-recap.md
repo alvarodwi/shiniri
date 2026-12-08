@@ -2,11 +2,11 @@
 
 ## Purpose
 
-`/journal/recap`: a read-only Journal page showing what the account gained over the last 7 and 30
+`/stats/recap`, Journal tab (`pages/RecapJournal.vue`; `pages/Recap.vue` wraps it and the Gacha tab with a ChapterTabs switch): a read-only page showing what the account gained over the last 7 and 30
 days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Paths are under `ui/src/`.
 
 ## Public surface
-
+- Page: `pages/RecapJournal.vue`, first in the Stats nav group, under the `pages/Recap.vue` wrapper (route in `router/index.ts`). A Week | Month
 - Page: `pages/Recap.vue`. Last in the Journal nav group, route in `router/index.ts`. A Week | Month
   `TapGroup` picks which column the one yellow `StickyNote` shows; Week first.
 - Logic: `services/recap/recap.ts#recap` takes the loader's columns for `RECAP_READS` and returns

@@ -1,4 +1,4 @@
-# Gacha Recap (`/gacha/recap`)
+# Gacha Recap (Gacha tab of `/stats/recap`, `pages/RecapGacha.vue`)
 
 ## Purpose
 
@@ -7,7 +7,7 @@ Journal recap (`ui-recap.md`): Week | Month `TapGroup`, one yellow `StickyNote`,
 "No change" sections, zero rows hidden. Nothing is written. Paths are under `ui/src/`.
 
 ## Public surface
-
+- Page: `pages/RecapGacha.vue`, the Gacha tab of `pages/Recap.vue` (nav in `router/nav.ts`, `nav.test.ts`), route in
 - Page: `pages/GachaRecap.vue`. Last in the Gacha nav group (`router/nav.ts`, `nav.test.ts`), route in
   `router/index.ts`. Under the note: a "Nikke obtained" strip and a "Costumes" strip, neither counted in
   the headline. Its styles are a copy of `Recap.vue`'s on purpose.

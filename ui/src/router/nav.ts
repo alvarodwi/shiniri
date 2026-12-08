@@ -19,7 +19,6 @@ export const NAV: NavGroup[] = [
       { to: '/journal/level', label: 'Level', icon: 'i-ph-chart-line-up-duotone' },
       { to: '/journal/outpost', label: 'Outpost', icon: 'i-ph-buildings-duotone' },
       { to: '/journal/raid', label: 'Raid', icon: 'i-ph-crosshair-duotone' },
-      { to: '/journal/recap', label: 'Recap', icon: 'i-ph-clock-counter-clockwise-duotone' },
     ],
   },
   {
@@ -32,7 +31,6 @@ export const NAV: NavGroup[] = [
       { to: '/gacha/costumes', label: 'Costumes', icon: 'i-ph-t-shirt-duotone' },
       { to: '/gacha/banners', label: 'Banners', icon: 'i-ph-flag-banner-duotone' },
       { to: '/gacha/spending', label: 'Spending', icon: 'i-ph-coins-duotone' },
-      { to: '/gacha/recap', label: 'Recap', icon: 'i-ph-clock-counter-clockwise-duotone' },
     ],
   },
   {
@@ -50,11 +48,12 @@ export const NAV: NavGroup[] = [
     key: 'stats',
     label: 'Stats',
     icon: 'i-ph-chart-bar-duotone',
-    to: '/stats/random',
+    to: '/stats/recap',
     links: [
+      { to: '/stats/recap', label: 'Recap', icon: 'i-ph-clock-counter-clockwise-duotone' },
       { to: '/stats/random', label: 'Facts', icon: 'i-ph-lightbulb-duotone' },
       { to: '/stats', label: 'Report', icon: 'i-ph-chart-bar-duotone' },
-      { to: '/stats/gacha-heatmap', label: 'Gacha Heatmap', icon: 'i-ph-calendar-dots-duotone' },
+      { to: '/stats/heatmap', label: 'Heatmap', icon: 'i-ph-calendar-dots-duotone' },
     ],
   },
 ]

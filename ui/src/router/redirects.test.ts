@@ -15,6 +15,8 @@ const targets = [
   '/info/news',
   '/info/log',
   '/stats/random',
+  '/stats/recap',
+  '/stats/heatmap',
 ]
 const router = createRouter({
   history: createMemoryHistory(),
@@ -52,6 +54,9 @@ describe('REDIRECTS', () => {
   })
   it('sends the old Facts page to Random', async () => {
     expect(await land('/facts')).toBe('/stats/random')
+    expect(await land('/journal/recap')).toBe('/stats/recap')
+    expect(await land('/gacha/recap')).toBe('/stats/recap')
+    expect(await land('/stats/gacha-heatmap')).toBe('/stats/heatmap')
   })
   it('sends the removed Special page to Anomaly', async () => {
     expect(await land('/special')).toBe('/journal/anomaly')

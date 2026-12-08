@@ -9,7 +9,6 @@ import Database from '@/pages/Database.vue'
 import Equip from '@/pages/Equip.vue'
 import Facts from '@/pages/Facts.vue'
 import GachaHeatmap from '@/pages/GachaHeatmap.vue'
-import GachaRecap from '@/pages/GachaRecap.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
 import Log from '@/pages/Log.vue'
@@ -32,14 +31,13 @@ export const router = createRouter({
     { path: '/journal/level', component: Level },
     { path: '/journal/outpost', component: Outpost },
     { path: '/journal/raid', component: Raid },
-    { path: '/journal/recap', component: Recap },
     { path: '/gacha/pulls', component: Pulls },
     { path: '/gacha/spending', component: SpendingPage },
     { path: '/gacha/costumes', component: Costumes },
     { path: '/gacha/banners', component: Banners },
-    { path: '/gacha/recap', component: GachaRecap },
+    { path: '/stats/recap', component: Recap },
     { path: '/stats/random', component: Facts },
-    { path: '/stats/gacha-heatmap', component: GachaHeatmap },
+    { path: '/stats/heatmap', component: GachaHeatmap },
     { path: '/stats', component: Stats },
     { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },

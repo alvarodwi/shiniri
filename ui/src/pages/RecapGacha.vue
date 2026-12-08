@@ -50,12 +50,7 @@ const broken = ref(new Set<string>())
 </script>
 
 <template>
-  <main class="flex w-full max-w-3xl flex-col gap-4 px-4 pb-10">
-    <header class="flex flex-col gap-1 pt-4">
-      <p class="running-head">Gacha</p>
-      <h2 class="page-title">Recap</h2>
-    </header>
-
+  <div class="flex flex-col gap-4">
     <p v-if="store.state.status === 'loading'" role="status" class="ink-soft py-8">
       Reading the sheet…
     </p>
@@ -151,7 +146,7 @@ const broken = ref(new Set<string>())
         </ul>
       </section>
     </template>
-  </main>
+  </div>
 </template>
 
 <style scoped>

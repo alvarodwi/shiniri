@@ -10,8 +10,8 @@ describe('groupOf', () => {
     expect(groupOf('/info/log')?.key).toBe('info')
     expect(groupOf('/info/news')?.key).toBe('info')
   })
-  it('routes /stats/gacha-heatmap before /stats/:group', () => {
-    expect(router.resolve('/stats/gacha-heatmap').params.group).toBeUndefined()
+  it('routes /stats/heatmap before /stats/:group', () => {
+    expect(router.resolve('/stats/heatmap').params.group).toBeUndefined()
     expect(router.resolve('/stats/pulls-heatmap').params.group).toBe('pulls-heatmap')
   })
   it('returns null for an unknown path', () => {
@@ -28,22 +28,14 @@ describe('groupOf', () => {
     const stats = NAV.find((g) => g.key === 'stats')!
     expect(linkOf(stats, '/stats/random')?.label).toBe('Facts')
     expect(linkOf(stats, '/stats')?.label).toBe('Report')
-    expect(linkOf(stats, '/stats/gacha-heatmap')?.label).toBe('Gacha Heatmap')
+    expect(linkOf(stats, '/stats/heatmap')?.label).toBe('Heatmap')
     expect(linkOf(stats, '/stats/pulls')?.label).toBe('Report')
   })
   it('gives each group its sub links', () => {
     const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
     expect(links('info')).toEqual(['News', 'Log', 'Database'])
-    expect(links('journal')).toEqual([
-      'Anomaly',
-      'Gear',
-      'Equip',
-      'Level',
-      'Outpost',
-      'Raid',
-      'Recap',
-    ])
-    expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending', 'Recap'])
-    expect(links('stats')).toEqual(['Facts', 'Report', 'Gacha Heatmap'])
+    expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Level', 'Outpost', 'Raid'])
+    expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
+    expect(links('stats')).toEqual(['Recap', 'Facts', 'Report', 'Heatmap'])
   })
 })
