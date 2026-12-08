@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkeSheet from '@/components/nikke/NikkeSheet.vue'
@@ -16,13 +15,11 @@ import type { Fact, Filter } from '@/services/stats/facts'
 import { chipText } from '@/services/stats/ranges'
 import { sheetsApi } from '@/stores/authStore'
 import { usePickerStore } from '@/stores/pickerStore'
-import { usePinStore } from '@/stores/pinStore'
 import { useStatsStore } from '@/stores/statsStore'
 import { NOTE_COLORS } from '@/utils/sticker'
 
 const store = useStatsStore()
 const picker = usePickerStore()
-const pinStore = usePinStore()
 // The sheet tabs a fact reads, so Solo Raid and Union Raid facts can't be mistaken for each other.
 // The Nikke and costume lists are lookups, so they show only when nothing else is read.
 // The category adds nothing when it is the tab's own name (Gear on Gear).
@@ -35,24 +32,11 @@ const sources = (fact: Fact) => {
   const own = tabs.filter((t) => !t.endsWith('Database'))
   return (own.length ? own : tabs).join(' + ')
 }
-// No idle state: the page opens on a random fact, or on the one a pin's Details link names. The
-// link's query is dropped once read, so Back still returns to Pinned.
-const route = useRoute()
-const router = useRouter()
+// No idle state: the page opens on a random fact.
+// Remounts the fold, so it starts shut, whenever the card changes.
 const foldKey = (c: typeof store.card) =>
   c.status === 'idle' ? '' : `${c.fact.id} ${JSON.stringify(c.values)}`
-// The card a link opened: its fold starts open.
-const linked = ref('')
-onMounted(async () => {
-  const { fact, ...rest } = route.query
-  if (fact !== undefined) router.replace({ query: {} })
-  const values = Object.fromEntries(
-    Object.entries(rest).filter((e): e is [string, string] => typeof e[1] === 'string'),
-  )
-  if (typeof fact === 'string' && (await store.open(fact, values))) {
-    linked.value = foldKey(store.card)
-    return
-  }
+onMounted(() => {
   if (store.card.status === 'idle') picker.roll()
 })
 // The page keeps nothing between visits.
@@ -68,13 +52,6 @@ const look = computed(() =>
 const others = computed(() => NOTE_COLORS.filter((c) => c !== look.value?.color))
 const marker = computed(() => `var(--note-${others.value[1]})`)
 const CHIP_TILT = [-2, 1.5, -1, 2] as const
-
-// A card can be pinned once it has an answer, or none, for its current filters.
-const pin = computed(() => {
-  const c = store.card
-  return c.status === 'ready' || c.status === 'empty' ? { id: c.fact.id, values: c.values } : null
-})
-const pinned = computed(() => !!pin.value && pinStore.has(pin.value))
 
 const chip = (f: Filter) => {
   const v = 'values' in store.card ? store.card.values[f.id] : undefined
@@ -251,36 +228,19 @@ function closeNikke() {
         v-if="store.card.status === 'ready'"
         :key="foldKey(store.card)"
         :breakdown="store.card.breakdown"
-        :open="linked === foldKey(store.card)"
       />
 
       <div
-        v-if="(store.card.fact.filters && 'options' in store.card) || pin"
+        v-if="store.card.fact.filters && 'options' in store.card"
         class="flex flex-wrap items-center justify-end gap-3"
       >
-        <span v-if="pinStore.full && !pinned" class="mr-auto text-xs italic">
-          Pins are full. Unpin one first.
-        </span>
         <button
-          v-if="store.card.fact.filters && 'options' in store.card"
           type="button"
           class="btn-tape focus"
           aria-label="Randomize every filter"
           @click="picker.rollFilters()"
         >
           <span class="tape-emoji -rotate-12" aria-hidden="true">🎲</span>Randomize
-        </button>
-        <button
-          v-if="pin"
-          type="button"
-          class="btn-tape focus disabled:opacity-45"
-          :disabled="pinStore.full && !pinned"
-          :aria-pressed="pinned"
-          @click="pinStore.toggle(pin)"
-        >
-          <span class="tape-emoji rotate-8" aria-hidden="true">{{ pinned ? '👋' : '📌' }}</span>{{
-            pinned ? 'Unpin' : 'Pin'
-          }}
         </button>
       </div>
     </StickyNote>
