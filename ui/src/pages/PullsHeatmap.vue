@@ -5,6 +5,7 @@ import PeriodPicker from '@/components/report/PeriodPicker.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import {
   cellTone,
+  MONTHS,
   WEEKDAYS,
   MIN_WEEKDAY_PULLS,
   weekdayOf,
@@ -29,26 +30,12 @@ const heatmap = computed(() => (store.state.status === 'ready' ? store.state.hea
 const pct = (rate: number | null) => (rate === null ? '–' : `${(rate * 100).toFixed(2)}%`)
 const signed = (diff: number | null) =>
   diff === null ? '–' : `${diff >= 0 ? '+' : '−'}${Math.abs(diff * 100).toFixed(2)} pts`
-const MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-]
 const label = (d: Day) => {
   const [y, m, day] = d.day.split('-').map(Number)
   const rate = d.pulls ? ` · ${pct(d.ssr / d.pulls)}` : ''
-  return `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTH_NAMES[m! - 1]} ${y} · ${d.pulls} pulls · ${d.ssr} SSR${rate}`
+  return `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTHS[m! - 1]} ${y} · ${d.pulls} pulls · ${d.ssr} SSR${rate}`
 }
-const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(' and '))
+const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(', '))
 const picked = ref('')
 const style = (cell: Day | null, grid: Grid) => {
   const tone = cellTone(cell, heatmap.value?.overall.rate ?? null)
@@ -86,7 +73,7 @@ const style = (cell: Day | null, grid: Grid) => {
         <div :ref="(el) => el && (scrollers[gi] = el as HTMLElement)" class="overflow-x-auto pb-1">
           <div
             class="relative h-4 text-xs"
-            :style="{ width: `${g.weeks.length * 1.1}rem`, marginLeft: '1.5rem' }"
+            :style="{ width: `${g.weeks.length * 1.1}rem`, marginLeft: '2rem' }"
           >
             <span
               v-for="m in g.months"
@@ -97,9 +84,9 @@ const style = (cell: Day | null, grid: Grid) => {
             >
           </div>
           <div class="flex">
-            <div class="grid w-6 shrink-0 grid-rows-7 gap-0.5 text-xs" aria-hidden="true">
+            <div class="grid w-8 shrink-0 grid-rows-7 gap-0.5 text-xs" aria-hidden="true">
               <span v-for="(w, i) in WEEKDAYS" :key="w" class="h-3 leading-3">{{
-                i % 2 === 0 ? w.slice(0, 1) : ''
+                i === 0 || i === 2 || i === 4 ? w : ''
               }}</span>
             </div>
             <div

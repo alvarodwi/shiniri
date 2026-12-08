@@ -29,7 +29,20 @@ export type Heatmap = {
   grids: Grid[]
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
 
 // Monday is 0. Parsed as UTC, so the device timezone cannot shift it.
 export const weekdayOf = (day: string) => (new Date(day).getUTCDay() + 6) % 7
@@ -72,7 +85,7 @@ const dayOfYear = (year: string, m: number) =>
 export function buildHeatmap(cols: Columns, range: string, today: string): Heatmap {
   const within = inRange(range, today)
   const byDay = new Map<string, Day>()
-  for (const tab of [SOCIAL_TAB, EVENT_TAB, ORDINARY_TAB]) {
+  for (const { tab } of READS) {
     const c = cols[tab.tab]
     ;(c?.date ?? []).forEach((cell, i) => {
       const day = cellGameDay(cell)

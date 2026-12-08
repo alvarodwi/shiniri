@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { router } from './index'
 import { NAV, groupOf, linkOf } from './nav'
 
 describe('groupOf', () => {
@@ -8,6 +9,9 @@ describe('groupOf', () => {
     expect(groupOf('/gacha/costumes')?.key).toBe('gacha')
     expect(groupOf('/info/log')?.key).toBe('info')
     expect(groupOf('/info/news')?.key).toBe('info')
+  })
+  it('routes /stats/pulls-heatmap before /stats/:group', () => {
+    expect(router.resolve('/stats/pulls-heatmap').params.group).toBeUndefined()
   })
   it('returns null for an unknown path', () => {
     expect(groupOf('/nowhere')).toBeNull()
