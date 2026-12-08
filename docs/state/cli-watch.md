@@ -63,6 +63,7 @@ edits rows (see `../../CLAUDE.md`).
 - `write` goes through `write_row` with `unless_last_a=day`, so a day the sheet already has is
   marked written and not duplicated. `test_duplicate_marks_written`. A write failure leaves the guard
   unset, so the next hour retries. `test_write_failure_is_logged_and_retried_next_hour`.
+- A rejected cookie (`AuthError` in `check_once`) sends one Telegram message per game day (`telegram.notify`; `cookie_told` in `data/daily.json`, which resets with the day). A failed or unconfigured send is not recorded, so the next hour retries. `test_rejected_cookie_notifies_once_per_day`.
 - Clears and union errors are a log suffix and never undo the profile row (`_run_clears`).
   `test_clears_error_keeps_profile_result`.
 - Held rows: `Campaign`, `Tower` and `UnionRaid` hold new rows with an unknown NIKKE or stage

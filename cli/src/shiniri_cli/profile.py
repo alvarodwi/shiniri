@@ -256,6 +256,13 @@ async def check_once(
             msg += " (stage_list missing)"
         return msg + await _run_clears(clears)
     except AuthError as e:
+        # once per game day: the guard resets with the day; a failed send is retried next hour
+        if not guard.get("cookie_told") and telegram.notify(
+            store,
+            f"Cookie rejected ({e}). Refresh cookie.txt before 02:59 WIB or the {day} Profile row is lost.",
+        ):
+            guard["cookie_told"] = True
+            _save_guard(store, guard)
         return f"game day {day}: cookie rejected: {e}"
     except (ProfileError, SheetsError) as e:
         return f"game day {day}: {e}"

@@ -8,6 +8,7 @@ import pytest
 from conftest import PROFILE_FIXTURE
 
 from shiniri_cli.fetch import AuthError
+from shiniri_cli import profile
 from shiniri_cli.profile import (
     PROFILE_HEADERS,
     WIB,
@@ -325,6 +326,28 @@ def test_rejected_cookie_is_logged(store):
     assert "cookie rejected" in asyncio.run(
         check_once(store, NOON, c, "42", make_write([]))
     )
+
+
+def test_rejected_cookie_notifies_once_per_day(store, monkeypatch):
+    sent = []
+    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    for _ in range(3):
+        c = client_for(
+            {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+        )
+        asyncio.run(check_once(store, NOON, c, "42", make_write([])))
+    assert len(sent) == 1 and "2026" in sent[0]
+
+
+def test_rejected_cookie_retries_notify_when_send_fails(store, monkeypatch):
+    sent = []
+    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) and False)
+    for _ in range(2):
+        c = client_for(
+            {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+        )
+        asyncio.run(check_once(store, NOON, c, "42", make_write([])))
+    assert len(sent) == 2
 
 
 def test_clears_run_after_write(store):

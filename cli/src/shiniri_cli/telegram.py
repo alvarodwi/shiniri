@@ -138,3 +138,15 @@ def remind(store: Store, sheets, now: datetime, day: str) -> str:
         return "telegram: reminded"
     except Exception as e:  # noqa: BLE001
         return f"telegram: {type(e).__name__}: {e}"
+
+
+def notify(store: Store, text: str) -> bool:
+    """Send `text` to the owner. False when off or the send failed; never raises."""
+    try:
+        cfg = load_config(store)
+        if not cfg:
+            return False
+        Bot(*cfg).send_message(text)
+        return True
+    except Exception:  # noqa: BLE001
+        return False
