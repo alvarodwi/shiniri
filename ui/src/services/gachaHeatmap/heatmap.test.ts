@@ -163,3 +163,77 @@ describe('cellTone', () => {
     expect(cellTone(day(10, 1), null)).toBeNull()
   })
 })
+
+describe('molds view', () => {
+  const molds = (rows: [unknown, unknown, unknown, unknown][]): Columns => ({
+    Mold: {
+      date: rows.map((r) => r[0]),
+      moldType: rows.map((r) => r[1]),
+      pulls: rows.map((r) => r[2]),
+      totalSsr: rows.map((r) => r[3]),
+    },
+  })
+  const build = (c: Columns, range = ANY_PERIOD) => buildHeatmap(c, range, TODAY, 'molds')
+
+  it('sums plain molds per day with the SSR the odds give', () => {
+    const h = build(
+      molds([
+        ['2026-12-03', 'Purple Mold', 10, 3],
+        ['2026-12-03', 'HQ Mold', 10, 5],
+        ['2026-12-03', 'Tetra Mold', 10, 5],
+      ]),
+    )
+    expect(h.days).toHaveLength(1)
+    expect(h.days[0]).toMatchObject({ day: '2026-12-03', pulls: 30, ssr: 13 })
+    expect(h.days[0]!.expected).toBeCloseTo(2.1 + 6.1 + 5)
+    expect(h.overall.expected).toBeCloseTo(13.2)
+  })
+
+  it('leaves out Perfect molds, unknown types and a day that has only those', () => {
+    const h = build(
+      molds([
+        ['2026-12-03', 'HQ Perfect Mold', 10, 10],
+        ['2026-12-04', 'Mystery Mold', 10, 1],
+        ['2026-12-05', 'constructor', 10, 1],
+        ['2026-12-06', 'Purple Mold', 10, 2],
+      ]),
+    )
+    expect(h.days.map((d) => d.day)).toEqual(['2026-12-06'])
+  })
+
+  it('counts blank cells as 0 and places a game day across the 03:00 reset', () => {
+    const h = build(
+      molds([
+        ['2026-12-04 02:59', 'Purple Mold', '', 'x'],
+        ['2026-12-04 02:59', 'Purple Mold', 10, 2],
+        ['2026-12-04 03:00', 'Purple Mold', 10, 2],
+      ]),
+    )
+    expect(h.days.map((d) => [d.day, d.pulls])).toEqual([
+      ['2026-12-03', 10],
+      ['2026-12-04', 10],
+    ])
+  })
+
+  it('names the best weekday by SSR over the odds, once it has 30 opens', () => {
+    const thin = build(molds([['2026-12-03', 'Purple Mold', 29, 29]]))
+    expect(thin.best).toBeNull()
+    const h = build(
+      molds([
+        ['2026-12-03', 'Purple Mold', 30, 20],
+        ['2026-12-04', 'HQ Mold', 30, 20],
+        ['2026-12-02', 'Purple Mold', 30, 20],
+      ]),
+    )
+    // Thu and Wed are on Purple (6.3 expected), Fri on HQ (18.3 expected): Fri trails.
+    expect(h.best).toEqual([2, 3])
+    expect(h.weekdays[4]!.diff).toBeCloseTo((20 - 18.3) / 30)
+  })
+
+  it('tones by SSR against the cell odds, full colour at 10 opens', () => {
+    const d = (ssr: number, expected: number) => ({ day: '2026-12-03', pulls: 10, ssr, expected })
+    expect(cellTone(d(5, 2.1), null, 10)).toEqual({ hue: 'better', strength: 1 })
+    expect(cellTone(d(1, 2.1), null, 10)).toEqual({ hue: 'worse', strength: 1 })
+    expect(cellTone({ ...d(2, 2), pulls: 5 }, null, 10)).toEqual({ hue: 'even', strength: 0.5 })
+  })
+})

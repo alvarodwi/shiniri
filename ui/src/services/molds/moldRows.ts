@@ -9,6 +9,22 @@ const MAKERS = ['missilis', 'elysion', 'tetra']
 
 export const isPerfect = (t: MoldType): boolean => t.includes('Perfect')
 
+// The SSR chance of one open, in percent. Typed so a new mold type can't be left out.
+export const ODDS: Record<MoldType, number> = {
+  'Purple Mold': 21,
+  'HQ Mold': 61,
+  'Yellow Mold': 61, // retired, same odds as HQ
+  'Pilgrim Mold': 50,
+  'Elysion Mold': 50,
+  'Missilis Mold': 50,
+  'Tetra Mold': 50,
+  'HQ Perfect Mold': 100,
+  'Pilgrim Perfect Mold': 100,
+  'Elysion Perfect Mold': 100,
+  'Missilis Perfect Mold': 100,
+  'Tetra Perfect Mold': 100,
+}
+
 // Every HQ Mold bust gives 12 HQ Perfect shards; one HQ Perfect Mold costs 50.
 export const SHARDS_PER_BUST = 12
 export const SHARDS_PER_PERFECT = 50

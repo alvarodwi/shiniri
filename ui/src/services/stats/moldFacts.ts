@@ -1,5 +1,5 @@
 import { MOLD_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
-import { SHARDS_PER_PERFECT, hqShards } from '@/services/molds/moldRows'
+import { ODDS, SHARDS_PER_PERFECT, hqShards } from '@/services/molds/moldRows'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
   formatCount,
@@ -27,21 +27,6 @@ import type { MoldType } from '@/types/molds'
 const { tab } = MOLD_TAB
 const MAKERS = ['Pilgrim', 'Elysion', 'Missilis', 'Tetra']
 const MAKER_TYPES = MAKERS.map((m) => `${m} Mold`)
-// The SSR chance of one open, in percent. Typed so a new mold type can't be left out.
-const ODDS: Record<MoldType, number> = {
-  'Purple Mold': 21,
-  'HQ Mold': 61,
-  'Yellow Mold': 61, // retired, same odds as HQ
-  'Pilgrim Mold': 50,
-  'Elysion Mold': 50,
-  'Missilis Mold': 50,
-  'Tetra Mold': 50,
-  'HQ Perfect Mold': 100,
-  'Pilgrim Perfect Mold': 100,
-  'Elysion Perfect Mold': 100,
-  'Missilis Perfect Mold': 100,
-  'Tetra Perfect Mold': 100,
-}
 // A sheet cell may hold no known type; then it is neither.
 const odds = (type: string) => ODDS[type as MoldType]
 const isPerfect = (type: string) => odds(type) === 100

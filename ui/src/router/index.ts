@@ -8,6 +8,7 @@ import Costumes from '@/pages/Costumes.vue'
 import Database from '@/pages/Database.vue'
 import Equip from '@/pages/Equip.vue'
 import Facts from '@/pages/Facts.vue'
+import GachaHeatmap from '@/pages/GachaHeatmap.vue'
 import GachaRecap from '@/pages/GachaRecap.vue'
 import Gear from '@/pages/Gear.vue'
 import Level from '@/pages/Level.vue'
@@ -15,7 +16,6 @@ import Log from '@/pages/Log.vue'
 import News from '@/pages/News.vue'
 import Outpost from '@/pages/Outpost.vue'
 import Pulls from '@/pages/Pulls.vue'
-import PullsHeatmap from '@/pages/PullsHeatmap.vue'
 import Raid from '@/pages/Raid.vue'
 import Recap from '@/pages/Recap.vue'
 import SpendingPage from '@/pages/Spending.vue'
@@ -39,7 +39,7 @@ export const router = createRouter({
     { path: '/gacha/banners', component: Banners },
     { path: '/gacha/recap', component: GachaRecap },
     { path: '/stats/random', component: Facts },
-    { path: '/stats/pulls-heatmap', component: PullsHeatmap },
+    { path: '/stats/gacha-heatmap', component: GachaHeatmap },
     { path: '/stats', component: Stats },
     { path: '/stats/:group', component: StatsGroup },
     { path: '/info/news', component: News },
