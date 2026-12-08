@@ -23,6 +23,7 @@ describe('groupOf', () => {
     const stats = NAV.find((g) => g.key === 'stats')!
     expect(linkOf(stats, '/stats/random')?.label).toBe('Facts')
     expect(linkOf(stats, '/stats')?.label).toBe('Report')
+    expect(linkOf(stats, '/stats/pulls-heatmap')?.label).toBe('Heatmap')
     expect(linkOf(stats, '/stats/pulls')?.label).toBe('Report')
   })
   it('gives each group its sub links', () => {
@@ -38,6 +39,6 @@ describe('groupOf', () => {
       'Recap',
     ])
     expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending', 'Recap'])
-    expect(links('stats')).toEqual(['Facts', 'Report'])
+    expect(links('stats')).toEqual(['Facts', 'Report', 'Heatmap'])
   })
 })

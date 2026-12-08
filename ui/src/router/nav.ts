@@ -54,6 +54,7 @@ export const NAV: NavGroup[] = [
     links: [
       { to: '/stats/random', label: 'Facts', icon: 'i-ph-lightbulb-duotone' },
       { to: '/stats', label: 'Report', icon: 'i-ph-chart-bar-duotone' },
+      { to: '/stats/pulls-heatmap', label: 'Heatmap', icon: 'i-ph-calendar-dots-duotone' },
     ],
   },
 ]
