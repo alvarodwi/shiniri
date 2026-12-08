@@ -296,7 +296,7 @@ The button that rolls a new card.
 
 **Report**:
 The stats page: a curated, fixed list of lines about one report period, grouped by category and read top to bottom like a bill of materials. It is not browsed or filtered further.
-_Avoid_: Dashboard, wrap, recap
+_Avoid_: Dashboard, wrap
 
 **Line**:
 One row of the report: a label with a quantity, and where it makes sense its share of the total of the lines it belongs with. Unlike a fact's answer it carries numbers, not one sentence.
@@ -305,6 +305,11 @@ _Avoid_: Stat, entry, item
 **Report period**:
 The report's only filter: one calendar year of game days, or all time. It is not a fact's Date range, which offers more.
 _Avoid_: Year filter, date range
+
+## Recap
+
+**Recap**:
+The Journal page of rolling 7- and 30-day changes since the last `Profile` snapshot.
 
 ## Progress
 

@@ -77,6 +77,7 @@ export const MOCK_SHEETS = sheets([
     ['2026-11-16', 'Manufacturer Arms', 'Supporter', 'Missilis', 'Torso'],
     ['2026-11-17', 'Anomaly Interception', 'Attacker', 'Tetra', 'Helmet'],
     ['2026-11-18', 'Anomaly Interception', 'Defender', 'Elysion', 'Boots'],
+    ['2026-11-19', 'Manufacturer Arms', 'Attacker', 'Tetra', 'Gloves'],
   ]),
   tab(EQUIP_COMPARE_TAB, [
     ['Missilis', 'Supporter', 'Torso', 2, 1, 1],
@@ -120,6 +121,8 @@ export const MOCK_SHEETS = sheets([
   tab(
     PROFILE_TAB,
     [
+      ['2026-10-15', '2026-10-15 17:59:02', true, 1000, 25000],
+      ['2026-11-09', '2026-11-09 17:59:02', true, 1100, 27000],
       ['2026-11-16', '2026-11-16 17:59:02', true, 1200, 28000],
       ['2026-11-17', '2026-11-17 06:59:04', true, 1200, 28600],
       ['2026-11-18', '2026-11-19 02:59:01', false, 1200, 28300],
@@ -141,6 +144,11 @@ export const MOCK_SHEETS = sheets([
         goldMileage: 150 + i * 5,
         outpostLevel: 747,
         synchroLevel: 800 + i,
+        easyCampaign: '50-36',
+        normalCampaign: i < 3 ? '40-10' : '40-12',
+        tribeTower: 100 + i,
+        recyclePersonal: 30 + (i > 2 ? 1 : 0),
+        recycleTetra: 20,
       }
       return PROFILE_TAB.headers.map((h) => row[h] ?? '')
     }),
