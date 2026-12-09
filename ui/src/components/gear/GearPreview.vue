@@ -13,6 +13,8 @@ const props = defineProps<{
   classType: ClassType | null
   slotType: Slot | null
   count?: number
+  // The caller announces the piece itself (a card with several previews), so no live region here.
+  quiet?: boolean
 }>()
 
 const badge = { width: 'clamp(1.1rem, 25cqw, 1.6rem)', height: 'clamp(1.1rem, 25cqw, 1.6rem)' }
@@ -63,7 +65,7 @@ const name = () =>
       aria-hidden="true"
       >×{{ count }}</span
     >
-    <span v-if="count === undefined" class="sr-only" role="status">{{ name() }}</span>
-    <span v-else class="sr-only">{{ name() }}, {{ count }} unused</span>
+    <span v-if="count === undefined && !quiet" class="sr-only" role="status">{{ name() }}</span>
+    <span v-else-if="count !== undefined" class="sr-only">{{ name() }}, {{ count }} unused</span>
   </div>
 </template>

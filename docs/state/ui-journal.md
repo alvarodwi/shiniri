@@ -31,22 +31,22 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
   Selection Box, Arms Furnace) under a "Source" label; the row still writes the full
   `GEAR_SOURCES` string. The Day note is compact so card #1 is in reach on
-  a phone: Date beside an Items stepper (- n +, 1-10), then Source. "Add another" (full width)
-  follows the last card; a card after the first has a quiet "Remove #n" (the page offers "Undo"
-  until the next add or save; the stepper's - and + use the same remove and add) and, while blank,
-  a "Same as #n" tape (`copyCard`, a deep copy).
-- Gear first screen: the head date uses the date field's locale format; the source hint shows only
-  for Box and Furnace; an empty picker header is just "#n Gear" (no "Pick the ..." line until
+  a phone: the Date field on its own full row (no item count; the cards and the Save label carry it), then Source and its hint. "Add another"
+  (full width) follows the last card; a card after the first has a ✕ Remove, top-right whether open or folded (card 1 gets a ✕ Clear once it has picks). The
+  page's one Undo bar (inside the savebar; it lapses on any edit, add, copy, save or after 8 s) covers a remove and a
+  source switch. A blank card after the first has, on the Selection Box source only, a "Same as #n" tape in the picker header beside `#n` (`GearPicker` `aside` slot; `copyCard`, a deep copy; ADR 0019).
+- Gear first screen: the head date uses the date field's locale format; every source has a one-line
+  hint; an empty picker header is just "#n Gear" (no "Pick the ..." line until
   something is picked); an unpicked Manufacturer or Class row lists the option names in glyph order
-  beside its label; the save hint appears when a card is incomplete or the date is missing ("Finish item 1 ›" for one
-  card) and sits above the full-width Save button (ADR 0021). A new furnace card starts with the last card's target.
+  beside its label; the save hint appears only when there is more than one card (or no date), and sits
+  beside the Save button (also for one card: "Finish item 1 ›"), so the savebar is one line. A new furnace card starts with the last card's target.
   At 10 items "Add another" is replaced by a one-line note.
 - Gear cards (`pages/Gear.vue`, `GearCard.vue`): only the card being worked on is open. A finished
-  card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with a ✕ Remove beside it from item 2; finishing a card opens and scrolls
-  to the first incomplete one, after a 700ms beat (none under reduced motion) so the last pick is
-  seen. A furnace sacrifice folds the same way. After a save the page scrolls to the top, where the
-  apricot saved note sits under the Day note. The save hint reads "N of M ready. Finish item K ›"
-  and is a button that opens that card (or focuses the date). A save error replaces it above Save (shown by
+  card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with the same ✕ Remove beside it from item 2; finishing a card opens
+  the first incomplete one, after a 900ms beat (none under reduced motion) so the last pick is
+  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it. Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
+  apricot saved note sits under the Day note and lists each saved piece and each furnace attempt (`lastSaved[].lines`). The save hint reads "Finish item K ›"
+  and is a button that opens that card (or focuses the date). The hint's jump to the date is smooth and only if the field is off screen. A save error replaces it above Save (shown by
   `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
   `quiet`, and picker group labels carry "Item n". Each picker row echoes the picked name beside
   its label, and the header shows partial picks.
@@ -104,8 +104,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   the app writes. The note goes on the last step row only.
 - Level: `lastLevel` throws when the last cell of column A is not a number, so the page refuses to
   load. A function cell in column A is refused by the writer.
-- Gear: `GEAR_MAX_ITEMS` per save; lowering the count discards the dropped cards, so raising it again does
-  not restore them. A Furnace result's manufacturer is forced to the target, and the card is complete
+- Gear: `GEAR_MAX_ITEMS` per save. Lowering the count only hides the cards past it (`activeCards`),
+  so raising it again restores their picks; a save resets the page to one blank card.
+  `setSource` to a different source blanks every card (picks mean different things per source; the page offers Undo). `removeCard` deletes one card, and the page's Undo puts it back (`restoreCard`). A Furnace result's manufacturer is forced to the target, and the card is complete
   only if they match, so `Furnace` has no `resultManufacturer` column.
 - Solo Raid damage is typed with locale separators; `parseDamage` accepts only whole groups of
   three, and `rankText` keeps two decimals at most, comma or dot.
