@@ -20,10 +20,21 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   Refresh tape on a yellow note; then owned costumes sorted by `newestReleaseFirst` (newest release
   first, undated last, equal dates keep newest-id first) and grouped by `byReleaseMonth` under a
   running head per month ("NOVEMBER 2026 · 3", "Undated"). The sort runs before the 24-at-a-time
-  slice, so a later batch never holds a newer costume. Each costume is a 2:3 `.photo-sticker` print in
-  two columns (the even one dropped), tilted by `stickerStyle(costumeId)` so a print keeps its tilt
-  under search. Tapping a print opens a native `<dialog>` with the whole 1:2 art and its date, grade,
-  source and price on a yellow note; tap, Esc or the Close tape put it back.
+  slice, so a later batch never holds a newer costume. Each costume is a `PrintTile` (a 2:3
+  `.photo-sticker` print, tilted by `stickerStyle(costumeId)` so it keeps its tilt under search) in two
+  columns, the even one dropped. Month heads count the whole result, not the batch shown. While
+  searching the count reads "N of M shown", always with "$X spent".
+- Costumes viewer: a `PrintViewer` holding a flip card. The front is the 2048² cut-out, die-cut with a keyline on a dotted mat in the back note's pastel,
+  `full/c{rid}_{skin}.webp` (`parseSkin(image)` → `skinArt('full', ...)`) in a 2:3 card that fills the panel. `utils/artBounds.ts` measures the drawn figure's box on load; the canvas is scaled so the figure fills the card width (at least the plain fit) and the window is centred on it, so a wide pose is cut at the canvas edges rather than shown small. A figure taller than the card hangs its head 4% from the top (zoom capped so the figure is at most 1.3 cards high), so the face always stays in; a
+  missing file or an unparseable path falls back to the `mi` thumbnail, then to the name. The card's tilt is a twentieth of the grid's and its perspective is deep (3000px), because anything wider
+  overflows the dialog and adds a scrollbar. Tapping the card turns
+  it to a pastel note (colour by costume id): a tilted thumbnail print, the name in display type, the grade as an ink stamp, ruled date and source rows and the price as a count sticker; the Art tape turns it back. The hidden face is `inert`.
+  Arrow keys and a horizontal swipe step through the shown results. A failed first read shows a plain line, the
+  raw error in small text and a Try again tape.
+- Shared with the Database page (`ui-database.md`): `components/PrintTile.vue` (tilted print, dashed slot with a
+  fallback text, corner sticker slot), `components/PrintViewer.vue` (the dialog shell: backdrop, lift-in, tap
+  beside `.viewer-keep` content closes, `step` events from arrows and swipe) and `utils/paged.ts` (`usePaged`:
+  the 24-at-a-time loading).
 - Banners (`pages/Banners.vue`, `/gacha/banners`): the `comingUp` list of `nikke` entries
   (`services/banner/banners.ts`: banners whose `end` is not before today's game day, running first,
   then by start), set as a Paperback playbill: a Refresh tape by the title, then "Now showing" (live)

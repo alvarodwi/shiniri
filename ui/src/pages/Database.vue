@@ -1,25 +1,25 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
 import AttrIcon from '@/components/nikke/AttrIcon.vue'
 import NikkeFilters from '@/components/nikke/NikkeFilters.vue'
+import PrintTile from '@/components/PrintTile.vue'
+import PrintViewer from '@/components/PrintViewer.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { skinArt, skinsByRid } from '@/services/costume/costumeDatabase'
 import { attrIcon, attrLabel, filterNikkes, noFilters } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
 import { useNikkeStore } from '@/stores/nikkeStore'
-import { useNearBottom } from '@/utils/nearBottom'
+import { usePaged } from '@/utils/paged'
 import { stickerStyle } from '@/utils/sticker'
 
-const BATCH = 24
 const nikkes = useNikkeStore()
 const costumes = useCostumeStore()
 
 const query = ref('')
 const filters = ref(noFilters())
-const visible = ref(BATCH)
 // Newest release first, undated last; the sort is stable, so equal dates keep the sheet's order.
 const sorted = computed(() =>
   [...nikkes.nikkes].sort((a, b) =>
@@ -29,8 +29,9 @@ const sorted = computed(() =>
   ),
 )
 const results = computed(() => filterNikkes(sorted.value, query.value, filters.value))
+const sentinel = ref<HTMLElement | null>(null)
+const visible = usePaged(sentinel, () => results.value.length, [query, filters])
 const shown = computed(() => results.value.slice(0, visible.value))
-watch([query, filters], () => (visible.value = BATCH))
 
 // Art whose file is missing; a letter tile shows instead of a broken image.
 const broken = ref(new Set<string>())
@@ -46,7 +47,7 @@ const dayLabel = (iso: string) =>
   })
 
 // The viewer: a native modal dialog (focus trap, Esc, inert page). The strip swaps the large art.
-const viewer = ref<HTMLDialogElement | null>(null)
+const viewer = ref<InstanceType<typeof PrintViewer> | null>(null)
 const picked = ref<Nikke | null>(null)
 const skin = ref(0)
 const skinMap = computed(() => skinsByRid(costumes.costumes))
@@ -121,16 +122,9 @@ const fit = (n: Nikke, s: number) => {
 function view(n: Nikke) {
   picked.value = n
   skin.value = 0
-  viewer.value?.showModal()
+  viewer.value?.open()
 }
 
-// One batch more each time the sentinel below the grid comes near the screen.
-const sentinel = ref<HTMLElement | null>(null)
-const check = useNearBottom(sentinel, () => {
-  if (visible.value >= results.value.length) return
-  visible.value += BATCH
-  nextTick(check)
-})
 onMounted(() => {
   nikkes.load()
   costumes.load() // a failure only leaves the base skins
@@ -170,28 +164,18 @@ onMounted(() => {
       <ul class="grid grid-cols-2 gap-x-6 gap-y-7 px-4 pt-3 sm:grid-cols-3 sm:gap-x-8">
         <li v-for="n in shown" :key="n.nameCode">
           <button type="button" class="focus block w-full text-left" @click="view(n)">
-            <span class="relative block" :style="tilt(n)">
-              <img
-                v-if="hasArt(n) && !broken.has(`mi-${n.resourceId}`)"
-                :src="skinArt('mi', rid(n), 0)"
-                alt=""
-                loading="lazy"
-                class="photo-sticker block aspect-[2/3] w-full object-[50%_12%]"
-                @error="broken.add(`mi-${n.resourceId}`)"
-              />
-              <span
-                v-else
-                class="photo-slot ink-soft grid aspect-[2/3] w-full place-items-center text-3xl"
-              >
-                {{ n.name.charAt(0) }}
-              </span>
+            <PrintTile
+              :src="hasArt(n) ? skinArt('mi', rid(n), 0) : null"
+              :fallback="n.name"
+              :tilt="tilt(n)"
+            >
               <span
                 v-if="n.limited"
                 class="count-sticker absolute -right-2 -bottom-2 px-1.5 text-xs font-bold"
               >
                 Limited
               </span>
-            </span>
+            </PrintTile>
             <span class="mt-2.5 block truncate text-sm font-semibold">{{ n.name }}</span>
             <span class="mt-1 flex gap-1" aria-hidden="true">
               <AttrIcon
@@ -210,16 +194,11 @@ onMounted(() => {
       <BackToTop />
     </template>
 
-    <!-- Tap anywhere on the print to put it back; Esc and the tape close it too. -->
-    <dialog
-      ref="viewer"
-      class="viewer m-auto w-full max-w-sm p-4"
-      :aria-label="picked?.name ?? 'Nikke'"
-      @close="picked = null"
-    >
+    <!-- Tap beside the print to put it back; Esc and the tape close it too. -->
+    <PrintViewer ref="viewer" :label="picked?.name ?? 'Nikke'" @close="picked = null">
       <div
         v-if="picked"
-        class="grid gap-4"
+        class="viewer-keep grid gap-4"
         :style="{ '--el': tint(picked), '--reserve': strip.length > 1 ? '25.5rem' : '20.25rem' }"
       >
         <div class="relative flex min-w-0 flex-col items-center gap-4">
@@ -304,27 +283,11 @@ onMounted(() => {
           </div>
         </StickyNote>
       </div>
-    </dialog>
+    </PrintViewer>
   </main>
 </template>
 
 <style scoped>
-.viewer {
-  max-height: 100dvh;
-  /* The big print plus the note can outgrow a short phone; scroll instead of clipping. */
-  overflow-y: auto;
-  border: 0;
-  outline: none;
-  background: none;
-  color: inherit;
-}
-.viewer::backdrop {
-  background: color-mix(in srgb, var(--sepia) 80%, transparent);
-}
-.viewer[open] .viewer-print {
-  animation: lift 360ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 /* A sheet of the element's note paper: the skin strip along its top, then a window onto the print
    (a die-cut sticker, the whole canvas shown, never cropped to a box), the name set huge up the
    margin. The details note overlaps the sheet's empty lower margin, on every screen size. */
@@ -436,17 +399,6 @@ onMounted(() => {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   rotate: 4deg;
-}
-@keyframes lift {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.92) rotate(0deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .viewer[open] .viewer-print {
-    animation: none;
-  }
 }
 /* The chip hexagon is drawn by AttrIcon; the sticker shadow follows its shape. */
 .icon-slot {
