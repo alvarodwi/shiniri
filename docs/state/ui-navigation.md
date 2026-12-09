@@ -82,7 +82,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - The six form pages have a `<div>` root. `Pulls.vue` owns the page's `<main>`.
 - `KeepAlive` means a form's `onMounted` load runs once per visit to Pulls, not per switch. Leaving
   Pulls and returning reloads.
-- `Log.vue` re-arms its `IntersectionObserver` after each chunk and does not re-arm while a section
+- `Log.vue` loads the next chunk through `useNearBottom` (`utils/nearBottom.ts`, shared with Database and Costumes), re-checking after each chunk, and does not load while a section
   has an error. Retry is the way out.
 - Adding a pull form needs a `PULL_FORMS` entry, the `pages` and `stores` maps in `Pulls.vue`, and
   `isDirty` and `discard` on its store.

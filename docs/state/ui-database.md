@@ -18,7 +18,7 @@ Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is writte
 
 ## Invariants and rules
 
-- List: newest `releaseDate` first, undated last, stable. 24 cards at a time through an IntersectionObserver, `BackToTop`,
+- List: newest `releaseDate` first, undated last, stable. 24 cards at a time through `useNearBottom` (`utils/nearBottom.ts`, a scroll listener; IntersectionObserver never fired on Firefox mobile), `BackToTop`,
   `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows a letter tile
   (the `broken` set). The five attribute icons sit under the name.
 - Viewer: a native `<dialog>` (focus trap, Esc, inert page). Large art `full/c{rid}_{skin}.webp`, a strip of skins

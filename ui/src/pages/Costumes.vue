@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -12,6 +12,7 @@ import {
   type Costume,
 } from '@/services/costume/costumeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
+import { useNearBottom } from '@/utils/nearBottom'
 import { stickerStyle } from '@/utils/sticker'
 
 const BATCH = 24
@@ -52,30 +53,15 @@ function view(c: Costume) {
   viewer.value?.showModal()
 }
 
-// One batch more each time the sentinel below the album scrolls into view. Re-observing after a
-// batch makes the observer report again, in case the sentinel is still on screen.
+// One batch more each time the sentinel below the album comes near the screen.
 const sentinel = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | null = null
-
-function more(entries: IntersectionObserverEntry[]) {
-  const el = sentinel.value
-  if (!el || !entries.some((e) => e.isIntersecting) || visible.value >= results.value.length) return
+const check = useNearBottom(sentinel, () => {
+  if (visible.value >= results.value.length) return
   visible.value += BATCH
-  observer?.unobserve(el)
-  nextTick(() => sentinel.value && observer?.observe(sentinel.value))
-}
-
-watch(sentinel, (el, old) => {
-  if (old) observer?.unobserve(old)
-  if (el) observer?.observe(el)
+  nextTick(check)
 })
 
-onMounted(() => {
-  observer = new IntersectionObserver(more)
-  if (sentinel.value) observer.observe(sentinel.value)
-  store.load()
-})
-onUnmounted(() => observer?.disconnect())
+onMounted(() => store.load())
 </script>
 
 <template>

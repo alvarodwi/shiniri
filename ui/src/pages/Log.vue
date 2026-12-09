@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
 import { formsOf } from '@/services/log/entries'
 import { hasMore, type LogSection, useLogStore } from '@/stores/logStore'
+import { useNearBottom } from '@/utils/nearBottom'
 
 const store = useLogStore()
 const activeName = ref(store.sections[0].name)
@@ -43,7 +44,6 @@ function dayLabel(d: string) {
 }
 const pick = (f: string) => (picked.value[activeName.value] = f)
 const sentinel = ref<HTMLElement | null>(null)
-let observer: IntersectionObserver | null = null
 
 function select(name: string) {
   activeName.value = name
@@ -59,23 +59,14 @@ function refresh() {
   store.open(activeName.value)
 }
 
-// Observing again makes the browser report the current visibility, so a sentinel that is still on
-// screen after a chunk lands loads the next chunk too. A failed chunk waits for Retry instead.
-function rearm() {
-  observer?.disconnect()
-  if (sentinel.value && !active.value.busy && !active.value.error) observer?.observe(sentinel.value)
-}
-
-onMounted(() => {
-  observer = new IntersectionObserver(([e]) => {
-    if (e?.isIntersecting) store.more(activeName.value)
-  })
-  store.open(activeName.value)
-  watch([sentinel, () => active.value.busy, () => active.value.error], () => nextTick(rearm), {
-    immediate: true,
-  })
+// A sentinel that is still near after a chunk lands loads the next chunk too. A failed chunk waits
+// for Retry instead.
+const check = useNearBottom(sentinel, () => {
+  if (!active.value.busy && !active.value.error) store.more(activeName.value)
 })
-onBeforeUnmount(() => observer?.disconnect())
+watch([() => active.value.busy, () => active.value.error], () => nextTick(check))
+
+onMounted(() => store.open(activeName.value))
 </script>
 
 <template>
