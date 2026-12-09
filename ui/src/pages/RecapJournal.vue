@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { classArt, corpArt, currencyArt, rockArt } from '@/components/gear/art'
-import Glyph from '@/components/gear/Glyph.vue'
+import {
+  classArt,
+  color,
+  corpArt,
+  currencyArt,
+  recycleArt,
+  rockArt,
+  white,
+} from '@/components/gear/art'
+import type { Art } from '@/components/gear/art'
+import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { formatDate } from '@/services/stats/format'
@@ -29,10 +38,18 @@ const options = computed(() => {
     ? st.recap.columns.map((c) => ({ value: c.title, label: c.title }))
     : []
 })
-// Game art for a section or row by its label. `white` art is inked by Glyph; colour art gets a keyline.
-type Art = { src: string; white: boolean }
-const white = (src: string): Art => ({ src, white: true })
-const color = (src: string): Art => ({ src, white: false })
+// Section rows by label. Tower rows keep the inked corp glyph; recycle rows take the coloured consoles.
+const RECYCLE_ROWS = [
+  'Personal',
+  'Attacker',
+  'Defender',
+  'Supporter',
+  'Elysion',
+  'Missilis',
+  'Tetra',
+  'Pilgrim',
+  'Abnormal',
+]
 const ROW_ART: Record<string, Art> = {
   Attacker: white(classArt('Attacker')),
   Defender: white(classArt('Defender')),
@@ -44,11 +61,8 @@ const ROW_ART: Record<string, Art> = {
 }
 for (const m of ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const) {
   ROW_ART[`${m} tower`] = white(corpArt(m))
-  ROW_ART[`Recycle ${m}`] = white(corpArt(m))
 }
-ROW_ART['Recycle Abnormal'] = white(corpArt('Abnormal'))
-for (const c of ['Attacker', 'Defender', 'Supporter'] as const)
-  ROW_ART[`Recycle ${c}`] = white(classArt(c))
+for (const r of RECYCLE_ROWS) ROW_ART[`Recycle ${r}`] = color(recycleArt(r))
 
 const total = computed(() => column.value?.sections.reduce((n, s) => n + s.rows.length, 0) ?? 0)
 // The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
@@ -106,17 +120,13 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
           <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
           <ul v-else class="flex flex-col">
-            <li v-for="r in s.rows" :key="r.label" class="row">
-              <span class="delta" :class="{ long: r.change.length > 7 }">{{ r.change }}</span>
-              <span class="flex flex-col pb-1">
-                <span class="text-sm">{{ r.label }}</span>
-                <span v-if="r.value !== null" class="ink-soft text-sm">now {{ r.value }}</span>
-              </span>
-              <span v-if="ROW_ART[r.label]" class="art">
-                <Glyph v-if="ROW_ART[r.label]!.white" :src="ROW_ART[r.label]!.src" :index="index" />
-                <img v-else :src="ROW_ART[r.label]!.src" alt="" class="color-art" />
-              </span>
-            </li>
+            <RecapLine
+              v-for="r in s.rows"
+              :key="r.label"
+              :row="r"
+              :art="ROW_ART[r.label]"
+              :index="index"
+            />
           </ul>
         </section>
       </StickyNote>
@@ -135,45 +145,6 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums lining-nums;
   min-width: 2ch;
-}
-/* A ledger line: the change is the loudest thing on it; the game art is a big sticker stuck over the note's edge. */
-.row {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-block: 4px;
-  border-bottom: 1px solid var(--rule);
-}
-.delta {
-  font-family: 'Zen Old Mincho', Literata, serif;
-  font-size: 2.25rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums lining-nums;
-  min-width: 5.5rem;
-}
-.delta.long {
-  font-size: 1.25rem;
-  min-width: 5.5rem;
-}
-.art {
-  position: absolute;
-  right: -22px;
-  top: 50%;
-  translate: 0 -50%;
-  width: 3.5rem;
-  height: 3.5rem;
-  pointer-events: none;
-}
-.art :deep(img) {
-  width: 100%;
-  height: 100%;
-}
-.color-art {
-  object-fit: contain;
-  rotate: calc(var(--tilt, 3deg) * 3);
-  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
-    drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 3px rgb(42 36 30 / 0.25));
 }
 /* The one moment: the other note is peeled off and this one pressed on at its tilt. */
 .recap-note {

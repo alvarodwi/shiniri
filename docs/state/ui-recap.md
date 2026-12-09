@@ -36,8 +36,8 @@ days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Pat
   pressed on (`watch(total)`); it shows at once under `prefers-reduced-motion`. Quiet columns say
   "A quiet week." in the Klee One remark.
 - Each row leads with its change at 2.25rem (1.25rem when the change is longer than 7 characters), then the
-  label and "now X". Game art (`ROW_ART` by row label) is a 3.5rem sticker overhanging the note edge by 22px:
-  white glyphs through `Glyph`, colour art with a white keyline. DESIGN.md, The Ledger Rule.
+  label and "now X". The row is the shared `RecapLine` (also the Gacha recap). Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `components/gear/art.ts`) is a 3.5rem sticker overhanging the note edge by 22px:
+  white glyphs through `Glyph`, colour art with a white keyline. Tower rows keep the inked corp glyph; the nine `Recycle X` rows use the coloured console (`recycleArt`, Personal is the plain `recycle_console`). Section titles have no icon. DESIGN.md, The Ledger Rule.
 
 ## Gotchas
 

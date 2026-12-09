@@ -93,7 +93,7 @@ line. The last save is the apricot note.
   silver (1 per pull), Exchange the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
   Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
   (−50 per open) is picked, and the tower shards when a manufacturer mold, normal or Perfect, is picked
-  (−50 per open). Each shows
+  (−50 per open). Each row carries a mold icon (`Effect.icon`, `moldArt`: `perfect_hq_mold` for HQ shards, the opened variant for towers). Each shows
   before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
   a warning instead of a bar.
 - Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of

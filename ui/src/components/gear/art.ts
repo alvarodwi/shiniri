@@ -26,9 +26,28 @@ export const rockArt = img('items/currencies/custom_modules')
 const CASE_FILE = { credits: 'credit', battleData: 'battle_data', coreDust: 'core_dust' } as const
 export const caseArt = (r: keyof typeof CASE_FILE) => img(`items/cases/${CASE_FILE[r]}_case`)
 // The currency a box pays out, for amounts: the crates above are the boxes themselves.
-export const currencyArt = (currency: (typeof CURRENCY)[keyof typeof CURRENCY]) =>
-  img(`items/currencies/${currency}`)
+export const currencyArt = (
+  currency:
+    | (typeof CURRENCY)[keyof typeof CURRENCY]
+    | 'gems'
+    | 'recruit_voucher'
+    | 'adv_recruit_voucher'
+    | 'gold_mileage'
+    | 'silver_mileage',
+) => img(`items/currencies/${currency}`)
 export const challengerArt = img('items/cases/challenger_box')
 // The investment funds: one box opens as a single resource, the other gives a box of each.
 export const supplyArt = img('items/cases/cg_supply_box')
 export const growthArt = img('items/cases/growth_set_box')
+// The recycle room's coloured consoles; Personal has the plain one.
+export const recycleArt = (label: string) =>
+  img(`items/recycle/${label === 'Personal' ? 'recycle' : label.toLowerCase()}_console`)
+// A mold or its shards by sheet type ("Elysion Perfect Mold", "HQ Mold"): the file is `[perfect_]<kind>_mold`.
+export const moldArt = (type: string) => {
+  const kind = type.replace(' Perfect', '').replace(' Mold', '').toLowerCase()
+  return img(`items/molds/${type.includes('Perfect') ? 'perfect_' : ''}${kind}_mold`)
+}
+// Row art in the recap ledgers: `white` art is inked by Glyph, colour art gets a keyline.
+export type Art = { src: string; white: boolean }
+export const white = (src: string): Art => ({ src, white: true })
+export const color = (src: string): Art => ({ src, white: false })

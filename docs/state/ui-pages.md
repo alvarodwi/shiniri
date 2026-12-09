@@ -23,7 +23,7 @@ Shared pieces:
 - Shared UI: `TapGroup` is every row of tap choices (the `box` ink label, the default; `underline`
   on a label line; `glyph` icons; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls;
   past one line it splits evenly over two); every page shows the last save as an apricot remark
-  `StickyNote`; `OvercoreRemark` is the pencilled
+  `StickyNote`; `OvercoreRemark` (shows the `body_label` icon after "Body Labels") is the pencilled
   blue note for an Overcore save; `CurrencyLabel` and `CurrencyIcon` draw currencies;
   `GlossText` underlines game terms with their `GLOSSARY.md` line (`services/glossary/glossary.ts`
   reads that file at build time with `?raw`, skips everyday words and the app's own sections, marks a

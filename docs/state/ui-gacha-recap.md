@@ -25,12 +25,13 @@ Journal recap (`ui-recap.md`): Week | Month `TapGroup`, one yellow `StickyNote`,
 - Anchored on the latest `Profile` snapshot, baseline and span text as in `ui-recap.md`.
 - Sections: Gems and vouchers, Mileage, Molds, Pulls, Spending. Zero changes and blank baseline or latest
   cells give no row. Gems spent come from `Event` and `Ordinary` rows in the span.
-- Molds: opened counts per `moldType`, plus HQ and tower shard balances at both ends via
+- Molds: opened counts per `moldType`, plus an "X shards spent" row per opened type that costs shards (HQ Perfect and every tower mold, normal or Perfect: opens × 50; normal HQ opens spend none), plus HQ and tower shard balances at both ends via
   `hqShardsOf` and `towerShardsOf` (`services/molds/moldRows.ts`, their `upTo` cutoff, inclusive).
 - Spending dates are plain calendar dates (`cellToIsoDate`), not game days. A costume counts as gained
   when its 6th `Costume Gacha` row for that Nikke (counted over all history up to latest) lands in the
   span, or for a `Costume`, `Event Pass` or `Mission Pass` purchase in the span. Unfinished gacha
   shows as "<Nikke> Costume Gacha · n of 6".
+- Row art: `ROW_ART` in `RecapGacha.vue` by label, drawn by the shared `RecapLine`: currency icons for gems, vouchers and mileage, `moldArt` for mold rows. HQ shards use `perfect_hq_mold`; tower shards follow the normal or Perfect corp mold. Nikke-named SSR rows, counts and section titles have none.
 - Costume art: `matchCostume` takes the owned `CostumeDatabase` costume of that Nikke (matched by name)
   released nearest on or before the purchase, `priceUsd` breaking a tie. No match gives a text row, no guess.
   If it mismatches, add a `costumeId` cell to `Spending` (not built).

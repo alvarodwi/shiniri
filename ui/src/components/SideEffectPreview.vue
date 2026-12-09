@@ -14,6 +14,7 @@ export type Effect = {
   after: number
   step: number
   ready: string // what one step buys, as "{n} sparks ready"
+  icon?: string // an image path, for a balance with no currency icon (a mold's shards)
   since?: string
   short?: string // the warning when after < 0
 }
@@ -51,6 +52,9 @@ const sinces = computed(() => {
           <CurrencyLabel v-if="r.currency" :currency="r.currency" class="ink-soft">{{
             r.label
           }}</CurrencyLabel>
+          <span v-else-if="r.icon" class="ink-soft inline-flex items-center gap-1.5">
+            <img :src="r.icon" alt="" class="sticker-sm size-6" />{{ r.label }}
+          </span>
           <span v-else class="ink-soft">{{ r.label }}</span>
           <span class="font-semibold">{{ fmt(r.before) }}</span>
           <span class="i-ph-arrow-right ink-soft" aria-hidden="true" />

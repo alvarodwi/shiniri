@@ -130,6 +130,21 @@ describe('gachaRecap', () => {
     })
   })
 
+  it('shows the shards spent on Perfect and tower opens, none on a normal HQ open', () => {
+    const r = run({
+      Mold: [
+        { date: '2026-12-03', moldType: 'HQ Perfect Mold', pulls: 3, totalSsr: 3 },
+        { date: '2026-12-04', moldType: 'Elysion Mold', pulls: 2, totalSsr: 1 },
+        { date: '2026-12-05', moldType: 'HQ Mold', pulls: 4, totalSsr: 1 },
+      ],
+    })
+    const spent = rows(r, 'Molds').filter((x) => x.label.endsWith('spent'))
+    expect(spent).toEqual([
+      { label: 'HQ shards spent', value: null, change: '-150' },
+      { label: 'Elysion shards spent', value: null, change: '-100' },
+    ])
+  })
+
   it('lists Nikke obtained, new first', () => {
     const r = run({
       AllPulls: [

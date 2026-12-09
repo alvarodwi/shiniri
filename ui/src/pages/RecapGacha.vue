@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import { color, currencyArt, moldArt } from '@/components/gear/art'
+import type { Art } from '@/components/gear/art'
+import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { costumeImage } from '@/services/costume/costumeDatabase'
+import { shardLabel } from '@/services/recap/gachaRecap'
 import { formatDate } from '@/services/stats/format'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'
+import { MOLD_TYPES } from '@/types/molds'
 
 const store = useGachaRecapStore()
 onMounted(() => store.load())
@@ -23,6 +28,25 @@ const column = computed(() => ready.value?.recap?.columns[Math.max(index.value, 
 const options = computed(
   () => ready.value?.recap?.columns.map((c) => ({ value: c.title, label: c.title })) ?? [],
 )
+
+// Row art by label; the Nikke-named SSR rows and the counts have none.
+const ROW_ART: Record<string, Art> = {
+  Gems: color(currencyArt('gems')),
+  'Gems spent on pulls': color(currencyArt('gems')),
+  'Recruit vouchers': color(currencyArt('recruit_voucher')),
+  'Tickets spent on pulls': color(currencyArt('recruit_voucher')),
+  'Advanced recruit vouchers': color(currencyArt('adv_recruit_voucher')),
+  'Gold mileage': color(currencyArt('gold_mileage')),
+  'Silver mileage': color(currencyArt('silver_mileage')),
+}
+for (const t of MOLD_TYPES) {
+  const art = color(moldArt(t))
+  ROW_ART[t] = art // the "+n opened" row
+  if (t !== 'HQ Mold' && t !== 'Purple Mold' && t !== 'Yellow Mold') {
+    ROW_ART[shardLabel(t)] = art
+    ROW_ART[`${shardLabel(t)} spent`] = art
+  }
+}
 
 // The headline counts the five sections only, not the strips.
 const total = computed(() => column.value?.sections.reduce((n, s) => n + s.rows.length, 0) ?? 0)
@@ -82,13 +106,13 @@ const broken = ref(new Set<string>())
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
           <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
           <ul v-else class="flex flex-col">
-            <li v-for="r in s.rows" :key="r.label" class="row">
-              <span class="delta" :class="{ long: r.change.length > 7 }">{{ r.change }}</span>
-              <span class="flex flex-col pb-1">
-                <span class="text-sm">{{ r.label }}</span>
-                <span v-if="r.value !== null" class="ink-soft text-sm">now {{ r.value }}</span>
-              </span>
-            </li>
+            <RecapLine
+              v-for="r in s.rows"
+              :key="r.label"
+              :row="r"
+              :art="ROW_ART[r.label]"
+              :index="Math.max(index, 0)"
+            />
           </ul>
         </section>
       </StickyNote>
@@ -160,26 +184,6 @@ const broken = ref(new Set<string>())
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums lining-nums;
   min-width: 2ch;
-}
-/* A ledger line: the change is the loudest thing on it; the game art is a big sticker stuck over the note's edge. */
-.row {
-  position: relative;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-block: 4px;
-  border-bottom: 1px solid var(--rule);
-}
-.delta {
-  font-family: 'Zen Old Mincho', Literata, serif;
-  font-size: 2.25rem;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums lining-nums;
-  min-width: 5.5rem;
-}
-.delta.long {
-  font-size: 1.25rem;
-  min-width: 5.5rem;
 }
 /* The one moment: the other note is peeled off and this one pressed on at its tilt. */
 .strip {

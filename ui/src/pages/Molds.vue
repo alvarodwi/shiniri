@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import { moldArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
@@ -112,6 +113,7 @@ onMounted(() => store.load())
             store.shards !== null &&
               store.shardsAfter !== null && {
                 label: 'HQ Perfect shards',
+                icon: moldArt('HQ Perfect Mold'),
                 before: store.shards,
                 after: store.shardsAfter,
                 step: SHARDS_PER_PERFECT,
@@ -121,6 +123,7 @@ onMounted(() => store.load())
               },
             store.tower && {
               label: `${store.entry.moldType.replace(' Mold', '')} shards`,
+              icon: moldArt(store.entry.moldType),
               before: store.tower.before,
               after: store.tower.after,
               step: SHARDS_PER_PERFECT,

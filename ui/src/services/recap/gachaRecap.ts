@@ -11,12 +11,25 @@ import {
 } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { Costume } from '@/services/costume/costumeDatabase'
-import { hqShardsOf, towerShardsOf } from '@/services/molds/moldRows'
+import {
+  SHARDS_PER_PERFECT,
+  TOWER_FAMILIES,
+  hqShardsOf,
+  towerShardsOf,
+} from '@/services/molds/moldRows'
 import { datedRows, num, period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
 import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatMoney, formatSigned } from '@/services/stats/format'
+
+// The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
+export const shardLabel = (type: string) =>
+  type === 'HQ Perfect Mold' ? 'HQ shards' : `${type.replace(' Mold', '')} shards`
+// Opening one of these costs SHARDS_PER_PERFECT of its own shards (a normal HQ open gives shards instead).
+const spendsShards = (type: string) =>
+  type === 'HQ Perfect Mold' ||
+  TOWER_FAMILIES.some((f) => type === `${f} Mold` || type === `${f} Perfect Mold`)
 
 // Journal-recap shapes and period logic are shared; this file only adds the gacha sections.
 
@@ -161,8 +174,15 @@ function column(
       .map(([t, n]) => ({ label: t, value: null, change: `+${n}` })),
     ...shardRow('HQ shards', hqShardsOf(moldRows, base.day), hqShardsOf(moldRows, latest.day)),
     ...Object.keys(towerTo ?? {}).flatMap((k) =>
-      shardRow(`${k.replace(' Mold', '')} shards`, towerFrom?.[k as never], towerTo?.[k as never]),
+      shardRow(shardLabel(k), towerFrom?.[k as never], towerTo?.[k as never]),
     ),
+    ...[...opened]
+      .filter(([t, n]) => n && spendsShards(t))
+      .map(([t, n]) => ({
+        label: `${shardLabel(t)} spent`,
+        value: null,
+        change: formatSigned(-n * SHARDS_PER_PERFECT),
+      })),
   ]
 
   const ssr = (name: string, cols_: Cols, rows: { i: number }[]): RecapRow[] => {
