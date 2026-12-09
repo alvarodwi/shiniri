@@ -28,8 +28,8 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   `full/c{rid}_{skin}.webp` (`parseSkin(image)` → `skinArt('full', ...)`) in a 2:3 card that fills the panel. `utils/artBounds.ts` measures the drawn figure's box on load; the canvas is scaled so the figure fills the card width (at least the plain fit) and the window is centred on it, so a wide pose is cut at the canvas edges rather than shown small. A figure taller than the card hangs its head 4% from the top (zoom capped so the figure is at most 1.3 cards high), so the face always stays in; a
   missing file or an unparseable path falls back to the `mi` thumbnail, then to the name. The card's tilt is a twentieth of the grid's and its perspective is deep (3000px), because anything wider
   overflows the dialog and adds a scrollbar. Tapping the card turns
-  it to a pastel note (colour by costume id): a tilted thumbnail print, the name in display type, the grade as an ink stamp, ruled date and source rows and the price as a count sticker; the Art tape turns it back. The hidden face is `inert`.
-  Arrow keys and a horizontal swipe step through the shown results. A failed first read shows a plain line, the
+  it to a pastel note (colour by costume id): a tilted thumbnail print, the name in display type, the grade as an ink stamp, ruled date and source rows and the price as a count sticker; the Art tape turns it back; the name, costume name and source are line-clamped to two lines, so the note never scrolls and its footer stays pinned. The front carries a "Details ↻" sticker. Below the card, on both faces: ‹ Close › tapes and "n of N". The hidden face is `inert`. In the night theme the front's glow and dots are dimmed (`--glow`, `--dot`).
+  Arrow keys, a horizontal swipe and the ‹ › tapes step through the shown results. A failed first read shows a plain line, the
   raw error in small text and a Try again tape.
 - Shared with the Database page (`ui-database.md`): `components/PrintTile.vue` (tilted print, dashed slot with a
   fallback text, corner sticker slot), `components/PrintViewer.vue` (the dialog shell: backdrop, lift-in, tap

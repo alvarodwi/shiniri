@@ -87,6 +87,10 @@ function step(by: number) {
 // (never below the plain fit, and never so far that a tall figure is more than 1.3 cards high), then
 // centre the window on the figure. A figure taller than the card hangs its head from the top edge
 // instead, so the face always stays in. Sizes are in card heights.
+// 1-based place of the open costume in the shown order, for the "3 of 41" line.
+const pos = computed(() =>
+  picked.value ? results.value.findIndex((c) => c.costumeId === picked.value!.costumeId) + 1 : 0,
+)
 // The card's mat is the back note's pastel, so both faces of one costume share a colour.
 const mat = computed(
   () => `var(--note-${NOTE_COLORS[(Number(picked.value?.costumeId) || 0) % NOTE_COLORS.length]})`,
@@ -221,6 +225,9 @@ onMounted(() => store.load())
         </ul>
       </section>
       <div ref="sentinel" class="h-px" aria-hidden="true" />
+      <p v-if="visible >= results.length" class="ink-soft mt-10 text-center text-sm italic">
+        End of the album
+      </p>
       <BackToTop @click="focusSearch" />
     </template>
 
@@ -261,40 +268,52 @@ onMounted(() => store.load())
               <span v-else class="ink-soft grid size-full place-items-center p-4 italic">
                 {{ picked.costumeName || picked.nikke }}
               </span>
+              <span
+                class="count-sticker absolute right-3 bottom-3 rotate-2 px-3 py-0.5 text-sm font-bold"
+                aria-hidden="true"
+              >
+                Details ↻
+              </span>
             </button>
             <StickyNote
               :index="Number(picked.costumeId) || 0"
               class="flip-face back flex flex-col"
               :inert="!flipped"
             >
-              <header class="flex items-start gap-3">
-                <img
-                  v-if="costumeImage(picked.image)"
-                  :src="costumeImage(picked.image)!"
-                  alt=""
-                  class="photo-sticker aspect-[2/3] w-[36%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
-                />
-                <div class="min-w-0 pt-1">
-                  <p class="font-display text-3xl leading-none font-bold break-words">
-                    {{ picked.nikke }}
-                  </p>
-                  <p class="mt-2 italic">{{ picked.costumeName }}</p>
-                  <span v-if="picked.grade" class="grade-stamp mt-3 inline-block">
-                    {{ picked.grade }}
-                  </span>
-                </div>
-              </header>
-              <dl class="facts mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
-                <template v-if="picked.releaseDate">
-                  <dt>Released</dt>
-                  <dd class="tabular-nums">{{ dayLabel(picked.releaseDate) }}</dd>
-                </template>
-                <template v-if="picked.source">
-                  <dt>Source</dt>
-                  <dd>{{ picked.source }}</dd>
-                </template>
-              </dl>
-              <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+              <div class="min-h-0 flex-1 overflow-hidden">
+                <header class="flex items-start gap-3">
+                  <img
+                    v-if="costumeImage(picked.image)"
+                    :src="costumeImage(picked.image)!"
+                    alt=""
+                    class="photo-sticker aspect-[2/3] w-[36%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
+                  />
+                  <div class="min-w-0 pt-1">
+                    <p
+                      class="font-display line-clamp-2 text-2xl leading-none font-bold break-words"
+                    >
+                      {{ picked.nikke }}
+                    </p>
+                    <p class="mt-2 line-clamp-2 break-words whitespace-normal italic">
+                      {{ picked.costumeName.replace(/\u00a0/g, ' ') }}
+                    </p>
+                    <span v-if="picked.grade" class="grade-stamp mt-3 inline-block">
+                      {{ picked.grade }}
+                    </span>
+                  </div>
+                </header>
+                <dl class="facts mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
+                  <template v-if="picked.releaseDate">
+                    <dt>Released</dt>
+                    <dd class="tabular-nums">{{ dayLabel(picked.releaseDate) }}</dd>
+                  </template>
+                  <template v-if="picked.source">
+                    <dt>Source</dt>
+                    <dd class="line-clamp-2">{{ picked.source }}</dd>
+                  </template>
+                </dl>
+              </div>
+              <div class="flex items-end justify-between gap-2 pt-3">
                 <span
                   v-if="picked.priceUsd !== null"
                   class="count-sticker -rotate-3 px-3 py-0.5 text-xl font-bold"
@@ -302,19 +321,33 @@ onMounted(() => store.load())
                   {{ price(picked) }}
                 </span>
                 <span v-else />
-                <span class="flex gap-2">
-                  <button type="button" class="btn-tape focus" @click="flipped = false">Art</button>
-                  <button type="button" class="btn-tape focus" @click="viewer?.close()">
-                    Close
-                  </button>
-                </span>
+                <button type="button" class="btn-tape focus" @click="flipped = false">Art</button>
               </div>
             </StickyNote>
           </div>
         </div>
-        <button v-if="!flipped" type="button" class="btn-tape focus mt-5" @click="viewer?.close()">
-          Close
-        </button>
+        <div class="mt-5 flex items-center gap-3">
+          <button
+            type="button"
+            class="btn-tape focus"
+            :disabled="pos <= 1"
+            aria-label="Previous costume"
+            @click="step(-1)"
+          >
+            ‹
+          </button>
+          <button type="button" class="btn-tape focus" @click="viewer?.close()">Close</button>
+          <button
+            type="button"
+            class="btn-tape focus"
+            :disabled="pos >= results.length"
+            aria-label="Next costume"
+            @click="step(1)"
+          >
+            ›
+          </button>
+        </div>
+        <p class="ink-soft mt-2 text-sm tabular-nums">{{ pos }} of {{ results.length }}</p>
       </div>
     </PrintViewer>
   </main>
@@ -368,15 +401,24 @@ onMounted(() => store.load())
   backface-visibility: hidden;
 }
 .front {
+  --glow: rgb(255 255 255 / 0.55);
+  --dot: rgb(0 0 0 / 0.07);
   background:
-    radial-gradient(ellipse at 50% 42%, rgb(255 255 255 / 0.55), transparent 62%),
-    radial-gradient(circle at 1px 1px, rgb(0 0 0 / 0.07) 1px, transparent 1.5px) 0 0 / 7px 7px,
+    radial-gradient(ellipse at 50% 42%, var(--glow), transparent 62%),
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.5px) 0 0 / 7px 7px,
     var(--mat, var(--well));
   border: 2px solid var(--keyline);
   border-radius: 2px;
   box-shadow: var(--paper-shadow);
 }
 /* The grade, inked on the note like a rubber stamp: a doubled keyline in note ink, leaning. */
+:global(:root.dark) .front {
+  --glow: rgb(255 255 255 / 0.12);
+  --dot: rgb(255 255 255 / 0.06);
+}
+.btn-tape:disabled {
+  opacity: 0.4;
+}
 .grade-stamp {
   border: 2px solid currentColor;
   outline: 1px solid currentColor;
@@ -388,7 +430,6 @@ onMounted(() => store.load())
   letter-spacing: 0.14em;
   text-transform: uppercase;
   rotate: -4deg;
-  opacity: 0.85;
 }
 .facts > * {
   padding-block: 0.4rem;
@@ -404,7 +445,6 @@ onMounted(() => store.load())
     drop-shadow(0 6px 8px rgb(0 0 0 / 0.3));
 }
 .back {
-  overflow-y: auto;
   transform: rotateY(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
