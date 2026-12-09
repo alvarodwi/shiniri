@@ -25,9 +25,6 @@ const open = ref(0)
 const openIdx = computed(() => Math.min(open.value, store.count - 1))
 const done = (i: number) => isCardComplete(store.cards[i]!, store.source)
 const blank = (i: number) => JSON.stringify(store.cards[i]) === JSON.stringify(newCard())
-const ready = computed(
-  () => store.activeCards.filter((c) => isCardComplete(c, store.source)).length,
-)
 
 // Moving on by hand lands the card at the top; moving on by itself ('nearest') only scrolls if the
 // next card is out of view, so finishing a card never throws the page.
@@ -36,15 +33,15 @@ async function reveal(i: number, block: ScrollLogicalPosition = 'start') {
   await nextTick()
   document
     .getElementById(`gear-card-${i}`)
-    ?.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' })
+    ?.scrollIntoView({ block, behavior: calm() ? 'auto' : 'smooth' })
 }
 
 // The last pick of a card gets a moment to be seen before the card folds and the next one opens.
 function advance(i: number) {
   if (!store.firstIncomplete) return
   const next = store.firstIncomplete - 1
-  if (calm()) reveal(next)
-  else setTimeout(() => open.value === i && reveal(next), FOLD_DELAY_MS)
+  if (calm()) reveal(next, 'nearest')
+  else setTimeout(() => open.value === i && reveal(next, 'nearest'), FOLD_DELAY_MS)
 }
 
 function update(i: number, patch: Partial<GearCardType>) {
@@ -143,9 +140,7 @@ const saveHint = computed(() =>
   !store.date
     ? 'Pick a date to save.'
     : store.firstIncomplete
-      ? store.count > 1
-        ? `${ready.value} of ${store.count} ready. Finish item ${store.firstIncomplete} ›`
-        : 'Finish item 1 ›'
+      ? `Finish item ${store.firstIncomplete} ›`
       : '',
 )
 
@@ -169,13 +164,6 @@ const headDate = computed(() =>
 )
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
-
-// Arms is gacha (log what came out); a Selection Box is a choice (log what was picked).
-const HINTS: Record<GearSource, string> = {
-  arms: 'Gacha: log what each Arms gave you.',
-  box: 'Your pick: log what you chose.',
-  furnace: 'Per attempt: target, both sacrifices, result.',
-}
 </script>
 
 <template>
@@ -198,9 +186,6 @@ const HINTS: Record<GearSource, string> = {
         :selected="store.source"
         @pick="pickSource($event as GearSource)"
       />
-      <p class="pt-1 pb-1 text-sm italic">
-        {{ HINTS[store.source] }}
-      </p>
     </StickyNote>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
@@ -254,7 +239,7 @@ const HINTS: Record<GearSource, string> = {
       </p>
     </div>
 
-    <div class="savebar flex flex-col gap-2">
+    <div class="savebar">
       <p v-if="undo" role="status" class="ink-soft flex items-center justify-between gap-2 text-sm">
         {{ undo.msg }}
         <button
@@ -265,24 +250,9 @@ const HINTS: Record<GearSource, string> = {
           Undo
         </button>
       </p>
-      <div class="flex items-end gap-3">
-        <button
-          v-if="saveHint && !store.error"
-          id="save-hint"
-          type="button"
-          class="focus ink-soft min-h-12 flex-1 text-left text-sm underline decoration-dotted underline-offset-4"
-          @click="jump"
-        >
-          {{ saveHint }}
-        </button>
-        <div :class="saveHint && !store.error ? 'w-40 shrink-0' : 'w-full'">
-          <SaveButton
-            :store="store"
-            :aria-describedby="saveHint && !store.error ? 'save-hint' : undefined"
-            >{{ `Save ${store.count} ${store.count === 1 ? 'item' : 'items'}` }}</SaveButton
-          >
-        </div>
-      </div>
+      <SaveButton :store="store" :hint="saveHint" @hint="jump">{{
+        `Save ${store.count} ${store.count === 1 ? 'item' : 'items'}`
+      }}</SaveButton>
     </div>
   </main>
 </template>

@@ -31,16 +31,12 @@ const SLOT_OPTIONS = SLOTS.map((v) => ({ value: v, label: v }))
 
 const group = computed(() => (props.owner ? `${props.owner} ${props.label}` : props.label))
 const picked = computed(() =>
-  [props.manufacturer, props.classType, props.slotType].filter(Boolean).join(' '),
+  // A locked slot is already the label, so naming it again would repeat it.
+  [props.manufacturer, props.classType, !props.lockSlot && props.slotType]
+    .filter(Boolean)
+    .join(' '),
 )
-const AND = new Intl.ListFormat('en', { type: 'conjunction' })
-const missing = computed(() =>
-  [
-    !props.slotType && 'slot',
-    !props.manufacturer && 'manufacturer',
-    !props.classType && 'class',
-  ].filter((m) => m !== false),
-)
+const complete = computed(() => !!props.slotType && !!props.manufacturer && !!props.classType)
 </script>
 
 <template>
@@ -58,23 +54,18 @@ const missing = computed(() =>
         <span class="flex items-baseline gap-2"
           ><slot /><span class="field-label">{{ label }}</span></span
         >
-        <span v-if="!missing.length" class="font-semibold">
+        <span v-if="complete" class="font-semibold">
           {{ manufacturer }} {{ classType }} {{ slotType }}
         </span>
         <template v-else>
           <span v-if="picked" class="font-semibold">{{ picked }}</span>
-          <span v-if="picked" class="text-sm">Still to pick: {{ AND.format(missing) }}.</span>
         </template>
       </p>
       <slot name="aside" />
     </div>
 
-    <!-- Each row names what is picked beside its label, since the glyph taps carry no text. -->
     <div v-if="!lockSlot" class="flex flex-col">
-      <span class="flex items-baseline gap-2"
-        ><span class="field-label">Slot</span
-        ><span v-if="slotType" class="text-sm">{{ slotType }}</span></span
-      >
+      <span class="field-label">Slot</span>
       <TapGroup
         variant="box"
         :label="`${group} slot`"
@@ -85,12 +76,7 @@ const missing = computed(() =>
     </div>
 
     <div v-if="!lockManufacturer" class="flex flex-col">
-      <span class="flex items-baseline gap-2"
-        ><span class="field-label">Manufacturer</span
-        ><span class="text-sm">{{
-          manufacturer ?? MAKERS.map((m) => m.label).join(' · ')
-        }}</span></span
-      >
+      <span class="field-label">Manufacturer</span>
       <TapGroup
         variant="glyph"
         :label="`${group} manufacturer`"
@@ -101,12 +87,7 @@ const missing = computed(() =>
     </div>
 
     <div class="flex flex-col">
-      <span class="flex items-baseline gap-2"
-        ><span class="field-label">Class</span
-        ><span class="text-sm">{{
-          classType ?? CLASSES.map((c) => c.label).join(' · ')
-        }}</span></span
-      >
+      <span class="field-label">Class</span>
       <TapGroup
         variant="glyph"
         :label="`${group} class`"

@@ -64,7 +64,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <button
         :id="hintId"
         type="button"
-        class="focus ink-soft relative px-2 text-sm underline decoration-dotted underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+        class="focus ink relative px-2 text-sm underline decoration-dotted underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
         @click="emit('hint')"
       >
         {{ hint }}

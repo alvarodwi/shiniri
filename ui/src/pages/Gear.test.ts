@@ -27,7 +27,7 @@ describe('Gear page', () => {
       await nextTick()
     }
     expect(first().querySelector('[aria-label^="Edit Item 1"]')).not.toBeNull()
-    expect(el.textContent).toContain('1 of 2 ready. Finish item 2 ›')
+    expect(el.textContent).toContain('Finish item 2 ›')
 
     first().querySelector<HTMLElement>('[aria-label^="Edit Item 1"]')!.click()
     await nextTick()

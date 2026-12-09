@@ -6,6 +6,7 @@ import { bossArt, rockArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { BOSSES } from '@/types/anomaly'
@@ -33,8 +34,43 @@ const haul = computed(() => {
   return gears ? `${gears} ${gears === 1 ? 'gear' : 'gears'} · ${mods}` : mods
 })
 
-const goToRun = (n: number) =>
-  document.getElementById(`run-${n}`)?.scrollIntoView({ block: 'center' })
+const savedLabel = (s: { updatedRange: string; count: number }) =>
+  s.updatedRange.startsWith("'Gear'")
+    ? `${s.count} gear ${s.count === 1 ? 'piece' : 'pieces'}`
+    : `${s.count} ${s.count === 1 ? 'run' : 'runs'}`
+
+// A day is saved once, so the way on from a logged day is the next one.
+const nextDay = () => {
+  const d = new Date(`${store.date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + 1)
+  store.date = d.toISOString().slice(0, 10)
+}
+
+const prettyDate = computed(() =>
+  new Date(`${store.date}T00:00:00`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }),
+)
+
+// 'nearest' scrolls only when the target is off screen; the cards' scroll-mb keeps it clear of the save bar.
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const ease = () => ({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }) as const
+const goToRun = (n: number) => document.getElementById(`run-${n}`)?.scrollIntoView(ease())
+
+// A pick that finishes a run eases the next run still needing gear into view, after a beat so the
+// pick is seen.
+watch(
+  () => store.missingGear,
+  (n, was) => {
+    if (n > was && was > 0)
+      setTimeout(
+        () => document.getElementById(`run-${n}`)?.scrollIntoView(ease()),
+        calm() ? 0 : 700,
+      )
+  },
+)
 
 // The form resets on save, so the confirmation sits at the top and is brought into view.
 const savedNote = ref<InstanceType<typeof StickyNote> | null>(null)
@@ -43,7 +79,7 @@ watch(
   async (r) => {
     if (!r) return
     await nextTick()
-    savedNote.value?.$el.scrollIntoView({ block: 'center' })
+    setTimeout(() => savedNote.value?.$el.scrollIntoView(ease()), calm() ? 0 : 700)
   },
 )
 </script>
@@ -52,32 +88,47 @@ watch(
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <header class="flex flex-col gap-1 pt-4">
       <p class="running-head flex justify-between tabular-nums">
-        <span>Journal</span><span>{{ store.date }}</span>
+        <span>Journal</span>
       </p>
       <h2 class="page-title text-center">Anomaly</h2>
     </header>
 
+    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
+    <StickyNote
+      v-if="store.lastSaved.length"
+      ref="savedNote"
+      :key="store.lastSaved[0]!.updatedRange"
+      color="apricot"
+      remark
+      role="status"
+      class="stick-on font-hand mt-5 self-start text-sm"
+    >
+      <p v-for="saved in store.lastSaved" :key="saved.updatedRange" class="pt-1">
+        Saved {{ savedLabel(saved) }}.
+        <span class="ink-soft hidden text-xs sm:inline">{{ saved.updatedRange }}</span>
+      </p>
+    </StickyNote>
+
     <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
       <label for="anomaly-date" class="field-label pt-1">Date</label>
       <input id="anomaly-date" v-model="store.date" type="date" class="input-line w-full" />
-      <label v-if="!store.locked" class="flex min-h-11 items-center gap-2">
-        <input
-          type="checkbox"
-          class="size-5"
-          :checked="store.doubleDay"
-          @change="store.setDoubleDay(($event.target as HTMLInputElement).checked)"
-        />
-        Double day
-      </label>
+      <TapGroup
+        v-if="!store.locked"
+        label="Double day"
+        class="tap-outlined"
+        :options="[{ value: 'double', label: 'Double day' }]"
+        :selected="store.doubleDay ? ['double'] : []"
+        @pick="store.setDoubleDay(!store.doubleDay)"
+      />
     </StickyNote>
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
     <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
-      <p class="ink-soft text-sm tabular-nums">
-        <span class="ink font-semibold">{{ haul }}</span>
-        · {{ store.loggedRows.length }} runs on {{ store.date }}
-      </p>
+      <button type="button" class="btn-tape focus self-start" @click="nextDay">
+        <span class="tape-emoji rotate-8" aria-hidden="true">📅</span>Log the next day
+      </button>
+      <p class="ink text-sm font-semibold tabular-nums">{{ haul }}</p>
       <ol class="flex flex-col gap-5">
         <StickyNote
           v-for="(row, i) in store.loggedRows"
@@ -97,7 +148,7 @@ watch(
           <span class="flex min-w-0 flex-1 flex-col gap-1">
             <span class="flex items-baseline gap-2">
               <span class="font-display text-xl tabular-nums">#{{ i + 1 }}</span>
-              <span class="truncate font-semibold">{{ row[1] }}</span>
+              <span class="font-semibold break-words">{{ row[1] }}</span>
             </span>
             <span class="text-sm tabular-nums">Stage {{ row[2] }}</span>
             <span
@@ -128,6 +179,7 @@ watch(
               :style="stickerStyle(i + 3)"
             />
             <span
+              v-if="row[4] !== '0'"
               aria-hidden="true"
               class="tap-pick absolute -right-1 -bottom-1 min-w-5 rounded-[3px] border px-1 text-center text-xs font-semibold tabular-nums"
               >×{{ row[4] }}</span
@@ -136,17 +188,14 @@ watch(
           </span>
         </StickyNote>
       </ol>
-      <!-- Editing the sheet on a phone is painful, so the fix hint shows on larger screens only. -->
-      <p class="ink-soft hidden text-sm sm:block">
-        Fix mistakes directly in the
-        <a
-          :href="sheetUrl"
-          target="_blank"
-          rel="noopener"
-          class="focus underline underline-offset-3"
-          >sheet</a
-        >.
-      </p>
+      <!-- Editing the sheet on a phone is painful, so the link shows on larger screens only. -->
+      <a
+        :href="sheetUrl"
+        target="_blank"
+        rel="noopener"
+        class="focus ink-soft hidden text-sm underline underline-offset-3 sm:inline"
+        >Open the sheet</a
+      >
     </section>
 
     <div v-else class="flex flex-col gap-5 pt-6">
@@ -155,12 +204,15 @@ watch(
         :key="i"
         :run="run"
         :index="i"
+        :touched="store.touched[i] ?? false"
         @defaults="store.setBossOrStage(i, $event)"
         @update="store.setRun(i, $event)"
       />
     </div>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
+    <p v-if="store.error && !store.runs.length" role="alert" class="text-accent-ink py-3">
+      {{ store.error }}
+    </p>
     <!-- A failed first read leaves no runs to show, so offer the way out. -->
     <button
       v-if="store.status === 'error' && !store.runs.length"
