@@ -831,5 +831,12 @@
   "name": "Diesel: Winter Sweets",
   "start": "2026-12-03",
   "end": "2026-12-23"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "34",
+  "name": "Quiry: Blind Rudolph",
+  "start": "2026-12-10",
+  "end": "2026-12-31"
  }
 ]
