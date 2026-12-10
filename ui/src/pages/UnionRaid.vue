@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStorage } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
@@ -28,17 +29,19 @@ const VIEWS = [
   { value: 'bosses', label: 'Bosses' },
 ]
 
-const mode = ref<Mode>('hard')
-const view = ref<'members' | 'bosses'>('members')
+// Remembered like the Raid page's Solo | Union tab.
+const mode = useStorage<Mode>('shiniri.unionMode', 'hard')
+const view = useStorage<'members' | 'bosses'>('shiniri.unionView', 'members')
 const picked = ref<number | null>(null)
-const open = ref<string | null>(null)
+// Several rows may stay open, so two members' squads can be read side by side.
+const open = ref<string[]>([])
 
 const seasons = computed(() => [...new Set(store.hits.map((h) => h.season))].sort((a, b) => a - b))
 // Newest finished season until one is picked.
 const season = computed(() => picked.value ?? seasons.value.at(-1) ?? null)
 function pickSeason(n: number) {
   picked.value = n
-  open.value = null
+  open.value = []
 }
 const members = computed(() =>
   season.value ? memberRows(store.hits, season.value, mode.value) : [],
@@ -48,29 +51,40 @@ const progress = computed(() => store.seasons.find((s) => s.season === season.va
 
 function setMode(m: string) {
   mode.value = m as Mode
-  open.value = null
+  open.value = []
 }
 function setView(v: string) {
   view.value = v as 'members' | 'bosses'
-  open.value = null
+  open.value = []
 }
-const toggle = (key: string) => (open.value = open.value === key ? null : key)
+const toggle = (key: string) =>
+  (open.value = open.value.includes(key)
+    ? open.value.filter((k) => k !== key)
+    : [...open.value, key])
 
-// Hard level 4 is measured by damage dealt, every other level by HP left.
+// Hard level 4 is ranked by damage dealt (shown on the recap note), every other level by HP left.
 function summary(s: SeasonRow) {
   const parts = [s.mode && `${s.mode[0].toUpperCase()}${s.mode.slice(1)} level ${s.level ?? '?'}`]
   if (s.bossesDown !== null) parts.push(`${s.bossesDown} bosses down`)
-  if (s.damageDealt !== null) parts.push(`${formatLarge(s.damageDealt)} dealt`)
-  else if (s.hpLeft !== null) parts.push(`${formatLarge(s.hpLeft)} HP left`)
+  if (s.damageDealt === null && s.hpLeft !== null) parts.push(`${formatLarge(s.hpLeft)} HP left`)
   return parts.filter(Boolean).join(' · ')
 }
 const full = (n: number) => n.toLocaleString('en-US')
 
 const mine = computed(() => members.value.find((m) => m.mine))
 const rank = computed(() => members.value.findIndex((m) => m.mine) + 1)
+// The union's total for the mode: the figure the in-game ranking uses. Hard takes the season's own
+// damageDealt when the sheet has it, else the hits' sum.
+const total = computed(
+  () =>
+    (mode.value === 'hard' ? progress.value?.damageDealt : null) ??
+    members.value.reduce((s, m) => s + m.damage, 0),
+)
+// A small share keeps a decimal: 0.4% must not read as 0%.
 const share = computed(() => {
-  const total = members.value.reduce((s, m) => s + m.damage, 0)
-  return mine.value && total ? Math.round((mine.value.damage / total) * 100) : 0
+  if (!mine.value || !total.value) return '0'
+  const pct = (mine.value.damage / total.value) * 100
+  return pct < 10 ? pct.toFixed(1) : String(Math.round(pct))
 })
 // Hits as pencil tally marks: groups of five, the fifth a stroke across the other four.
 const tally = (n: number) =>
@@ -101,43 +115,37 @@ const dayTag = (day: number, j: number) => ({
         <span v-if="progress">{{ summary(progress) }}</span>
       </SeasonStepper>
 
-      <StickyNote :index="0" class="flex gap-3" aria-label="Filters">
-        <div class="flex flex-1 flex-col gap-1 pt-1">
-          <span class="field-label">Mode</span>
-          <TapGroup variant="box" label="Mode" :options="MODES" :selected="mode" @pick="setMode" />
-        </div>
-        <div class="flex flex-1 flex-col gap-1 pt-1">
-          <span class="field-label">Group by</span>
-          <TapGroup
-            variant="box"
-            label="Group by"
-            :options="VIEWS"
-            :selected="view"
-            @pick="setView"
-          />
-        </div>
-      </StickyNote>
-
-      <StickyNote v-if="mine" :index="1" class="yours" aria-label="Your raid">
+      <StickyNote :index="1" class="yours" aria-label="Your raid">
         <h3>your {{ mode }} raid</h3>
-        <span class="stat"
+        <span v-if="mine" class="stat"
           ><small>Rank</small
           ><strong
-            >#{{ rank }} <small>of {{ members.length }}</small></strong
+            >#{{ rank }} <small>of {{ members.length }} hitting</small></strong
           ></span
         >
-        <span class="stat"
+        <span v-if="mine" class="stat"
           ><small>Damage</small><strong>{{ formatLarge(mine.damage) }}</strong></span
         >
-        <span class="stat"
-          ><small>Hits</small><strong>{{ mine.hits.length }}</strong></span
+        <span v-if="mine" class="stat"
+          ><small>Share</small><strong>{{ share }}%</strong></span
         >
         <span class="stat"
-          ><small>Best hit</small><strong>{{ formatLarge(mine.best) }}</strong></span
+          ><small>Union total</small><strong>{{ formatLarge(total) }}</strong></span
         >
-        <span class="stat wide"
-          ><small>Share of the union's damage</small><strong>{{ share }}%</strong></span
-        >
+        <span v-if="!mine" class="ink-soft">No {{ mode }} hits from you this season.</span>
+      </StickyNote>
+
+      <StickyNote :index="0" class="filters" aria-label="Filters">
+        <span class="field-label">Mode</span>
+        <TapGroup variant="box" label="Mode" :options="MODES" :selected="mode" @pick="setMode" />
+        <span class="field-label">Group by</span>
+        <TapGroup
+          variant="box"
+          label="Group by"
+          :options="VIEWS"
+          :selected="view"
+          @pick="setView"
+        />
       </StickyNote>
 
       <p v-if="!members.length" class="ink-soft py-6">No {{ mode }} hits this season.</p>
@@ -148,7 +156,7 @@ const dayTag = (day: number, j: number) => ({
             type="button"
             class="focus press row"
             :class="m.mine ? 'mine' : ''"
-            :aria-expanded="open === m.memberId"
+            :aria-expanded="open.includes(m.memberId)"
             @click="toggle(m.memberId)"
           >
             <span class="n">{{ i + 1 }}</span>
@@ -168,7 +176,7 @@ const dayTag = (day: number, j: number) => ({
               <span>best {{ formatLarge(m.best) }}</span>
             </span>
           </button>
-          <ul v-if="open === m.memberId" class="hits">
+          <ul v-if="open.includes(m.memberId)" class="hits">
             <li v-for="(h, j) in m.hits" :key="j" class="hit">
               <span class="count-sticker day" :style="dayTag(h.day, j)">Day {{ h.day }}</span>
               <span class="what"
@@ -194,7 +202,7 @@ const dayTag = (day: number, j: number) => ({
           <button
             type="button"
             class="focus press row"
-            :aria-expanded="open === b.key"
+            :aria-expanded="open.includes(b.key)"
             @click="toggle(b.key)"
           >
             <RaidBoss
@@ -226,7 +234,7 @@ const dayTag = (day: number, j: number) => ({
               <span v-if="b.finalBy" class="font-hand">finished by {{ b.finalBy }}</span>
             </span>
           </button>
-          <ul v-if="open === b.key" class="hits">
+          <ul v-if="open.includes(b.key)" class="hits">
             <li v-for="(h, j) in b.hits" :key="j" class="hit">
               <span class="count-sticker day" :style="dayTag(h.day, j)">Day {{ h.day }}</span>
               <span class="what" :class="h.nickname === ME ? 'font-bold' : ''">{{
@@ -246,11 +254,6 @@ const dayTag = (day: number, j: number) => ({
           </ul>
         </li>
       </ul>
-
-      <p class="ink-soft text-xs">
-        Finished seasons only: a season reaches the sheet after it ends. Members with no hit are not
-        listed.
-      </p>
     </template>
   </main>
 </template>
@@ -281,8 +284,11 @@ const dayTag = (day: number, j: number) => ({
   line-height: 1.15;
   font-variant-numeric: tabular-nums lining-nums;
 }
-.stat.wide {
-  grid-column: 1 / -1;
+.filters {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
 }
 .row {
   display: grid;
