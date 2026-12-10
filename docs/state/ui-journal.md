@@ -30,30 +30,43 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
   Selection Box, Arms Furnace) under a "Source" label; the row still writes the full
   `GEAR_SOURCES` string. The Day note is compact so card #1 is in reach on
-  a phone: Date beside an Items stepper (- n +, 1-10), then Source. "Add another" (full width)
-  follows the last card; a card after the first has a quiet "Remove #n" (the page offers "Undo"
-  until the next add or save; the stepper's - and + use the same remove and add) and, while blank,
-  a "Same as #n" tape (`copyCard`, a deep copy) on the Selection Box source only (ADR 0019).
-- Gear first screen: the head date uses the date field's locale format; the source hint shows only
-  for Box and Furnace; an empty picker header is just "#n Gear" (no "Pick the ..." line until
+  a phone: the Date field on its own full row (no item count; the cards and the Save label carry it), then Source and its hint. "Add another"
+  (full width) follows the last card; a card after the first has a ✕ Remove, top-right whether open or folded (card 1 gets a ✕ Clear once it has picks). The
+  page's one Undo bar (inside the savebar; it lapses on any edit, add, copy, save or after 8 s) covers a remove and a
+  source switch. A blank card after the first has, on the Selection Box source only, a "Same as #n" tape in the picker header beside `#n` (`GearPicker` `aside` slot; `copyCard`, a deep copy; ADR 0019).
+- Gear first screen: the head date uses the date field's locale format; every source has a one-line
+  hint; an empty picker header is just "#n Gear" (no "Pick the ..." line until
   something is picked); an unpicked Manufacturer or Class row lists the option names in glyph order
-  beside its label; the save hint appears only when there is more than one card (or no date), and sits
-  beside the Save button (also for one card: "Finish item 1 ›"), so the savebar is one line. A new furnace card starts with the last card's target.
+  beside its label; the save hint appears when a card is incomplete or the date is missing ("Finish item 1 ›" for one
+  card) and sits above the full-width Save button (ADR 0021). A new furnace card starts with the last card's target.
   At 10 items "Add another" is replaced by a one-line note.
 - Gear cards (`pages/Gear.vue`, `GearCard.vue`): only the card being worked on is open. A finished
   card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with the same ✕ Remove beside it from item 2; finishing a card opens
   the first incomplete one, after a 900ms beat (none under reduced motion) so the last pick is
-  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way, and sacrifice 2 and the result open only once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
+  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it. Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
   apricot saved note sits under the Day note and lists each saved piece and each furnace attempt (`lastSaved[].lines`). The save hint reads "Finish item K ›"
-  and is a button that opens that card (or focuses the date). A save error replaces it above Save (shown by
+  and is a button that opens that card (or focuses the date). The hint's jump to the date is smooth and only if the field is off screen. A save error replaces it above Save (shown by
   `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
   `quiet`, and picker group labels carry "Item n". Picker rows carry only their label; the header
   names the picks so far. No page states how to use it (owner-only app, `PRODUCT.md` Owner Preferences).
 - Level (`pages/Level.vue`): running head and chapter title, the unframed `LevelChart`
-  (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a dot per day, the daily
-  pace pencilled in the caption, and a dashed pencil line to the target the form would save (only
-  while it can save); date, level and notes on one yellow note, and the last save as an apricot
-  note.
+  (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a filled dot per day over
+  the last 90 days (the last 6 points when sparser; the caption then names the real span in days),
+  the pace over that stretch in the caption (dropped while a target is pencilled), a pencilled first
+  level at the left end, and one dashed pencil tick to the target the form would save. The axis
+  always ends at the form date; an unsavable level shows no pencil. The only level control is the
+  +5/+10/+15/+20 `TapGroup` chips (no typed box, no "Writes N rows" line: the pencil tick is the
+  preview). Exception: with nothing logged yet the chips have no base, so a number box (multiple of
+  5) takes the first level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
+  as "Logged for 10 Dec 2026. Change" and opens its field on a tap, or already when it is not today
+  or is invalid (dashed border and `aria-describedby` to the save-bar reason). Notes sit on one
+  yellow note. The one reason Save is dead shows once in the save bar (error-styled via
+  `SaveButton`'s `problem`); after a save it reads "Saved N rows. Pick the next level to log more."
+  The last save is an apricot note; the sheet range shows from `sm` up (ADR 0020). No confirm and no
+  undo on purpose: a jump up to 20 is rare for a veteran account, and the form is append-only.
+- After a save the level store blanks `target` and stays `saved`; `canSave` is false until a new
+  level is picked (`store.edited()` on any level or date edit), so a stray second tap cannot log a
+  duplicate row.
 
 ## Invariants and rules
 
@@ -102,7 +115,7 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   dashed slot with the initial (`@error`). Each page sizes the slot through its own `.boss` class: 4rem in Union Raid (spanning the row's two lines), 4.5rem in Solo Raid. Tests: `bosses.test.ts`.
 - Level keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
   level, unreadable rows skipped), read with the last level from columns A:B and drawn by
-  `LevelChart` when there are two points or more.
+  `LevelChart` (its last 90 days) when the window has two points or more.
 - Level writes one row per `LEVEL_STEP` (5) level, never more than `LEVEL_MAX_JUMP` (20) per save.
   Column C carries a per-row formula (`daysElapsed` in `levelRows.ts`), so these rows hold a formula
   the app writes. The note goes on the last step row only.

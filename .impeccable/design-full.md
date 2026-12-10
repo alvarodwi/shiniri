@@ -179,7 +179,7 @@ Two page colours, ink and pencil, five note pastels, one seal. Every colour has 
 
 ### Named Rules
 **The Serif Rule.** Every word is serif. No sans-serif fallback is ever the intended face.
-**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: "Overcore" small, the joke line larger beneath it.
+**The Pencil Rule.** Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace, first level and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: "Overcore" small, the joke line larger beneath it.
 **The Tabular Rule.** Numbers use tabular lining figures (`tabular-nums lining-nums`), so counts line up.
 
 ## Layout
@@ -303,7 +303,9 @@ One shared component for every row of choices. On the page: line border, transpa
 Straight on the paper: no frame, no gridlines, no axis rules; only the first and last dates under it in pencil.
 - **Ink line:** the logged history as two ink strokes (2.25px, and a 1px one at 45% a hair off it), each segment nudged by a fixed wobble list so it reads hand-drawn and never shifts between renders. A small ink dot per logged day, a larger one on the last; dots are HTML so the stretched viewBox cannot squash them.
 - **Pencil preview:** while the form can save, a dashed pencil line (`--pencil`, 1.5px) runs from the last ink point to the target on the form's date, ending in a dashed ring and the target in Klee One with a question mark ("785?"). It fades in per new target, skipped under reduced motion. When nothing can be saved, the last level is pencilled beside the last dot instead.
-- **Caption:** "Level over time", with the daily pace pencilled on the right.
+- **First level:** the starting level pencilled in Klee One above the first dot, so the line reads from a number to a number.
+- **Caption:** "Level over time", with the daily pace pencilled on the right; the pace goes while a target is pencilled, since the dashed tick is steeper than it.
+- **Form beside it:** the Level note has no typed level box. The +5 to +20 `box` chips under "Levels gained" are the only control (a number box appears only when nothing is logged yet), and the date is a quiet "Logged for 10 Dec 2026. Change" line that opens the field on a tap, or on its own when invalid, with the dashed error border. The pencil tick is the preview of what Save writes.
 - No remarks on the curve itself: month gains crowded the line on a phone and were taken out.
 
 ### Answer note (Outpost `LevelUpSim`)

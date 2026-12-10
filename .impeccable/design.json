@@ -198,7 +198,7 @@
       },
       "hand": {
         "displayName": "Hand",
-        "purpose": "Margin remarks the app writes (last save, Overcore, the Level chart's pace and target, Banners' window and patch-day remarks)."
+        "purpose": "Margin remarks the app writes (last save, Overcore, the Level chart's pace, first level and target, Banners' window and patch-day remarks)."
       }
     },
     "shadows": [
@@ -396,7 +396,7 @@
       },
       {
         "name": "The Pencil Rule",
-        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: \"Overcore\" small, the joke line larger beneath it.",
+        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace, first level and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: \"Overcore\" small, the joke line larger beneath it.",
         "section": "typography"
       },
       {
