@@ -17,7 +17,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
-  calls `discard()`. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  calls `discard()`. Neither tab has an h2 title. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the

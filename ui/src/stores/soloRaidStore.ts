@@ -10,13 +10,13 @@ import type { RaidEntry, RankMode, Weakness } from '@/types/soloRaid'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
 
-const newEntry = (season: number | null): RaidEntry => ({
+const newEntry = (season: number | null, rankMode: RankMode = 'percent'): RaidEntry => ({
   season,
   date: gameDay(),
   boss: '',
   weakness: null,
   damage: '',
-  rankMode: 'percent',
+  rankMode,
   rank: '',
   comments: '',
 })
@@ -37,7 +37,8 @@ export const useSoloRaidStore = defineStore('soloRaid', {
   getters: {
     row: (state) => toRow(state.entry),
     // The season is loaded from the sheet, so it is the baseline, not input.
-    isDirty: (state) => isEntryDirty(state.entry, newEntry(state.entry.season)),
+    isDirty: (state) =>
+      isEntryDirty(state.entry, newEntry(state.entry.season, state.entry.rankMode)),
     canSave(): boolean {
       return this.row !== null && this.status !== 'loading' && this.status !== 'saving'
     },
@@ -66,7 +67,7 @@ export const useSoloRaidStore = defineStore('soloRaid', {
     },
 
     discard() {
-      this.entry = newEntry(this.entry.season)
+      this.entry = newEntry(this.entry.season, this.entry.rankMode)
     },
 
     setWeakness(w: Weakness) {
@@ -94,7 +95,7 @@ export const useSoloRaidStore = defineStore('soloRaid', {
           'SoloRaid',
         )
         // Clear the form before reloading, so a failed reload can't leave the row to be saved twice.
-        this.entry = newEntry(null)
+        this.entry = newEntry(null, this.entry.rankMode)
         this.lastSaved = updatedRanges[0]
         this.status = 'idle' // the write is done; let load run
         if (await this.load(api)) this.status = 'saved'

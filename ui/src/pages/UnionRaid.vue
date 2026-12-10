@@ -87,8 +87,6 @@ const dayTag = (day: number, j: number) => ({
 
 <template>
   <main class="flex w-full max-w-xl flex-col gap-[1.1rem] px-4 pb-24">
-    <h2 class="page-title pt-2 text-center">Union Raid</h2>
-
     <p v-if="store.status === 'loading' || store.status === 'idle'" class="ink-soft py-8">
       Reading the sheet…
     </p>
