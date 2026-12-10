@@ -11,8 +11,8 @@ only reads the counts, so boxes set on Resource gen feed it.
 
 Paperback layout (DESIGN.md): running head and chapter title, the tabs as `ChapterTabs` (a centred contents
 line with a pencil underline). Field groups sit on `StickyNote`s in page order: on Resource gen the level and
-per-hour rates (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
-is the `<details>`) and the Total (apricot); on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
+level (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
+is the `<details>`) and the Total, a sticky `savebar` strip; on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
 the goal answer (pink) and "Edit what you have" (mint, also the `<details>`), the reach line
 inside the goal note. A 🎯 emoji sticker sits beside the goal number. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
 are `sticker-sm`.
@@ -25,6 +25,7 @@ are `sticker-sm`.
   cell is `level` and checks the four headers verbatim. Levels 1-800 are filled. Layout and origin of
   the tab: `docs/sheet-formulas.md`, Metadata and BoxCalc.
 - The level is the newest non-empty `Profile.outpostLevel` (`readLatest`), with an override field.
+- No per-hour block: the "each" figures under the counts carry it.
 - Tactics Academy is fixed at maxed: ×1.6 credits, ×1.45 battle data, ×1.45 core dust (`MAXED`). The
   research can't be undone in game, so it isn't read from the sheet.
 - One box is `floor(perMin × mod × 60 × hours)`, rounded per box like BoxCalc's `ROUNDDOWN`, then
@@ -53,16 +54,12 @@ are `sticker-sm`.
   those hours; each row shows what one set gives per resource, led by the currency icon. Their worth is
   `fundsTotal`; `total` does not include it. Both counts live in the same `shiniri.outpost.boxes` key, and saves from
   before them read as none (`cleanCounts`).
-- One Total note closes the tab, with a `TapGroup` `box` toggle, Boxes or + Funds (not kept; starts
-  on Boxes): `total`, or `total` plus `fundsTotal` (`Outpost.vue#grandTotal`). Each resource leads with its
-  currency icon (`CurrencyLabel`, `outpost.ts#CURRENCY`, shared with the sim along with `LABEL`, the
-  resource names, and `mapResources`, which builds one number per resource).
-- Every "N each" hint under a count (boxes, Challenger, CG supply) is `EachHint.vue`: the currency
-  icon of what one box pays out, then the number, then "each". The icon and number are
+- The Total is a sticky strip at the bottom of Resource gen (`savebar`, so the answer stays in view while counts are typed): the three totals led by their currency icon, a `TapGroup` `box` toggle, + Boxes or + Funds, and Clear counts. The toggle is the same `mode` as the sim's Resources to use, owned by `Outpost.vue` (`outpost.ts#MODES`, `readMode`, key `shiniri.outpost.useBoxes`): picking one moves the other, and + Boxes on the sim's In hand turns it to + Boxes. Clear counts zeroes every count and turns into Undo clear until the next edit.
+- Every hint under a count (boxes, Challenger, CG supply) is `EachHint.vue`: the currency
+  icon of what one box pays out, then the number, no word. The icon and number are
   `CurrencyAmount.vue`, which the growth-set rows reuse (with the currency name as the icon's alt
   text). The crate icons (`caseArt`) mark the boxes and column heads; amounts carry the currency
-  icon (`currencyArt`). In a narrow column the word drops to its own line, with the icon kept
-  beside its number.
+  icon (`currencyArt`).
 - Every count field (box sizes, Challenger, CG supply, growth sets, and the sim's in-hand fields) is
   `CountInput.vue`: a `v-model` that keeps a whole count up to its `max` and settles the field on
   blur, so a page binds `counts[r][h]` directly and has no setters.
@@ -87,7 +84,7 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   Every field can be typed over; none of it is saved.
 - Order on the tab: goal level (with "You're at synchro level N.", or a note to type one when none
   is logged), the Resources to use toggle (`TapGroup`: In
-  hand, + Boxes, + Funds, default In hand, kept in `shiniri.outpost.useBoxes`), the goal note, the
+  hand, + Boxes, + Funds, default In hand, the shared `mode`), the goal note, the
   reach remark, then a collapsed "Edit what you have" holding the synchro level and the three in-hand
   fields. The toggle is a ladder and picks what the goal note and the reach remark spend: the hand, the hand plus the box
   totals, or those plus the investment funds, all at the outpost level (boxes and funds count as
@@ -102,12 +99,12 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   with "≈ 13 1H boxes" ("more 1H boxes" once boxes or funds are already counted; `oneHourBoxes`,
   rounded up, hidden without rates or when a 1H box is worth 0). Covered resources share one line
   ("Credits covered.", or the spare amounts when all three are). No error colour: the verdict says
-  short. "Show the working" folds a Need / have table (the have column is labelled by the mode).
+  short. "Show the working" folds a Need table with In hand, then Boxes and Funds columns as far as the mode reaches.
 - "Edit what you have" starts open when there is no synchro level or no full snapshot.
 - Reach line: `levelUps` walks the table from the synchro level, paying all three resources
   per level, and stops at the first level it can't pay (`stoppedBy`) or when the table has no row.
   It sits in the goal note under the verdict (also under the goal note's empty states): two lines,
-  where you stop ("What you have now gets you to level 810 (+7)." or "…leaves you at level 803.")
+  where you stop ("What you have now gets you to level 810 (+7).", "with the boxes", "with boxes and funds" by mode, or "…leaves you at level 803.")
   and why ("Credits runs out first.", the name kept unbroken, or "The level table ends there.").
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.
 

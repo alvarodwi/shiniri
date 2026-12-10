@@ -160,6 +160,20 @@ export const boxValue = (perMin: number, mod: number, hours: number) =>
 
 export const perHour = (perMin: number, mod: number) => perMin * mod * 60
 
+// What counts towards what you have; each step adds to the one before. One choice for the Total
+// and the level-up sim, kept per device. The key predates the funds step, when it held true or false.
+export const MODES = [
+  { value: 'hand', label: 'In hand' },
+  { value: 'boxes', label: '+ Boxes' },
+  { value: 'funds', label: '+ Funds' },
+] as const
+export type Mode = (typeof MODES)[number]['value']
+export const MODE_KEY = 'shiniri.outpost.useBoxes'
+export function readMode(): Mode {
+  const stored = readLocal(MODE_KEY)
+  return MODES.find((m) => m.value === stored)?.value ?? (stored === true ? 'boxes' : 'hand')
+}
+
 export function total(rates: Rates, counts: Counts, resource: Resource): number {
   const challenger = resource === 'credits' ? 0 : counts.challenger[resource] * CHALLENGER[resource]
   return HOURS.reduce(
