@@ -60,7 +60,7 @@ const name = () =>
     </div>
     <span
       v-if="count !== undefined"
-      class="count-sticker absolute -right-1.5 -bottom-1.5 px-1.5 text-sm font-semibold"
+      class="count-sticker absolute -right-1.5 -bottom-1.5 px-1.5 text-base font-semibold"
       :style="{ rotate: slotType && SLOTS.indexOf(slotType) % 2 ? '5deg' : '-6deg' }"
       aria-hidden="true"
       >×{{ count }}</span
