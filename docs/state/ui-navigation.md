@@ -40,11 +40,14 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   chosen year or month clears it. Notes are read-only and nothing is stored.
   Before rendering, `tidyNote` (`news.ts`) cleans the game's markdown: drops the leading `#` title (the page
   shows `title` from the index), turns `&nbsp;` into spaces (some notes used them between every word, so lines
-  could not wrap), turns `\* ` fine print into list items, and makes section lines `h4`/`h5` (patch notes:
-  short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes: whole-line bold). An open note
-  shows an "In this note" jump list of its `h4`s (only with 3+), Newer/Older buttons over the whole sorted
-  list (not the filter), and `BackToTop`. Opening a note scrolls to the top; closing it restores the list's
-  scroll position.
+  could not wrap), sets `\* ` fine print and the circled-numeral rules (①–) as one blockquote (small, pencil,
+  no side bar; the rules hang inside it), bolds the number of a long `14.3 Text` item, and makes section lines
+  `h4`/`h5` (patch notes: short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes:
+  whole-line bold). An open note shows an "In this note" jump list of its `h4`s (only with 3+, a pencil-underlined
+  toggle that closes when a section is picked), Newer/Older as contents lines (title, leaders, date) over the
+  whole sorted list (not the filter), an "All news" tape, and `BackToTop`. Opening a note scrolls to the top;
+  closing it restores the list's scroll position. A failed load shows "Couldn't read the note. Try again." with
+  the reason in pencil and a tape; a stale chunk (the page outlived a deploy) offers "Reload" instead.
 - Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
   per spreadsheet, newest first, infinite scroll. Saves group under a running head per day, each a
   contents line (form, leaders, time) with rows and ranges pencilled under it.
@@ -69,7 +72,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   `ui/src/services/log/entries.ts` lists each sheet's forms in order; `formsOf` adds any other form seen
   in the loaded entries. The filter works on loaded entries only, so a form further down shows after
   more scrolling (`entries.test.ts`).
-- `BackToTop` (`ui/src/components/BackToTop.vue`) appears after 600px of scroll; only Costumes uses it.
+- `BackToTop` (`ui/src/components/BackToTop.vue`) appears after 600px of scroll, as a `btn-tape` with its
+  position forced (`!fixed`/`!absolute`, since `.btn-tape` is `relative`). News, Costumes, Database,
+  `NikkeSheet` and `SheetShell` use it.
 - Tab labels are the `name` of each `SPREADSHEETS` entry (`Journal`, `Gacha`). The mock fixtures
   key their audit rows by the same name (`ui/src/services/mock/fixtures.ts`).
 - The mock sheets API reads whole-row ranges like `'Tab'!1:1` as well as `A1:G1`, `A:A` and `B12`
