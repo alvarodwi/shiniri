@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import GearCard from '@/components/gear/GearCard.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { GEAR_MAX_ITEMS } from '@/config/limits'
@@ -83,36 +84,20 @@ function setCountFrom(input: HTMLInputElement) {
       />
     </div>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
-    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
-    <StickyNote
-      v-if="store.lastSaved.length"
-      :key="store.lastSaved[0]!.updatedRange"
-      color="apricot"
-      remark
-      role="status"
-      class="stick-on font-hand mt-6 self-start text-sm"
-    >
-      <p v-for="saved in store.lastSaved" :key="saved.updatedRange" class="pt-1">
-        Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
-      </p>
-    </StickyNote>
-
     <div class="savebar">
-      <p v-if="saveHint" id="save-hint" class="ink-soft pb-2 text-center text-sm">{{ saveHint }}</p>
-      <button
-        type="button"
-        class="btn-save"
-        :aria-describedby="saveHint ? 'save-hint' : undefined"
-        :disabled="!store.canSave"
-        @click="store.save()"
-      >
-        {{
-          store.status === 'saving'
-            ? 'Saving…'
-            : `Save ${store.count} ${store.count === 1 ? 'item' : 'items'}`
-        }}
-      </button>
+      <p v-if="undo" role="status" class="ink-soft flex items-center justify-between gap-2 text-sm">
+        {{ undo.msg }}
+        <button
+          type="button"
+          class="focus min-h-11 min-w-11 font-semibold underline underline-offset-4"
+          @click="restore"
+        >
+          Undo
+        </button>
+      </p>
+      <SaveButton :store="store" :hint="saveHint" @hint="jump">{{
+        `Save ${store.count} ${store.count === 1 ? 'item' : 'items'}`
+      }}</SaveButton>
     </div>
   </main>
 </template>

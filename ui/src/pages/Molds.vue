@@ -5,6 +5,7 @@ import { moldArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
@@ -16,6 +17,7 @@ import {
   moldType,
 } from '@/services/molds/moldRows'
 import { useMoldsStore } from '@/stores/moldsStore'
+import { nikkeReason } from '@/utils/saveReason'
 
 const store = useMoldsStore()
 
@@ -159,7 +161,6 @@ onMounted(() => store.load())
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -174,9 +175,7 @@ onMounted(() => store.load())
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save session' }}
-      </button>
+      <SaveButton :store="store" :reason="nikkeReason(store)">Save session</SaveButton>
     </div>
   </div>
 </template>

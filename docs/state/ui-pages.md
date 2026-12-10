@@ -38,6 +38,13 @@ Shared pieces:
 - Every store has the same shape: `status` (`idle|loading|saving|saved|error`), `error`,
   `lastSaved`, `canSave`, `load(api)`, `save(api)`. `api` defaults to the shared `sheetsApi`, so
   tests pass a fake. Tested in each `*Store.test.ts`.
+- `components/SaveButton.vue` is every form's save control and owns what sits beside it: the store's
+  `error` (`role="alert"`) above the button, a `reason` line while Save is disabled (the page's
+  `reason` prop, "Loading the sheet…" while loading; the Nikke forms use `utils/saveReason.ts`), a
+  "Try again: " label prefix after an error, and Ctrl/Cmd+Enter. While `saving` the button stays
+  enabled and solid with `aria-busy`, and ignores clicks. The `hint` prop is a link above the full-width
+  button that emits `hint` (Gear and Anomaly jump to the missing piece; ADR 0021); `aria-describedby`
+  points at it.
 - `save` returns early unless `canSave`. A save is one `writeTabsAtEnd` call, so a form's data tab
   and its `Overcore` or `Gear` rows land together or not at all.
 - The form is cleared before the post-save reload, so a failed reload cannot leave the entry to be

@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
 import { useLevelStore } from '@/stores/levelStore'
@@ -84,7 +85,6 @@ function setTarget(input: HTMLInputElement) {
       <p class="text-accent-ink min-h-5 text-sm">{{ store.dateProblem }}</p>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -100,9 +100,7 @@ function setTarget(input: HTMLInputElement) {
     </StickyNote>
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save level' }}
-      </button>
+      <SaveButton :store="store" :reason="store.dateProblem ?? hint">Save level</SaveButton>
     </div>
   </main>
 </template>

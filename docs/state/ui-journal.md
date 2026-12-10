@@ -29,8 +29,27 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   (Equip). It carries the piece's name as screen-reader text; the name line beside it is
   `aria-hidden`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
-  Selection Box, Arms Furnace) under a "Manufacturer source" label; the row still writes the full
-  `GEAR_SOURCES` string.
+  Selection Box, Arms Furnace) under a "Source" label; the row still writes the full
+  `GEAR_SOURCES` string. The Day note is compact so card #1 is in reach on
+  a phone: Date beside an Items stepper (- n +, 1-10), then Source. "Add another" (full width)
+  follows the last card; a card after the first has a quiet "Remove #n" (the page offers "Undo"
+  until the next add or save; the stepper's - and + use the same remove and add) and, while blank,
+  a "Same as #n" tape (`copyCard`, a deep copy).
+- Gear first screen: the head date uses the date field's locale format; the source hint shows only
+  for Box and Furnace; an empty picker header is just "#n Gear" (no "Pick the ..." line until
+  something is picked); an unpicked Manufacturer or Class row lists the option names in glyph order
+  beside its label; the save hint appears when a card is incomplete or the date is missing ("Finish item 1 ›" for one
+  card) and sits above the full-width Save button (ADR 0021). A new furnace card starts with the last card's target.
+  At 10 items "Add another" is replaced by a one-line note.
+- Gear cards (`pages/Gear.vue`, `GearCard.vue`): only the card being worked on is open. A finished
+  card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with a ✕ Remove beside it from item 2; finishing a card opens and scrolls
+  to the first incomplete one, after a 700ms beat (none under reduced motion) so the last pick is
+  seen. A furnace sacrifice folds the same way. After a save the page scrolls to the top, where the
+  apricot saved note sits under the Day note. The save hint reads "N of M ready. Finish item K ›"
+  and is a button that opens that card (or focuses the date). A save error replaces it above Save (shown by
+  `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
+  `quiet`, and picker group labels carry "Item n". Each picker row echoes the picked name beside
+  its label, and the header shows partial picks.
 - Level (`pages/Level.vue`): running head and chapter title, the unframed `LevelChart`
   (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a dot per day, the daily
   pace pencilled in the caption, and a dashed pencil line to the target the form would save (only
@@ -50,9 +69,19 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.
 - Anomaly gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
   9 always drops). `toRow` blanks gear otherwise.
-- Anomaly: turning Double day off drops the edits made to runs 6 to 10. The sheet link and the
-  "fix in the sheet" line are hidden below `sm` on purpose. Boss and stage are carried forward in
-  `components/anomaly/RunCard.vue` (`.set-once`, short boss names in a `TapGroup`).
+- Anomaly: turning Double day off drops the edits made to runs 6 to 10. The "fix in the sheet"
+  line shows everywhere, but its sheet link only from `sm` up (on a phone "sheet" is plain text), on
+  purpose. Changing the date only re-reads the day (`readDay`); the drafted runs stay in the store.
+  Boss and stage are carried forward in `components/anomaly/RunCard.vue` (`.set-once`, short boss
+  names in a `TapGroup`). Dropped is a Dropped / No drop `TapGroup` pair, Double day a one-option toggle; stage 9 shows
+  "Stage 9 always drops." instead. The summary reads "Stage N · drops <item>", then "Needs gear" or a check with the run's drop and
+  modules, and a complete run's note turns mint; the Change panel says boss and stage apply to later runs. A card whose gear is missing says "Needs gear" (`isRunComplete`),
+  and has no "same gear" shortcut: drops are random, so repeats are rare (ADR 0019).
+- Anomaly save bar (`pages/Anomaly.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
+  (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
+  and the "Saved ..." note sits at the top of the page and is scrolled into view after each save. A pick that
+  completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
+  the date as "10 Dec 2026" (`prettyDate`).
 - Anomaly locked view (`pages/Anomaly.vue`): a summary line (runs, drops) and one bordered row per
   logged run: boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
   bestiary image of its Anomaly property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats

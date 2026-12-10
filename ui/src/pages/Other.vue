@@ -4,11 +4,13 @@ import { onMounted } from 'vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
+import { nikkeReason } from '@/utils/saveReason'
 
 // Free Pulls, as on Event: shown only while a banner is live on the date.
 const POOL_OPTIONS = [
@@ -174,7 +176,6 @@ onMounted(() => store.load())
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -189,9 +190,7 @@ onMounted(() => store.load())
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save' }}
-      </button>
+      <SaveButton :store="store" :reason="nikkeReason(store)">Save extra</SaveButton>
     </div>
   </div>
 </template>

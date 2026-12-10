@@ -2,6 +2,7 @@
 import { computed, onMounted } from 'vue'
 
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
@@ -159,7 +160,6 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -173,9 +173,9 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
     </StickyNote>
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save' }}
-      </button>
+      <SaveButton :store="store" reason="Fill in the rest of the form to save."
+        >Save spending</SaveButton
+      >
     </div>
   </div>
 </template>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
 import { bossArt, rockArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
 import { useAnomalyStore } from '@/stores/anomalyStore'
@@ -20,6 +21,30 @@ watch(
   () => store.date,
   // Clearing the date input yields '', which matches no day.
   (d) => d && store.readDay().catch((e) => (store.error = (e as Error).message)),
+)
+
+// What the day yielded: gear pieces (column F is set only for gear drops) and modules.
+// A Kraken-only day has no gear, so it leads with modules alone.
+const haul = computed(() => {
+  const rows = store.loggedRows
+  const gears = rows.filter((r) => r[5]).length
+  const modules = rows.reduce((n, r) => n + (Number(r[4]) || 0), 0)
+  const mods = `${modules} ${modules === 1 ? 'module' : 'modules'}`
+  return gears ? `${gears} ${gears === 1 ? 'gear' : 'gears'} · ${mods}` : mods
+})
+
+const goToRun = (n: number) =>
+  document.getElementById(`run-${n}`)?.scrollIntoView({ block: 'center' })
+
+// The form resets on save, so the confirmation sits at the top and is brought into view.
+const savedNote = ref<InstanceType<typeof StickyNote> | null>(null)
+watch(
+  () => store.lastSaved[0]?.updatedRange,
+  async (r) => {
+    if (!r) return
+    await nextTick()
+    savedNote.value?.$el.scrollIntoView({ block: 'center' })
+  },
 )
 </script>
 
@@ -50,8 +75,8 @@ watch(
 
     <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
       <p class="ink-soft text-sm tabular-nums">
-        <span class="ink font-semibold">{{ store.loggedRows.length }} runs</span> logged for
-        {{ store.date }} · {{ store.loggedRows.filter((r) => r[3] === 'TRUE').length }} dropped
+        <span class="ink font-semibold">{{ haul }}</span>
+        · {{ store.loggedRows.length }} runs on {{ store.date }}
       </p>
       <ol class="flex flex-col gap-5">
         <StickyNote
@@ -145,33 +170,13 @@ watch(
     >
       Try again
     </button>
-    <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
-    <StickyNote
-      v-if="store.lastSaved.length"
-      :key="store.lastSaved[0]!.updatedRange"
-      color="apricot"
-      remark
-      role="status"
-      class="stick-on font-hand mt-6 self-start text-sm"
-    >
-      <p v-for="saved in store.lastSaved" :key="saved.updatedRange" class="pt-1">
-        Saved {{ saved.count }} rows to {{ saved.updatedRange }}.
-      </p>
-    </StickyNote>
-
     <div v-if="!store.locked && store.runs.length" class="savebar">
-      <p v-if="store.missingGear" id="save-hint" class="ink-soft pb-2 text-center text-sm">
-        Pick the gear for run {{ store.missingGear }} to save.
-      </p>
-      <button
-        type="button"
-        class="btn-save"
-        :aria-describedby="store.missingGear ? 'save-hint' : undefined"
-        :disabled="!store.canSave"
-        @click="store.save()"
+      <SaveButton
+        :store="store"
+        :hint="store.missingGear ? `Pick the gear for run ${store.missingGear} ›` : ''"
+        @hint="goToRun(store.missingGear)"
+        >{{ `Save ${store.dailyLimit} runs for ${prettyDate}` }}</SaveButton
       >
-        {{ store.status === 'saving' ? 'Saving…' : `Save ${store.dailyLimit} runs` }}
-      </button>
     </div>
   </main>
 </template>

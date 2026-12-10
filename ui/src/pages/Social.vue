@@ -4,8 +4,10 @@ import { computed, onMounted } from 'vue'
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { useSocialStore } from '@/stores/socialStore'
+import { nikkeReason } from '@/utils/saveReason'
 
 const store = useSocialStore()
 
@@ -77,7 +79,6 @@ const points = computed(() => {
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -92,9 +93,7 @@ const points = computed(() => {
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save session' }}
-      </button>
+      <SaveButton :store="store" :reason="nikkeReason(store)">Save session</SaveButton>
     </div>
   </div>
 </template>

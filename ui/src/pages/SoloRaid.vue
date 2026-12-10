@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import RaidBoss from '@/components/RaidBoss.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
@@ -202,7 +203,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       </template>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
+    <p v-if="store.error && record" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -216,9 +217,9 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
     </StickyNote>
 
     <div v-if="!record" class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save season' }}
-      </button>
+      <SaveButton :store="store" reason="Fill in the rest of the form to save."
+        >Save season</SaveButton
+      >
     </div>
   </main>
 </template>
