@@ -141,17 +141,18 @@ describe('logStore', () => {
     expect(store.sections[0].error).toBeNull()
     expect(store.sections[0].entries).toHaveLength(40)
   })
-  it('reset clears both sections so the next open rereads', async () => {
+  it('reset keeps entries on show but makes the next open reread', async () => {
     const api = fakeApi({ p: 3, g: 3 })
     const store = useLogStore()
     await store.open('Journal', api, SHEETS)
     await store.open('Gacha', api, SHEETS)
     store.reset()
     expect(store.sections.map((s) => [s.entries.length, s.loaded])).toEqual([
-      [0, false],
-      [0, false],
+      [3, false],
+      [3, false],
     ])
     await store.open('Journal', api, SHEETS)
+    expect(store.sections[0].loaded).toBe(true)
     expect(store.sections[0].entries).toHaveLength(3)
   })
 })

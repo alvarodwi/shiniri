@@ -47,6 +47,9 @@ async function readChunk(
 export const useLogStore = defineStore('log', {
   state: () => ({
     sections: SPREADSHEETS.map((s) => blank(s.name)),
+    // The open sheet and each sheet's form filter outlive the page, for the session only.
+    active: SPREADSHEETS[0].name,
+    picked: {} as Record<string, string>,
   }),
   actions: {
     // Read-only. Reads the newest chunk of one sheet's audit tab, once. A failure marks only that
@@ -95,8 +98,10 @@ export const useLogStore = defineStore('log', {
         section.busy = false
       }
     },
+    // Marks every sheet stale so the next open rereads. The entries stay on show until the new
+    // read lands, so a refresh doesn't collapse the page.
     reset() {
-      this.sections = SPREADSHEETS.map((s) => blank(s.name))
+      for (const s of this.sections) s.loaded = false
     },
   },
 })

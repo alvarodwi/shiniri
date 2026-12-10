@@ -50,7 +50,12 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   the reason in pencil and a tape; a stale chunk (the page outlived a deploy) offers "Reload" instead.
 - Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
   per spreadsheet, newest first, infinite scroll. Saves group under a running head per day, each a
-  contents line (form, leaders, time) with rows and ranges pencilled under it.
+  contents line (form, leaders, time) with rows and ranges pencilled under it. The open sheet and each
+  sheet's form filter live in `useLogStore` (`active`, `picked`), so they survive leaving the page for the
+  session. The Form select shares one row with its label, and a "Show all" line button beside it appears while a filter is on. A `cli-` form shows without its prefix, with "CLI ·" opening the pencil line. While a filter has no match yet and more is
+  left, the page says "Looking for <form>…"; the list ends with "End of the log.". A load error is a short
+  line, the reason in pencil and a Retry tape (the News shape). `reset()` (Refresh) only marks sections
+  stale, so rows stay on show until the new read lands.
 
 ## Invariants and rules
 
