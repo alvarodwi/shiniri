@@ -5,6 +5,7 @@ import BackToTop from '@/components/BackToTop.vue'
 import PrintTile from '@/components/PrintTile.vue'
 import PrintViewer from '@/components/PrintViewer.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import ViewerFooter from '@/components/ViewerFooter.vue'
 import {
   byReleaseMonth,
   costumeImage,
@@ -335,28 +336,14 @@ onMounted(() => store.load())
             </StickyNote>
           </div>
         </div>
-        <div class="mt-5 flex items-center gap-3">
-          <button
-            type="button"
-            class="btn-tape focus min-w-11"
-            :disabled="pos <= 1"
-            aria-label="Previous costume"
-            @click="step(-1)"
-          >
-            ‹
-          </button>
-          <button type="button" class="btn-tape focus" @click="viewer?.close()">Close</button>
-          <button
-            type="button"
-            class="btn-tape focus min-w-11"
-            :disabled="pos >= results.length"
-            aria-label="Next costume"
-            @click="step(1)"
-          >
-            ›
-          </button>
-        </div>
-        <p class="viewer-count mt-2 text-sm tabular-nums">{{ pos }} of {{ results.length }}</p>
+        <ViewerFooter
+          class="mt-5"
+          :pos="pos"
+          :total="results.length"
+          noun="costume"
+          @step="step"
+          @close="viewer?.close()"
+        />
       </div>
     </PrintViewer>
   </main>
@@ -430,9 +417,6 @@ onMounted(() => store.load())
   filter: saturate(0.3);
 }
 /* The counter sits on the dark backdrop in both themes, so it can't use the page's ink-soft. */
-.viewer-count {
-  color: #cfc2a8;
-}
 .grade-stamp {
   border: 2px solid currentColor;
   outline: 1px solid currentColor;

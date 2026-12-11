@@ -152,6 +152,11 @@
 
 /* A sticky note: note ink on a pastel in both themes (The Note Ink Rule). It re-points the page
    variables, so shortcuts inside it (ink, rule-ink, tap-pick, input-line) draw in note ink. */
+/* The browser's placeholder grey is under 4.5:1 on paper and on notes; tint it from the ink. */
+.input-line::placeholder {
+  color: color-mix(in srgb, var(--ink) 72%, transparent);
+  opacity: 1;
+}
 .note {
   --tape: var(--keyline); /* white tape on a pastel */
   --ink: var(--note-ink);

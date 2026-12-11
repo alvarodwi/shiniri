@@ -7,6 +7,7 @@ import NikkeFilters from '@/components/nikke/NikkeFilters.vue'
 import PrintTile from '@/components/PrintTile.vue'
 import PrintViewer from '@/components/PrintViewer.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import ViewerFooter from '@/components/ViewerFooter.vue'
 import { skinArt, skinsByRid } from '@/services/costume/costumeDatabase'
 import { attrIcon, attrLabel, filterNikkes, noFilters } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
@@ -125,6 +126,24 @@ function view(n: Nikke) {
   viewer.value?.open()
 }
 
+// 1-based place of the open Nikke in the filtered order, for the "3 of 41" line.
+const pos = computed(() =>
+  picked.value ? results.value.findIndex((n) => n.resourceId === picked.value!.resourceId) + 1 : 0,
+)
+function step(by: number) {
+  const next = results.value[pos.value - 1 + by]
+  if (next) {
+    picked.value = next
+    skin.value = 0
+  }
+}
+// The skin on show, named in the note: the strip's thumbnails carry no text.
+const current = computed(() => strip.value.find((s) => s.skin === skin.value))
+function skinLine(s: { label: string; owned: boolean; price: number | null }) {
+  const price = s.price === null ? '' : s.price ? `$${s.price}` : 'Free'
+  return [s.label, s.owned ? '' : 'not owned', s.owned ? '' : price].filter(Boolean).join(' · ')
+}
+
 onMounted(() => {
   nikkes.load()
   costumes.load() // a failure only leaves the base skins
@@ -195,20 +214,17 @@ onMounted(() => {
     </template>
 
     <!-- Tap beside the print to put it back; Esc and the tape close it too. -->
-    <PrintViewer ref="viewer" :label="picked?.name ?? 'Nikke'" @close="picked = null">
-      <div
-        v-if="picked"
-        class="viewer-keep grid gap-4"
-        :style="{ '--el': tint(picked), '--reserve': strip.length > 1 ? '25.5rem' : '20.25rem' }"
-      >
+    <PrintViewer ref="viewer" :label="picked?.name ?? 'Nikke'" @close="picked = null" @step="step">
+      <div v-if="picked" class="viewer-keep grid gap-4" :style="{ '--el': tint(picked) }">
         <div class="relative flex min-w-0 flex-col items-center gap-4">
-          <div v-if="hasArt(picked)" class="stage">
+          <div class="stage">
             <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
-            <ul v-if="strip.length > 1" class="skins flex gap-2 overflow-x-auto">
-              <li v-for="s in strip" :key="s.skin" class="w-9 shrink-0">
+            <!-- Only a Nikke with costumes has something to pick; the row stays so the dialog keeps its height. -->
+            <ul class="skins flex gap-2 overflow-x-auto">
+              <li v-for="s in strip.length > 1 ? strip : []" :key="s.skin" class="w-11 shrink-0">
                 <button
                   type="button"
-                  class="focus block w-full"
+                  class="focus block w-full px-1"
                   :class="{ 'opacity-45': !s.owned }"
                   :aria-pressed="skin === s.skin"
                   :aria-label="`${s.label}${s.owned ? '' : ', not owned'}`"
@@ -238,7 +254,7 @@ onMounted(() => {
             </ul>
             <div class="window">
               <img
-                v-if="!broken.has(bigKey(picked, skin))"
+                v-if="hasArt(picked) && !broken.has(bigKey(picked, skin))"
                 :key="bigKey(picked, skin)"
                 :src="skinArt('full', rid(picked), skin)"
                 alt=""
@@ -274,14 +290,23 @@ onMounted(() => {
               picked.rarity
             }}</span>
           </p>
-          <p class="card-name font-display leading-tight font-semibold">{{ picked.name }}</p>
-          <p v-if="picked.releaseDate" class="mt-1 text-xs tabular-nums">
-            Released {{ dayLabel(picked.releaseDate) }}
+          <p class="card-name font-display line-clamp-2 leading-tight font-semibold break-words">
+            {{ picked.name }}
           </p>
-          <div class="mt-3 flex justify-end">
-            <button type="button" class="btn-tape focus" @click="viewer?.close()">Close</button>
-          </div>
+          <p class="mt-1 min-h-4 text-xs tabular-nums">
+            {{ picked.releaseDate ? `Released ${dayLabel(picked.releaseDate)}` : '' }}
+          </p>
+          <p class="mt-1 min-h-4 text-xs">
+            {{ current ? skinLine(current) : '' }}
+          </p>
         </StickyNote>
+        <ViewerFooter
+          :pos="pos"
+          :total="results.length"
+          noun="Nikke"
+          @step="step"
+          @close="viewer?.close()"
+        />
       </div>
     </PrintViewer>
   </main>
@@ -318,18 +343,13 @@ onMounted(() => {
 .skins {
   position: relative;
   padding: 0.25rem 0.5rem;
+  min-height: 6rem;
 }
-/* On a desktop the dialog fits the viewport (the print shrinks to leave room for the strip and the
-   note); on a phone the print keeps its size and the dialog scrolls. */
+/* One size for every Nikke: the strip row and the window never change height. */
 .window {
-  --h: min(60dvh, 36rem);
   position: relative;
-  height: var(--h);
-}
-@media (min-width: 768px) {
-  .window {
-    --h: max(14rem, min(calc(100dvh - var(--reserve)), 36rem));
-  }
+  /* 28.5rem is the strip, icons, note and footer around it, so the dialog fits the screen. */
+  height: clamp(16rem, calc(100dvh - 28.5rem), 36rem);
 }
 /* The canvas is square, so it is wider than the window and the window shows its middle part. */
 .fig {
@@ -350,7 +370,9 @@ onMounted(() => {
   margin-top: -3rem;
 }
 .viewer .card-name {
-  font-size: 1.625rem;
+  font-size: 1.5rem;
+  /* Two lines always, so a long name never changes the note's height. */
+  min-height: 2.5em;
   /* The badges hang over the top-right corner; keep a long name clear of them. */
   padding-right: 0.5rem;
 }
