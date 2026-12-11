@@ -4,7 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { readModes, type Modes } from '@/services/modes/modes'
 import { simulate, type Sim } from '@/services/modes/simulate'
 import { formatDate } from '@/services/stats/format'
-import { FLOOR_CAP } from '@/services/tower/rotation'
+import { DAILY_LIMIT, FLOOR_CAP, OPEN } from '@/services/tower/rotation'
 import { cachedSheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
 
@@ -12,6 +12,9 @@ const today = gameDay()
 const modes = ref<Modes | null>(null)
 const error = ref('')
 const n = ref(50)
+// Floors a week when every open day's clears are done.
+const pace = (tower: string) => DAILY_LIMIT * OPEN[tower].length
+const left = (floor: number | null, cap: number) => (floor === null ? '' : ` (${cap - floor} left)`)
 
 onMounted(async () => {
   try {
@@ -33,8 +36,8 @@ const rows = computed(() =>
             floor: t.floor,
             shards: perfect ? t.shards.perfect : t.shards.normal,
             cap: FLOOR_CAP.maker,
-            // A stale Profile means the days since are unknown: count from today, not from its day.
-            start: modes.value!.stale ?? today,
+            // A current Profile row is today's, and a stale one leaves the days since unknown: today either way.
+            start: today,
             n: n.value,
           })
     return { ...t, normal: run(false), perfect: run(true) }
@@ -57,12 +60,14 @@ const show = (s: Sim | null) =>
       <p class="running-head">Journal</p>
       <h2 class="page-title">Modes</h2>
     </header>
-    <p v-if="error" role="alert">{{ error }}</p>
-    <p v-else-if="!modes">Loading…</p>
+    <p v-if="error" role="alert" class="text-accent-ink py-3">{{ error }}</p>
+    <p v-else-if="!modes" role="status" class="ink-soft py-8">Reading the sheet…</p>
     <template v-else>
-      <p v-if="modes.stale">Profile was last pooled on {{ formatDate(modes.stale) }}.</p>
+      <p v-if="modes.stale" class="ink-soft">
+        Profile was last pooled on {{ formatDate(modes.stale) }}.
+      </p>
       <section aria-labelledby="progress">
-        <h3 id="progress">Progress</h3>
+        <h3 id="progress" class="field-label">Progress</h3>
         <dl>
           <dt>Easy campaign</dt>
           <dd>{{ modes.campaign.easy ?? '—' }}</dd>
@@ -71,40 +76,52 @@ const show = (s: Sim | null) =>
           <dt>Hard campaign</dt>
           <dd>{{ modes.campaign.hard ?? '—' }}</dd>
           <dt>Tribe tower</dt>
-          <dd>{{ modes.tribe ?? '—' }} / {{ FLOOR_CAP.tribe }}</dd>
+          <dd>
+            {{ modes.tribe ?? '—' }} / {{ FLOOR_CAP.tribe }}{{ left(modes.tribe, FLOOR_CAP.tribe) }}
+          </dd>
           <template v-for="t in modes.towers" :key="t.tower">
             <dt>{{ t.tower }} tower</dt>
-            <dd>{{ t.floor ?? '—' }} / {{ FLOOR_CAP.maker }}</dd>
+            <dd>
+              {{ t.floor ?? '—' }} / {{ FLOOR_CAP.maker }}{{ left(t.floor, FLOOR_CAP.maker) }}
+            </dd>
           </template>
         </dl>
       </section>
       <section aria-labelledby="sim">
-        <h3 id="sim">Shard simulation</h3>
-        <label>
-          Shards wanted
-          <input v-model.number="n" type="number" min="1" inputmode="numeric" />
-        </label>
+        <h3 id="sim" class="field-label">Shard simulation</h3>
+        <label for="modes-wanted" class="field-label">Shards wanted</label>
+        <input
+          id="modes-wanted"
+          v-model.number="n"
+          type="number"
+          min="1"
+          inputmode="numeric"
+          class="input-line w-full"
+        />
         <p>
-          Assumes every open day's 3 clears are done, starting
-          {{ modes.stale ? 'today' : 'on the latest Profile day' }}
-          (+9 floors a week, +6 in Pilgrim). Today's unplayed clears are included.
+          Assumes every open day's {{ DAILY_LIMIT }} clears are done, starting today (+{{
+            pace('Elysion')
+          }}
+          floors a week, +{{ pace('Pilgrim') }} in Pilgrim). Today's unplayed clears are included.
         </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Tower</th>
-              <th scope="col">Normal</th>
-              <th scope="col">Perfect</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="r in rows" :key="r.tower">
-              <th scope="row">{{ r.tower }}</th>
-              <td>{{ show(r.normal) }}</td>
-              <td>{{ show(r.perfect) }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead>
+              <tr>
+                <th scope="col">Tower</th>
+                <th scope="col">Normal</th>
+                <th scope="col">Perfect</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in rows" :key="r.tower">
+                <th scope="row">{{ r.tower }}</th>
+                <td>{{ show(r.normal) }}</td>
+                <td>{{ show(r.perfect) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </main>
