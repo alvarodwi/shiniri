@@ -45,7 +45,9 @@ const sinces = computed(() => {
 
 <template>
   <section v-if="list.length" class="flex flex-col gap-2 text-sm" aria-live="polite">
-    <h4 class="field-label">After this save</h4>
+    <h4 class="field-label">
+      {{ list.some((r) => r.after !== r.before) ? 'After this save' : 'Balance' }}
+    </h4>
     <ul class="flex flex-col gap-2.5">
       <li v-for="r in list" :key="r.label">
         <p class="flex flex-wrap items-center gap-x-2 tabular-nums">
@@ -57,11 +59,14 @@ const sinces = computed(() => {
           </span>
           <span v-else class="ink-soft">{{ r.label }}</span>
           <span class="font-semibold">{{ fmt(r.before) }}</span>
-          <span class="i-ph-arrow-right ink-soft" aria-hidden="true" />
-          <span class="sr-only">to</span>
-          <span class="font-semibold">{{ fmt(r.after) }}</span>
-          <span v-if="r.steps" class="italic" :class="r.crossed && 'font-semibold'">
-            · {{ r.ready.replace('{n}', fmt(r.steps)) }}
+          <template v-if="r.after !== r.before">
+            <span class="i-ph-arrow-right ink-soft" aria-hidden="true" />
+            <span class="sr-only">to</span>
+            <span class="font-semibold">{{ fmt(r.after) }}</span>
+          </template>
+          <!-- Pushed to the right edge, so a wrapped line stays in one column. -->
+          <span v-if="r.steps" class="ml-auto italic" :class="r.crossed && 'font-semibold'">
+            {{ r.ready.replace('{n}', fmt(r.steps)) }}
           </span>
         </p>
         <!-- Only when the save changes the balance: kept in pencil, then gained in ink or spent hatched. -->
@@ -92,7 +97,7 @@ const sinces = computed(() => {
     <p
       v-for="s in sinces"
       :key="s.date"
-      class="font-hand ink-soft mt-1 origin-left rotate-[-1.5deg] text-[0.8125rem] font-semibold"
+      class="font-hand ink mt-1 origin-left rotate-[-1.5deg] text-sm font-semibold"
     >
       <template v-if="s.labels">{{ s.labels }}: </template>since Profile {{ s.date }}, same-day logs
       not counted

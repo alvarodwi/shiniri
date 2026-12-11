@@ -39,8 +39,9 @@ line. The last save is the apricot note.
 
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
   `config/overcoreLines.ts`.
-- Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
-- Side-effect previews: `components/SideEffectPreview.vue`, one "After this save" tally per form
+- Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other). Rate-up header, pool toggle and
+  picker: `components/RateUpPicker.vue` (Event, Other).
+- Side-effect previews: `components/SideEffectPreview.vue`, one tally per form ("After this save"; a row shows only its balance until the entry changes it, and the heading reads "Balance" while nothing does)
   taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
   and `hqShardsOf` in `services/molds/moldRows.ts`. A row the save changes gets a dotted pencil track
   (`.step-track`, from `balanceTrack`): a spend is hatched against what the balance had, a gain is
@@ -50,7 +51,7 @@ line. The last save is the apricot note.
 ## Invariants and rules
 
 - Pull forms and Spending have no duplicate guard: several entries per day are normal.
-- Pull stores expose `isDirty` and `discard()` (see `ui-navigation.md`).
+- Pull stores expose `isDirty` (the tab dot) and `discard()` (see `ui-navigation.md`).
 - Overcore: from copy 12 (past C7) each copy gets an `Overcore` row. The start copy comes from the sheet's
   `AllPulls` (`copy`) and `RosterLog` tabs, both read-only here. An error cell in `AllPulls`
   (`copy`) throws and aborts the save, so no row is skipped silently. `overcore.test.ts`.

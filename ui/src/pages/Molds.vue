@@ -64,7 +64,7 @@ onMounted(() => store.load())
 
 <template>
   <div class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <h2 class="page-title pt-2 text-center">Mold</h2>
+    <h2 class="sr-only">Mold</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p
@@ -175,7 +175,9 @@ onMounted(() => store.load())
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <SaveButton :store="store" :reason="nikkeReason(store)">Save session</SaveButton>
+      <SaveButton :store="store" :reason="nikkeReason(store)" :saved="!!store.lastSaved"
+        >Save session</SaveButton
+      >
     </div>
   </div>
 </template>

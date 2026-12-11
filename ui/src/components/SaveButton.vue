@@ -7,8 +7,15 @@ import { computed, onBeforeUnmount, onMounted, useId } from 'vue'
 // can't say why itself.
 defineOptions({ inheritAttrs: false })
 const props = defineProps<{
-  store: { canSave: boolean; status: string; error?: string | null; save: () => unknown }
+  store: {
+    canSave: boolean
+    status: string
+    error?: string | null
+    save: () => unknown
+  }
   reason?: string
+  // The last save landed: say so here, since the page's receipt note can sit under this bar.
+  saved?: boolean
   // Style `reason` as a problem to fix rather than a neutral note.
   problem?: boolean
   // Lets a page point a field's aria-describedby at the reason.
@@ -52,13 +59,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <p v-if="store.error" role="alert" class="text-accent-ink pb-2 text-center text-sm">
       {{ store.error }}
     </p>
+    <!-- The receipt note sits at the end of the page, where this bar can cover it: say it here too. -->
     <p
-      v-else-if="why"
+      v-else-if="why || saved"
       :id="reasonId"
       class="pb-2 text-center text-sm"
       :class="problem ? 'text-accent-ink' : 'ink-soft'"
     >
-      {{ why }}
+      <template v-if="saved">Saved ✓<template v-if="why"> · </template></template>{{ why }}
     </p>
     <p v-if="showHint" class="text-center">
       <button
@@ -78,7 +86,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       :disabled="blocked"
       :aria-busy="saving || undefined"
       :aria-describedby="
-        why ? reasonId : showHint ? hintId : ($attrs['aria-describedby'] as string | undefined)
+        why || saved
+          ? reasonId
+          : showHint
+            ? hintId
+            : ($attrs['aria-describedby'] as string | undefined)
       "
       @click="save"
     >

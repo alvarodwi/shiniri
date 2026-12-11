@@ -41,7 +41,7 @@ Shared pieces:
 - `components/SaveButton.vue` is every form's save control and owns what sits beside it: the store's
   `error` (`role="alert"`) above the button, a `reason` line while Save is disabled (the page's
   `reason` prop, "Loading the sheet…" while loading; the Nikke forms use `utils/saveReason.ts`), a
-  "Try again: " label prefix after an error, and Ctrl/Cmd+Enter. While `saving` the button stays
+  "Try again: " label prefix after an error, Ctrl/Cmd+Enter, and with `saved` a "Saved ✓" line (the pull forms pass it, since the page's receipt can sit under the bar). While `saving` the button stays
   enabled and solid with `aria-busy`, and ignores clicks. The `hint` prop is a link above the full-width
   button that emits `hint` (Gear and Anomaly jump to the missing piece; ADR 0021); `aria-describedby`
   points at it.

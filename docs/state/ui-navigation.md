@@ -61,9 +61,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 - The active group comes from the URL, never from a hand-kept list. Tested in `nav.test.ts`.
 - Old bookmarks keep working. Tested in `redirects.test.ts`.
-- Switching form with unsaved input asks first. Cancel keeps the form and keeps the old tap selected.
-  Confirm calls the old store's `discard()`, so the old input cannot be saved later. Leaving Pulls
-  through the header is not guarded.
+- Switching form never asks and never discards: `<KeepAlive>` keeps every form's draft, and a tab whose
+  store is `isDirty` shows a dot (`dirty` on the `ChapterTabs` option). Leaving Pulls through the header
+  is not guarded. The six form pages have a visually hidden `<h2>`; the open tab is the title.
 - Every pull store exposes `isDirty` and `discard()`. `isDirty` is `isEntryDirty`
   (`ui/src/utils/dirty.ts`), which ignores `date`. Tested per store and in `dirty.test.ts`.
 - The remembered form lives in `localStorage` key `shiniri.pullForm`, default `event`. Storage is
@@ -105,6 +105,6 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Known gaps
 
 - `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
-  confirm dialog, the sub-row at phone width and the scroll observer were not checked in a browser.
+  tab dot, the sub-row at phone width and the scroll observer were not checked in a browser.
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by
   nickname (`ME`), not `memberId`. Own parser in `unionView.ts`, apart from `unionRaidFacts.ts`.

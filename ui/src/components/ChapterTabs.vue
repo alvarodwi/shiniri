@@ -8,7 +8,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { ref } from 'vue'
 
 const props = defineProps<{
-  options: readonly { value: string; label: string }[]
+  options: readonly { value: string; label: string; dirty?: boolean }[]
   selected: string
   label: string
   id: string
@@ -62,6 +62,10 @@ function onKey(e: KeyboardEvent) {
         @click="emit('pick', o.value)"
       >
         {{ o.label }}
+        <!-- Unsaved input waits on this tab. -->
+        <template v-if="o.dirty"
+          ><span aria-hidden="true">•</span><span class="sr-only"> (unsaved)</span></template
+        >
         <svg
           v-if="o.value === selected"
           class="tap-mark chapter-mark"

@@ -1,25 +1,18 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
+import RateUpPicker from '@/components/RateUpPicker.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import TapGroup from '@/components/TapGroup.vue'
 import { GEMS_PER_PULL } from '@/services/gacha/pulls'
 import { SPARK } from '@/services/mileage/mileage'
 import { useEventStore } from '@/stores/eventStore'
 import { RATE_UP_TYPES } from '@/types/event'
 import { nikkeReason } from '@/utils/saveReason'
-
-// Shown only while a banner is live on the date: its rate-up, or every Nikke.
-const POOL_OPTIONS = [
-  { value: 'live', label: 'Live banner' },
-  { value: 'all', label: 'All Nikke' },
-]
 
 const store = useEventStore()
 
@@ -28,7 +21,7 @@ onMounted(() => store.load())
 
 <template>
   <div class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <h2 class="page-title pt-2 text-center">Event</h2>
+    <h2 class="sr-only">Event</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p
@@ -61,22 +54,12 @@ onMounted(() => store.load())
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Rate-up and spend">
         <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
-            <TapGroup
-              v-if="store.locked || store.showAll"
-              label="Rate-up pool"
-              variant="underline"
-              :options="POOL_OPTIONS"
-              :selected="store.showAll ? 'all' : 'live'"
-              @pick="store.showAll = $event === 'all'"
-            />
-          </div>
-          <NikkePicker
-            single
-            :nikkes="store.pool"
-            :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
-            @update:model-value="store.setRateUpName($event[0] ?? '')"
+          <RateUpPicker
+            v-model:show-all="store.showAll"
+            :pool="store.pool"
+            :name="store.entry.rateUpName"
+            :locked="store.locked"
+            @pick="store.setRateUpName"
           />
         </div>
         <div class="flex flex-col gap-1 pt-1">
@@ -162,7 +145,9 @@ onMounted(() => store.load())
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <SaveButton :store="store" :reason="nikkeReason(store)">Save session</SaveButton>
+      <SaveButton :store="store" :reason="nikkeReason(store)" :saved="!!store.lastSaved"
+        >Save session</SaveButton
+      >
     </div>
   </div>
 </template>
