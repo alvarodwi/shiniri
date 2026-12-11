@@ -148,6 +148,10 @@ export const MOCK_SHEETS = sheets([
         normalCampaign: i < 3 ? '40-10' : '40-12',
         hardCampaign: i < 3 ? '10-5' : '10-8',
         tribeTower: 100 + i,
+        elysionTower: 120 + i,
+        missilisTower: 118 + i,
+        tetraTower: 122 + i,
+        pilgrimTower: 90 + i,
         recyclePersonal: 30 + (i > 2 ? 1 : 0),
         recycleTetra: 20,
       }
