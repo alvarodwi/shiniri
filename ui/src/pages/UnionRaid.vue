@@ -73,13 +73,9 @@ const full = (n: number) => n.toLocaleString('en-US')
 
 const mine = computed(() => members.value.find((m) => m.mine))
 const rank = computed(() => members.value.findIndex((m) => m.mine) + 1)
-// The union's total for the mode: the figure the in-game ranking uses. Hard takes the season's own
-// damageDealt when the sheet has it, else the hits' sum.
-const total = computed(
-  () =>
-    (mode.value === 'hard' ? progress.value?.damageDealt : null) ??
-    members.value.reduce((s, m) => s + m.damage, 0),
-)
+// The union's total for the mode: the sum of every member's hits. Not the season's damageDealt, which
+// only counts hard level 4 (the infinite-HP boss).
+const total = computed(() => members.value.reduce((s, m) => s + m.damage, 0))
 // A small share keeps a decimal: 0.4% must not read as 0%.
 const share = computed(() => {
   if (!mine.value || !total.value) return '0'
