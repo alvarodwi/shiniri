@@ -61,36 +61,37 @@ beforeEach(() => {
 })
 
 describe('eventStore', () => {
-  it('offers Pilgrim always and Abnormal only for a collaboration banner', async () => {
+  it('offers every SSR as a rate-up, whatever the banner type', async () => {
     const store = useEventStore()
     await store.load(fakeApi())
     const pool = () => store.pool.map((n) => n.name)
-    expect(pool()).toEqual(['Biscuit', 'Modernia']) // no banner type yet
-    store.setRateUpType('Regular')
-    expect(pool()).toEqual(['Biscuit', 'Modernia'])
-    store.setRateUpType('Collaboration Limited')
+    expect(pool()).toEqual(['Biscuit', 'Modernia', 'Asuka'])
+    store.setRateUpType('Winter Limited')
     expect(pool()).toEqual(['Biscuit', 'Modernia', 'Asuka'])
   })
 
-  it('drops Abnormal picks and an Abnormal rate-up when the banner stops being a collab', async () => {
+  it('sets the banner type from the rate-up, and back to Regular when it is cleared', async () => {
     const store = useEventStore()
     await store.load(fakeApi())
-    store.setRateUpType('Collaboration Limited')
-    store.entry.rateUpName = 'Asuka'
-    store.add('Asuka')
-    store.add('Biscuit')
-    store.setRateUpType('Regular')
-    expect(store.entry.names).toEqual(['Biscuit'])
-    expect(store.entry.rateUpName).toBe('')
+    store.setRateUpName('Asuka')
+    expect(store.entry.rateUpType).toBe('Collaboration Limited')
+    store.setRateUpName('Modernia')
+    expect(store.entry.rateUpType).toBe('Pilgrim Limited')
+    store.setRateUpName('')
+    expect(store.entry.rateUpType).toBe('Regular')
   })
 
-  it('keeps a non-Abnormal rate-up when the banner type changes', async () => {
+  it('keeps a type set by hand, and the rate-up, until the rate-up changes', async () => {
     const store = useEventStore()
     await store.load(fakeApi())
-    store.setRateUpType('Pilgrim Limited')
-    store.entry.rateUpName = 'Modernia'
+    store.setRateUpName('Asuka')
     store.setRateUpType('Regular')
-    expect(store.entry.rateUpName).toBe('Modernia')
+    expect(store.entry.rateUpName).toBe('Asuka')
+    store.setDate('2026-11-20')
+    expect(store.entry.rateUpType).toBe('Regular')
+    store.setRateUpName('Biscuit')
+    store.setRateUpName('Asuka')
+    expect(store.entry.rateUpType).toBe('Collaboration Limited')
   })
 
   it('cannot save before NikkeDatabase loads or with an invalid entry', async () => {
@@ -230,17 +231,18 @@ describe('eventStore discard', () => {
       store.setRateUpType('Collaboration Limited')
       store.setRateUpName('Asuka')
       expect(list(store)).toEqual(['Biscuit', 'Modernia', 'Asuka'])
-      store.setRateUpName('Brid')
-      expect(list(store)).toEqual(['Biscuit', 'Modernia', 'Brid'])
+      store.setRateUpName('Brid') // a December limited: Winter Limited, so old winter units too
+      expect(list(store)).toEqual(['Biscuit', 'Modernia', 'Anne', 'Brid'])
     })
 
     it('drops picks that the new rate-up, banner type or date no longer allows', async () => {
       const store = await seasonal()
-      store.setRateUpType('Winter Limited')
       store.setRateUpName('Brid')
       for (const n of ['Brid', 'Anne', 'Biscuit']) store.add(n)
-      store.setRateUpName('')
-      expect(store.entry.names).toEqual(['Anne', 'Biscuit'])
+      store.setRateUpName('') // back to Regular: no old winter units either
+      expect(store.entry.names).toEqual(['Biscuit'])
+      store.setRateUpType('Winter Limited')
+      store.add('Anne')
       store.setDate('2022-12-20')
       expect(store.entry.names).toEqual(['Biscuit'])
       store.setDate('2026-12-20')
@@ -299,25 +301,27 @@ describe('eventStore banner lock', () => {
     store.setDate('2026-11-15')
     expect(pool(store)).toEqual(['Modernia'])
     store.showAll = true
-    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia', 'Asuka'])
   })
 
   it('shows everything when no banner is live or the file is missing', async () => {
     const store = await loaded()
     store.setDate('2026-12-25')
-    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
+    expect(pool(store)).toEqual(['Biscuit', 'Modernia', 'Asuka'])
     expect(store.locked).toBe(false)
     const none = await loaded([])
-    expect(pool(none)).toEqual(['Biscuit', 'Modernia'])
+    expect(pool(none)).toEqual(['Biscuit', 'Modernia', 'Asuka'])
   })
 
   it('fills in a lone live rate-up without making the form dirty, and follows the date', async () => {
     const store = await loaded()
     store.setDate('2026-11-15')
     expect(store.entry.rateUpName).toBe('Modernia')
+    expect(store.entry.rateUpType).toBe('Pilgrim Limited')
     expect(store.isDirty).toBe(false)
     store.setDate('2026-11-07') // two live: nothing to pick for the user
     expect(store.entry.rateUpName).toBe('')
+    expect(store.entry.rateUpType).toBe('Regular')
     store.setDate('2026-11-02')
     expect(store.entry.rateUpName).toBe('Biscuit')
   })
@@ -343,21 +347,21 @@ describe('eventStore banner lock', () => {
     expect(store.entry.rateUpName).toBe('Modernia')
   })
 
-  it('keeps the full picker when the only live banner is an Abnormal unit outside a collab', async () => {
+  it('locks to an Abnormal live banner and fills it in as a collaboration', async () => {
     const store = await loaded([banner('3', '2026-11-01', '2026-11-30')])
     store.setDate('2026-11-15')
-    expect(store.locked).toBe(false)
-    expect(pool(store)).toEqual(['Biscuit', 'Modernia'])
-    store.setRateUpType('Collaboration Limited')
     expect(store.locked).toBe(true)
     expect(pool(store)).toEqual(['Asuka'])
+    expect(store.entry.rateUpName).toBe('Asuka')
+    expect(store.entry.rateUpType).toBe('Collaboration Limited')
+    expect(store.isDirty).toBe(false)
   })
 
-  it('leaves an Abnormal live banner to the collaboration type', async () => {
-    const store = await loaded([banner('3', '2026-11-01', '2026-11-30')])
+  it('keeps a hand-set type while the date stays on the same banner', async () => {
+    const store = await loaded()
     store.setDate('2026-11-15')
-    expect(store.entry.rateUpName).toBe('')
-    store.setRateUpType('Collaboration Limited')
-    expect(store.entry.rateUpName).toBe('Asuka')
+    store.setRateUpType('Regular')
+    store.setDate('2026-11-18')
+    expect(store.entry.rateUpType).toBe('Regular')
   })
 })
