@@ -82,4 +82,4 @@ in "upcoming". The year filter lists only years with a released costume. A `pric
 
 Stage names come raw from the sheet (`46-40 HARD BOSS`, `SUB 2-1 STAGE`, `EX HARD STAGE`): story,
 side and boss stages are told apart by that text, and a boss floor is every tenth floor. The
-manufacturer towers' open weekdays and 3-clear daily limit are constants in `towerFacts.ts`.
+manufacturer towers' open weekdays and 3-clear daily limit are constants in `services/tower/rotation.ts`, shared with the Modes page.

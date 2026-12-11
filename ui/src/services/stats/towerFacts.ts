@@ -42,18 +42,10 @@ import {
 } from '@/services/stats/format'
 import { dateFields, inRange } from '@/services/stats/ranges'
 import { addDays, best, entry, firstMax, reply } from '@/services/stats/rules'
+import { DAILY_LIMIT, MAKERS, OPEN } from '@/services/tower/rotation'
 
 const TRIBE = 'Tribe'
 const ANY_MAKER = 'any manufacturer tower'
-// Weekdays (0 = Sunday) on which each manufacturer tower is open.
-const OPEN: Record<string, number[]> = {
-  Elysion: [2, 5, 0],
-  Missilis: [3, 6, 0],
-  Tetra: [4, 1, 0],
-  Pilgrim: [3, 0],
-}
-const MAKERS = Object.keys(OPEN)
-const DAILY_LIMIT = 3
 
 const all = (cols: Columns) => clears(cols, 'Tower')
 const campaign = (cols: Columns) => clears(cols, 'Campaign')

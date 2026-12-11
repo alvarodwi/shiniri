@@ -19,6 +19,7 @@ export const NAV: NavGroup[] = [
       { to: '/journal/level', label: 'Level', icon: 'i-ph-chart-line-up-duotone' },
       { to: '/journal/outpost', label: 'Outpost', icon: 'i-ph-buildings-duotone' },
       { to: '/journal/raid', label: 'Raid', icon: 'i-ph-crosshair-duotone' },
+      { to: '/journal/modes', label: 'Modes', icon: 'i-ph-tower-duotone' },
     ],
   },
   {

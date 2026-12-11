@@ -31,6 +31,9 @@ A game day on which a manufacturer tower accepts clears. Elysion opens Tuesday, 
 **Boss floor**:
 Every tenth floor of a tower, which is always a boss fight.
 
+**Floor cap**:
+The highest floor a tower currently has. The game raises it by 100 on every tower about every three months; a tower stopped at its cap cannot be climbed or give shards until it is raised. Tribe's cap is 100 above the manufacturer towers'.
+
 ## Raids
 
 **Raid boss**:
