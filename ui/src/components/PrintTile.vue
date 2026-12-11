@@ -51,6 +51,11 @@ button:focus-visible > .print-tile .print {
   box-shadow: 0 6px 10px rgb(0 0 0 / 0.3);
   transform: translateY(-3px) rotate(calc(var(--tilt, 0deg) * 0.3));
 }
+/* A grid button that opts in rings the print itself, which follows its tilt, not the button box. */
+.print-focus:focus-visible > .print-tile .print {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
 @media (prefers-reduced-motion: reduce) {
   .print-tile .print {
     transition: none;

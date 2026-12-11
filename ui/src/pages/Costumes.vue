@@ -183,7 +183,9 @@ onMounted(() => store.load())
       </p>
       <div v-else-if="!results.length" class="py-8 text-center">
         <p class="ink-soft">No match for “{{ query.trim() }}”.</p>
-        <button type="button" class="btn-tape focus mt-3" @click="query = ''">Clear search</button>
+        <button type="button" class="btn-tape focus mx-auto mt-3 w-fit" @click="query = ''">
+          Clear search
+        </button>
       </div>
 
       <!-- The album: a running head per release month, then two columns of prints, the right one
@@ -202,7 +204,7 @@ onMounted(() => store.load())
           <li v-for="c in g.costumes" :key="c.costumeId">
             <button
               type="button"
-              class="focus block w-full text-left"
+              class="print-focus block w-full text-left outline-none"
               :aria-label="`${c.nikke}, ${c.costumeName || 'costume'}`"
               @click="view(c)"
             >
@@ -218,14 +220,21 @@ onMounted(() => store.load())
                   {{ price(c) }}
                 </span>
               </PrintTile>
-              <span class="mt-2.5 block truncate text-sm font-semibold">{{ c.nikke }}</span>
-              <span class="ink-soft line-clamp-2 block text-sm italic">{{ c.costumeName }}</span>
+              <span class="mt-2.5 block truncate pr-1 text-[0.9375rem] font-semibold">{{
+                c.nikke
+              }}</span>
+              <span class="ink-soft line-clamp-2 block pr-1 text-[0.9375rem] italic">{{
+                c.costumeName
+              }}</span>
             </button>
           </li>
         </ul>
       </section>
       <div ref="sentinel" class="h-px" aria-hidden="true" />
-      <p v-if="visible >= results.length" class="ink-soft mt-10 text-center text-sm italic">
+      <p
+        v-if="results.length && visible >= results.length"
+        class="ink-soft mt-10 text-center text-sm italic"
+      >
         End of the album
       </p>
       <BackToTop @click="focusSearch" />
@@ -280,27 +289,27 @@ onMounted(() => store.load())
               class="flip-face back flex flex-col"
               :inert="!flipped"
             >
-              <div class="min-h-0 flex-1 overflow-hidden">
-                <header class="flex items-start gap-3">
-                  <img
-                    v-if="costumeImage(picked.image)"
-                    :src="costumeImage(picked.image)!"
-                    alt=""
-                    class="photo-sticker aspect-[2/3] w-[36%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
-                  />
-                  <div class="min-w-0 pt-1">
-                    <p
-                      class="font-display line-clamp-2 text-2xl leading-none font-bold break-words"
-                    >
-                      {{ picked.nikke }}
-                    </p>
-                    <p class="mt-2 line-clamp-2 break-words whitespace-normal italic">
-                      {{ picked.costumeName.replace(/\u00a0/g, ' ') }}
-                    </p>
-                    <span v-if="picked.grade" class="grade-stamp mt-3 inline-block">
+              <div class="min-h-0 flex-1 overflow-hidden px-1.5 pt-2">
+                <header>
+                  <div class="flex items-end justify-between gap-3">
+                    <img
+                      v-if="costumeImage(picked.image)"
+                      :src="costumeImage(picked.image)!"
+                      alt=""
+                      class="photo-sticker aspect-[2/3] w-[48%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
+                    />
+                    <span v-if="picked.grade" class="grade-stamp mb-2 inline-block">
                       {{ picked.grade }}
                     </span>
                   </div>
+                  <p
+                    class="font-display mt-3 line-clamp-2 text-2xl leading-none font-bold break-words"
+                  >
+                    {{ picked.nikke }}
+                  </p>
+                  <p class="mt-1.5 line-clamp-2 break-words whitespace-normal italic">
+                    {{ picked.costumeName.replace(/\u00a0/g, ' ') }}
+                  </p>
                 </header>
                 <dl class="facts mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
                   <template v-if="picked.releaseDate">
@@ -329,7 +338,7 @@ onMounted(() => store.load())
         <div class="mt-5 flex items-center gap-3">
           <button
             type="button"
-            class="btn-tape focus"
+            class="btn-tape focus min-w-11"
             :disabled="pos <= 1"
             aria-label="Previous costume"
             @click="step(-1)"
@@ -339,7 +348,7 @@ onMounted(() => store.load())
           <button type="button" class="btn-tape focus" @click="viewer?.close()">Close</button>
           <button
             type="button"
-            class="btn-tape focus"
+            class="btn-tape focus min-w-11"
             :disabled="pos >= results.length"
             aria-label="Next costume"
             @click="step(1)"
@@ -347,7 +356,7 @@ onMounted(() => store.load())
             ›
           </button>
         </div>
-        <p class="ink-soft mt-2 text-sm tabular-nums">{{ pos }} of {{ results.length }}</p>
+        <p class="viewer-count mt-2 text-sm tabular-nums">{{ pos }} of {{ results.length }}</p>
       </div>
     </PrintViewer>
   </main>
@@ -417,7 +426,12 @@ onMounted(() => store.load())
   --dot: rgb(255 255 255 / 0.06);
 }
 .btn-tape:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
+  filter: saturate(0.3);
+}
+/* The counter sits on the dark backdrop in both themes, so it can't use the page's ink-soft. */
+.viewer-count {
+  color: #cfc2a8;
 }
 .grade-stamp {
   border: 2px solid currentColor;
