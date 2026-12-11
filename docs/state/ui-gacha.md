@@ -3,7 +3,7 @@
 ## Purpose
 
 The Gacha-group forms: the six pull forms on the Pulls page, Overcore and Spending. The read-only
-Costumes and Banners pages are in `ui-costumes-banners.md`. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
+Costumes and Banners pages are in `ui-costumes-banners.md`. The balance previews are in `ui-gacha-balances.md`. Shared store shape, save rules and pieces are in `ui-pages.md`; the Pulls page itself is in
 `ui-navigation.md`. All paths are under `ui/src/`.
 
 Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then three
@@ -43,12 +43,7 @@ apricot note, eased into view after a beat when it is off screen.
   `config/overcoreLines.ts`.
 - Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other). Rate-up header, pool toggle and
   picker: `components/RateUpPicker.vue` (Event, Other).
-- Side-effect previews: `components/SideEffectPreview.vue`, one tally per form ("After this save"; a row shows only its balance until the entry changes it, and the heading reads "Balance" while nothing does)
-  taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
-  and `hqShardsOf` in `services/molds/moldRows.ts`. A row the save changes gets a dotted pencil track
-  (`.step-track`, from `balanceTrack`): a spend is hatched against what the balance had, a gain is
-  inked inside the step toward the next pull or spark; an unchanged row has none; the "since Profile" remark prints once per distinct
-  snapshot date, naming the rows only when dates differ.
+- Side-effect previews (mileage, gems, vouchers, shards): `ui-gacha-balances.md`.
 
 ## Invariants and rules
 
@@ -99,37 +94,6 @@ apricot note, eased into view after a beat when it is off screen.
   Other. Before save it previews the target's stage now and after (`outcome` in `exchangeStore`,
   `stageOf` in `overcore.ts`), from `readCopyStarts` read on load, and warns when copies go past C7.
   A failed read only hides the preview; Save re-reads both tabs.
-- Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
-  silver (1 per pull), Exchange the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
-  Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
-  (−50 per open) is picked, and the tower shards when a manufacturer mold, normal or Perfect, is picked
-  (−50 per open). Each row carries a mold icon (`Effect.icon`, `moldArt`: `perfect_hq_mold` for HQ shards, the opened variant for towers). Each shows
-  before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
-  a warning instead of a bar.
-- Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of
-  Event (gold) or Ordinary (silver) rows dated after its game day, minus 200 per `Exchange` row of
-  that source dated after it. Same-day rows are skipped (no time to order them), so the balance can
-  trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
-  No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
-  load of Event, Ordinary and Exchange (`readMileages`), with no cache.
-- Gems and vouchers (`stockBalance`, same read as mileage): the latest dated `Profile` row (`paidGems` +
-  `freeGems`; `advRecruitVouchers` on Event; `recruitVouchers` on Ordinary), minus `gems`/`tickets` of
-  `Event` and `Ordinary` rows dated after its game day (gems from both tabs; Event vouchers from Event only,
-  Ordinary vouchers from Ordinary only). Income and `Spending` purchases aren't logged, so the balance only
-  falls between snapshots. The preview subtracts the typed entry and warns, never blocks, below 0. On Event and Ordinary the
-  gems and voucher previews sit above the mileage one.
-- HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
-  bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
-  load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
-  modulo 50, so whole-mold gifts don't explain it either. When the preview drifts from the game,
-  read the game and edit `HQ_SHARDS_AT` (a release). Yellow Mold busts give none.
-- Tower shards (`towerShardsOf`, `towerGain`): the eight Pilgrim/Elysion/Missilis/Tetra normal and
-  Perfect balances. `TOWER_SHARDS_AT` (a game reading with its date) plus the floors climbed between
-  the `Profile` tower row on or before that date and the newest one (per floor 1 shard, 5 on every 5th;
-  Perfect 5 on every 20th, Pilgrim every 30th), minus 50 per mold opened in `Mold` rows dated after
-  that date. The reading is end of day, and a Profile row counts that day's floors whole. The newest
-  row is used as is. No Profile row to start from, or a failed read, hides the preview (`tower` in
-  `moldsStore`). Drift is fixed by editing `TOWER_SHARDS_AT` (a release).
 - Other: Free Pulls is one row with `rateUpName` required and `sourceDetail` blank. It is laid out
   like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpPool`, `showAll`,
   `autoName` in `otherStore`; every SSR but Abnormal, since there is no banner type), a fixed
@@ -153,14 +117,8 @@ apricot note, eased into view after a beat when it is off screen.
   molds 2 to 5, Exchange 6 or 7.
 - `overcore.ts` has a `shortcut:` note: a backdated save uses "last copy + n", which may differ from
   where the sheet formula would place it. The Exchange preview shares it.
-- The side-effect previews always add the entry being typed, even a backdated one the Profile
-  snapshot already counts.
 
 ## Known gaps
 
-- Mileage previews skip rows dated on the Profile snapshot's own game day, so the balance can trail by
-  that day's logs until the next snapshot.
-- `HQ_SHARDS_AT` and `TOWER_SHARDS_AT` are game readings kept in code; it needs a manual recalibration and a release
-  whenever the preview drifts.
 - The Spending types `Mission Pass, Costume` and `Event Pass, Costume` must be split by hand on the
   sheet; whether that was done on the real sheet is unconfirmed (a test fixture still has one).

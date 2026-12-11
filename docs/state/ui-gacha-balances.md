@@ -1,0 +1,62 @@
+# UI forms: Gacha balance previews
+
+## Purpose
+
+The "After this save" balance tally on the pull forms: gold and silver mileage, gems, vouchers, HQ
+Perfect shards and tower shards. The forms themselves are in `ui-gacha.md`. All paths are under
+`ui/src/`.
+
+## Public surface
+
+- Side-effect previews: `components/SideEffectPreview.vue`, one tally per form ("After this save"; a row shows only its balance until the entry changes it, and the heading reads "Balance" while nothing does)
+  taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
+  and `hqShardsOf` in `services/molds/moldRows.ts`. A row the save changes gets a dotted pencil track
+  (`.step-track`, from `balanceTrack`): a spend is hatched against what the balance had, a gain is
+  inked inside the step toward the next pull or spark; an unchanged row has none; the "since Profile" remark prints once per distinct
+  snapshot date, naming the rows only when dates differ.
+
+## Invariants and rules
+
+- Side-effect previews show live, before Save, and never block it. Event shows gold mileage, Ordinary
+  silver (1 per pull), Exchange the picked mileage at −`SPARK` (200) per copy (none for Union Chip),
+  Molds the HQ Perfect shards when HQ Mold (+12 per bust, `amount − names`) or HQ Perfect Mold
+  (−50 per open) is picked, and the tower shards when a manufacturer mold, normal or Perfect, is picked
+  (−50 per open). Each row carries a mold icon (`Effect.icon`, `moldArt`: `perfect_hq_mold` for HQ shards, the opened variant for towers). Each shows
+  before → after, a bar toward the next 200 (or 50), and a count of what's ready; a negative after is
+  a warning instead of a bar.
+- Mileage (`mileageBalance`): the latest dated `Profile` row (CLI-written, once a day), plus `pulls` of
+  Event (gold) or Ordinary (silver) rows dated after its game day, minus 200 per `Exchange` row of
+  that source dated after it. Same-day rows are skipped (no time to order them), so the balance can
+  trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
+  No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
+  load of Event, Ordinary and Exchange (`readMileages`), with no cache.
+- Gems and vouchers (`stockBalance`, same read as mileage): the latest dated `Profile` row (`paidGems` +
+  `freeGems`; `advRecruitVouchers` on Event; `recruitVouchers` on Ordinary), minus `gems`/`tickets` of
+  `Event` and `Ordinary` rows dated after its game day (gems from both tabs; Event vouchers from Event only,
+  Ordinary vouchers from Ordinary only). Income and `Spending` purchases aren't logged, so the balance only
+  falls between snapshots. The preview subtracts the typed entry and warns, never blocks, below 0. On Event and Ordinary the
+  gems and voucher previews sit above the mileage one.
+- HQ shards (`hqShardsOf`): `HQ_SHARDS_AT` (a count read in game, with its date) plus 12 per HQ Mold
+  bust minus 50 per HQ Perfect open, over `Mold` rows dated on or after that date, read on every Molds
+  load. The log alone can't reproduce the game count: from the first HQ row it ends 22 shards off
+  modulo 50, so whole-mold gifts don't explain it either. When the preview drifts from the game,
+  read the game and edit `HQ_SHARDS_AT` (a release). Yellow Mold busts give none.
+- Tower shards (`towerShardsOf`, `towerGain`): the eight Pilgrim/Elysion/Missilis/Tetra normal and
+  Perfect balances. `TOWER_SHARDS_AT` (a game reading with its date) plus the floors climbed between
+  the `Profile` tower row on or before that date and the newest one (per floor 1 shard, 5 on every 5th;
+  Perfect 5 on every 20th, Pilgrim every 30th), minus 50 per mold opened in `Mold` rows dated after
+  that date. The reading is end of day, and a Profile row counts that day's floors whole. The newest
+  row is used as is. No Profile row to start from, or a failed read, hides the preview (`tower` in
+  `moldsStore`). Drift is fixed by editing `TOWER_SHARDS_AT` (a release).
+
+## Gotchas
+
+- The side-effect previews always add the entry being typed, even a backdated one the Profile
+  snapshot already counts.
+
+## Known gaps
+
+- Mileage previews skip rows dated on the Profile snapshot's own game day, so the balance can trail by
+  that day's logs until the next snapshot.
+- `HQ_SHARDS_AT` and `TOWER_SHARDS_AT` are game readings kept in code; it needs a manual recalibration and a release
+  whenever the preview drifts.
