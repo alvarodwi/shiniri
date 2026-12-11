@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import TapGroup from '@/components/TapGroup.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
-import { useLevelStore } from '@/stores/levelStore'
+import { prettyDate, useLevelStore } from '@/stores/levelStore'
+import { gameDay } from '@/utils/gameDay'
 
 const store = useLevelStore()
 
@@ -12,26 +15,57 @@ onMounted(() => store.load())
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 
-// Two fixed lines, so the form and Save never move while the target changes.
-const logged = computed(() =>
-  store.last === null
-    ? 'Nothing logged yet.'
-    : `Last logged: ${store.last}${store.lastDate ? ` on ${store.lastDate}` : ''}.`,
+const day = (iso: string) => Date.parse(iso) / 86_400_000
+
+// Most saves are for today, so the date shows as a line and opens its field on a tap.
+const editingDate = ref(false)
+const showDateField = computed(
+  () => editingDate.value || store.date !== gameDay() || !!store.dateProblem,
 )
-const hint = computed(() => {
-  const steps = store.steps
-  if (steps.length) {
-    const list = steps.length > 3 ? `${steps[0]} … ${steps[steps.length - 1]}` : steps.join(', ')
-    return `Writes ${rows(steps.length)}: ${list}`
-  }
-  return store.last === null
-    ? `Enter a multiple of ${LEVEL_STEP}.`
-    : `Enter a multiple of ${LEVEL_STEP} above ${store.last}, at most ${LEVEL_MAX_JUMP} levels.`
+
+const logged = computed(() => {
+  if (store.last === null) return 'Nothing logged yet.'
+  const ago = store.lastDate ? Math.round(day(gameDay()) - day(store.lastDate)) : -1
+  const when = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`
+  return `Last logged: ${store.last}${store.lastDate ? ` on ${prettyDate(store.lastDate)}${ago >= 0 ? ` (${when})` : ''}` : ''}.`
 })
+
+const levelProblem = computed(() => {
+  if (store.steps.length) return ''
+  if (store.last === null) return `Enter a multiple of ${LEVEL_STEP}.`
+  return `Pick how many levels you gained.`
+})
+// The one reason Save is dead, shown once in the save bar.
+const reason = computed(() =>
+  store.status === 'saved'
+    ? `Saved ${rows(store.lastSaved?.count ?? 0)}. Pick the next level to log more.`
+    : (store.dateProblem ?? levelProblem.value),
+)
+const isProblem = computed(() => store.status !== 'saved')
+
+// The legal jumps, one tap each: +5 up to the cap.
+const jumps = computed(() =>
+  store.last === null
+    ? []
+    : Array.from({ length: LEVEL_MAX_JUMP / LEVEL_STEP }, (_, i) => {
+        const n = (i + 1) * LEVEL_STEP
+        return { value: String(store.last! + n), label: `+${n}` }
+      }),
+)
 
 // An emptied box reads as NaN; null keeps Save disabled without a misleading number.
 function setTarget(input: HTMLInputElement) {
   store.target = input.value === '' ? null : Number(input.value)
+  store.edited()
+}
+// A typed level that is not a multiple of 5 rounds up when the box loses focus.
+function snap() {
+  const t = store.target
+  if (t !== null && t > 0 && t % LEVEL_STEP) store.target = Math.ceil(t / LEVEL_STEP) * LEVEL_STEP
+}
+function pick(v: string) {
+  store.target = Number(v)
+  store.edited()
 }
 </script>
 
@@ -44,7 +78,9 @@ function setTarget(input: HTMLInputElement) {
       <h2 class="page-title text-center">Level</h2>
     </header>
 
-    <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
+    <p v-if="store.status === 'loading'" role="status" class="ink-soft min-h-96 py-8">
+      Reading the sheet…
+    </p>
     <template v-else>
       <LevelChart
         :points="store.history"
@@ -54,19 +90,50 @@ function setTarget(input: HTMLInputElement) {
       />
 
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
-        <label for="level-date" class="field-label pt-1">Date</label>
-        <input id="level-date" v-model="store.date" type="date" class="input-line w-full" />
-        <label for="level-target" class="field-label pt-2">Level reached</label>
+        <label :for="store.last === null ? 'level-target' : undefined" class="field-label pt-1"
+          >Levels gained</label
+        >
+        <TapGroup
+          v-if="jumps.length"
+          :options="jumps"
+          :selected="store.target === null ? null : String(store.target)"
+          label="Levels gained"
+          @pick="pick"
+        />
+        <!-- Only the first level ever logged is typed; after that the chips cover every legal jump. -->
         <input
+          v-else
           id="level-target"
           :value="store.target ?? ''"
           type="number"
           inputmode="numeric"
           :step="LEVEL_STEP"
           :min="LEVEL_STEP"
+          :aria-invalid="store.target !== null && !store.steps.length ? true : undefined"
+          :aria-describedby="
+            store.target !== null && !store.steps.length ? 'level-reason' : undefined
+          "
           class="input-line w-full tabular-nums"
           @input="setTarget($event.target as HTMLInputElement)"
+          @change="snap"
         />
+        <p class="ink-soft text-sm tabular-nums" aria-live="polite">{{ logged }}</p>
+        <template v-if="showDateField">
+          <label for="level-date" class="field-label pt-2">Date</label>
+          <input
+            id="level-date"
+            v-model="store.date"
+            type="date"
+            class="input-line w-full"
+            :aria-invalid="store.dateProblem ? true : undefined"
+            :aria-describedby="store.dateProblem ? 'level-reason' : undefined"
+            @input="store.edited()"
+          />
+        </template>
+        <p v-else class="ink-soft text-sm tabular-nums">
+          Logged for {{ prettyDate(store.date) }}.
+          <button type="button" class="focus underline" @click="editingDate = true">Change</button>
+        </p>
         <label for="level-note" class="field-label pt-2">Notes</label>
         <input
           id="level-note"
@@ -76,15 +143,8 @@ function setTarget(input: HTMLInputElement) {
           placeholder="Optional"
         />
       </StickyNote>
-
-      <div class="ink-soft min-h-10 pt-4 text-sm tabular-nums" aria-live="polite">
-        <p>{{ logged }}</p>
-        <p class="line-clamp-1">{{ hint }}</p>
-      </div>
-      <p class="text-accent-ink min-h-5 text-sm">{{ store.dateProblem }}</p>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -95,14 +155,29 @@ function setTarget(input: HTMLInputElement) {
       class="stick-on font-hand mt-6 self-start text-sm"
     >
       <p class="pt-1">
-        Saved {{ rows(store.lastSaved.count) }} to {{ store.lastSaved.updatedRange }}.
+        Saved {{ rows(store.lastSaved.count)
+        }}<span class="hidden sm:inline"> to {{ store.lastSaved.updatedRange }}</span
+        >.
       </p>
     </StickyNote>
 
-    <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save level' }}
-      </button>
+    <div class="savebar shadow-[0_-6px_10px_-6px_color-mix(in_srgb,var(--ink)_20%,transparent)]">
+      <SaveButton :store="store" :reason="reason" :problem="isProblem" reason-id="level-reason"
+        >Save level</SaveButton
+      >
     </div>
   </main>
 </template>
+
+<style scoped>
+/* The browser's placeholder tint is too faint on the yellow note. */
+#level-target[aria-invalid='true'],
+#level-date[aria-invalid='true'] {
+  border-style: dashed;
+  border-color: var(--err);
+}
+#level-note::placeholder {
+  color: color-mix(in srgb, var(--ink) 65%, transparent);
+  opacity: 1;
+}
+</style>

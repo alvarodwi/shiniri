@@ -4,8 +4,10 @@ import { computed, onMounted } from 'vue'
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { useSocialStore } from '@/stores/socialStore'
+import { nikkeReason } from '@/utils/saveReason'
 
 const store = useSocialStore()
 
@@ -20,7 +22,7 @@ const points = computed(() => {
 
 <template>
   <div class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <h2 class="page-title pt-2 text-center">Social</h2>
+    <h2 class="sr-only">Social</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p
@@ -77,7 +79,6 @@ const points = computed(() => {
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -92,9 +93,9 @@ const points = computed(() => {
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save session' }}
-      </button>
+      <SaveButton :store="store" :reason="nikkeReason(store)" :saved="!!store.lastSaved"
+        >Save session</SaveButton
+      >
     </div>
   </div>
 </template>

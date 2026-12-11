@@ -25,6 +25,11 @@ Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is writte
   (base always owned, unowned dimmed with grade and `priceUsd`), the five attribute icons as stickers under the figure's
   feet, a rarity seal and Limited / Overspec stamps. The figure is placed by its drawn pixels (`measure`, `BASELINE`),
   not its canvas. A missing `full` file leaves the text only. A failed costume read leaves base skins only.
+  The note names the skin on show (costume name, grade; unowned adds `not owned` and its price), since the strip has
+  no text. Arrow keys, a swipe and the ‹ › tapes step through the filtered results (the skin resets to base); the
+  footer is `components/ViewerFooter.vue`, shared with Costumes. Skin thumbnails have a 44px hit area.
+  The dialog is one size for every Nikke: the strip row (hidden when a Nikke has no costumes), the date line and the two-line name keep their height,
+  and the print window is `100dvh - 28.5rem` (16rem to 36rem), so it never scrolls.
 - Attribute icons: the manufacturer, class and weapon glyphs are white, so `AttrIcon` (`chip`) sets them on a
   pointy-top hexagon in keyline and sepia, the shape of the coloured element and burst icons. Rim, inset and glyph size
   are percentages of the box, so a chip and a coloured hex match at every size. The glyph is centred by its drawn bounds

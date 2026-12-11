@@ -58,14 +58,14 @@ const field = 'input-line w-full min-w-0 tabular-nums'
         inputmode="numeric"
         autocomplete="off"
         :aria-describedby="`${props.id}-spend`"
-        :class="[field, 'disabled:opacity-45']"
+        :class="[field, 'disabled:opacity-60']"
         @input="push(times, digits($event))"
       />
     </div>
     <!-- A tape shortcut that names what it will do: all tix, or back to all gems once it has. -->
     <button
       type="button"
-      class="btn-tape focus min-w-31 disabled:opacity-45"
+      class="btn-tape focus min-w-31 disabled:opacity-60"
       :disabled="!times"
       @click="allTix"
     >

@@ -97,7 +97,7 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
           v-for="link in group.links"
           :key="link.to"
           :to="link.to"
-          class="focus flex min-h-11 items-center border-b-[1.5px] text-[0.9375rem] whitespace-nowrap"
+          class="focus flex min-h-11 min-w-11 items-center justify-center border-b-[1.5px] text-[0.9375rem] whitespace-nowrap"
           :class="
             openLink === link
               ? 'ink border-[var(--ink)] font-semibold'

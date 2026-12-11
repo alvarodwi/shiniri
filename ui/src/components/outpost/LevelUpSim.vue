@@ -11,6 +11,7 @@ import {
   LABEL,
   MAX_LEVEL,
   MAX_STOCK,
+  MODES,
   RESOURCES,
   fundsTotal,
   levelUps,
@@ -24,6 +25,7 @@ import {
   total,
   type Counts,
   type Latest,
+  type Mode,
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
@@ -38,19 +40,11 @@ const props = defineProps<{
 }>()
 
 const GOAL_KEY = 'shiniri.outpost.goal'
-// The key predates the funds step, when it held true or false.
-const USE_KEY = 'shiniri.outpost.useBoxes'
-// Each step adds to the one before.
-const MODES = [
-  { value: 'hand', label: 'In hand' },
-  { value: 'boxes', label: '+ Boxes' },
-  { value: 'funds', label: '+ Funds' },
-] as const
-type Mode = (typeof MODES)[number]['value']
-const HAVE_LABEL: Record<Mode, string> = {
-  hand: 'In hand',
-  boxes: 'In hand + boxes',
-  funds: 'In hand + boxes + funds',
+// What the reach line spends, by mode.
+const SPENDING: Record<Mode, string> = {
+  hand: 'What you have now',
+  boxes: 'What you have with the boxes',
+  funds: 'What you have with boxes and funds',
 }
 
 // Typed values win over the snapshot, and none of it is logged.
@@ -62,12 +56,8 @@ const goal = ref<number | null>(
   toLevel(Number(readLocal(GOAL_KEY))) ?? nextMilestone(synchro.value),
 )
 watch(goal, (g) => saveLocal(GOAL_KEY, g))
-// What counts towards what you have; one choice for both results, kept per device. An old `true` meant boxes.
-const stored = readLocal(USE_KEY)
-const mode = ref<Mode>(
-  MODES.find((m) => m.value === stored)?.value ?? (stored === true ? 'boxes' : 'hand'),
-)
-watch(mode, (v) => saveLocal(USE_KEY, v))
+// Owned by the page, shared with the Total on Resource gen.
+const mode = defineModel<Mode>('mode', { required: true })
 
 // What the boxes, or the investment funds, are worth per resource; nothing without rates.
 const worth = (sum: typeof total) =>
@@ -134,8 +124,8 @@ const reach = computed(() => {
   const to = synchro.value + run.value.levels
   return {
     where: run.value.levels
-      ? `What you have now gets you to level ${to} (+${run.value.levels}).`
-      : `What you have now leaves you at level ${to}.`,
+      ? `${SPENDING[mode.value]} gets you to level ${to} (+${run.value.levels}).`
+      : `${SPENDING[mode.value]} leaves you at level ${to}.`,
     // A resource name never breaks across lines.
     why:
       run.value.stoppedBy === 'table'
@@ -257,14 +247,18 @@ const boxWord = (count: number) =>
               <tr class="field-label text-left">
                 <th scope="col"><span class="sr-only">Resource</span></th>
                 <th scope="col" class="text-right font-normal">Need</th>
-                <th scope="col" class="text-right font-normal">{{ HAVE_LABEL[mode] }}</th>
+                <th scope="col" class="text-right font-normal">In hand</th>
+                <th v-if="mode !== 'hand'" scope="col" class="text-right font-normal">Boxes</th>
+                <th v-if="mode === 'funds'" scope="col" class="text-right font-normal">Funds</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="t in toGoal" :key="t.r">
                 <th scope="row" class="py-1 text-left font-normal">{{ LABEL[t.r] }}</th>
                 <td class="py-1 text-right">{{ n(t.need) }}</td>
-                <td class="py-1 text-right">{{ n(t.have) }}</td>
+                <td class="py-1 text-right">{{ n(hand[t.r]) }}</td>
+                <td v-if="mode !== 'hand'" class="py-1 text-right">{{ n(boxes[t.r]) }}</td>
+                <td v-if="mode === 'funds'" class="py-1 text-right">{{ n(funds[t.r]) }}</td>
               </tr>
             </tbody>
           </table>

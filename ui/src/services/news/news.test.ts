@@ -39,9 +39,15 @@ describe('news', () => {
     expect(tidyNote(md, 'patch')).toBe(
       '\nHi\n\n\n\n#### 1. New Nikkes\n\n##### 1.1 SSR Marian: Queen\n\n1. A long item that ends in a period.\n',
     )
-    expect(tidyNote('# T\n1. Gems\n\\* Fine print\n', 'dev')).toBe('1. Gems\n- Fine print\n')
+    expect(tidyNote('# T\n1. Gems\n\\* Fine print\n', 'dev')).toBe('1. Gems\n> Fine print\n')
     expect(tidyNote('**E****vent** **Story**\nSome **bold** text\n', 'dev')).toBe(
       '#### Event Story\nSome **bold** text\n',
+    )
+  })
+  it('sets fine print as one block with its circled rules inside it, and anchors long numbered items', () => {
+    const md = '\\* Rules:\n\n① First.\n\n② Second.\n\n14.3 Improved the replay feature.\n'
+    expect(tidyNote(md, 'patch')).toBe(
+      '> Rules:\n>\n> - ① First.\n>\n> - ② Second.\n\n**14.3** Improved the replay feature.\n',
     )
   })
 })

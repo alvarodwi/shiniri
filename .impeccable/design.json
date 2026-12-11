@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T10:38:04.000000Z",
+  "generatedAt": "2026-12-10T07:33:19.000Z",
   "title": "Design System: Shiniri",
   "extensions": {
     "colorMeta": {
@@ -198,7 +198,7 @@
       },
       "hand": {
         "displayName": "Hand",
-        "purpose": "Margin remarks the app writes (last save, Overcore, the Level chart's pace and target, Banners' window and patch-day remarks)."
+        "purpose": "Margin remarks the app writes (last save, Overcore, the Level chart's pace, first level and target, Banners' window and patch-day remarks)."
       }
     },
     "shadows": [
@@ -396,7 +396,7 @@
       },
       {
         "name": "The Pencil Rule",
-        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: \"Overcore\" small, the joke line larger beneath it.",
+        "body": "Klee One is for remarks the app writes in the margin (last save, Overcore remark, the Level chart's pace, first level and pencilled target, Banners' shared-window and patch-day remarks). Never a label, an input or a button. The Overcore remark (`OvercoreRemark`) is a pencilled blue remark note: \"Overcore\" small, the joke line larger beneath it.",
         "section": "typography"
       },
       {
@@ -454,7 +454,8 @@
       "lay out a read-only ranking as a ledger on the paper, the owner's figures on their own note.",
       "let Facts and the report be the loud pages: a pastel and an emoji per category, the card a note with its emoji sticker, the answer or total under a highlighter swipe.",
       "keep every element inside the column on desktop; `fixed` offsets from the column edge.",
-      "gloss game terms with `GlossText`: a dotted underline that inherits the case, tracking and size of its label (a button needs `inherit`), and a tap note reset to normal-case sentence text, `w-64` capped to the viewport; in a half-width note it fills the label's width."
+      "gloss game terms with `GlossText`: a dotted underline that inherits the case, tracking and size of its label (a button needs `inherit`), and a tap note reset to normal-case sentence text, `w-64` capped to the viewport; in a half-width note it fills the label's width.",
+      "Do keep the save bar one line: the disabled reason or \"N of M ready\" jump link beside the seal, and any Undo as a quiet line inside it that lapses on the next edit or after 8 s."
     ],
     "donts": [
       "use a sans-serif face anywhere.",

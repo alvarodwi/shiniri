@@ -46,7 +46,8 @@ export default defineConfig({
     'page-title': 'font-display text-[2rem] font-semibold leading-tight',
     // Running head: group name and date above a chapter title.
     'running-head': 'ink-soft text-xs uppercase tracking-[0.14em]',
-    savebar: 'paper rule fixed inset-x-0 bottom-0 mx-auto max-w-xl px-4 py-3 md:border-x',
+    savebar:
+      'paper rule flex flex-col gap-2 fixed inset-x-0 bottom-0 mx-auto max-w-xl px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:border-x',
     // Note pastels, in page order (DESIGN.md, Colors: Notes). Use them through StickyNote.
     'note-yellow': 'bg-[var(--note-yellow)]',
     'note-pink': 'bg-[var(--note-pink)]',

@@ -17,14 +17,16 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
-  calls `discard()`. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  calls `discard()`. Neither tab has an h2 title. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
   `ME` nickname from `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
-  Paperback: the season stepper (`SeasonStepper`, shared with Solo) and its dates and summary on the paper; Mode (Normal, Hard) and Group by
-  (`TapGroup` `box`) on a yellow note; a pink "your raid" note (rank, damage, hits, best hit, share of the union's
-  damage, for the picked mode, shown only when the owner hit). The ledger stays on the paper with no ruled lines:
+  Paperback: the season stepper (`SeasonStepper`, shared with Solo) and its dates and summary (level, bosses down, HP left) on the paper;
+  a pink "your raid" note first (rank among hitters, damage, share with one decimal under 10%, and the union's total for the mode: Hard
+  uses the season's `damageDealt` when the sheet has it, else the hits' sum, the in-game ranking figure; it stays when the owner did not hit);
+  then Mode and Group by (`TapGroup` `box`, one labelled row each) on a yellow note, both remembered in
+  `shiniri.unionMode` and `shiniri.unionView`. The ledger stays on the paper with no ruled lines:
   hits as tally marks, each boss's `RaidBoss` art (rules in `ui-journal.md`), the
   weakness as its element icon. An opened row lists each hit with a pastel Day label, the damage, the squad and a
   💀 sticker on a final hit. Page styles are scoped in `UnionRaid.vue`; DESIGN.md has the patterns.
@@ -38,22 +40,30 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   chosen year or month clears it. Notes are read-only and nothing is stored.
   Before rendering, `tidyNote` (`news.ts`) cleans the game's markdown: drops the leading `#` title (the page
   shows `title` from the index), turns `&nbsp;` into spaces (some notes used them between every word, so lines
-  could not wrap), turns `\* ` fine print into list items, and makes section lines `h4`/`h5` (patch notes:
-  short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes: whole-line bold). An open note
-  shows an "In this note" jump list of its `h4`s (only with 3+), Newer/Older buttons over the whole sorted
-  list (not the filter), and `BackToTop`. Opening a note scrolls to the top; closing it restores the list's
-  scroll position.
+  could not wrap), sets `\* ` fine print and the circled-numeral rules (①–) as one blockquote (small, pencil,
+  no side bar; the rules hang inside it), bolds the number of a long `14.3 Text` item, and makes section lines
+  `h4`/`h5` (patch notes: short `1. Name` / `1.1 Name` lines without a trailing `.` or `:`; dev notes:
+  whole-line bold). An open note shows an "In this note" jump list of its `h4`s (only with 3+, a pencil-underlined
+  toggle that closes when a section is picked), Newer/Older as contents lines (title, leaders, date) over the
+  whole sorted list (not the filter), an "All news" tape, and `BackToTop`. Opening a note scrolls to the top;
+  closing it restores the list's scroll position. A failed load shows "Couldn't read the note. Try again." with
+  the reason in pencil and a tape; a stale chunk (the page outlived a deploy) offers "Reload" instead.
 - Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
   per spreadsheet, newest first, infinite scroll. Saves group under a running head per day, each a
-  contents line (form, leaders, time) with rows and ranges pencilled under it.
+  contents line (form, leaders, time) with rows and ranges pencilled under it. The open sheet and each
+  sheet's form filter live in `useLogStore` (`active`, `picked`), so they survive leaving the page for the
+  session. The Form select shares one row with its label, and a "Show all" line button beside it appears while a filter is on. A `cli-` form shows without its prefix, with "CLI ·" opening the pencil line. While a filter has no match yet and more is
+  left, the page says "Looking for <form>…"; the list ends with "End of the log.". A load error is a short
+  line, the reason in pencil and a Retry tape (the News shape). `reset()` (Refresh) only marks sections
+  stale, so rows stay on show until the new read lands.
 
 ## Invariants and rules
 
 - The active group comes from the URL, never from a hand-kept list. Tested in `nav.test.ts`.
 - Old bookmarks keep working. Tested in `redirects.test.ts`.
-- Switching form with unsaved input asks first. Cancel keeps the form and keeps the old tap selected.
-  Confirm calls the old store's `discard()`, so the old input cannot be saved later. Leaving Pulls
-  through the header is not guarded.
+- Switching form never asks and never discards: `<KeepAlive>` keeps every form's draft, and a tab whose
+  store is `isDirty` shows a dot (`dirty` on the `ChapterTabs` option). Leaving Pulls through the header
+  is not guarded. The six form pages have a visually hidden `<h2>`; the open tab is the title.
 - Every pull store exposes `isDirty` and `discard()`. `isDirty` is `isEntryDirty`
   (`ui/src/utils/dirty.ts`), which ignores `date`. Tested per store and in `dirty.test.ts`.
 - The remembered form lives in `localStorage` key `shiniri.pullForm`, default `event`. Storage is
@@ -67,7 +77,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   `ui/src/services/log/entries.ts` lists each sheet's forms in order; `formsOf` adds any other form seen
   in the loaded entries. The filter works on loaded entries only, so a form further down shows after
   more scrolling (`entries.test.ts`).
-- `BackToTop` (`ui/src/components/BackToTop.vue`) appears after 600px of scroll; only Costumes uses it.
+- `BackToTop` (`ui/src/components/BackToTop.vue`) appears after 600px of scroll, as a `btn-tape` with its
+  position forced (`!fixed`/`!absolute`, since `.btn-tape` is `relative`). News, Costumes, Database,
+  `NikkeSheet` and `SheetShell` use it.
 - Tab labels are the `name` of each `SPREADSHEETS` entry (`Journal`, `Gacha`). The mock fixtures
   key their audit rows by the same name (`ui/src/services/mock/fixtures.ts`).
 - The mock sheets API reads whole-row ranges like `'Tab'!1:1` as well as `A1:G1`, `A:A` and `B12`
@@ -93,6 +105,6 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Known gaps
 
 - `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
-  confirm dialog, the sub-row at phone width and the scroll observer were not checked in a browser.
+  tab dot, the sub-row at phone width and the scroll observer were not checked in a browser.
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by
   nickname (`ME`), not `memberId`. Own parser in `unionView.ts`, apart from `unionRaidFacts.ts`.

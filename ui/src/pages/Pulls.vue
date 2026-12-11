@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
@@ -9,13 +9,7 @@ import MoldsPage from '@/pages/Molds.vue'
 import OrdinaryPage from '@/pages/Ordinary.vue'
 import OtherPage from '@/pages/Other.vue'
 import Social from '@/pages/Social.vue'
-import {
-  PULL_FORMS,
-  allowSwitch,
-  parseForm,
-  readLastForm,
-  rememberForm,
-} from '@/services/gacha/pullForms'
+import { PULL_FORMS, parseForm, readLastForm, rememberForm } from '@/services/gacha/pullForms'
 import type { PullFormKey } from '@/services/gacha/pullForms'
 import { useEventStore } from '@/stores/eventStore'
 import { useExchangeStore } from '@/stores/exchangeStore'
@@ -23,8 +17,6 @@ import { useMoldsStore } from '@/stores/moldsStore'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
 import { useOtherStore } from '@/stores/otherStore'
 import { useSocialStore } from '@/stores/socialStore'
-
-const FORM_OPTIONS = PULL_FORMS.map((f) => ({ value: f.key, label: f.label }))
 
 const pages = {
   social: Social,
@@ -43,6 +35,10 @@ const stores = {
   extra: useOtherStore(),
 }
 
+const options = computed(() =>
+  PULL_FORMS.map((f) => ({ value: f.key, label: f.label, dirty: stores[f.key].isDirty })),
+)
+
 const route = useRoute()
 const router = useRouter()
 // An old bookmark (/#/mold) arrives as ?form=mold: open that form once, then drop the query so a
@@ -54,14 +50,11 @@ if (fromBookmark) {
   router.replace({ query: {} })
 }
 
+// KeepAlive holds every form's draft, so a switch keeps it; a dot on the tab says it is waiting.
 function pick(key: PullFormKey) {
   if (key === current.value) return
-  const leaving = stores[current.value]
-  if (allowSwitch(leaving.isDirty, (m) => window.confirm(m))) {
-    leaving.discard() // confirmed: the old input must not come back, or Save would write it
-    current.value = key
-    rememberForm(key)
-  }
+  current.value = key
+  rememberForm(key)
 }
 </script>
 
@@ -72,7 +65,7 @@ function pick(key: PullFormKey) {
       <ChapterTabs
         id="pulls"
         label="Pull form"
-        :options="FORM_OPTIONS"
+        :options="options"
         :selected="current"
         @pick="pick($event as PullFormKey)"
       />

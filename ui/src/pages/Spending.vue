@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
@@ -23,6 +24,45 @@ const byName = computed(() => type.value === 'Music Pack')
 // Typed but unusable prices say why Save stays off; a blank one needs no hint.
 const badIdr = computed(() => !!store.entry.priceIdr.trim() && !validIdr(store.entry.priceIdr))
 const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.entry.priceUsd))
+// Valid but implausible: rupiah prices run to tens of thousands, so a tiny one is a missing zero.
+const lowIdr = computed(() => validIdr(store.entry.priceIdr) && Number(store.entry.priceIdr) < 1000)
+const idrHint = computed(() =>
+  badIdr.value
+    ? 'Whole rupiah, no dots or commas'
+    : lowIdr.value
+      ? 'Under 1000, a missing zero?'
+      : '',
+)
+
+// Names the first thing Save still waits for.
+const reason = computed(() => {
+  const e = store.entry
+  if (!e.type) return 'Pick a type to save.'
+  if (bySsr.value && !e.ssr) return 'Pick an SSR to save.'
+  if (byName.value && !e.name.trim()) return 'Name the package to save.'
+  if (!validIdr(e.priceIdr) || !validUsd(e.priceUsd)) return 'Fix the prices to save.'
+  return 'Fill in the rest of the form to save.'
+})
+
+// The form keeps its type after a save, so the receipt is eased into view when it is off screen,
+// after a beat so the Save press is seen.
+const savedNote = ref<InstanceType<typeof StickyNote> | null>(null)
+watch(
+  () => store.lastSaved,
+  async (r) => {
+    if (!r) return
+    await nextTick()
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(
+      () =>
+        savedNote.value?.$el.scrollIntoView({
+          block: 'nearest',
+          behavior: calm ? 'auto' : 'smooth',
+        }),
+      calm ? 0 : 700,
+    )
+  },
+)
 </script>
 
 <template>
@@ -40,24 +80,30 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
     <template v-else>
       <!-- Three notes for every type, as on the pull forms: when and what, how much, which package. -->
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Purchase">
-        <label for="spending-date" class="field-label pt-1">Date</label>
-        <input
-          id="spending-date"
-          v-model="store.entry.date"
-          type="date"
-          class="input-line w-full"
-        />
-        <label for="spending-type" class="field-label pt-2">Type</label>
-        <select
-          id="spending-type"
-          :value="store.entry.type"
-          class="input-line w-full"
-          @change="store.setType(($event.target as HTMLSelectElement).value)"
-        >
-          <!-- No type until one is picked, so a stray Save can't log a purchase nobody chose. -->
-          <option value="" disabled>Pick a type</option>
-          <option v-for="t in SPENDING_TYPES" :key="t" :value="t">{{ t }}</option>
-        </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-2">
+            <label for="spending-date" class="field-label pt-1">Date</label>
+            <input
+              id="spending-date"
+              v-model="store.entry.date"
+              type="date"
+              class="input-line w-full"
+            />
+          </div>
+          <div class="flex flex-col gap-2">
+            <label for="spending-type" class="field-label pt-1">Type</label>
+            <select
+              id="spending-type"
+              :value="store.entry.type"
+              class="input-line w-full"
+              @change="store.setType(($event.target as HTMLSelectElement).value)"
+            >
+              <!-- No type until one is picked, so a stray Save can't log a purchase nobody chose. -->
+              <option value="" disabled>Pick a type</option>
+              <option v-for="t in SPENDING_TYPES" :key="t" :value="t">{{ t }}</option>
+            </select>
+          </div>
+        </div>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Price">
@@ -70,14 +116,13 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               type="text"
               inputmode="numeric"
               autocomplete="off"
-              placeholder="79000"
               :aria-invalid="badIdr"
               aria-describedby="spending-idr-hint"
               class="input-line w-full tabular-nums"
             />
-            <span v-if="badIdr" id="spending-idr-hint" class="text-accent-ink text-xs">
-              Whole rupiah, no dots or commas
-            </span>
+            <span id="spending-idr-hint" class="text-accent-ink block min-h-4 text-xs">{{
+              idrHint
+            }}</span>
           </div>
           <div class="flex flex-col gap-2">
             <label for="spending-usd" class="field-label pt-1">USD price</label>
@@ -87,23 +132,22 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
               type="text"
               inputmode="decimal"
               autocomplete="off"
-              placeholder="4.99"
               :aria-invalid="badUsd"
               aria-describedby="spending-usd-hint"
               class="input-line w-full tabular-nums"
             />
-            <span v-if="badUsd" id="spending-usd-hint" class="text-accent-ink text-xs">
-              Like 4.99, dot for cents
-            </span>
+            <span id="spending-usd-hint" class="text-accent-ink block min-h-4 text-xs">{{
+              badUsd ? 'Like 4.99, dot for cents' : ''
+            }}</span>
           </div>
         </div>
+        <h3 class="field-label pt-2">Platform</h3>
         <TapGroup
-          class="pt-2"
+          class="platform-row"
           variant="box"
           label="Platform"
           :options="PLATFORM_OPTIONS"
           :selected="store.platform"
-          :cols="2"
           @pick="store.entry.platform = $event as (typeof PLATFORMS)[number]"
         />
       </StickyNote>
@@ -153,29 +197,49 @@ const badUsd = computed(() => !!store.entry.priceUsd.trim() && !validUsd(store.e
           class="input-line w-full"
         />
 
-        <p class="pt-2 text-sm" aria-live="polite">
-          <span class="ink-soft">Package:</span> {{ store.name || '…' }}
+        <!-- The other types show their name in the picks above; the monthly pass has none to show. -->
+        <p v-if="type === 'Monthly Pass'" class="pt-2 text-sm">
+          <span class="ink-soft">Package:</span> {{ store.name }}
         </p>
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
       :key="store.lastSaved"
+      ref="savedNote"
       color="apricot"
       remark
       role="status"
-      class="stick-on font-hand mt-6 self-start text-sm"
+      class="stick-on font-hand mt-6 scroll-mb-32 self-start text-sm"
     >
       <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
     </StickyNote>
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save' }}
-      </button>
+      <SaveButton :store="store" :reason="reason">Save spending</SaveButton>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* All four platforms on one line at phone width: the words are long, so trim the chip padding. */
+.platform-row {
+  flex-wrap: nowrap;
+}
+.platform-row :deep(.tap-word) {
+  min-width: 0;
+  padding-inline: 0;
+  font-size: 0.8125rem;
+}
+.platform-row :deep(.tap-label) {
+  padding-inline: 3px;
+}
+
+#spending-idr[aria-invalid='true'],
+#spending-usd[aria-invalid='true'] {
+  border-style: dashed;
+  border-color: var(--err);
+}
+</style>

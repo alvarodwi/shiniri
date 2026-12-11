@@ -83,5 +83,18 @@ dashboard), label every input, and hide sheet links on small screens.
   2. `#/mold` (opens Pulls on Mold): Pilgrim Perfect Mold, Amount opened 1, pick Noah, Save session. Expect a remark containing
      `Noah C8` and ending `And she's overspec.`
   3. The mock AllPulls is static, so repeats show C8 again; reload to reset.
+- Drive the page yourself; don't ask the owner to click through it or to supply a browser. Load the
+  browser tools you have (`mcp__claude-in-chrome__*`, else `mcp__plugin_chrome-devtools-mcp_*`) via
+  ToolSearch, open the mock URL in a new tab, click, fill, save and read the result. Ask only if
+  neither tool set connects after a try.
+- Test on both. Mock (`:5199`) for layout and flows, since its data is fixtures. Then `dev:full`
+  (`:5173`, needs `.dev.vars`, see `.dev.vars.example`) for anything that depends on real data:
+  the real sheet copy's rows, formats and headers. Without it you only see fixtures. If
+  `curl -s -o /dev/null localhost:5173` fails, start `yarn dev:full` in the background (after one
+  `yarn build`) and stop only what you started. It talks to the sheet COPY, so saves there are real
+  writes: say what you saved.
+- `dev:full` (`:5173`) shows a sign-in screen first, unlike mock (`:5199`), which starts signed in.
+  Wrangler serves the token Worker locally from `.dev.vars`, so there's nothing for the owner to do:
+  click the sign-in button yourself, then open any page, deep links included.
 - Headless check without a browser tool:
   `google-chrome --headless=new --virtual-time-budget=5000 --dump-dom http://localhost:5199/#/journal/level`.

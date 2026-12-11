@@ -30,12 +30,22 @@ async function readLast(api: SheetsApi) {
   return { level: entry.level, date: cellToIsoDate(b) || null, history }
 }
 
+// "8 Nov 2026" for an ISO date; the sheet and the axis keep ISO.
+export const prettyDate = (iso: string) =>
+  iso
+    ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : ''
+
 // ISO dates compare as text. A date before the last level's would make its daysElapsed negative.
 const dateProblem = (date: string, lastDate: string | null): string | null =>
   !date
     ? 'Pick a date.'
     : lastDate && date < lastDate
-      ? `The date is before the last logged level's (${lastDate}).`
+      ? `Date is before the last logged level (${prettyDate(lastDate)}).`
       : null
 
 export const useLevelStore = defineStore('level', {
@@ -58,6 +68,8 @@ export const useLevelStore = defineStore('level', {
       return (
         this.steps.length > 0 &&
         !this.dateProblem &&
+        // Save re-arms only once the level or date is edited, so a stray second tap can't log a duplicate.
+        this.status !== 'saved' &&
         this.status !== 'loading' &&
         this.status !== 'saving'
       )
@@ -65,6 +77,11 @@ export const useLevelStore = defineStore('level', {
   },
 
   actions: {
+    // The page calls this on any level or date edit, which re-arms Save after a save.
+    edited() {
+      if (this.status === 'saved') this.status = 'idle'
+    },
+
     async load(api: SheetsApi = sheetsApi): Promise<boolean> {
       this.status = 'loading'
       this.error = null
@@ -104,7 +121,11 @@ export const useLevelStore = defineStore('level', {
         // Clear the note before reloading, so a failed reload can't leave it to be saved twice.
         this.note = ''
         this.lastSaved = { updatedRange: updatedRanges[0], count: rows.length }
-        if (await this.load(api)) this.status = 'saved'
+        if (await this.load(api)) {
+          // Blank the level so the form waits for the next pick instead of looking armed.
+          this.target = null
+          this.status = 'saved'
+        }
       } catch (e) {
         this.status = 'error'
         this.error = (e as Error).message

@@ -24,11 +24,13 @@ banner / All Nikke `underline` toggle; the SSR picker and count (Guaranteed), th
 Pulls) or the Nikke (Welfare), and notes. The last save is a pencilled apricot note and the Overcore
 remark a pencilled blue one.
 
-Spending has the same three notes for every purchase type: the date and type (a select that
-starts on a disabled "Pick a type" and stays there after a save, so a stray Save can't log a purchase;
-picking prefills its prices); both prices and Platform (`box` label taps); the
-type's own fields (SSR, Month or Package name; none for Monthly Pass), Notes and the package-name
-line. The last save is the apricot note.
+Spending has the same three notes for every purchase type: the date and type side by side (a select
+that starts on a disabled "Pick a type"; picking prefills its prices); both prices and a labelled
+Platform row (`box` taps, one left-aligned line); the type's own fields (SSR, Month or Package name;
+none for Monthly Pass), Notes and, for Monthly Pass only, the package-name line. A price hint line
+keeps its height, an invalid price gets a dashed border, and an IDR under 1000 gets a "missing zero?"
+hint without blocking Save. The disabled Save names the first missing thing. The last save is the
+apricot note, eased into view after a beat when it is off screen.
 
 ## Public surface
 
@@ -39,8 +41,9 @@ line. The last save is the apricot note.
 
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
   `config/overcoreLines.ts`.
-- Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other).
-- Side-effect previews: `components/SideEffectPreview.vue`, one "After this save" tally per form
+- Pulls and tix: `components/PullSpend.vue` (Event, Ordinary, Other). Rate-up header, pool toggle and
+  picker: `components/RateUpPicker.vue` (Event, Other).
+- Side-effect previews: `components/SideEffectPreview.vue`, one tally per form ("After this save"; a row shows only its balance until the entry changes it, and the heading reads "Balance" while nothing does)
   taking a `rows` list (falsy rows skipped), fed by `readMileages` in `services/mileage/mileage.ts`
   and `hqShardsOf` in `services/molds/moldRows.ts`. A row the save changes gets a dotted pencil track
   (`.step-track`, from `balanceTrack`): a spend is hatched against what the balance had, a gain is
@@ -50,7 +53,7 @@ line. The last save is the apricot note.
 ## Invariants and rules
 
 - Pull forms and Spending have no duplicate guard: several entries per day are normal.
-- Pull stores expose `isDirty` and `discard()` (see `ui-navigation.md`).
+- Pull stores expose `isDirty` (the tab dot) and `discard()` (see `ui-navigation.md`).
 - Overcore: from copy 12 (past C7) each copy gets an `Overcore` row. The start copy comes from the sheet's
   `AllPulls` (`copy`) and `RosterLog` tabs, both read-only here. An error cell in `AllPulls`
   (`copy`) throws and aborts the save, so no row is skipped silently. `overcore.test.ts`.
@@ -132,7 +135,9 @@ line. The last save is the apricot note.
   whole rupiah and dollars with up to two decimals (`validIdr`, `validUsd`); separators are rejected so
   `79.000` never lands as 79. The store checks the `Spending` headers when it reads history.
 - Spending: choosing a type prefills both prices from the last purchase of that type (`lastPrices`), and
-  the owner can overtype them. `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
+  the owner can overtype them; a type change replaces only blank prices or the old type's untouched
+  fill. After a save the form keeps type, prices and platform, except when nothing is left to enter
+  (Monthly Pass resets fully, so a stray second tap can't log it twice). `Campaign Pass` is no longer a type (`SPENDING_TYPES`); old rows still
   read.
 
 ## Gotchas

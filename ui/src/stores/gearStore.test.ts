@@ -68,6 +68,7 @@ describe('gearStore', () => {
     store.setCard(0, { target: 'Pilgrim', sacrifices: [sac, sac] })
     store.setCard(0, { classType: 'Defender', slot: 'Torso' })
     await store.save(api)
+    expect(store.lastSaved.map((l) => l.lines.length)).toEqual([1, 1])
     const data = api.batchUpdateValues.mock.calls[0][1]
     expect(data.map((d) => d.range)).toEqual([
       "'Gear'!A3:E3",
@@ -88,7 +89,7 @@ describe('gearStore', () => {
     ])
   })
 
-  it('clears the cards and keeps the source after saving', async () => {
+  it('clears the cards to one and keeps the source after saving', async () => {
     const { store, api } = setup()
     store.setSource('box')
     store.setCount(2)
@@ -97,21 +98,50 @@ describe('gearStore', () => {
     expect(store.status).toBe('saved')
     expect(store.source).toBe('box')
     expect(store.count).toBe(1)
-    expect(store.cards.every((c) => c.classType === null)).toBe(true)
-    expect(store.lastSaved).toEqual([{ updatedRange: "'Gear'!A3:E4", count: 2 }])
+    expect(store.cards).toHaveLength(1)
+    expect(store.cards[0].classType).toBeNull()
+    expect(store.lastSaved).toMatchObject([{ updatedRange: "'Gear'!A3:E4", count: 2 }])
+    expect(store.lastSaved[0].lines).toHaveLength(2)
   })
 
-  it('saves only the active cards and shows blanks when the count grows again', async () => {
+  it('saves only the active cards and restores hidden picks when the count grows again', async () => {
     const { store, api } = setup()
     store.setCount(3)
     store.activeCards.forEach((_, i) => store.setCard(i, pick))
     store.setCount(1)
     expect(store.activeCards).toHaveLength(1)
     store.setCount(3)
-    expect(store.activeCards[1].classType).toBe(null)
+    expect(store.activeCards[1].classType).toBe(pick.classType)
     store.setCount(1)
     await store.save(api)
     expect(api.batchUpdateValues.mock.calls[0][1][0].rows).toHaveLength(1)
+  })
+
+  it('removes one card and keeps the other picks', () => {
+    const { store } = setup()
+    store.setCount(3)
+    store.setCard(2, pick)
+    store.removeCard(1)
+    expect(store.count).toBe(2)
+    expect(store.cards[1].classType).toBe(pick.classType)
+    store.removeCard(0)
+    store.removeCard(0)
+    expect(store.cards).toHaveLength(1)
+  })
+
+  it('copies the card above without sharing it, and restores a removed card', () => {
+    const { store } = setup()
+    store.setCount(2)
+    store.setCard(0, pick)
+    store.copyCard(1)
+    expect(store.cards[1]).toEqual(store.cards[0])
+    store.setCard(1, { classType: null })
+    expect(store.cards[0].classType).toBe(pick.classType)
+    const gone = store.cards[0]
+    store.removeCard(0)
+    store.restoreCard(0, gone)
+    expect(store.count).toBe(2)
+    expect(store.cards[0]).toEqual(gone)
   })
 
   it('clamps the count to 1..10', () => {
@@ -158,5 +188,14 @@ describe('gearStore', () => {
     api.batchUpdateValues.mockRejectedValueOnce(new Error('Sheets API 500: boom'))
     await store.save(api)
     expect(store.lastSaved).toEqual([])
+  })
+
+  it('clears every card when the source changes, and keeps them when it does not', () => {
+    const { store } = setup()
+    store.setCard(0, pick)
+    store.setSource('arms')
+    expect(store.cards[0].classType).toBe(pick.classType)
+    store.setSource('furnace')
+    expect(store.cards[0].classType).toBeNull()
   })
 })

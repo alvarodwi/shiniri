@@ -13,6 +13,8 @@ const props = defineProps<{
   classType: ClassType | null
   slotType: Slot | null
   count?: number
+  // The caller announces the piece itself (a card with several previews), so no live region here.
+  quiet?: boolean
 }>()
 
 const badge = { width: 'clamp(1.1rem, 25cqw, 1.6rem)', height: 'clamp(1.1rem, 25cqw, 1.6rem)' }
@@ -58,12 +60,12 @@ const name = () =>
     </div>
     <span
       v-if="count !== undefined"
-      class="count-sticker absolute -right-1.5 -bottom-1.5 px-1.5 text-sm font-semibold"
+      class="count-sticker absolute -right-1.5 -bottom-1.5 px-1.5 text-base font-semibold"
       :style="{ rotate: slotType && SLOTS.indexOf(slotType) % 2 ? '5deg' : '-6deg' }"
       aria-hidden="true"
       >×{{ count }}</span
     >
-    <span v-if="count === undefined" class="sr-only" role="status">{{ name() }}</span>
-    <span v-else class="sr-only">{{ name() }}, {{ count }} unused</span>
+    <span v-if="count === undefined && !quiet" class="sr-only" role="status">{{ name() }}</span>
+    <span v-else-if="count !== undefined" class="sr-only">{{ name() }}, {{ count }} unused</span>
   </div>
 </template>

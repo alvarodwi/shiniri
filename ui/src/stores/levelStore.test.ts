@@ -97,6 +97,18 @@ describe('levelStore', () => {
     expect(store.lastSaved).toEqual({ updatedRange: "'LevelLog'!A4:D6", count: 3 })
   })
 
+  it('blanks the level after a save and blocks Save until the next one is picked', async () => {
+    const { store, api } = setup(['200', '210'])
+    await store.load(api)
+    await store.save(api)
+    expect(store.status).toBe('saved')
+    expect(store.target).toBeNull()
+    expect(store.canSave).toBe(false)
+    store.target = 220
+    store.edited()
+    expect(store.canSave).toBe(true)
+  })
+
   it('re-reads the last level at save time and refuses a level already logged', async () => {
     const { store, api } = setup(['210'])
     await store.load(api)

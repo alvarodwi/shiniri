@@ -20,7 +20,7 @@ Shared pieces:
   `NikkeDatabase` tab and caches nothing. `Nikke.limited` and `Nikke.overspec` are true only for a `TRUE` cell.
 - Limits: `config/limits.ts` (`ANOMALY_RUNS`, `GEAR_MAX_ITEMS`, `LEVEL_STEP`, `LEVEL_MAX_JUMP`,
   `MAX_COPIES`).
-- Shared UI: `TapGroup` is every row of tap choices (the `box` ink label, the default; `underline`
+- Shared UI: `TapGroup` is every row of tap choices (the `box` ink label, the default, with a pencil hairline on unpicked words; `underline`
   on a label line; `glyph` icons; the parent owns the state); `ChapterTabs` switches a page's sub-pages (Outpost, Raid, Pulls;
   past one line it splits evenly over two); every page shows the last save as an apricot remark
   `StickyNote`; `OvercoreRemark` (shows the `body_label` icon after "Body Labels") is the pencilled
@@ -38,6 +38,13 @@ Shared pieces:
 - Every store has the same shape: `status` (`idle|loading|saving|saved|error`), `error`,
   `lastSaved`, `canSave`, `load(api)`, `save(api)`. `api` defaults to the shared `sheetsApi`, so
   tests pass a fake. Tested in each `*Store.test.ts`.
+- `components/SaveButton.vue` is every form's save control and owns what sits beside it: the store's
+  `error` (`role="alert"`) above the button, a `reason` line while Save is disabled (the page's
+  `reason` prop, "Loading the sheet…" while loading; the Nikke forms use `utils/saveReason.ts`), a
+  "Try again: " label prefix after an error, Ctrl/Cmd+Enter, and with `saved` a "Saved ✓" line (the pull forms pass it, since the page's receipt can sit under the bar). While `saving` the button stays
+  enabled and solid with `aria-busy`, and ignores clicks. The `hint` prop is a link above the full-width
+  button that emits `hint` (Gear and Anomaly jump to the missing piece; ADR 0021); `aria-describedby`
+  points at it.
 - `save` returns early unless `canSave`. A save is one `writeTabsAtEnd` call, so a form's data tab
   and its `Overcore` or `Gear` rows land together or not at all.
 - The form is cleared before the post-save reload, so a failed reload cannot leave the entry to be

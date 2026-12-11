@@ -12,16 +12,15 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 | Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops |
 | Gear (`gearStore`) | `Gear`, plus `Furnace` |
 | Level (`levelStore`) | `LevelLog` |
-| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page shows unused pieces as a `GearPreview` grid with counts, then worn / haul per manufacturer on its own `StickyNote` rendered as `<details>` (class × slot grid inside, no ruled lines; a wavy ink underline where worn exceeds haul); rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
-| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a note whose pastel and tilt follow the season number (`StickyNote` `index`), the boss slot tilted from a three-entry list by season so it does not lock to the note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the highest season in column A + 1 (`nextSeason`, so a tab sorted by hand can't reopen a logged one), and the form is hidden when the last filled cell isn't a number. Boss (`RaidBoss` art, updating as the boss is typed and the weakness picked) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row) and notes on a pink one; the last save as an apricot pencilled note |
+| Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page opens on worn / haul per manufacturer, each on its own `StickyNote` rendered as an open `<details>` (class × slot grid inside, no ruled lines; a glyph-only class column, a wavy ink underline where worn exceeds haul, and, if the owner folds a note, an over-worn cell is named under its title; open, the grid marks it instead), then the unused pieces in a fold-out (`<details>`, open only up to 12 tiles, the count in its title) as a `GearPreview` grid with counts, each tile captioned with its class and slot (three or fewer tiles fill a three-column row). There is no intro text. The Worn / haul heading is the only legend for the order; rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
+| Solo Raid (`soloRaidStore`) | `SoloRaid`, the Solo tab of `Raid`: the `SeasonStepper` (shared with Union Raid) steps through every logged season, read-only on a note whose pastel and tilt follow the season number (`StickyNote` `index`), the boss slot tilted from a three-entry list by season so it does not lock to the note (`toRecords`, formatted values; boss, damage, rank, a labelled "Weak to" with the element's icon and name, notes; no date, the stepper shows it; the damage carries a pencilled Klee One difference on the season before), then the next season as its last stop, where the page opens and stays after a save. The season can't be typed: it is the highest season in column A + 1 (`nextSeason`, so a tab sorted by hand can't reopen a logged one), and the form is hidden when the last filled cell isn't a number; a failed read shows its own error with a retry instead, never that message. There is no page title: the Solo | Union tabs name the page. Boss (`RaidBoss` art, updating as the boss is typed and the weakness picked; typing or picking a boss logged before fills in its weakness when none is chosen yet) and weakness (`TapGroup` `glyph`, colour icons) on a yellow note; date, damage, rank (Top % / Place as `TapGroup` `underline` on the Rank label line, the input on its own row; the chosen type survives a save and `discard`, and is not a dirty edit) and notes on a pink one; the last save as an apricot pencilled note |
 
 - Gear pieces: `components/gear/GearPicker.vue` (Anomaly drops, every Gear card piece) heads with
   a 64px `GearPreview.vue` beside the picker's label (led by the card's `#n`, passed in the default
   slot) and the piece's name (or what is still missing), then labelled Slot (`TapGroup` `box`, hidden
   when the boss fixes it), Manufacturer and Class rows (`TapGroup` `glyph`), each label sharing its
   row's line when the taps fit beside it (flex-wrap; Manufacturer's five glyphs drop below it on a
-  phone). Anomaly's Modules taps sit on their label's line the same way, and its Stage is a native
-  range styled as a pencilled ruler (`.ruler`, ink tab thumb; `.ruler-marks` ticks and numerals); Furnace results lock the manufacturer to the target, and the furnace Target
+  phone). Anomaly's Modules taps sit on their label's line the same way, and its Stage is nine `box` taps; Furnace results lock the manufacturer to the target, and the furnace Target
   row (`ManufacturerTaps`, also on Molds) is `glyph` too. `GearPreview` is the inventory tile: a
   dashed outline when empty, else the art as a die-cut sticker straight on the paper (tilt fixed by slot),
   manufacturer and class as small ink glyph stickers (`.glyph-sticker`, the picked-tap look) down
@@ -29,13 +28,45 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   (Equip). It carries the piece's name as screen-reader text; the name line beside it is
   `aria-hidden`.
 - Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
-  Selection Box, Arms Furnace) under a "Manufacturer source" label; the row still writes the full
-  `GEAR_SOURCES` string.
+  Selection Box, Arms Furnace) under a "Source" label; the row still writes the full
+  `GEAR_SOURCES` string. The Day note is compact so card #1 is in reach on
+  a phone: the Date field on its own full row (no item count; the cards and the Save label carry it), then Source and its hint. "Add another"
+  (full width) follows the last card; a card after the first has a ✕ Remove, top-right whether open or folded (card 1 gets a ✕ Clear once it has picks). The
+  page's one Undo bar (inside the savebar; it lapses on any edit, add, copy, save or after 8 s) covers a remove and a
+  source switch. A blank card after the first has, on the Selection Box source only, a "Same as #n" tape in the picker header beside `#n` (`GearPicker` `aside` slot; `copyCard`, a deep copy; ADR 0019).
+- Gear first screen: the head date uses the date field's locale format; every source has a one-line
+  hint; an empty picker header is just "#n Gear" (no "Pick the ..." line until
+  something is picked); an unpicked Manufacturer or Class row lists the option names in glyph order
+  beside its label; the save hint appears when a card is incomplete or the date is missing ("Finish item 1 ›" for one
+  card) and sits above the full-width Save button (ADR 0021). A new furnace card starts with the last card's target.
+  At 10 items "Add another" is replaced by a one-line note.
+- Gear cards (`pages/Gear.vue`, `GearCard.vue`): only the card being worked on is open. A finished
+  card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with the same ✕ Remove beside it from item 2; finishing a card opens
+  the first incomplete one, after a 900ms beat (none under reduced motion) so the last pick is
+  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it. Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
+  apricot saved note sits under the Day note and lists each saved piece and each furnace attempt (`lastSaved[].lines`). The save hint reads "Finish item K ›"
+  and is a button that opens that card (or focuses the date). The hint's jump to the date is smooth and only if the field is off screen. A save error replaces it above Save (shown by
+  `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
+  `quiet`, and picker group labels carry "Item n". Picker rows carry only their label; the header
+  names the picks so far. No page states how to use it (owner-only app, `PRODUCT.md` Owner Preferences).
 - Level (`pages/Level.vue`): running head and chapter title, the unframed `LevelChart`
-  (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a dot per day, the daily
-  pace pencilled in the caption, and a dashed pencil line to the target the form would save (only
-  while it can save); date, level and notes on one yellow note, and the last save as an apricot
-  note.
+  (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a filled dot per day over
+  the last 90 days (the last 6 points when sparser; the caption then names the real span in days),
+  the pace over that stretch in the caption (dropped while a target is pencilled), a pencilled first
+  level at the left end, and one dashed pencil tick to the target the form would save. The axis
+  always ends at the form date; an unsavable level shows no pencil. The only level control is the
+  +5/+10/+15/+20 `TapGroup` chips (no typed box, no "Writes N rows" line: the pencil tick is the
+  preview). Exception: with nothing logged yet the chips have no base, so a number box (multiple of
+  5) takes the first level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
+  as "Logged for 10 Dec 2026. Change" and opens its field on a tap, or already when it is not today
+  or is invalid (dashed border and `aria-describedby` to the save-bar reason). Notes sit on one
+  yellow note. The one reason Save is dead shows once in the save bar (error-styled via
+  `SaveButton`'s `problem`); after a save it reads "Saved N rows. Pick the next level to log more."
+  The last save is an apricot note; the sheet range shows from `sm` up (ADR 0020). No confirm and no
+  undo on purpose: a jump up to 20 is rare for a veteran account, and the form is append-only.
+- After a save the level store blanks `target` and stays `saved`; `canSave` is false until a new
+  level is picked (`store.edited()` on any level or date edit), so a stray second tap cannot log a
+  duplicate row.
 
 ## Invariants and rules
 
@@ -50,15 +81,30 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.
 - Anomaly gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
   9 always drops). `toRow` blanks gear otherwise.
-- Anomaly: turning Double day off drops the edits made to runs 6 to 10. The sheet link and the
-  "fix in the sheet" line are hidden below `sm` on purpose. Boss and stage are carried forward in
-  `components/anomaly/RunCard.vue` (`.set-once`, short boss names in a `TapGroup`).
-- Anomaly locked view (`pages/Anomaly.vue`): a summary line (runs, drops) and one bordered row per
-  logged run: boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
+- Anomaly: Double day is a toggle, not optional runs (ADR 0022). Turning it off only hides runs 6 to
+  10 (`activeRuns` slices); their edits stay in the store and return when it is turned back on. The
+  locked view's "Open the sheet" link shows from `sm` up only. Changing the date only re-reads the day (`readDay`); the drafted runs stay in the store.
+  Boss and stage are carried forward in `components/anomaly/RunCard.vue` (`.set-once`, short boss
+  names in a `TapGroup`). Dropped is a Dropped / No drop `TapGroup` pair, Double day a one-option toggle; stage 9 shows
+  "Stage 9 always drops." is dropped, no note. The summary reads "Stage N · drops <item>", then, once the run is whole (`isRunComplete`), a check
+  with its drop and modules (italic until touched); an incomplete run says nothing there, the empty gear slot and
+  the save hint carry it (ADR 0022). Notes take their colour in page order, a complete run turns mint. A picked
+  gear piece folds to one line (preview, name, Edit) after 700ms and reopens on tap; the run card itself never
+  folds. A pick that finishes a run eases (after 700ms, `nearest`, `scroll-mb-32` clear of the save bar) to the
+  next run needing gear. A card has no "same gear" shortcut: drops are random, so repeats are rare (ADR 0019).
+- Anomaly save bar (`pages/Anomaly.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
+  (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
+  and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
+  completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
+  the date as "10 Dec 2026" (`prettyDate`).
+- Anomaly locked view (`pages/Anomaly.vue`): a summary line (the haul) and one bordered row per
+  logged run, never merged (ADR 0022): boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
   bestiary image of its Anomaly property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats
   option art), stage, a drop badge, the note, a `GearPreview` tile only when the row has a
   class (Kraken and no-drop rows have none), and the module count as a badge on the rock icon,
   always last so it stays at the right edge.
+  "Log the next day" (steps `store.date` by one) sits above the rows; below them, the desktop-only sheet link.
+  The "Saved ..." note reads "N runs" or "N gear pieces"; the sheet range shows on `sm` and up only (ADR 0020).
 - Raid boss art (Solo Raid record and form, Union Raid boss list): `components/RaidBoss.vue`, an image from
   `findRid` in `services/bosses/bosses.ts` over `ui/public/bosses.json` (fetched once per session by
   `bossesStore`; any failure is an empty lookup). Key is boss name + property: Union Raid reads
@@ -69,14 +115,15 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   dashed slot with the initial (`@error`). Each page sizes the slot through its own `.boss` class: 4rem in Union Raid (spanning the row's two lines), 4.5rem in Solo Raid. Tests: `bosses.test.ts`.
 - Level keeps `history` (`levelHistory` in `levelRows.ts`: one point per date, the day's highest
   level, unreadable rows skipped), read with the last level from columns A:B and drawn by
-  `LevelChart` when there are two points or more.
+  `LevelChart` (its last 90 days) when the window has two points or more.
 - Level writes one row per `LEVEL_STEP` (5) level, never more than `LEVEL_MAX_JUMP` (20) per save.
   Column C carries a per-row formula (`daysElapsed` in `levelRows.ts`), so these rows hold a formula
   the app writes. The note goes on the last step row only.
 - Level: `lastLevel` throws when the last cell of column A is not a number, so the page refuses to
   load. A function cell in column A is refused by the writer.
-- Gear: `GEAR_MAX_ITEMS` per save; lowering the count discards the dropped cards, so raising it again does
-  not restore them. A Furnace result's manufacturer is forced to the target, and the card is complete
+- Gear: `GEAR_MAX_ITEMS` per save. Lowering the count only hides the cards past it (`activeCards`),
+  so raising it again restores their picks; a save resets the page to one blank card.
+  `setSource` to a different source blanks every card (picks mean different things per source; the page offers Undo). `removeCard` deletes one card, and the page's Undo puts it back (`restoreCard`). A Furnace result's manufacturer is forced to the target, and the card is complete
   only if they match, so `Furnace` has no `resultManufacturer` column.
 - Solo Raid damage is typed with locale separators; `parseDamage` accepts only whole groups of
   three, and `rankText` keeps two decimals at most, comma or dot.

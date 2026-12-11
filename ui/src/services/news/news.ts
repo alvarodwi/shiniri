@@ -52,14 +52,17 @@ export const monthsOf = (
 
 // The game's site spaces some notes with &nbsp; (unbreakable lines) and pads them with blank lines, writes fine print as "\* " lines, and
 // marks sections as plain "1. Name" / "1.1 Name" lines (patch notes) or a bold line (developer
-// notes). Drop the padding and the leading title (the page shows it), make the fine print a list,
-// and make short section lines headings; long or punctuated ones are real list items and stay.
+// notes). Drop the padding and the leading title (the page shows it), set the fine print as one
+// quoted block (its circled-numeral rules indented under it), and make short section lines
+// headings; long or punctuated ones are real list items and stay.
 export const tidyNote = (md: string, kind: NewsKind): string => {
   const out = md
     .replace(/^\s*# .*\n?/, '')
     .replace(/\u00a0/g, ' ')
     .replace(/^[ \t]+$/gm, '')
-    .replace(/^\\\* /gm, '- ')
+    .replace(/^\\\* /gm, '> ')
+    .replace(/^([\u2460-\u2473]) /gm, '> - $1 ')
+    .replace(/^(> .*)\n\n(?=> )/gm, '$1\n>\n') // blank lines between them keep one block
   if (kind === 'dev')
     return out.replace(
       /^\*\*(.{1,80}?)\*\*[ \t]*$/gm,
@@ -70,4 +73,5 @@ export const tidyNote = (md: string, kind: NewsKind): string => {
   return out
     .replace(/^(\d+\.\d+) (.{1,60}?)[ \t]*$/gm, head('#####'))
     .replace(/^(\d+\.) (.{1,60}?)[ \t]*$/gm, head('####'))
+    .replace(/^(\d{1,2}\.\d{1,2}) (?=[A-Z])/gm, '**$1** ') // a long numbered item keeps its number as the anchor
 }

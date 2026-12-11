@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import RaidBoss from '@/components/RaidBoss.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
@@ -55,18 +56,38 @@ const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US
 // lock to the note's colour and tilt, which cycle by five.
 const BOSS_TILT = [-6, 5, -3]
 const bossTilt = (season: number) => ({ '--tilt': `${BOSS_TILT[season % BOSS_TILT.length]}deg` })
+// A boss keeps its weakness, so a name from an earlier season fills the glyph in.
+const weaknessOf = computed(
+  () => new Map(store.records.map((r) => [r.boss.toLowerCase(), r.weakness] as const)),
+)
+function onBoss() {
+  const w = weaknessOf.value.get(store.entry.boss.trim().toLowerCase())
+  if (w && isWeakness(w) && !store.entry.weakness) store.setWeakness(w)
+}
+const dmg = (s: string) => Number(s.replace(/\D/g, ''))
+// Last season's damage, for the pencilled difference on a logged note.
+const delta = computed(() => {
+  const i = store.records.findIndex((r) => r.season === shown.value)
+  const [a, b] = [store.records[i], store.records[i - 1]]
+  return i > 0 && dmg(a.damage) && dmg(b.damage) ? dmg(a.damage) - dmg(b.damage) : null
+})
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 </script>
 
 <template>
   <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <h2 class="page-title pt-2 text-center">Solo Raid</h2>
-
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
+    <!-- A failed read leaves the season null too, so say what failed before blaming column A. -->
+    <div v-else-if="store.status === 'error' && store.entry.season === null" class="py-6">
+      <p role="alert" class="text-accent-ink">{{ store.error }}</p>
+      <button type="button" class="focus press mt-2 underline" @click="store.load()">
+        Read the sheet again
+      </button>
+    </div>
     <template v-else>
       <SeasonStepper
         v-if="shown !== null"
-        class="mt-3"
+        class="mt-1"
         :seasons="stops"
         :season="shown"
         @pick="pick"
@@ -95,7 +116,11 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
           <span class="nm">{{ record.boss }}</span>
         </div>
         <span class="stat wide"
-          ><small>Damage</small><strong>{{ number(record.damage) }}</strong></span
+          ><small>Damage</small><strong>{{ number(record.damage) }}</strong
+          ><small v-if="delta !== null" class="font-hand"
+            >{{ delta >= 0 ? '+' : '−' }}{{ Math.abs(delta).toLocaleString('en-US') }} on season
+            {{ record.season - 1 }}</small
+          ></span
         >
         <span class="stat"
           ><small>Rank</small><strong>{{ record.rank }}</strong></span
@@ -128,6 +153,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
               list="solo-raid-bosses"
               autocomplete="off"
               class="input-line min-w-0 flex-1"
+              @input="onBoss"
             />
           </div>
           <datalist id="solo-raid-bosses">
@@ -202,7 +228,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       </template>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
+    <p v-if="store.error && record" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -216,9 +242,9 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
     </StickyNote>
 
     <div v-if="!record" class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save season' }}
-      </button>
+      <SaveButton :store="store" reason="Fill in the rest of the form to save."
+        >Save season</SaveButton
+      >
     </div>
   </main>
 </template>

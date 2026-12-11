@@ -1,20 +1,15 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
+import RateUpPicker from '@/components/RateUpPicker.vue'
+import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import TapGroup from '@/components/TapGroup.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
-
-// Free Pulls, as on Event: shown only while a banner is live on the date.
-const POOL_OPTIONS = [
-  { value: 'live', label: 'Live banner' },
-  { value: 'all', label: 'All Nikke' },
-]
+import { nikkeReason } from '@/utils/saveReason'
 
 const store = useOtherStore()
 
@@ -23,7 +18,7 @@ onMounted(() => store.load())
 
 <template>
   <div class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <h2 class="page-title pt-2 text-center">Extra</h2>
+    <h2 class="sr-only">Extra</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
     <p
@@ -56,22 +51,12 @@ onMounted(() => store.load())
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Details">
         <template v-if="store.entry.sourceType === FREE_PULLS">
-          <div class="flex items-center justify-between gap-3 pt-1">
-            <h3 class="field-label"><GlossText text="Rate-up" hover /></h3>
-            <TapGroup
-              v-if="store.locked || store.showAll"
-              label="Rate-up pool"
-              variant="underline"
-              :options="POOL_OPTIONS"
-              :selected="store.showAll ? 'all' : 'live'"
-              @pick="store.showAll = $event === 'all'"
-            />
-          </div>
-          <NikkePicker
-            single
-            :nikkes="store.rateUpPool"
-            :model-value="store.entry.rateUpName ? [store.entry.rateUpName] : []"
-            @update:model-value="store.setRateUpName($event[0] ?? '')"
+          <RateUpPicker
+            v-model:show-all="store.showAll"
+            :pool="store.rateUpPool"
+            :name="store.entry.rateUpName"
+            :locked="store.locked"
+            @pick="store.setRateUpName"
           />
         </template>
         <template v-else>
@@ -174,7 +159,6 @@ onMounted(() => store.load())
       </StickyNote>
     </template>
 
-    <p v-if="store.error" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -189,9 +173,9 @@ onMounted(() => store.load())
     <OvercoreRemark v-if="store.remark" class="mt-4" :text="store.remark" />
 
     <div class="savebar">
-      <button type="button" class="btn-save" :disabled="!store.canSave" @click="store.save()">
-        {{ store.status === 'saving' ? 'Saving…' : 'Save' }}
-      </button>
+      <SaveButton :store="store" :reason="nikkeReason(store)" :saved="!!store.lastSaved"
+        >Save extra</SaveButton
+      >
     </div>
   </div>
 </template>

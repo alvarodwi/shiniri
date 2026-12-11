@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
-import CurrencyLabel from '@/components/CurrencyLabel.vue'
 import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
 import CountInput from '@/components/outpost/CountInput.vue'
 import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
@@ -12,20 +11,21 @@ import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import {
   CHALLENGER,
-  CURRENCY,
   HOURS,
+  MODES,
   LABEL,
   MAXED,
   MAX_BOXES,
   MAX_LEVEL,
+  MODE_KEY,
   RESOURCES,
   SUPPLY_HOURS,
   boxValue,
   cleanCounts,
   fundsTotal,
-  perHour,
   readLatest,
   readLevelCosts,
+  readMode,
   readLocal,
   readRates,
   saveLocal,
@@ -35,6 +35,7 @@ import {
   type ChallengerOpen,
   type Counts,
   type Latest,
+  type Mode,
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
@@ -84,7 +85,15 @@ onMounted(async () => {
   }
 })
 
-watch(counts, (c) => saveLocal(STORAGE_KEY, c), { deep: true })
+watch(
+  counts,
+  (c) => {
+    saveLocal(STORAGE_KEY, c)
+    if (!setByButton) cleared.value = null
+    setByButton = false
+  },
+  { deep: true },
+)
 
 const rates = computed(() => (level.value === null ? undefined : table.value.get(level.value)))
 
@@ -94,22 +103,38 @@ const setLevel = (input: HTMLInputElement) => (level.value = toLevel(input.value
 const growthWorth = (hours: number) =>
   RESOURCES.map((r) => ({ r, each: boxValue(rates.value![r], MAXED[r], hours) }))
 
-const TOTAL_MODES = [
-  { value: 'boxes', label: 'Boxes' },
-  { value: 'funds', label: '+ Funds' },
-] as const
-type TotalMode = (typeof TOTAL_MODES)[number]['value']
-const totalMode = ref<TotalMode>('boxes')
+// One choice with the sim's Resources to use; the Total only tells boxes from boxes + funds.
+const mode = ref<Mode>(readMode())
+watch(mode, (v) => saveLocal(MODE_KEY, v))
+const TOTAL_MODES = MODES.filter((m) => m.value !== 'hand')
 // Only read once rates exist.
 const grandTotal = (r: Resource) =>
   total(rates.value!, counts.value, r) +
-  (totalMode.value === 'funds' ? fundsTotal(rates.value!, counts.value, r) : 0)
+  (mode.value === 'funds' ? fundsTotal(rates.value!, counts.value, r) : 0)
+
+// Clear every count, with one step back until the next edit.
+const EMPTY = JSON.stringify(cleanCounts(null))
+const isEmpty = computed(() => JSON.stringify(cleanCounts(counts.value)) === EMPTY)
+const cleared = ref<Counts | null>(null)
+let setByButton = false
+const swap = (to: Counts) => {
+  setByButton = true
+  counts.value = to
+}
+function clearCounts() {
+  cleared.value = cleanCounts(counts.value)
+  swap(cleanCounts(null))
+}
+function undoClear() {
+  swap(cleared.value!)
+  cleared.value = null
+}
 
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-24">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-44">
     <header class="flex flex-col gap-1 pt-4">
       <p class="running-head">Journal</p>
       <h2 class="page-title text-center">Outpost</h2>
@@ -137,6 +162,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         <p v-if="costsError" role="alert" class="text-accent-ink py-3">{{ costsError }}</p>
         <LevelUpSim
           v-else-if="latest"
+          v-model:mode="mode"
           :latest="latest"
           :costs="costs"
           :rates="rates"
@@ -170,13 +196,6 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               logged === null ? 'No level logged in Profile.' : `Last logged in Profile: ${logged}.`
             }}
           </span>
-          <template v-if="rates">
-            <span class="field-label pt-3">Per hour (Tactics Academy maxed)</span>
-            <p v-for="r in RESOURCES" :key="r" class="flex justify-between tabular-nums">
-              <span>{{ LABEL[r] }}</span>
-              <span>{{ n(perHour(rates[r], MAXED[r])) }}</span>
-            </p>
-          </template>
         </StickyNote>
 
         <p v-if="level !== null && !rates" role="alert" class="text-accent-ink text-sm">
@@ -223,10 +242,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                 class="sticker size-10 shrink-0 object-contain"
                 :style="stickerStyle(0)"
               />
-              <span class="flex flex-col">
-                <span class="field-label">Challenger boxes</span>
-                <span class="text-xs">Each opens as Battle Data or Core Dust.</span>
-              </span>
+              <span class="field-label">Challenger boxes</span>
             </span>
             <div class="grid grid-cols-2 gap-x-2.5">
               <label
@@ -247,10 +263,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
           <!-- Kept locked and opened together at a level-up event, so they are folded away until wanted. -->
           <StickyNote :index="3" tag="details" class="fold text-sm">
             <summary class="focus flex min-h-11 cursor-pointer items-center gap-2 pt-1">
-              <span class="flex flex-col">
-                <span class="field-label">Investment funds</span>
-                <span class="text-xs">Locked until a level-up event</span>
-              </span>
+              <span class="field-label">Investment funds</span>
               <span class="fold-caret i-ph-caret-down-bold ml-auto" aria-hidden="true" />
             </summary>
             <div class="flex flex-col gap-5 pt-3">
@@ -263,10 +276,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                     class="sticker size-9 shrink-0 object-contain"
                     :style="stickerStyle(2)"
                   />
-                  <span class="flex flex-col">
-                    <span class="font-semibold">CG supply boxes</span>
-                    <span class="text-xs">Each opens as one box of a resource.</span>
-                  </span>
+                  <span class="font-semibold">CG supply boxes</span>
                 </span>
                 <div class="grid grid-cols-3 gap-x-2.5">
                   <label v-for="r in RESOURCES" :key="r" class="flex flex-col gap-0.5">
@@ -296,10 +306,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                     class="sticker size-9 shrink-0 object-contain"
                     :style="stickerStyle(5)"
                   />
-                  <span class="flex flex-col">
-                    <span class="font-semibold">Growth sets</span>
-                    <span class="text-xs">Each gives one box of every resource.</span>
-                  </span>
+                  <span class="font-semibold">Growth sets</span>
                 </span>
                 <label
                   v-for="h in [...HOURS].reverse()"
@@ -325,24 +332,47 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               </div>
             </div>
           </StickyNote>
-
-          <!-- One total for both: boxes alone, or with the investment funds opened at a level-up event too. -->
-          <StickyNote :index="4" class="flex flex-col gap-1.5 text-sm" aria-label="Total">
-            <span class="field-label pt-1">Total</span>
-            <TapGroup
-              label="Count in the total"
-              variant="box"
-              :options="TOTAL_MODES"
-              :selected="totalMode"
-              @pick="totalMode = $event as TotalMode"
-            />
-            <p v-for="r in RESOURCES" :key="r" class="flex justify-between tabular-nums">
-              <CurrencyLabel :currency="CURRENCY[r]">{{ LABEL[r] }}</CurrencyLabel>
-              <span class="text-base">{{ n(grandTotal(r)) }}</span>
-            </p>
-          </StickyNote>
         </template>
       </div>
     </template>
+
+    <!-- The answer stays in view while the counts are typed: boxes alone, or with the investment funds. -->
+    <div
+      v-if="status === 'ready' && tab === 'gen' && rates"
+      class="savebar shadow-[0_-6px_10px_-6px_color-mix(in_srgb,var(--ink)_20%,transparent)]"
+      aria-label="Total"
+    >
+      <p class="grid grid-cols-3 gap-x-2 text-sm tabular-nums">
+        <span v-for="r in RESOURCES" :key="r" class="flex flex-col" :aria-label="LABEL[r]">
+          <CurrencyAmount :resource="r" :value="n(grandTotal(r))" :alt="LABEL[r]" />
+        </span>
+      </p>
+      <div class="flex items-center justify-between gap-3">
+        <TapGroup
+          label="Count in the total"
+          variant="box"
+          :options="TOTAL_MODES"
+          :selected="mode === 'funds' ? 'funds' : 'boxes'"
+          @pick="mode = $event as Mode"
+        />
+        <button
+          v-if="cleared"
+          type="button"
+          class="focus ink-soft min-h-11 text-sm underline"
+          @click="undoClear"
+        >
+          Undo clear
+        </button>
+        <button
+          v-else
+          type="button"
+          class="focus ink-soft min-h-11 text-sm underline disabled:no-underline disabled:opacity-50"
+          :disabled="isEmpty"
+          @click="clearCounts"
+        >
+          Clear counts
+        </button>
+      </div>
+    </div>
   </main>
 </template>
