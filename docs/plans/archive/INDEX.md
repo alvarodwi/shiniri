@@ -1,5 +1,6 @@
 | file | module | status | superseded-by |
 | --- | --- | --- | --- |
+| 2026-12-11-event-banner-type.md | ui-gacha | implemented | |
 | 2026-12-02-banners-page.md | ui-pages, ui-navigation | implemented | |
 | 2026-11-29-banner-lock.md | cli-shell, ui-pages | implemented (summary backfill removed) | |
 | 2026-11-29-union-raid-viewer.md | ui-navigation | implemented | |

@@ -9,8 +9,8 @@ Costumes and Banners pages are in `ui-costumes-banners.md`. Shared store shape, 
 Paperback layout (DESIGN.md), on all six pull forms: centred chapter title, then three
 `StickyNote`s in page colour order: yellow says when (and what kind), pink says how much, mint holds
 the Nikke picker and notes. Social: the date; pulls and the social-points hint; the SSR picker, its
-count and notes. Event: the date and banner type (a select of the sheet's verbatim values, Regular first and by
-default); the rate-up with its Live banner / All Nikke `underline` toggle, the pull spend and its
+count and notes. Event: the date; the rate-up with its Live banner / All Nikke `underline` toggle, then
+the banner type (a select of the sheet's verbatim values, Regular by default), the pull spend and its
 side-effect previews; the SSR picker, its count and notes. Ordinary: the date; the pull spend and
 its side-effect previews; the SSR picker, its count and notes. Mold: the date, the mold (a select of Purple,
 HQ, Elysion, Missilis, Tetra, Pilgrim (`MOLD_FAMILIES`); Purple Mold, the first, by default) and Normal or Perfect (`box` label taps;
@@ -69,14 +69,21 @@ apricot note, eased into view after a beat when it is off screen.
 - The Mold page picks a family (`MOLD_FAMILIES`) and Normal or Perfect, and `moldType` turns the pair into
   the sheet string; Purple has no Perfect. Yellow Mold is retired: not pickable, but it stays in
   `MOLD_TYPES` and the stats tables so old rows still read.
-- Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal (by `manufacturer`) only on a
-  collaboration banner. It is also narrowed to the NIKKEs whose banner is live on the entry date
-  (`liveOn` in `services/banner/banners.ts`, matched by `resourceId`, from `banners.json`), with a
-  Live banner / All Nikke `TapGroup` (`showAll`, shown only while a live banner narrows the pool; a live
-  Abnormal unit outside a collab banner narrows nothing). The picked rate-up always stays in the
-  pool. A date with no banner, or no `banners.json`, leaves the pool whole. With exactly one live
-  banner `autofill` picks the rate-up, unless one was picked by hand; `autoName` is that filled-in value
-  and does not make the form dirty. A banner type is still picked by hand. The SSR list (`listPool`,
+- Event has two pools. The rate-up one (`pool`) is every SSR, Abnormal included. It is narrowed to the
+  NIKKEs whose banner is live on the entry date (`liveOn` in `services/banner/banners.ts`, matched by
+  `resourceId`, from `banners.json`), with a Live banner / All Nikke `TapGroup` (`showAll`, shown only
+  while a live banner narrows the pool). The picked rate-up always stays in the pool. A date with no
+  banner, or no `banners.json`, leaves the pool whole. With exactly one live banner `autofill` picks
+  the rate-up, unless one was picked by hand; `autoName` is that filled-in value and does not make the
+  form dirty.
+- The banner type follows the rate-up: `bannerTypeOf` in `services/event/eventPool.ts` reads the
+  unit's own flags (Abnormal, then `limited` + `overspec` + `releaseDate` month via `SEASONS`, then
+  `overspec`, else Regular; an empty rate-up is Regular). The release month, not the entry date,
+  decides the season, so an out-of-season rerun keeps its type. A hand pick sets it, and so does an
+  `autofill` that changes the rate-up; the type of `autoName` is not dirty. The select is a hand
+  override for a banner the rules don't know, kept until the rate-up changes. A unit not yet flagged
+  in NikkeDatabase comes out Regular. Tests: `eventPool.test.ts` (`bannerTypeOf`),
+  `eventStore.test.ts`. The SSR list (`listPool`,
   `canDrop` in `services/event/eventPool.ts`) is the non-limited SSRs, the chosen rate-up, and on
   `Winter Limited`, `Summer Limited` and `Summer Pilgrim Limited` banners the limited units of that
   season from earlier years, told by the `releaseDate` month (December, June to August) and
