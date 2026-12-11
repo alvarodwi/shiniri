@@ -32,7 +32,7 @@ onMounted(() => store.load())
       Reading the sheet…
     </p>
     <template v-else>
-      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Banner">
+      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Date">
         <label for="event-date" class="field-label pt-1">Date</label>
         <input
           id="event-date"
@@ -41,15 +41,6 @@ onMounted(() => store.load())
           class="input-line w-full"
           @input="store.setDate(($event.target as HTMLInputElement).value)"
         />
-        <label for="event-type" class="field-label pt-2">Banner type</label>
-        <select
-          id="event-type"
-          :value="store.entry.rateUpType"
-          class="input-line w-full"
-          @change="store.setRateUpType(($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="t in RATE_UP_TYPES" :key="t" :value="t">{{ t }}</option>
-        </select>
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-3" aria-label="Rate-up and spend">
@@ -61,6 +52,18 @@ onMounted(() => store.load())
             :locked="store.locked"
             @pick="store.setRateUpName"
           />
+        </div>
+        <!-- Set from the rate-up; changing it by hand is for a banner the rules don't know. -->
+        <div class="flex flex-col gap-2">
+          <label for="event-type" class="field-label">Banner type</label>
+          <select
+            id="event-type"
+            :value="store.entry.rateUpType"
+            class="input-line w-full"
+            @change="store.setRateUpType(($event.target as HTMLSelectElement).value)"
+          >
+            <option v-for="t in RATE_UP_TYPES" :key="t" :value="t">{{ t }}</option>
+          </select>
         </div>
         <div class="flex flex-col gap-1 pt-1">
           <PullSpend

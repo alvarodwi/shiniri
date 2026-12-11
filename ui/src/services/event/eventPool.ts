@@ -1,5 +1,6 @@
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { isAbnormal } from '@/services/nikke/nikkePool'
+import { COLLAB_TYPE } from '@/types/event'
 import type { EventEntry, RateUpType } from '@/types/event'
 
 // The banner types whose pool carries over limited units of earlier years: released in these months,
@@ -25,4 +26,17 @@ export function canDrop(n: Nikke, e: EventEntry): boolean {
     season.months.includes(month) &&
     year < entryYear
   )
+}
+
+// The banner type a rate-up implies, from its own release month: a rerun keeps its season. No rule
+// for a limited overspec outside summer (no winter pilgrim yet), so it falls to Pilgrim Limited.
+export function bannerTypeOf(n: Nikke | undefined): RateUpType {
+  if (!n) return 'Regular'
+  if (isAbnormal(n)) return COLLAB_TYPE
+  const month = Number(n.releaseDate.slice(5, 7))
+  const season = Object.entries(SEASONS).find(
+    ([, s]) => n.limited && s.overspec === n.overspec && s.months.includes(month),
+  )
+  if (season) return season[0] as RateUpType
+  return n.overspec ? 'Pilgrim Limited' : 'Regular'
 }

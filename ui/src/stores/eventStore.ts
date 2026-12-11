@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { OVERCORE_TAB, EVENT_TAB } from '@/config/sheets'
 import { liveOn, readBanners } from '@/services/banner/banners'
 import type { Banner } from '@/services/banner/banners'
-import { canDrop } from '@/services/event/eventPool'
+import { bannerTypeOf, canDrop } from '@/services/event/eventPool'
 import { toRow } from '@/services/event/eventRows'
 import { pulls } from '@/services/gacha/pulls'
 import type { SheetsApi } from '@/services/google/sheetsApi'
@@ -11,11 +11,11 @@ import { readMileages } from '@/services/mileage/mileage'
 import type { Mileage } from '@/services/mileage/mileage'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { isAbnormal, ssrPool } from '@/services/nikke/nikkePool'
+import { ssrPool } from '@/services/nikke/nikkePool'
 import { checkOvercores } from '@/services/overcore/overcore'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
-import { COLLAB_TYPE, RATE_UP_TYPES } from '@/types/event'
+import { RATE_UP_TYPES } from '@/types/event'
 import type { EventEntry } from '@/types/event'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
@@ -29,6 +29,8 @@ const newEntry = (): EventEntry => ({
   names: [],
   notes: '',
 })
+
+const typeFor = (nikkes: Nikke[], name: string) => bannerTypeOf(nikkes.find((n) => n.name === name))
 
 export const useEventStore = defineStore('event', {
   state: () => ({
@@ -51,18 +53,21 @@ export const useEventStore = defineStore('event', {
   }),
 
   getters: {
-    isDirty: (state) => isEntryDirty(state.entry, { ...newEntry(), rateUpName: state.autoName }),
+    isDirty: (state) =>
+      isEntryDirty(state.entry, {
+        ...newEntry(),
+        rateUpName: state.autoName,
+        rateUpType: typeFor(state.nikkes, state.autoName),
+      }),
     row: (state) => toRow(state.entry),
     // The NIKKEs whose banner runs on the entry date.
     liveIds: (state) => new Set(liveOn(state.banners, state.entry.date).map((b) => b.resourceId)),
-    // Every SSR, Abnormal only for a collaboration banner.
+    // Every SSR; the pick decides the banner type, so none waits on it.
     eligible(): Nikke[] {
-      return ssrPool(this.nikkes, { overspec: true, limited: true }).filter(
-        (n) => this.entry.rateUpType === COLLAB_TYPE || !isAbnormal(n),
-      )
+      return ssrPool(this.nikkes, { overspec: true, limited: true })
     },
-    // A live banner narrows the picker, unless showAll or the live NIKKE can't be picked here (an
-    // Abnormal one outside a collaboration banner): an empty picker would be no help.
+    // A live banner narrows the picker, unless showAll or the live NIKKE isn't an SSR here: an empty
+    // picker would be no help.
     locked(): boolean {
       return !this.showAll && this.eligible.some((n) => this.liveIds.has(n.resourceId))
     },
@@ -138,24 +143,21 @@ export const useEventStore = defineStore('event', {
     },
 
     // With exactly one live banner the rate-up is filled in, unless a hand-picked one is there. A fill
-    // from an earlier date is replaced (or cleared) when the date moves.
+    // from an earlier date is replaced (or cleared) when the date moves. Only a new rate-up resets the
+    // banner type, so a type set by hand survives a date edit within the same banner.
     autofill() {
       const e = this.entry
       if (e.rateUpName && e.rateUpName !== this.autoName) return
       const live = this.pool.filter((n) => this.liveIds.has(n.resourceId))
       this.autoName = this.liveIds.size === 1 && live.length === 1 ? live[0].name : ''
+      if (e.rateUpName === this.autoName) return
       e.rateUpName = this.autoName
+      e.rateUpType = typeFor(this.nikkes, e.rateUpName)
     },
 
-    // Leaving a collaboration banner also clears an Abnormal rate-up.
+    // A hand override for a banner the rules don't know; it stays until the rate-up changes.
     setRateUpType(type: string) {
       this.entry.rateUpType = type
-      if (
-        type !== COLLAB_TYPE &&
-        this.nikkes.some((n) => n.name === this.entry.rateUpName && isAbnormal(n))
-      ) {
-        this.entry.rateUpName = ''
-      }
       this.autofill()
       this.prune()
     },
@@ -163,6 +165,7 @@ export const useEventStore = defineStore('event', {
     setRateUpName(name: string) {
       this.autoName = '' // picked by hand, even if it is the one the date would fill in
       this.entry.rateUpName = name
+      this.entry.rateUpType = typeFor(this.nikkes, name)
       this.prune()
     },
 
