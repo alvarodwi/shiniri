@@ -115,7 +115,6 @@ watch(
       <TapGroup
         v-if="!store.locked"
         label="Double day"
-        class="tap-outlined"
         :options="[{ value: 'double', label: 'Double day' }]"
         :selected="store.doubleDay ? ['double'] : []"
         @pick="store.setDoubleDay(!store.doubleDay)"

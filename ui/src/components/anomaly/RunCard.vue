@@ -93,7 +93,6 @@ const state = computed(() => {
         <div class="flex flex-col gap-2">
           <span class="field-label">Boss</span>
           <TapGroup
-            class="tap-outlined"
             label="Boss"
             variant="box"
             :options="BOSS_OPTIONS"
@@ -104,7 +103,6 @@ const state = computed(() => {
         <div class="flex flex-col gap-2">
           <span class="field-label">Stage {{ run.stage }}</span>
           <TapGroup
-            class="tap-outlined"
             label="Stage"
             variant="box"
             :options="STAGE_OPTIONS"
@@ -118,7 +116,6 @@ const state = computed(() => {
     <TapGroup
       v-if="run.stage !== 9"
       label="Drop"
-      class="tap-outlined"
       :options="DROP_OPTIONS"
       :selected="run.dropped ? 'dropped' : 'none'"
       @pick="emit('update', { dropped: $event === 'dropped' })"

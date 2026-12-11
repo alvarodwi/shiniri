@@ -86,15 +86,21 @@ export const useSpendingStore = defineStore('spending', {
     },
 
     // Clears what the new type doesn't use, so a stale name or SSR can't reach the sheet. Prices start
-    // as the type's last purchase (they rarely change); the owner can still overtype them.
+    // as the type's last purchase (they rarely change); the owner can still overtype them, and prices
+    // they typed are kept: only blank ones, or the old type's untouched fill, are replaced.
     setType(t: string) {
       const e = this.entry
       if (e.type === t) return
+      const old = lastPrices(this.history, e.type)
+      const untouched =
+        (!e.priceIdr && !e.priceUsd) ||
+        (!!old && e.priceIdr === old.priceIdr && e.priceUsd === old.priceUsd)
       e.type = t
       e.name = ''
       e.ssr = ''
       e.month = ''
       e.platform = ''
+      if (!untouched) return
       const prev = lastPrices(this.history, t)
       e.priceIdr = prev?.priceIdr ?? ''
       e.priceUsd = prev?.priceUsd ?? ''
@@ -113,7 +119,11 @@ export const useSpendingStore = defineStore('spending', {
           'Spending',
         )
         // Clear the form before reloading, so a failed reload can't leave the row to be saved twice.
-        this.entry = newEntry()
+        // A repeat buy is common, so keep type, prices and platform, unless nothing is left to enter
+        // (the monthly pass): then a stray second tap would log the purchase again.
+        const { type, priceIdr, priceUsd } = this.entry
+        const kept = { ...newEntry(), type, priceIdr, priceUsd, platform: this.platform }
+        this.entry = packageName(kept) ? newEntry() : kept
         this.lastSaved = updatedRanges[0]
         this.status = 'idle' // the write is done; let load run
         if (await this.load(api)) this.status = 'saved'

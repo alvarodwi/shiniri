@@ -17,7 +17,6 @@ const options = [0, 1, 2, 3].map((n) => ({ value: String(n), label: String(n) })
       <img :src="rockArt" alt="" class="sticker -my-1 size-7" :style="stickerStyle(3)" />
     </p>
     <TapGroup
-      class="tap-outlined"
       label="Modules"
       variant="box"
       :options="options"

@@ -868,8 +868,8 @@ html {
   }
 }
 
-/* A tap row whose unpicked words keep a pencil hairline, so they read as tappable (Anomaly). */
-.tap-outlined button[aria-pressed='false'] .tap-label {
+/* Unpicked `box` words keep a pencil hairline, so they read as tappable. */
+.tap-label-cell[aria-pressed='false'] .tap-label {
   border: 1px solid var(--line);
   padding-inline: 0.4em;
 }

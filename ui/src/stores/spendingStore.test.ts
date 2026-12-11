@@ -139,8 +139,37 @@ describe('spendingStore', () => {
       rows: [['2026-11-22', "'30-day supply", 'Monthly Pass', 79000, 4.99, 'RazerGold', '']],
     })
     expect(data[1].range).toMatch(/^'AuditLog'!/)
-    // The reload after a save picks no type, so a second tap can't log the purchase again.
+    // Nothing is left to enter for a monthly pass, so a second tap can't log the purchase again.
     expect(store.entry.type).toBe('')
     expect(store.canSave).toBe(false)
+  })
+
+  it('keeps type, prices and platform after saving a type that needs a pick', async () => {
+    const api = fakeApi(MONTHLY_ROWS)
+    const store = useSpendingStore()
+    await store.load(api)
+    store.setType('Music Pack')
+    store.entry.name = 'Bgm 1'
+    store.entry.priceIdr = '89000'
+    store.entry.priceUsd = '4.99'
+    store.entry.platform = 'Apple'
+    await store.save(api)
+    expect(store.entry).toMatchObject({
+      type: 'Music Pack',
+      priceIdr: '89000',
+      priceUsd: '4.99',
+      platform: 'Apple',
+      name: '',
+    })
+    expect(store.canSave).toBe(false)
+  })
+
+  it('keeps prices the owner typed when the type changes', async () => {
+    const store = useSpendingStore()
+    await store.load(fakeApi(MONTHLY_ROWS))
+    store.setType('Monthly Pass')
+    store.entry.priceIdr = '99000'
+    store.setType('Music Pack')
+    expect(store.entry.priceIdr).toBe('99000')
   })
 })
