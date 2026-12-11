@@ -7,6 +7,19 @@ export type Sim =
   | { kind: 'on'; date: string; days: number } // N is reached on `date`, `days` after `start`
   | { kind: 'capped'; shards: number } // the cap comes first; `shards` is what the tower holds there
 
+export const SHARDS_PER_MOLD = 50
+
+// Whole molds a tower can ever give: what it holds plus every floor from `floor` to the cap.
+export function moldCeiling(a: {
+  tower: string
+  perfect: boolean
+  floor: number
+  shards: number
+  cap: number
+}): number {
+  return Math.floor((a.shards + towerGain(a.tower, a.perfect, a.floor, a.cap)) / SHARDS_PER_MOLD)
+}
+
 // Every open day from `start` on (itself included) is fully cleared: DAILY_LIMIT floors a day, each
 // adding what towerGain says. No future cap raises are modelled.
 export function simulate(a: {

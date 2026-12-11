@@ -12,7 +12,7 @@ export type TowerNow = {
 }
 
 export type Modes = {
-  campaign: { easy: string | null; normal: string | null; hard: string | null }
+  campaign: { normal: string | null; hard: string | null }
   tribe: number | null
   towers: TowerNow[]
   // The day of the latest Profile row when it is older than today, else null.
@@ -46,7 +46,6 @@ export function buildModes(moldRows: string[][], profileRows: string[][], today:
     .at(-1)
   return {
     campaign: {
-      easy: latest(rows, head, 'easyCampaign'),
       normal: latest(rows, head, 'normalCampaign'),
       hard: latest(rows, head, 'hardCampaign'),
     },

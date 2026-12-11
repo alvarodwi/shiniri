@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { simulate } from './simulate'
+import { moldCeiling, simulate } from './simulate'
 
 // 2026-12-14 is a Monday, so 15 is Tuesday, 16 Wednesday, 18 Friday, 20 Sunday, 22 Tuesday.
 const base = {
@@ -55,5 +55,16 @@ describe('simulate', () => {
   it('stops at the cap and reports the shards reachable there', () => {
     // Floors 1549 and 1550 give 1 + 5; the third clear of the day has no floor left.
     expect(simulate({ ...base, floor: 1548, n: 100 })).toEqual({ kind: 'capped', shards: 6 })
+  })
+})
+
+describe('moldCeiling', () => {
+  it('adds the shards held to every floor up to the cap, in whole molds', () => {
+    // Floors 1-20: 16 plain + 4 fives = 36 shards; 14 held makes exactly 50.
+    expect(moldCeiling({ ...base, cap: 20, shards: 14 })).toBe(1)
+    expect(moldCeiling({ ...base, cap: 20, shards: 13 })).toBe(0)
+    // Perfect gives 5 on every 20th floor (30th in Pilgrim): floors 1-60 hold 3 of them.
+    expect(moldCeiling({ ...base, perfect: true, cap: 60, shards: 35 })).toBe(1)
+    expect(moldCeiling({ ...base, tower: 'Pilgrim', perfect: true, cap: 60, shards: 40 })).toBe(1)
   })
 })

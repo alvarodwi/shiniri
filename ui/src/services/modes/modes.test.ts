@@ -23,7 +23,6 @@ describe('buildModes', () => {
       calibration,
       row({
         date: '2026-12-10',
-        easyCampaign: '50-36',
         normalCampaign: '40-12',
         hardCampaign: '10-8',
         tribeTower: 700,
@@ -36,7 +35,7 @@ describe('buildModes', () => {
       row({ date: '2026-12-11', elysionTower: 133 }),
     ]
     const m = buildModes(moldRows, profile, '2026-12-11')
-    expect(m.campaign).toEqual({ easy: '50-36', normal: '40-12', hard: '10-8' })
+    expect(m.campaign).toEqual({ normal: '40-12', hard: '10-8' })
     expect(m.tribe).toBe(700)
     expect(m.towers.find((t) => t.tower === 'Elysion')?.floor).toBe(133)
     expect(m.stale).toBeNull()
