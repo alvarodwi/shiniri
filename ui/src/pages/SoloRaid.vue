@@ -121,10 +121,10 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
             season {{ delta.against }}</small
           ></span
         >
+        <!-- A blank rank waits for the season's end, then is typed into the sheet by hand. -->
         <span class="stat"
-          ><small>Rank</small
-          ><strong>{{ record.rank || '—' }}</strong
-          ><!-- The rank comes after the season ends, typed into the sheet by hand. Phones skip the link. --><a
+          ><small>Rank</small><strong>{{ record.rank || '—' }}</strong
+          ><a
             v-if="!record.rank"
             :href="sheetUrl"
             target="_blank"

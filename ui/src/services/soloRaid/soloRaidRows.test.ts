@@ -186,6 +186,7 @@ describe('damageDelta', () => {
     expect(damageDelta([rec(1, '', '10'), rec(2, '', '20')], 2)).toBeNull()
     expect(damageDelta([rec(1, 'Wind', ''), rec(2, 'Wind', '20')], 2)).toBeNull()
     expect(damageDelta([rec(1, 'Wind', '10'), rec(2, 'Wind', '-')], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', '0'), rec(2, 'Wind', '20')], 2)).toBeNull()
   })
 
   it('reads a raw sheet number as well as formatted text', () => {
