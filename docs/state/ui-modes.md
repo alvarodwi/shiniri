@@ -14,8 +14,9 @@ usable `Profile` floor reads "No data".
 steppers and 1/5/10/All shortcuts, default 1. The slider's top is `most`, the largest `moldCeiling`
 (shards held plus every floor to `FLOOR_CAP.maker`, in whole molds) over every tower and kind, so
 the pick is always reachable somewhere. Above a tower's own ceiling a result reads "Out of reach, max N molds" ("none left" at 0), and a line above the list says so when no tower reaches the pick in a kind. The tab leads with the answer: the heading "When each tower gives N molds", the dot key, then a row per tower ("from floor N" beside the name, a dotted track, Normal and Perfect results; the soonest day per kind is bold when towers differ). Held sits at the track's start, out of reach as a dashed dot at its far edge. The Molds wanted note (picker) follows, its mold stack up to 5 and hidden below `sm`. The weekly haul is one line at the bottom (floors a week, the per-tower pace). For each tower, normal and Perfect: every open day from the
-start is fully cleared (3 floors), shards come from `towerGain`. Result: "Held" (already held),
-a date with days away, or "Out of reach". The start is the latest
+start is fully cleared (3 floors), shards come from `towerGain`, a floor at a time so the floor that
+crosses N is exact. Result: "Held" (already held), a date with "floor N, in D days" (or "today")
+below it, or "Out of reach". The start is the latest
 `Profile` row's day (Profile is pooled before the tower run, so that day's clears still count). When
 that row is older than today the days between are unknown, so the start is today and the page says when
 `Profile` was last pooled. Future cap raises are not modelled.
