@@ -111,6 +111,9 @@ export function parseRank(cell: unknown): { pct: number; place?: number } | null
   return pct ? { pct: Number(pct) } : null
 }
 
+// Frame cutoffs in top %: within 3% earns a tier 3 frame, within 10% tier 2, anything else tier 1.
+export const FRAME_CUTOFFS = [3, 10] as const
+
 // Columns A-G of SoloRaid, or null while any required part is missing or invalid. The rank is
 // known only after the season ends, so an empty one writes blank and the owner fills it by hand.
 export function toRow(e: RaidEntry): Cell[] | null {

@@ -6,7 +6,7 @@ import SeasonStepper from '@/components/SeasonStepper.vue'
 import RushChart from '@/components/soloRaid/RushChart.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { rushYear, rushYears } from '@/services/soloRaid/rush'
-import { formatMonth } from '@/services/stats/format'
+import { MONTHS } from '@/services/stats/format'
 import { cellGameDay } from '@/services/stats/rules'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
@@ -14,6 +14,7 @@ import type { Weakness } from '@/types/soloRaid'
 import { gameDay } from '@/utils/gameDay'
 
 // Read-only: a year of Solo Raid from the rows the Solo tab loads. Opened first, it loads them itself.
+// Not cachedSheetsApi (ADR 0018): the same read sets the season Solo's next save writes, so it stays live.
 const store = useSoloRaidStore()
 onMounted(() => {
   if (!store.records.length && store.status === 'idle') store.load()
@@ -32,11 +33,11 @@ const newestFirst = computed(() => [...seasons.value].reverse())
 
 const month = (date: string) => {
   const day = cellGameDay(date)
-  return day ? formatMonth(day).split(' ')[0] : ''
+  return day ? MONTHS[Number(day.slice(5, 7)) - 1] : ''
 }
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 // A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
-const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
+const withSeparators = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 </script>
 
 <template>
@@ -95,7 +96,7 @@ const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US
                   class="size-5"
                 /><template v-else>{{ s.weakness }}</template>
               </td>
-              <td class="py-1 pr-2 text-right whitespace-nowrap">{{ number(s.damage) }}</td>
+              <td class="py-1 pr-2 text-right whitespace-nowrap">{{ withSeparators(s.damage) }}</td>
               <td class="py-1 text-right whitespace-nowrap">{{ s.rank || '—' }}</td>
             </tr>
           </tbody>

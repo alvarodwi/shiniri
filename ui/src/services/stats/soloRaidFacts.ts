@@ -1,5 +1,5 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
-import { parseRank } from '@/services/soloRaid/soloRaidRows'
+import { FRAME_CUTOFFS, parseRank } from '@/services/soloRaid/soloRaidRows'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -57,7 +57,8 @@ function select(
 const ranked = (list: Season[]) => list.filter((s): s is Ranked => s.rank !== null)
 
 // 1, 2 or 3, by final rank.
-const tier = ({ pct }: { pct: number }) => (pct <= 3 ? 3 : pct <= 10 ? 2 : 1)
+const [TIER_3, TIER_2] = FRAME_CUTOFFS
+const tier = ({ pct }: { pct: number }) => (pct <= TIER_3 ? 3 : pct <= TIER_2 ? 2 : 1)
 // Higher is better; every placement beats every percentage.
 const rankScore = ({ rank }: Ranked) => (rank.place === undefined ? -rank.pct : 1e6 - rank.place)
 const showRank = ({ rank }: Ranked) =>

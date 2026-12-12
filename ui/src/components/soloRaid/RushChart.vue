@@ -1,23 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { parseRank } from '@/services/soloRaid/soloRaidRows'
+import { FRAME_CUTOFFS, parseRank } from '@/services/soloRaid/soloRaidRows'
 import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 
 // One year's seasons, oldest first.
 const props = defineProps<{ seasons: SoloRecord[] }>()
 
-// The frame tiers: top 3% earns tier 3, top 10% tier 2 (`tier` in soloRaidFacts).
-const GUIDES = [3, 10]
+// A guide line per frame cutoff, so the tier each season earned shows at a glance.
+const GUIDES = FRAME_CUTOFFS
 
 const ranks = computed(() => props.seasons.map((s) => parseRank(s.rank)))
 // Lower is better, so the axis runs from 0% at the top down to the year's worst, with headroom;
 // never shorter than the 10% guide, so both guides always show.
-const floor = computed(() => Math.max(10, ...ranks.value.map((r) => r?.pct ?? 0)) * 1.15)
+const floor = computed(
+  () => Math.max(GUIDES.at(-1)!, ...ranks.value.map((r) => r?.pct ?? 0)) * 1.15,
+)
 const y = (pct: number) => 10 + (pct / floor.value) * 80
+// The right edge is left clear for the guide labels.
 const x = (i: number) => {
   const n = props.seasons.length
-  return n === 1 ? 50 : 6 + (i / (n - 1)) * 88
+  return n === 1 ? 46 : 6 + (i / (n - 1)) * 80
 }
 
 // Points per season; a season without a rank yet is null and breaks the line.

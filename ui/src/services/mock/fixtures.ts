@@ -177,7 +177,7 @@ export const MOCK_SHEETS = sheets([
     [40, '2025-12-10', 'Alteisen', 'Iron', 7012345678, '12.30%', ''],
     [41, '2026-07-11', 'Material H', 'Wind', 9123456789, '2.10%', ''],
     [42, '2026-08-13', 'Alteisen', 'Iron', 10123456789, '#12', ''],
-    [43, '2026-09-12', 'Mother Whale', 'Electric', 9876543210, '9.12%', ''],
+    [43, '2026-09-12', 'Mother Whale', 'Electric', 9876543210, '', ''],
     [44, '2026-10-15', 'Gravedigger', 'Fire', 11234567890, '8.40%', 'new team'],
   ]),
   tab(UNION_RAID_TAB, [
