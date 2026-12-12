@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
 import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
+import LevelForm from '@/components/level/LevelForm.vue'
 import CountInput from '@/components/outpost/CountInput.vue'
 import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
 import EachHint from '@/components/outpost/EachHint.vue'
@@ -56,11 +58,17 @@ const latest = ref<Latest | null>(null)
 const costs = ref(new Map<number, Rates>())
 // LevelTable only feeds the level-up tab, so a bad read there must not take the page down.
 const costsError = ref('')
-const tab = ref<'gen' | 'sim'>('gen')
 const TABS = [
   { value: 'gen', label: 'Resource gen' },
   { value: 'sim', label: 'Level-up sim' },
+  { value: 'level', label: 'Level' },
 ] as const
+type Tab = (typeof TABS)[number]['value']
+// An old Level bookmark arrives as ?tab=level: open that tab once, then drop the query.
+const route = useRoute()
+const asked = TABS.find((t) => t.value === route.query.tab)?.value
+const tab = ref<Tab>(asked ?? 'gen')
+if (route.query.tab) useRouter().replace({ query: {} })
 const level = ref<number | null>(null)
 const counts = ref<Counts>(readCounts())
 
@@ -140,17 +148,28 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       <h2 class="page-title text-center">Outpost</h2>
     </header>
 
-    <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
-    <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
-    <template v-else>
-      <ChapterTabs
-        id="outpost"
-        label="Outpost"
-        :options="TABS"
-        :selected="tab"
-        @pick="tab = $event as 'gen' | 'sim'"
-      />
+    <ChapterTabs
+      id="outpost"
+      label="Outpost"
+      :options="TABS"
+      :selected="tab"
+      @pick="tab = $event as Tab"
+    />
+    <!-- The Level form reads its own tab, so a bad Metadata read never blocks logging a level. -->
+    <div
+      v-show="tab === 'level'"
+      id="outpost-panel-level"
+      role="tabpanel"
+      aria-labelledby="outpost-tab-level"
+    >
+      <LevelForm />
+    </div>
 
+    <template v-if="tab !== 'level'">
+      <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
+      <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
+    </template>
+    <template v-if="status === 'ready'">
       <!-- v-show, so what you typed in one tab survives a look at the other. -->
       <div
         v-show="tab === 'sim'"

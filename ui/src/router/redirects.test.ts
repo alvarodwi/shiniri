@@ -7,7 +7,7 @@ const stub = { render: () => null }
 const targets = [
   '/journal/anomaly',
   '/journal/gear',
-  '/journal/level',
+  '/journal/outpost',
   '/journal/raid',
   '/gacha/pulls',
   '/gacha/spending',
@@ -42,7 +42,7 @@ describe('REDIRECTS', () => {
   it('moves the old flat paths', async () => {
     expect(await land('/anomaly')).toBe('/journal/anomaly')
     expect(await land('/gear')).toBe('/journal/gear')
-    expect(await land('/level')).toBe('/journal/level')
+    expect(await land('/level')).toBe('/journal/outpost?tab=level')
     expect(await land('/solo-raid')).toBe('/journal/raid?view=solo')
     expect(await land('/journal/solo-raid')).toBe('/journal/raid?view=solo')
     expect(await land('/spending')).toBe('/gacha/spending')
@@ -57,6 +57,9 @@ describe('REDIRECTS', () => {
     expect(await land('/journal/recap')).toBe('/stats/recap')
     expect(await land('/gacha/recap')).toBe('/stats/recap')
     expect(await land('/stats/gacha-heatmap')).toBe('/stats/heatmap')
+  })
+  it('sends the old Level page to the Level tab on Outpost', async () => {
+    expect(await land('/journal/level')).toBe('/journal/outpost?tab=level')
   })
   it('sends the removed Special page to Anomaly', async () => {
     expect(await land('/special')).toBe('/journal/anomaly')

@@ -28,7 +28,7 @@ const line = (m: Milestone) => `${formatDate(m.day)} · ${m.level}`
 
 // Days per level from the last milestone before the window (else its first) to its last one, with
 // the milestones it ran over as rows.
-function daysPerLevel(list: Milestone[], within: (m: Milestone) => boolean) {
+export function daysPerLevel(list: Milestone[], within: (m: Milestone) => boolean) {
   const first = list.findIndex(within)
   if (first < 0) return { pace: null, rows: [] }
   const last = list.length - 1 - [...list].reverse().findIndex(within)
