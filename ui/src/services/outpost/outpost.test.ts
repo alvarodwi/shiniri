@@ -162,12 +162,13 @@ describe('readLatest', () => {
 
   it('takes the newest row that has each value', async () => {
     const got = await read(
-      { outpostLevel: 746, synchroLevel: 800 },
+      { outpostLevel: 746, synchroLevel: 800, date: '2026-12-01' },
       { ...stock, outpostLevel: 747 },
       { date: '2026-12-03' },
     )
     expect(got.outpostLevel).toBe(747)
     expect(got.synchroLevel).toBe(800)
+    expect(got.synchroDate).toBe('2026-12-01')
     expect(got.stock).toEqual({
       date: '2026-12-02',
       have: { credits: 5, battleData: 6, coreDust: 0 },
@@ -178,7 +179,12 @@ describe('readLatest', () => {
     expect(got.stock?.date).toBe('2026-11-23')
   })
   it('is null when none is logged', async () => {
-    expect(await read({}, {})).toEqual({ outpostLevel: null, synchroLevel: null, stock: null })
+    expect(await read({}, {})).toEqual({
+      outpostLevel: null,
+      synchroLevel: null,
+      synchroDate: null,
+      stock: null,
+    })
   })
 })
 

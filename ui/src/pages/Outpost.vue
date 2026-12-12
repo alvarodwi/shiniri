@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
 import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
+import LevelForm from '@/components/level/LevelForm.vue'
 import CountInput from '@/components/outpost/CountInput.vue'
 import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
 import EachHint from '@/components/outpost/EachHint.vue'
@@ -40,6 +42,7 @@ import {
   type Resource,
 } from '@/services/outpost/outpost'
 import { cachedSheetsApi } from '@/stores/authStore'
+import { useLevelStore } from '@/stores/levelStore'
 import { stickerStyle } from '@/utils/sticker'
 
 // A new key: the old one held one count per box size, shared by every resource.
@@ -56,15 +59,24 @@ const latest = ref<Latest | null>(null)
 const costs = ref(new Map<number, Rates>())
 // LevelTable only feeds the level-up tab, so a bad read there must not take the page down.
 const costsError = ref('')
-const tab = ref<'gen' | 'sim'>('gen')
 const TABS = [
   { value: 'gen', label: 'Resource gen' },
   { value: 'sim', label: 'Level-up sim' },
+  { value: 'level', label: 'Level' },
 ] as const
+type Tab = (typeof TABS)[number]['value']
+// An old Level bookmark arrives as ?tab=level: open that tab once, then drop the query.
+const route = useRoute()
+const asked = TABS.find((t) => t.value === route.query.tab)?.value
+const tab = ref<Tab>(asked ?? 'gen')
+if (route.query.tab) useRouter().replace({ query: {} })
 const level = ref<number | null>(null)
 const counts = ref<Counts>(readCounts())
 
+// The Level tab's form and the sim's Pace note both read the level log.
+const levelLog = useLevelStore()
 onMounted(async () => {
+  levelLog.load()
   try {
     const [rates, last, levelCosts] = await Promise.all([
       readRates(cachedSheetsApi),
@@ -134,23 +146,34 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-44">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-56">
     <header class="flex flex-col gap-1 pt-4">
       <p class="running-head">Journal</p>
       <h2 class="page-title text-center">Outpost</h2>
     </header>
 
-    <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
-    <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
-    <template v-else>
-      <ChapterTabs
-        id="outpost"
-        label="Outpost"
-        :options="TABS"
-        :selected="tab"
-        @pick="tab = $event as 'gen' | 'sim'"
-      />
+    <ChapterTabs
+      id="outpost"
+      label="Outpost"
+      :options="TABS"
+      :selected="tab"
+      @pick="tab = $event as Tab"
+    />
+    <!-- The Level form reads its own tab, so a bad Metadata read never blocks logging a level. -->
+    <div
+      v-show="tab === 'level'"
+      id="outpost-panel-level"
+      role="tabpanel"
+      aria-labelledby="outpost-tab-level"
+    >
+      <LevelForm />
+    </div>
 
+    <template v-if="tab !== 'level'">
+      <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
+      <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
+    </template>
+    <template v-if="status === 'ready'">
       <!-- v-show, so what you typed in one tab survives a look at the other. -->
       <div
         v-show="tab === 'sim'"
@@ -342,11 +365,22 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       class="savebar shadow-[0_-6px_10px_-6px_color-mix(in_srgb,var(--ink)_20%,transparent)]"
       aria-label="Total"
     >
-      <p class="grid grid-cols-3 gap-x-2 text-sm tabular-nums">
-        <span v-for="r in RESOURCES" :key="r" class="flex flex-col" :aria-label="LABEL[r]">
-          <CurrencyAmount :resource="r" :value="n(grandTotal(r))" :alt="LABEL[r]" />
-        </span>
-      </p>
+      <span class="field-label">Total</span>
+      <!-- A ledger's double rule under the figures: the mark of a sum, not a typed value. -->
+      <dl class="grid grid-cols-3 gap-x-2 border-b-3 border-double border-[var(--ink)] pb-1.5">
+        <div v-for="r in RESOURCES" :key="r" class="flex min-w-0 flex-col">
+          <dt class="ink-soft text-xs">
+            <CurrencyAmount :resource="r" :value="LABEL[r]" />
+          </dt>
+          <!-- Fluid, so a nine-digit sum still fits a column on a 320px phone. -->
+          <dd
+            class="text-[clamp(0.9375rem,4.6vw,1.125rem)] leading-tight font-semibold tabular-nums"
+            aria-live="polite"
+          >
+            {{ n(grandTotal(r)) }}
+          </dd>
+        </div>
+      </dl>
       <div class="flex items-center justify-between gap-3">
         <TapGroup
           label="Count in the total"

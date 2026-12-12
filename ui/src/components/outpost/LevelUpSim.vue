@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDocumentVisibility } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
@@ -29,6 +30,10 @@ import {
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
+import { behind, goalDate, paceHorizon, levelBy, levelPace } from '@/services/outpost/pace'
+import { addDays, daysBetween } from '@/services/stats/rules'
+import { prettyDate, useLevelStore } from '@/stores/levelStore'
+import { gameDay } from '@/utils/gameDay'
 import { stickerStyle } from '@/utils/sticker'
 
 const props = defineProps<{
@@ -135,6 +140,76 @@ const reach = computed(() => {
 })
 // Open the editable section from the start when the page has nothing to go on.
 const startOpen = props.latest.synchroLevel === null || props.latest.stock === null
+
+// The level-up pace, from the milestones the Level tab logs, so a save there moves it at once.
+const levelLog = useLevelStore()
+// The game day, read again whenever the page comes back, so a phone left open past the reset moves on.
+const today = ref(gameDay())
+const visibility = useDocumentVisibility()
+watch(visibility, (v) => {
+  if (v === 'visible') today.value = gameDay()
+})
+const pace = computed(() => levelPace(levelLog.history, today.value))
+const paceLine = computed(() =>
+  pace.value ? `≈ ${pace.value.days.toFixed(1)} days a level, ${pace.value.window}.` : null,
+)
+// The goal read through the pace: its day, split for the Pace note's head, or 'far' past the cap.
+const when = computed(() => {
+  if (!pace.value || synchro.value === null || goal.value === null || goal.value <= synchro.value)
+    return null
+  const d = goalDate(pace.value.days, synchro.value, goal.value, today.value)
+  if (d === null) return 'far'
+  const [day, month, year] = prettyDate(d).split(' ')
+  return {
+    day: `${day}\u00a0${month}`,
+    // The year only once it isn't this one.
+    year: year === today.value.slice(0, 4) ? '' : year,
+    days: daysBetween(today.value, d),
+  }
+})
+const lagRaw = computed(() =>
+  pace.value && synchro.value !== null
+    ? behind(
+        levelLog.history,
+        pace.value.days,
+        synchro.value,
+        run.value?.levels ?? 0,
+        today.value,
+        props.latest.synchroLevel !== null && props.latest.synchroDate
+          ? { level: props.latest.synchroLevel, date: props.latest.synchroDate }
+          : null,
+      )
+    : null,
+)
+// Where you stand against the pace, as the Pace note's verdict. Levels land in jumps, so one
+// interval without one is only due, not behind.
+const lag = computed(() => {
+  const l = lagRaw.value
+  if (!l) return null
+  const verdict =
+    l.levels > 1
+      ? `${l.levels} behind pace.`
+      : l.levels === 1
+        ? 'Due a level-up.'
+        : l.levels === 0
+          ? 'Right on pace.'
+          : `About ${-l.levels} ahead of pace.`
+  return { ...l, behind: l.levels > 1, verdict }
+})
+// A date a pace can answer for: today up to the day it adds the capped levels.
+const DATE_KEY = 'shiniri.outpost.byDate'
+const isDay = (v: unknown): v is string =>
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today.value
+const byDate = ref(
+  isDay(readLocal(DATE_KEY)) ? (readLocal(DATE_KEY) as string) : addDays(today.value, 30),
+)
+watch(byDate, (d) => saveLocal(DATE_KEY, d))
+const maxDate = computed(() => (pace.value ? paceHorizon(pace.value.days, today.value) : undefined))
+const byLevel = computed(() =>
+  pace.value && synchro.value !== null && isDay(byDate.value) && byDate.value <= maxDate.value!
+    ? levelBy(pace.value.days, synchro.value, byDate.value, today.value)
+    : null,
+)
 
 const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 const plural = (x: number, one: string, many: string) => (x === 1 ? one : many)
@@ -266,7 +341,86 @@ const boxWord = (count: number) =>
       </template>
     </StickyNote>
 
-    <StickyNote :index="2" tag="details" :open="startOpen" class="fold text-sm">
+    <!-- Time, from the level log, headed like the goal note: the goal's day at chapter-title scale,
+         where you stand against the pace as the verdict, then the pencilled pace and a date's level. -->
+    <StickyNote
+      v-if="synchro !== null"
+      :index="2"
+      class="flex flex-col gap-3 text-sm tabular-nums"
+      aria-label="Pace"
+    >
+      <template v-if="levelLog.status === 'loading'">
+        <span class="field-label pt-1">Pace</span>
+        <p role="status" class="font-hand">Reading the level log…</p>
+      </template>
+      <template v-else-if="levelLog.status === 'error'">
+        <span class="field-label pt-1">Pace</span>
+        <p role="alert">Couldn't read the level log: {{ levelLog.error }}</p>
+      </template>
+      <template v-else-if="!pace">
+        <span class="field-label pt-1">Pace</span>
+        <p>Log two level-ups to see a pace.</p>
+      </template>
+      <template v-else>
+        <h3 class="flex flex-col gap-1.5 pt-1">
+          <span
+            v-if="when && when !== 'far'"
+            class="font-display flex items-baseline gap-2 leading-none font-semibold"
+          >
+            <!-- Next year's date has no room for "Around" beside it at phone width. -->
+            <span v-if="!when.year" class="text-2xl">Around</span>
+            <span class="text-5xl">{{ when.day }}</span>
+            <span v-if="when.year" class="text-2xl">{{ when.year }}</span>
+            <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
+            <span
+              class="sticker ms-auto inline-block text-4xl leading-none"
+              :style="stickerStyle(4)"
+              aria-hidden="true"
+              >⏳</span
+            >
+          </span>
+          <span v-else class="field-label">Pace</span>
+          <span
+            v-if="lag"
+            class="text-lg font-bold"
+            :class="
+              lag.behind && 'underline decoration-wavy decoration-[1.5px] underline-offset-[5px]'
+            "
+            aria-live="polite"
+            >{{ lag.verdict }}</span
+          >
+        </h3>
+        <p v-if="when || lag?.behind" class="-mt-1 flex flex-col" aria-live="polite">
+          <span v-if="when === 'far'">Level {{ goal }} is too far out to guess.</span>
+          <span v-else-if="when"
+            >Level {{ goal }} at your pace, in ~{{ when.days }}
+            {{ plural(when.days, 'day', 'days') }}.</span
+          >
+          <span v-if="lag?.behind"
+            >About {{ lag.expected }} by now<template v-if="lag.backed"
+              >; your stock covers {{ lag.backed }}</template
+            >.</span
+          >
+        </p>
+        <p class="font-hand">{{ paceLine }}</p>
+        <label class="flex flex-col gap-1">
+          <span class="field-label">By date</span>
+          <input
+            v-model="byDate"
+            type="date"
+            :min="today"
+            :max="maxDate"
+            class="input-line w-full"
+          />
+        </label>
+        <p v-if="byLevel !== null" aria-live="polite">
+          By {{ prettyDate(byDate) }}, around level {{ byLevel }}.
+        </p>
+        <p v-else class="ink-soft">Pick a day from today up to {{ prettyDate(maxDate!) }}.</p>
+      </template>
+    </StickyNote>
+
+    <StickyNote :index="3" tag="details" :open="startOpen" class="fold text-sm">
       <summary class="focus flex min-h-11 cursor-pointer items-center gap-2 pt-1">
         <span class="field-label">Edit what you have</span>
         <span class="text-xs">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -10,8 +10,6 @@ import { prettyDate, useLevelStore } from '@/stores/levelStore'
 import { gameDay } from '@/utils/gameDay'
 
 const store = useLevelStore()
-
-onMounted(() => store.load())
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 
@@ -70,14 +68,8 @@ function pick(v: string) {
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
-    <header class="flex flex-col gap-1 pt-4">
-      <p class="running-head flex justify-between tabular-nums">
-        <span>Journal</span><span>{{ store.date }}</span>
-      </p>
-      <h2 class="page-title text-center">Level</h2>
-    </header>
-
+  <!-- The Level tab on Outpost; the page shell and title are Outpost's. -->
+  <div class="flex flex-col">
     <p v-if="store.status === 'loading'" role="status" class="ink-soft min-h-96 py-8">
       Reading the sheet…
     </p>
@@ -166,7 +158,7 @@ function pick(v: string) {
         >Save level</SaveButton
       >
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>

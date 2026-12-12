@@ -76,10 +76,10 @@ const inked = computed(() => {
   return out.join(' ')
 })
 
-// Levels a day over the plotted stretch, so it matches what the chart shows.
+// Days a level over the plotted stretch, so it matches what the chart shows (and the sim's Pace note).
 const pace = computed(() => {
-  const days = day(lastPt.value.date) - day(pts.value[0].date)
-  return days > 0 ? (lastPt.value.level - pts.value[0].level) / days : 0
+  const levels = lastPt.value.level - pts.value[0].level
+  return levels > 0 ? (day(lastPt.value.date) - day(pts.value[0].date)) / levels : 0
 })
 
 const label = computed(
@@ -93,7 +93,7 @@ const label = computed(
   <figure v-if="plot && pts.length > 1" class="m-0 flex flex-col gap-1">
     <figcaption class="ink-soft flex justify-between text-xs tabular-nums">
       <span>{{ trimmed ? `Level, last ${spanDays} days` : 'Level over time' }}</span>
-      <span v-if="pace > 0 && !next" class="font-hand">≈ {{ pace.toFixed(1) }} a day</span>
+      <span v-if="pace > 0 && !next" class="font-hand">≈ {{ pace.toFixed(1) }} days a level</span>
     </figcaption>
     <div class="relative mt-6 mb-2 h-24 sm:h-32">
       <svg

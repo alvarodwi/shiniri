@@ -49,10 +49,11 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
   `quiet`, and picker group labels carry "Item n". Picker rows carry only their label; the header
   names the picks so far. No page states how to use it (owner-only app, `PRODUCT.md` Owner Preferences).
-- Level (`pages/Level.vue`): running head and chapter title, the unframed `LevelChart`
+- Level (`components/level/LevelForm.vue`, the Level tab on Outpost, `ui-outpost.md`; Outpost loads its
+  store and gives the head and title): the unframed `LevelChart`
   (`components/level/LevelChart.vue`) on the paper: a hand-inked line with a filled dot per day over
   the last 90 days (the last 6 points when sparser; the caption then names the real span in days),
-  the pace over that stretch in the caption (dropped while a target is pencilled), a pencilled first
+  the pace over that stretch in the caption as days a level (dropped while a target is pencilled), a pencilled first
   level at the left end, and one dashed pencil tick to the target the form would save. The axis
   always ends at the form date; an unsavable level shows no pencil. The only level control is the
   +5/+10/+15/+20 `TapGroup` chips (no typed box, no "Writes N rows" line: the pencil tick is the
