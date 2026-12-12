@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
@@ -52,6 +52,13 @@ const stops = computed(() => [
 const shown = computed(() => picked.value ?? stops.value.at(-1) ?? null)
 const record = computed(() => store.records.find((r) => r.season === shown.value))
 const pick = (n: number) => (picked.value = n === store.entry.season ? null : n)
+// A season opened from Rush; a new object each time, so opening the same season again still steps.
+const props = defineProps<{ focus?: { season: number } | null }>()
+watch(
+  () => props.focus,
+  (f) => f && pick(f.season),
+  { immediate: true },
+)
 // A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
 const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 // Fixed boss-slot tilts for past seasons (never random). Three, not five, so the tilt doesn't
@@ -74,13 +81,13 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
+  <div class="flex w-full max-w-xl flex-col px-4 pb-32">
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
     <!-- A failed read leaves the season null too, so say what failed before blaming column A. -->
     <div v-else-if="store.status === 'error' && store.entry.season === null" class="py-6">
       <p role="alert" class="text-accent-ink">{{ store.error }}</p>
-      <button type="button" class="focus press mt-2 underline" @click="store.load()">
-        Read the sheet again
+      <button type="button" class="btn-tape focus mt-3 self-start" @click="store.load()">
+        <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Read the sheet again
       </button>
     </div>
     <template v-else>
@@ -254,7 +261,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         >Save season</SaveButton
       >
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>

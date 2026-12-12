@@ -96,7 +96,7 @@ const dayTag = (day: number, j: number) => ({
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col gap-[1.1rem] px-4 pb-24">
+  <div class="flex w-full max-w-xl flex-col gap-[1.1rem] px-4 pb-24">
     <p v-if="store.status === 'loading' || store.status === 'idle'" class="ink-soft py-8">
       Reading the sheet…
     </p>
@@ -251,7 +251,7 @@ const dayTag = (day: number, j: number) => ({
         </li>
       </ul>
     </template>
-  </main>
+  </div>
 </template>
 
 <style scoped>

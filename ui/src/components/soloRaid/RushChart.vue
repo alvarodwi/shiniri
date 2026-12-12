@@ -24,8 +24,19 @@ const x = (i: number) => {
 }
 
 // Points per season; a season without a rank yet is null and breaks the line.
+// A % point with no ranked neighbour has no line to read it by, so it is pencilled with its value.
 const points = computed(() =>
-  ranks.value.map((r, i) => (r ? { x: x(i), y: y(r.pct), place: r.place } : null)),
+  ranks.value.map((r, i) =>
+    r
+      ? {
+          x: x(i),
+          y: y(r.pct),
+          place: r.place,
+          lone: r.place === undefined && !ranks.value[i - 1] && !ranks.value[i + 1],
+          rank: props.seasons[i]!.rank,
+        }
+      : null,
+  ),
 )
 // Runs of consecutive ranked seasons, each drawn as its own line.
 const runs = computed(() => {
@@ -46,7 +57,6 @@ const label = computed(
 
 <template>
   <figure class="m-0 flex flex-col gap-1">
-    <figcaption class="ink-soft text-xs">Rank per season, better is higher</figcaption>
     <div class="relative mt-4 mb-1 h-32 sm:h-40">
       <svg
         viewBox="0 0 100 100"
@@ -113,6 +123,13 @@ const label = computed(
           class="font-hand absolute text-sm whitespace-nowrap tabular-nums"
           :style="{ left: `${p.x}%`, top: `${p.y}%`, translate: '-50% -150%', rotate: '-3deg' }"
           >#{{ p.place }}</span
+        >
+        <span
+          v-else-if="p && p.lone"
+          aria-hidden="true"
+          class="font-hand absolute text-sm whitespace-nowrap tabular-nums"
+          :style="{ left: `${p.x}%`, top: `${p.y}%`, translate: '-50% -150%', rotate: '-3deg' }"
+          >{{ p.rank }}</span
         >
       </template>
     </div>
