@@ -60,6 +60,23 @@ export const toRecords = (rows: string[][]): SoloRecord[] =>
     }))
     .sort((a, b) => a.season - b.season)
 
+const damageOf = (r: SoloRecord) => Number(r.damage.replace(/\D/g, ''))
+
+// The shown season's damage against the latest earlier season with the same weakness, since bosses
+// rotate by weakness. Null without a weakness, an earlier match, or both damages.
+export function damageDelta(
+  records: SoloRecord[],
+  season: number,
+): { diff: number; against: number } | null {
+  const shown = records.find((r) => r.season === season)
+  if (!shown?.weakness) return null
+  const prev = records
+    .filter((r) => r.season < season && r.weakness === shown.weakness)
+    .reduce<SoloRecord | null>((a, r) => (!a || r.season > a.season ? r : a), null)
+  if (!prev || !damageOf(shown) || !damageOf(prev)) return null
+  return { diff: damageOf(shown) - damageOf(prev), against: prev.season }
+}
+
 // Damage is typed with whatever thousands separator the phone keyboard offers. Only one separator
 // splitting whole groups of three counts, so a slip like 12.5 is refused instead of saved as 125.
 export function parseDamage(s: string): number | null {
@@ -83,10 +100,11 @@ export function rankText(mode: RankMode, s: string): string | null {
   return n >= 1 && n <= SOLO_RAID_MAX_PLACE ? `'#${n}` : null
 }
 
-// Columns A-G of SoloRaid, or null while any required part is missing or invalid.
+// Columns A-G of SoloRaid, or null while any required part is missing or invalid. The rank is
+// known only after the season ends, so an empty one writes blank and the owner fills it by hand.
 export function toRow(e: RaidEntry): Cell[] | null {
   const damage = parseDamage(e.damage)
-  const rank = rankText(e.rankMode, e.rank)
+  const rank = e.rank.trim() ? rankText(e.rankMode, e.rank) : ''
   const boss = e.boss.trim()
   const { season, date, weakness } = e
   if (season === null || !Number.isInteger(season) || season <= 0) return null
