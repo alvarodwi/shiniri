@@ -146,7 +146,7 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 </script>
 
 <template>
-  <main class="flex w-full max-w-xl flex-col px-4 pb-44">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-56">
     <header class="flex flex-col gap-1 pt-4">
       <p class="running-head">Journal</p>
       <h2 class="page-title text-center">Outpost</h2>
@@ -365,11 +365,22 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       class="savebar shadow-[0_-6px_10px_-6px_color-mix(in_srgb,var(--ink)_20%,transparent)]"
       aria-label="Total"
     >
-      <p class="grid grid-cols-3 gap-x-2 text-sm tabular-nums">
-        <span v-for="r in RESOURCES" :key="r" class="flex flex-col" :aria-label="LABEL[r]">
-          <CurrencyAmount :resource="r" :value="n(grandTotal(r))" :alt="LABEL[r]" />
-        </span>
-      </p>
+      <span class="field-label">Total</span>
+      <!-- A ledger's double rule under the figures: the mark of a sum, not a typed value. -->
+      <dl class="grid grid-cols-3 gap-x-2 border-b-3 border-double border-[var(--ink)] pb-1.5">
+        <div v-for="r in RESOURCES" :key="r" class="flex min-w-0 flex-col">
+          <dt class="ink-soft text-xs">
+            <CurrencyAmount :resource="r" :value="LABEL[r]" />
+          </dt>
+          <!-- Fluid, so a nine-digit sum still fits a column on a 320px phone. -->
+          <dd
+            class="text-[clamp(0.9375rem,4.6vw,1.125rem)] leading-tight font-semibold tabular-nums"
+            aria-live="polite"
+          >
+            {{ n(grandTotal(r)) }}
+          </dd>
+        </div>
+      </dl>
       <div class="flex items-center justify-between gap-3">
         <TapGroup
           label="Count in the total"
