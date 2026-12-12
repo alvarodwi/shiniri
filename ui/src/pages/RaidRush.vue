@@ -5,9 +5,8 @@ import { elementArt } from '@/components/gear/art'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import RushChart from '@/components/soloRaid/RushChart.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import { rushYear, rushYears } from '@/services/soloRaid/rush'
+import { recordMonth, rushYear, rushYears } from '@/services/soloRaid/rush'
 import { MONTHS } from '@/services/stats/format'
-import { cellGameDay } from '@/services/stats/rules'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
 import type { Weakness } from '@/types/soloRaid'
@@ -32,8 +31,8 @@ const seasons = computed(() => (year.value === null ? [] : byYear.value.get(year
 const newestFirst = computed(() => [...seasons.value].reverse())
 
 const month = (date: string) => {
-  const day = cellGameDay(date)
-  return day ? MONTHS[Number(day.slice(5, 7)) - 1] : ''
+  const at = recordMonth(date)
+  return at ? MONTHS[Number(at.slice(5, 7)) - 1] : ''
 }
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 // A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
