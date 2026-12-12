@@ -1,4 +1,5 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
+import { FRAME_CUTOFFS, parseRank } from '@/services/soloRaid/soloRaidRows'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -14,17 +15,6 @@ import { WEAKNESSES } from '@/types/soloRaid'
 
 const { tab } = SOLO_RAID_TAB
 const ANY_WEAKNESS = 'any weakness'
-
-// `pct` is the top percentage; a placement counts as 0 and keeps its number in `place`. Takes "x%"
-// and "#n" text, and a percent-formatted cell, which reads as a fraction.
-function parseRank(cell: unknown): { pct: number; place?: number } | null {
-  if (typeof cell === 'number') return { pct: Math.round(cell * 10_000) / 100 }
-  const text = String(cell ?? '').trim()
-  const place = text.match(/^#(\d+)$/)?.[1]
-  if (place) return { pct: 0, place: Number(place) }
-  const pct = text.match(/^(\d+(?:\.\d+)?)%$/)?.[1]
-  return pct ? { pct: Number(pct) } : null
-}
 
 const seasonDay = ({ month }: { month: unknown }) => cellGameDay(month) ?? ''
 
@@ -67,7 +57,8 @@ function select(
 const ranked = (list: Season[]) => list.filter((s): s is Ranked => s.rank !== null)
 
 // 1, 2 or 3, by final rank.
-const tier = ({ pct }: { pct: number }) => (pct <= 3 ? 3 : pct <= 10 ? 2 : 1)
+const [TIER_3, TIER_2] = FRAME_CUTOFFS
+const tier = ({ pct }: { pct: number }) => (pct <= TIER_3 ? 3 : pct <= TIER_2 ? 2 : 1)
 // Higher is better; every placement beats every percentage.
 const rankScore = ({ rank }: Ranked) => (rank.place === undefined ? -rank.pct : 1e6 - rank.place)
 const showRank = ({ rank }: Ranked) =>

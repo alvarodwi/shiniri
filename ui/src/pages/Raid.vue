@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
+import RaidRush from '@/pages/RaidRush.vue'
 import SoloRaid from '@/pages/SoloRaid.vue'
 import UnionRaid from '@/pages/UnionRaid.vue'
 import { allowSwitch } from '@/services/gacha/pullForms'
@@ -33,6 +34,13 @@ function pick(key: RaidViewKey) {
   current.value = key
   rememberView(key)
 }
+
+// A Rush line opens its season on the Solo tab.
+const focus = ref<{ season: number } | null>(null)
+function openSeason(season: number) {
+  pick('solo')
+  focus.value = { season }
+}
 </script>
 
 <template>
@@ -49,7 +57,8 @@ function pick(key: RaidViewKey) {
     </header>
     <div :id="`raid-panel-${current}`" role="tabpanel" :aria-labelledby="`raid-tab-${current}`">
       <KeepAlive>
-        <SoloRaid v-if="current === 'solo'" />
+        <SoloRaid v-if="current === 'solo'" :focus="focus" />
+        <RaidRush v-else-if="current === 'rush'" @open="openSeason" />
         <UnionRaid v-else />
       </KeepAlive>
     </div>

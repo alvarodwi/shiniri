@@ -1,5 +1,5 @@
 // How every stats answer writes its numbers and dates.
-const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+export const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 
 // Both take an ISO day (see cellGameDay). Not Intl: en-GB writes "Sept".
 export const formatMonth = (day: string) =>

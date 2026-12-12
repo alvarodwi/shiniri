@@ -57,7 +57,8 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
 .color-art {
   object-fit: contain;
   rotate: calc(var(--tilt, 3deg) * 3);
-  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff)
-    drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 3px 3px rgb(42 36 30 / 0.25));
+  filter: drop-shadow(1.5px 0 0 var(--keyline)) drop-shadow(-1.5px 0 0 var(--keyline))
+    drop-shadow(0 1.5px 0 var(--keyline)) drop-shadow(0 -1.5px 0 var(--keyline))
+    drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
 }
 </style>

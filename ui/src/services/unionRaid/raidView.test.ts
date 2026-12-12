@@ -28,5 +28,6 @@ describe('raidView', () => {
   it('ignores an unknown value', () => {
     expect(parseView('nope')).toBeNull()
     expect(parseView('solo')).toBe('solo')
+    expect(parseView('rush')).toBe('rush')
   })
 })

@@ -100,6 +100,20 @@ export function rankText(mode: RankMode, s: string): string | null {
   return n >= 1 && n <= SOLO_RAID_MAX_PLACE ? `'#${n}` : null
 }
 
+// `pct` is the top percentage; a placement counts as 0 and keeps its number in `place`. Takes "x%"
+// and "#n" text, and a percent-formatted cell, which reads as a fraction.
+export function parseRank(cell: unknown): { pct: number; place?: number } | null {
+  if (typeof cell === 'number') return { pct: Math.round(cell * 10_000) / 100 }
+  const text = String(cell ?? '').trim()
+  const place = text.match(/^#(\d+)$/)?.[1]
+  if (place) return { pct: 0, place: Number(place) }
+  const pct = text.match(/^(\d+(?:\.\d+)?)%$/)?.[1]
+  return pct ? { pct: Number(pct) } : null
+}
+
+// Frame cutoffs in top %: within 3% earns a tier 3 frame, within 10% tier 2, anything else tier 1.
+export const FRAME_CUTOFFS = [3, 10] as const
+
 // Columns A-G of SoloRaid, or null while any required part is missing or invalid. The rank is
 // known only after the season ends, so an empty one writes blank and the owner fills it by hand.
 export function toRow(e: RaidEntry): Cell[] | null {

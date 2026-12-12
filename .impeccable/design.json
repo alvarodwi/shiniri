@@ -122,7 +122,7 @@
       "ruby": {
         "role": "neutral",
         "displayName": "Ruby",
-        "canonical": "#8a7a62"
+        "canonical": "#7a6b55"
       },
       "ruby-night": {
         "role": "neutral",
@@ -294,7 +294,7 @@
       "refersTo": "chapter",
       "description": "Running head, ruby line and mincho chapter title.",
       "html": "<header class=\"ds-ch\"><p><span>Journal</span><span>Sat 5 Dec</span></p><h1><ruby>Anomaly<rt>the third run</rt></ruby></h1></header>",
-      "css": ".ds-ch{font-family:Literata,serif;color:#2a241e}.ds-ch p{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6f6250;margin:0}.ds-ch h1{font:600 32px/1.2 'Zen Old Mincho',serif;text-align:center;margin:12px 0 0}.ds-ch rt{font:400 12px Literata,serif;letter-spacing:.2em;color:#8a7a62}"
+      "css": ".ds-ch{font-family:Literata,serif;color:#2a241e}.ds-ch p{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#6f6250;margin:0}.ds-ch h1{font:600 32px/1.2 'Zen Old Mincho',serif;text-align:center;margin:12px 0 0}.ds-ch rt{font:400 12px Literata,serif;letter-spacing:.2em;color:#7a6b55}"
     },
     {
       "name": "Margin Note",

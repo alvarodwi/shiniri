@@ -107,7 +107,7 @@
   --field: var(--page); /* input fill */
   --seal: #c23a24;
   --seal-text: #fff6e6;
-  --ruby: #8a7a62; /* ruby and ornaments, large or decorative text only */
+  --ruby: #7a6b55; /* ruby and ornaments; 4.6:1 on the page, so small ruby text reads too */
   --err: #b3301c;
   --pick: var(--ink); /* a picked tap fills with ink */
   --pick-ink: var(--page);

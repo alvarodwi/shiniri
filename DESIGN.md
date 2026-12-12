@@ -27,7 +27,7 @@ colors:
   note-mint-night: "#9fc2b0"
   note-blue-night: "#9fb0cc"
   note-apricot-night: "#c9a07a"
-  ruby: "#8a7a62"
+  ruby: "#7a6b55"
   desk: "#e6ddcb"
   desk-night: "#15120f"
   ruby-night: "#b39a76"
