@@ -127,6 +127,8 @@ export const readLevelCosts = (api: SheetsApi) => readBlock(api, LEVEL_COST_TAB,
 export type Latest = {
   outpostLevel: number | null
   synchroLevel: number | null
+  // The date of the row synchroLevel came from, so the sim's pace can count from it.
+  synchroDate: string | null
   // The newest snapshot that has all three currencies, and its date.
   stock: { date: string; have: Rates } | null
 }
@@ -136,11 +138,17 @@ export async function readLatest(api: SheetsApi): Promise<Latest> {
   const at = (h: string) => PROFILE_TAB.headers.indexOf(h)
   const rows = (await readTab(api, PROFILE_TAB)).slice(1).reverse()
   const num = (r: unknown[], h: string) => (r[at(h)] === '' ? NaN : Number(r[at(h)]))
-  const level = (h: string) => rows.map((r) => num(r, h)).find((x) => x > 0) ?? null
+  const newest = (h: string) => rows.find((r) => num(r, h) > 0)
+  const level = (h: string) => {
+    const r = newest(h)
+    return r ? num(r, h) : null
+  }
+  const synchroRow = newest('synchroLevel')
   const full = rows.find((r) => RESOURCES.every((k) => num(r, k) >= 0))
   return {
     outpostLevel: level('outpostLevel'),
     synchroLevel: level('synchroLevel'),
+    synchroDate: synchroRow ? cellToIsoDate(String(synchroRow[at('date')])) || null : null,
     stock: full
       ? {
           date: cellToIsoDate(String(full[at('date')])),

@@ -31,16 +31,24 @@ export const levelBy = (pace: number, from: number, date: string, today: string)
 export const paceHorizon = (pace: number, today: string) =>
   addDays(today, Math.floor(MAX_LEVELS * pace))
 
-// Where the pace, counted from the newest milestone, puts you today; how many levels short of it
-// you stand (negative when ahead); and how many of those the stock's reach already pays for.
+// Where the pace, counted from the newest known level, puts you today; how many levels short of it
+// you stand (negative when ahead); and how many of those the stock's reach already pays for. A
+// Profile reading newer than the last milestone counts from there, so unlogged levels aren't speed.
 export function behind(
   history: LevelPoint[],
   pace: number,
   synchro: number,
   reach: number,
   today: string,
+  reading: LevelPoint | null = null,
 ) {
-  const anchor = history.at(-1)
+  const last = history.at(-1)
+  const newer =
+    reading &&
+    (!last ||
+      reading.date > last.date ||
+      (reading.date === last.date && reading.level > last.level))
+  const anchor = newer ? reading : last
   if (!anchor) return null
   const expected = levelBy(pace, anchor.level, today, anchor.date)
   const levels = expected - synchro

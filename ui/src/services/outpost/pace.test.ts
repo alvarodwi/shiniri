@@ -76,4 +76,21 @@ describe('behind', () => {
   it('has nothing to count from without a milestone', () => {
     expect(behind([], 2.5, 816, 2, TODAY)).toBeNull()
   })
+  it('counts from a Profile reading newer than the last milestone', () => {
+    // 821 read two days ago: 821 by now, so a lagging log isn't read as ahead.
+    const reading = { date: '2026-12-10', level: 821 }
+    expect(behind(history, 2.5, 821, 0, TODAY, reading)).toEqual({
+      expected: 821,
+      levels: 0,
+      backed: 0,
+    })
+  })
+  it('ignores a Profile reading older than the last milestone', () => {
+    const reading = { date: '2026-11-20', level: 810 }
+    expect(behind(history, 2.5, 816, 2, TODAY, reading)).toEqual({
+      expected: 819,
+      levels: 3,
+      backed: 2,
+    })
+  })
 })

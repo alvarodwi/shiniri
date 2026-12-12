@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDocumentVisibility } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
@@ -142,37 +143,71 @@ const startOpen = props.latest.synchroLevel === null || props.latest.stock === n
 
 // The level-up pace, from the milestones the Level tab logs, so a save there moves it at once.
 const levelLog = useLevelStore()
-const today = gameDay()
-const pace = computed(() => levelPace(levelLog.history, today))
+// The game day, read again whenever the page comes back, so a phone left open past the reset moves on.
+const today = ref(gameDay())
+const visibility = useDocumentVisibility()
+watch(visibility, (v) => {
+  if (v === 'visible') today.value = gameDay()
+})
+const pace = computed(() => levelPace(levelLog.history, today.value))
 const paceLine = computed(() =>
   pace.value ? `≈ ${pace.value.days.toFixed(1)} days a level, ${pace.value.window}.` : null,
 )
-// The goal read through the pace: a day for it, or nothing to show.
+// The goal read through the pace: its day, split for the Pace note's head, or 'far' past the cap.
 const when = computed(() => {
   if (!pace.value || synchro.value === null || goal.value === null || goal.value <= synchro.value)
     return null
-  const d = goalDate(pace.value.days, synchro.value, goal.value, today)
-  if (d === null) return 'Too far out to guess.'
-  const days = daysBetween(today, d)
-  return `At your pace, around ${prettyDate(d)} (in ~${days} ${plural(days, 'day', 'days')}).`
+  const d = goalDate(pace.value.days, synchro.value, goal.value, today.value)
+  if (d === null) return 'far'
+  const [day, month, year] = prettyDate(d).split(' ')
+  return {
+    day: `${day}\u00a0${month}`,
+    // The year only once it isn't this one.
+    year: year === today.value.slice(0, 4) ? '' : year,
+    days: daysBetween(today.value, d),
+  }
 })
-const lag = computed(() =>
+const lagRaw = computed(() =>
   pace.value && synchro.value !== null
-    ? behind(levelLog.history, pace.value.days, synchro.value, run.value?.levels ?? 0, today)
+    ? behind(
+        levelLog.history,
+        pace.value.days,
+        synchro.value,
+        run.value?.levels ?? 0,
+        today.value,
+        props.latest.synchroLevel !== null && props.latest.synchroDate
+          ? { level: props.latest.synchroLevel, date: props.latest.synchroDate }
+          : null,
+      )
     : null,
 )
+// Where you stand against the pace, as the Pace note's verdict. Levels land in jumps, so one
+// interval without one is only due, not behind.
+const lag = computed(() => {
+  const l = lagRaw.value
+  if (!l) return null
+  const verdict =
+    l.levels > 1
+      ? `${l.levels} behind pace.`
+      : l.levels === 1
+        ? 'Due a level-up.'
+        : l.levels === 0
+          ? 'Right on pace.'
+          : `About ${-l.levels} ahead of pace.`
+  return { ...l, behind: l.levels > 1, verdict }
+})
 // A date a pace can answer for: today up to the day it adds the capped levels.
 const DATE_KEY = 'shiniri.outpost.byDate'
 const isDay = (v: unknown): v is string =>
-  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today
+  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today.value
 const byDate = ref(
-  isDay(readLocal(DATE_KEY)) ? (readLocal(DATE_KEY) as string) : addDays(today, 30),
+  isDay(readLocal(DATE_KEY)) ? (readLocal(DATE_KEY) as string) : addDays(today.value, 30),
 )
 watch(byDate, (d) => saveLocal(DATE_KEY, d))
-const maxDate = computed(() => (pace.value ? paceHorizon(pace.value.days, today) : undefined))
+const maxDate = computed(() => (pace.value ? paceHorizon(pace.value.days, today.value) : undefined))
 const byLevel = computed(() =>
   pace.value && synchro.value !== null && isDay(byDate.value) && byDate.value <= maxDate.value!
-    ? levelBy(pace.value.days, synchro.value, byDate.value, today)
+    ? levelBy(pace.value.days, synchro.value, byDate.value, today.value)
     : null,
 )
 
@@ -258,7 +293,6 @@ const boxWord = (count: number) =>
         <span>{{ reach.where }}</span>
         <span>{{ reach.why }}</span>
       </p>
-      <p v-if="when" class="-mt-1 tabular-nums" aria-live="polite">{{ when }}</p>
       <template v-if="ready">
         <div v-for="(t, i) in shortRows" :key="t.r" class="flex flex-col gap-1">
           <p class="flex items-center justify-between gap-3 tabular-nums">
@@ -307,31 +341,68 @@ const boxWord = (count: number) =>
       </template>
     </StickyNote>
 
-    <!-- The same goal read through history: the pace, how far behind it you stand, a date's level. -->
+    <!-- Time, from the level log, headed like the goal note: the goal's day at chapter-title scale,
+         where you stand against the pace as the verdict, then the pencilled pace and a date's level. -->
     <StickyNote
       v-if="synchro !== null"
       :index="2"
       class="flex flex-col gap-3 text-sm tabular-nums"
       aria-label="Pace"
     >
-      <span class="field-label pt-1">Pace</span>
-      <p v-if="!pace">Log two level-ups to see a pace.</p>
+      <template v-if="levelLog.status === 'loading'">
+        <span class="field-label pt-1">Pace</span>
+        <p role="status" class="font-hand">Reading the level log…</p>
+      </template>
+      <template v-else-if="levelLog.status === 'error'">
+        <span class="field-label pt-1">Pace</span>
+        <p role="alert">Couldn't read the level log: {{ levelLog.error }}</p>
+      </template>
+      <template v-else-if="!pace">
+        <span class="field-label pt-1">Pace</span>
+        <p>Log two level-ups to see a pace.</p>
+      </template>
       <template v-else>
-        <p class="font-hand">{{ paceLine }}</p>
-        <p v-if="lag && lag.levels > 0" class="flex flex-col" aria-live="polite">
+        <h3 class="flex flex-col gap-1.5 pt-1">
           <span
-            >On pace you'd be about {{ lag.expected }} by now; you're at {{ synchro }},
-            {{ lag.levels }} behind.</span
+            v-if="when && when !== 'far'"
+            class="font-display flex items-baseline gap-2 leading-none font-semibold"
           >
-          <span v-if="lag.backed"
-            >Your stock already pays for {{ lag.backed }} of them ({{
-              synchro + lag.backed
-            }}).</span
+            <!-- Next year's date has no room for "Around" beside it at phone width. -->
+            <span v-if="!when.year" class="text-2xl">Around</span>
+            <span class="text-5xl">{{ when.day }}</span>
+            <span v-if="when.year" class="text-2xl">{{ when.year }}</span>
+            <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
+            <span
+              class="sticker ms-auto inline-block text-4xl leading-none"
+              :style="stickerStyle(4)"
+              aria-hidden="true"
+              >⏳</span
+            >
+          </span>
+          <span v-else class="field-label">Pace</span>
+          <span
+            v-if="lag"
+            class="text-lg font-bold"
+            :class="
+              lag.behind && 'underline decoration-wavy decoration-[1.5px] underline-offset-[5px]'
+            "
+            aria-live="polite"
+            >{{ lag.verdict }}</span
+          >
+        </h3>
+        <p v-if="when || lag?.behind" class="-mt-1 flex flex-col" aria-live="polite">
+          <span v-if="when === 'far'">Level {{ goal }} is too far out to guess.</span>
+          <span v-else-if="when"
+            >Level {{ goal }} at your pace, in ~{{ when.days }}
+            {{ plural(when.days, 'day', 'days') }}.</span
+          >
+          <span v-if="lag?.behind"
+            >About {{ lag.expected }} by now<template v-if="lag.backed"
+              >; your stock covers {{ lag.backed }}</template
+            >.</span
           >
         </p>
-        <p v-else-if="lag" aria-live="polite">
-          {{ lag.levels === 0 ? 'Right on pace.' : `About ${-lag.levels} ahead of pace.` }}
-        </p>
+        <p class="font-hand">{{ paceLine }}</p>
         <label class="flex flex-col gap-1">
           <span class="field-label">By date</span>
           <input
