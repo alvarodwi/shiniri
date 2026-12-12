@@ -15,9 +15,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
-- Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
+- Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Rush | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
-  calls `discard()`. Neither tab has an h2 title. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  calls `discard()`. No tab has an h2 title, and each tab page's root is a `div` inside Raid's one `<main>`. Rush is `RaidRush.vue` (`ui-raid-rush.md`); a Rush season line switches to Solo with that season picked. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
