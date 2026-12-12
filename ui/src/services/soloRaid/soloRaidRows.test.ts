@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { nextSeason, parseDamage, pastBosses, rankText, toRecords, toRow } from './soloRaidRows'
+import {
+  damageDelta,
+  nextSeason,
+  parseDamage,
+  pastBosses,
+  rankText,
+  toRecords,
+  toRow,
+} from './soloRaidRows'
+import type { SoloRecord } from './soloRaidRows'
 
 import type { RaidEntry } from '@/types/soloRaid'
 
@@ -129,6 +138,11 @@ describe('toRow', () => {
     expect(toRow({ ...entry, boss: '=1+1' })?.[2]).toBe("'=1+1")
   })
 
+  it('writes a blank rank when none is typed yet, in either mode', () => {
+    expect(toRow({ ...entry, rank: '' })?.[5]).toBe('')
+    expect(toRow({ ...entry, rankMode: 'place', rank: '  ' })?.[5]).toBe('')
+  })
+
   it('is null when a required part is missing or invalid', () => {
     expect(toRow({ ...entry, weakness: null })).toBeNull()
     expect(toRow({ ...entry, season: 0 })).toBeNull()
@@ -137,5 +151,48 @@ describe('toRow', () => {
     expect(toRow({ ...entry, date: '' })).toBeNull()
     expect(toRow({ ...entry, damage: 'x' })).toBeNull()
     expect(toRow({ ...entry, rankMode: 'place', rank: '8.5' })).toBeNull()
+  })
+})
+
+describe('damageDelta', () => {
+  const rec = (season: number, weakness: string, damage: string): SoloRecord => ({
+    season,
+    date: '',
+    boss: '',
+    weakness,
+    damage,
+    rank: '',
+    notes: '',
+  })
+  const records = [
+    rec(40, 'Wind', '1,000,000'),
+    rec(41, 'Iron', '5,000,000'),
+    rec(42, 'Wind', '1,500,000'),
+    rec(43, 'Fire', '9,000,000'),
+    rec(44, 'Wind', '1,200,000'),
+  ]
+
+  it('compares against the latest earlier season with the same weakness', () => {
+    expect(damageDelta(records, 44)).toEqual({ diff: -300_000, against: 42 })
+    expect(damageDelta(records, 42)).toEqual({ diff: 500_000, against: 40 })
+  })
+
+  it('is null when no earlier season shares the weakness', () => {
+    expect(damageDelta(records, 40)).toBeNull()
+    expect(damageDelta(records, 43)).toBeNull()
+  })
+
+  it('is null when the weakness is blank or a damage is missing', () => {
+    expect(damageDelta([rec(1, '', '10'), rec(2, '', '20')], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', ''), rec(2, 'Wind', '20')], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', '10'), rec(2, 'Wind', '-')], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', '0'), rec(2, 'Wind', '20')], 2)).toBeNull()
+  })
+
+  it('reads a raw sheet number as well as formatted text', () => {
+    expect(damageDelta([rec(1, 'Iron', '1000'), rec(2, 'Iron', '1,500')], 2)).toEqual({
+      diff: 500,
+      against: 1,
+    })
   })
 })

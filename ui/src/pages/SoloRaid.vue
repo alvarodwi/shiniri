@@ -9,19 +9,21 @@ import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
+import { SOLO_RAID_TAB } from '@/config/sheets'
 import { propertyOf } from '@/services/bosses/bosses'
-import { parseDamage } from '@/services/soloRaid/soloRaidRows'
+import { damageDelta, parseDamage } from '@/services/soloRaid/soloRaidRows'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
 import type { RankMode, Weakness } from '@/types/soloRaid'
 
 const store = useSoloRaidStore()
+const sheetUrl = `https://docs.google.com/spreadsheets/d/${SOLO_RAID_TAB.spreadsheetId}/edit`
 
 onMounted(() => store.load())
 
 const MODES: { mode: RankMode; label: string; hint: string }[] = [
-  { mode: 'percent', label: 'Top %', hint: 'e.g. 3.50' },
-  { mode: 'place', label: 'Place', hint: `1-${SOLO_RAID_MAX_PLACE}` },
+  { mode: 'percent', label: 'Top %', hint: 'e.g. 3.50, or empty till season ends' },
+  { mode: 'place', label: 'Place', hint: `1-${SOLO_RAID_MAX_PLACE}, or empty till season ends` },
 ]
 
 const WEAKNESS_OPTIONS = WEAKNESSES.map((w) => ({
@@ -64,13 +66,10 @@ function onBoss() {
   const w = weaknessOf.value.get(store.entry.boss.trim().toLowerCase())
   if (w && isWeakness(w) && !store.entry.weakness) store.setWeakness(w)
 }
-const dmg = (s: string) => Number(s.replace(/\D/g, ''))
-// Last season's damage, for the pencilled difference on a logged note.
-const delta = computed(() => {
-  const i = store.records.findIndex((r) => r.season === shown.value)
-  const [a, b] = [store.records[i], store.records[i - 1]]
-  return i > 0 && dmg(a.damage) && dmg(b.damage) ? dmg(a.damage) - dmg(b.damage) : null
-})
+// The pencilled difference on a logged note, against the last season with the same weakness.
+const delta = computed(() =>
+  shown.value === null ? null : damageDelta(store.records, shown.value),
+)
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 </script>
 
@@ -118,12 +117,21 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         <span class="stat wide"
           ><small>Damage</small><strong>{{ number(record.damage) }}</strong
           ><small v-if="delta !== null" class="font-hand"
-            >{{ delta >= 0 ? '+' : '−' }}{{ Math.abs(delta).toLocaleString('en-US') }} on season
-            {{ record.season - 1 }}</small
+            >{{ delta.diff >= 0 ? '+' : '−' }}{{ Math.abs(delta.diff).toLocaleString('en-US') }} on
+            season {{ delta.against }}</small
           ></span
         >
+        <!-- A blank rank waits for the season's end, then is typed into the sheet by hand. -->
         <span class="stat"
-          ><small>Rank</small><strong>{{ record.rank }}</strong></span
+          ><small>Rank</small><strong>{{ record.rank || '—' }}</strong
+          ><a
+            v-if="!record.rank"
+            :href="sheetUrl"
+            target="_blank"
+            rel="noopener"
+            class="focus ink-soft hidden self-start text-sm underline underline-offset-3 sm:inline"
+            >Open the sheet</a
+          ></span
         >
         <!-- Labelled, so the icon reads as what the boss is weak to, not the boss's own element. -->
         <span v-if="record.weakness" class="stat"
