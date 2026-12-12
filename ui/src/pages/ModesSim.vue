@@ -114,9 +114,7 @@ const sub = (s: Sim | null, top: number) =>
     : s.kind === 'reached'
       ? ''
       : s.kind === 'on'
-        ? s.days === 0
-          ? 'today'
-          : `in ${s.days} days`
+        ? `floor ${s.floor}, ${s.days === 0 ? 'today' : `in ${s.days} days`}`
         : top > 0
           ? `max ${top} ${top === 1 ? 'mold' : 'molds'}`
           : 'none left'

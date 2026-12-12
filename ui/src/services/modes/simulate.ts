@@ -4,7 +4,7 @@ import { DAILY_LIMIT, OPEN } from '@/services/tower/rotation'
 
 export type Sim =
   | { kind: 'reached' } // the shards held already cover N
-  | { kind: 'on'; date: string; days: number } // N is reached on `date`, `days` after `start`
+  | { kind: 'on'; date: string; days: number; floor: number } // N is reached clearing `floor` on `date`, `days` after `start`
   | { kind: 'capped'; shards: number } // the cap comes first; `shards` is what the tower holds there
 
 export const SHARDS_PER_MOLD = 50
@@ -35,10 +35,12 @@ export function simulate(a: {
   if (shards >= a.n) return { kind: 'reached' }
   for (let day = a.start; floor < a.cap; day = addDays(day, 1)) {
     if (!OPEN[a.tower].includes(new Date(day).getUTCDay())) continue
-    const to = Math.min(floor + DAILY_LIMIT, a.cap)
-    shards += towerGain(a.tower, a.perfect, floor, to)
-    floor = to
-    if (shards >= a.n) return { kind: 'on', date: day, days: daysBetween(a.start, day) }
+    // A floor at a time, so the floor that crosses N is exact.
+    for (const to = Math.min(floor + DAILY_LIMIT, a.cap); floor < to; floor++) {
+      shards += towerGain(a.tower, a.perfect, floor, floor + 1)
+      if (shards >= a.n)
+        return { kind: 'on', date: day, days: daysBetween(a.start, day), floor: floor + 1 }
+    }
   }
   return { kind: 'capped', shards }
 }
