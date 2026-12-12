@@ -1,7 +1,8 @@
-export type RaidViewKey = 'solo' | 'union'
+export type RaidViewKey = 'solo' | 'rush' | 'union'
 
 export const RAID_VIEWS: readonly { key: RaidViewKey; label: string }[] = [
   { key: 'solo', label: 'Solo' },
+  { key: 'rush', label: 'Rush' },
   { key: 'union', label: 'Union' },
 ]
 

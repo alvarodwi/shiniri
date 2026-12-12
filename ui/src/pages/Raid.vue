@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
+import RaidRush from '@/pages/RaidRush.vue'
 import SoloRaid from '@/pages/SoloRaid.vue'
 import UnionRaid from '@/pages/UnionRaid.vue'
 import { allowSwitch } from '@/services/gacha/pullForms'
@@ -50,6 +51,7 @@ function pick(key: RaidViewKey) {
     <div :id="`raid-panel-${current}`" role="tabpanel" :aria-labelledby="`raid-tab-${current}`">
       <KeepAlive>
         <SoloRaid v-if="current === 'solo'" />
+        <RaidRush v-else-if="current === 'rush'" />
         <UnionRaid v-else />
       </KeepAlive>
     </div>

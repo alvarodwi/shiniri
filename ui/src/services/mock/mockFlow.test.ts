@@ -41,7 +41,7 @@ describe('mock sheet with the real stores', () => {
     const raid = useSoloRaidStore()
     await raid.load(api)
     expect(raid.entry.season).toBe(45)
-    expect(raid.bosses).toEqual(['Gravedigger', 'Mother Whale'])
+    expect(raid.bosses).toEqual(['Gravedigger', 'Mother Whale', 'Alteisen', 'Material H'])
     Object.assign(raid.entry, { boss: 'Kraken', damage: '1,234,567', rank: '5,5' })
     raid.setWeakness('Water')
     await raid.save(api)

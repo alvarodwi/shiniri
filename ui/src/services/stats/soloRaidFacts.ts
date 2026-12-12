@@ -1,4 +1,5 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
+import { parseRank } from '@/services/soloRaid/soloRaidRows'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -14,17 +15,6 @@ import { WEAKNESSES } from '@/types/soloRaid'
 
 const { tab } = SOLO_RAID_TAB
 const ANY_WEAKNESS = 'any weakness'
-
-// `pct` is the top percentage; a placement counts as 0 and keeps its number in `place`. Takes "x%"
-// and "#n" text, and a percent-formatted cell, which reads as a fraction.
-function parseRank(cell: unknown): { pct: number; place?: number } | null {
-  if (typeof cell === 'number') return { pct: Math.round(cell * 10_000) / 100 }
-  const text = String(cell ?? '').trim()
-  const place = text.match(/^#(\d+)$/)?.[1]
-  if (place) return { pct: 0, place: Number(place) }
-  const pct = text.match(/^(\d+(?:\.\d+)?)%$/)?.[1]
-  return pct ? { pct: Number(pct) } : null
-}
 
 const seasonDay = ({ month }: { month: unknown }) => cellGameDay(month) ?? ''
 
