@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import LevelChart from '@/components/level/LevelChart.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -10,8 +10,6 @@ import { prettyDate, useLevelStore } from '@/stores/levelStore'
 import { gameDay } from '@/utils/gameDay'
 
 const store = useLevelStore()
-
-onMounted(() => store.load())
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 

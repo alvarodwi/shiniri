@@ -42,6 +42,7 @@ import {
   type Resource,
 } from '@/services/outpost/outpost'
 import { cachedSheetsApi } from '@/stores/authStore'
+import { useLevelStore } from '@/stores/levelStore'
 import { stickerStyle } from '@/utils/sticker'
 
 // A new key: the old one held one count per box size, shared by every resource.
@@ -72,7 +73,10 @@ if (route.query.tab) useRouter().replace({ query: {} })
 const level = ref<number | null>(null)
 const counts = ref<Counts>(readCounts())
 
+// The Level tab's form and the sim's Pace note both read the level log.
+const levelLog = useLevelStore()
 onMounted(async () => {
+  levelLog.load()
   try {
     const [rates, last, levelCosts] = await Promise.all([
       readRates(cachedSheetsApi),

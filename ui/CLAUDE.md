@@ -24,7 +24,8 @@ Add a `TabSpec` in `src/config/sheets.ts` (exact headers), pure row logic in
 `src/services/<form>/`, a store in `src/stores/`, a page in `src/pages/`, components in
 `src/components/<form>/`, and a route. A pull form (a gacha tab) has no route of its own: add it
 to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
-`src/pages/Pulls.vue`, and give its store `isDirty` and `discard`. `services/google` and `services/sheets` should not need
+`src/pages/Pulls.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
+Outpost (`components/level/LevelForm.vue`), with no page or route of its own. `services/google` and `services/sheets` should not need
 changes.
 
 ## UI
@@ -97,4 +98,4 @@ dashboard), label every input, and hide sheet links on small screens.
   Wrangler serves the token Worker locally from `.dev.vars`, so there's nothing for the owner to do:
   click the sign-in button yourself, then open any page, deep links included.
 - Headless check without a browser tool:
-  `google-chrome --headless=new --virtual-time-budget=5000 --dump-dom http://localhost:5199/#/journal/level`.
+  `google-chrome --headless=new --virtual-time-budget=5000 --dump-dom http://localhost:5199/#/journal/outpost`.

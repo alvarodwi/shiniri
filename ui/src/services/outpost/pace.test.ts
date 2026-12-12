@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { behind, goalDate, lastDate, levelBy, levelPace } from './pace'
+import { behind, goalDate, paceHorizon, levelBy, levelPace } from './pace'
 
 const TODAY = '2026-12-12'
 
@@ -51,10 +51,10 @@ describe('levelBy', () => {
   })
 })
 
-describe('lastDate', () => {
+describe('paceHorizon', () => {
   it('is the day the pace adds 200 levels', () => {
-    expect(lastDate(2.5, TODAY)).toBe('2028-04-25')
-    expect(levelBy(2.5, 816, lastDate(2.5, TODAY), TODAY)).toBe(1016)
+    expect(paceHorizon(2.5, TODAY)).toBe('2028-04-25')
+    expect(levelBy(2.5, 816, paceHorizon(2.5, TODAY), TODAY)).toBe(1016)
   })
 })
 

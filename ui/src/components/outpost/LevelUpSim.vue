@@ -29,7 +29,7 @@ import {
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
-import { behind, goalDate, lastDate, levelBy, levelPace } from '@/services/outpost/pace'
+import { behind, goalDate, paceHorizon, levelBy, levelPace } from '@/services/outpost/pace'
 import { addDays, daysBetween } from '@/services/stats/rules'
 import { prettyDate, useLevelStore } from '@/stores/levelStore'
 import { gameDay } from '@/utils/gameDay'
@@ -169,7 +169,7 @@ const byDate = ref(
   isDay(readLocal(DATE_KEY)) ? (readLocal(DATE_KEY) as string) : addDays(today, 30),
 )
 watch(byDate, (d) => saveLocal(DATE_KEY, d))
-const maxDate = computed(() => (pace.value ? lastDate(pace.value.days, today) : undefined))
+const maxDate = computed(() => (pace.value ? paceHorizon(pace.value.days, today) : undefined))
 const byLevel = computed(() =>
   pace.value && synchro.value !== null && isDay(byDate.value) && byDate.value <= maxDate.value!
     ? levelBy(pace.value.days, synchro.value, byDate.value, today)
@@ -258,7 +258,7 @@ const boxWord = (count: number) =>
         <span>{{ reach.where }}</span>
         <span>{{ reach.why }}</span>
       </p>
-      <p v-if="when" class="-mt-1" aria-live="polite">{{ when }}</p>
+      <p v-if="when" class="-mt-1 tabular-nums" aria-live="polite">{{ when }}</p>
       <template v-if="ready">
         <div v-for="(t, i) in shortRows" :key="t.r" class="flex flex-col gap-1">
           <p class="flex items-center justify-between gap-3 tabular-nums">
@@ -311,7 +311,7 @@ const boxWord = (count: number) =>
     <StickyNote
       v-if="synchro !== null"
       :index="2"
-      class="flex flex-col gap-3 text-sm"
+      class="flex flex-col gap-3 text-sm tabular-nums"
       aria-label="Pace"
     >
       <span class="field-label pt-1">Pace</span>
