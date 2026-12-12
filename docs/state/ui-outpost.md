@@ -1,19 +1,24 @@
 # Outpost page (`/journal/outpost`)
 
-Read-only calculators for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H), the investment funds
-(CG supply boxes and growth sets) and for synchro level-ups. It writes nothing to the sheet. Code: `ui/src/pages/Outpost.vue`,
+Calculators for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H), the investment funds
+(CG supply boxes and growth sets) and for synchro level-ups, plus the Level form. The calculators
+write nothing to the sheet; the Level form writes `LevelLog` (`ui-journal.md`). Code: `ui/src/pages/Outpost.vue`,
 `ui/src/components/outpost/` (`LevelUpSim.vue`, `CountInput.vue`, `CurrencyAmount.vue`,
-`EachHint.vue`), `ui/src/services/outpost/outpost.ts`.
+`EachHint.vue`), `ui/src/services/outpost/outpost.ts` and `pace.ts`, `ui/src/components/level/LevelForm.vue`.
 
-In-page tabs, **Resource gen** and **Level-up sim**, both kept mounted (`v-show`) so typed values
-survive a switch. `Outpost.vue` owns the outpost level, the box counts and the sheet reads; the sim
-only reads the counts, so boxes set on Resource gen feed it.
+In-page tabs, **Resource gen**, **Level-up sim** and **Level**, in that order, opening on Resource gen; all
+kept mounted (`v-show`) so typed values survive a switch. `?tab=<gen|sim|level>` opens one tab once and is
+then dropped from the URL (like Raid's `?view=`); clicking a tab writes nothing to the URL. `/journal/level` and
+`/level` redirect to `?tab=level`. `Outpost.vue` owns the outpost level, the box counts, the sheet reads and
+the `levelStore` load (the form and the sim's Pace note share it); the sim only reads the counts, so boxes
+set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, so the
+Level tab still logs.
 
 Paperback layout (DESIGN.md): running head and chapter title, the tabs as `ChapterTabs` (a centred contents
 line with a pencil underline). Field groups sit on `StickyNote`s in page order: on Resource gen the level and
 level (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
 is the `<details>`) and the Total, a sticky `savebar` strip; on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
-the goal answer (pink) and "Edit what you have" (mint, also the `<details>`), the reach line
+the goal answer (pink), the Pace note (mint) and "Edit what you have" (blue, also the `<details>`), the reach line
 inside the goal note. A 🎯 emoji sticker sits beside the goal number. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
 are `sticker-sm`.
 
@@ -108,11 +113,34 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   and why ("Credits runs out first.", the name kept unbroken, or "The level table ends there.").
 - Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.
 
+## Pace (on Level-up sim)
+
+The same goal read through the level-up pace (GLOSSARY.md). Pure logic in `services/outpost/pace.ts`,
+tests in `pace.test.ts`; milestones are `levelStore.history`, so a save on the Level tab moves it at once.
+
+- `levelPace`: days per synchro level over the last 90 days, counted as the Level-up pace fact counts it
+  (`levelFacts.ts#daysPerLevel`, exported for this; the milestone before the window is its start), else all
+  time. Fewer than two milestones: no pace, the Pace note says "Log two level-ups to see a pace." and the
+  goal date line is hidden.
+- Projections start from today (`gameDay`) and the sim's synchro level (Profile, or as typed) and stop at 200
+  levels (`MAX_LEVELS`): `goalDate` (rounded to a day; past the cap "Too far out to guess."), `levelBy`
+  (whole levels), `paceHorizon` (the by-date field's max).
+- Goal note: one line under the reach, "At your pace, around 21 Dec 2026 (in ~9 days)."
+- Pace note (shown when there is a synchro level): the pace and its window ("≈ 1.9 days a level, last 90
+  days."); `behind`, counted from the newest Level milestone (expected = its level + whole levels since its
+  date), "On pace you'd be about 819 by now; you're at 816, 3 behind." and "Your stock already pays for 2 of
+  them (818)." (the reach line's levels under the current mode, never more than are behind), or "About N
+  ahead of pace." / "Right on pace."; then the By date field (`shiniri.outpost.byDate`, default today + 30,
+  a stored day before today reads as the default) and "By 11 Jan 2027, around level 821.".
+- Dates carry the year (`levelStore.ts#prettyDate`).
+
 ## Gotchas and gaps
 
 - The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
   columns. Nothing enforces it.
+- The mock Level tab has milestones that leave the mock synchro level ahead of pace, so only the "ahead"
+  line shows there; the behind lines are covered by `pace.test.ts` only.
 - Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key, `nextMilestone`
   and `Outpost.vue#growthWorth`. The pages and components are checked by hand in mock mode.
 - The box images (`ui/public/img/items/cases/`: `challenger_box`, `cg_supply_box`, `growth_set_box`)
