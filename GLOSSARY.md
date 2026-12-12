@@ -340,7 +340,7 @@ How many synchro levels the resources in hand can pay for, with and without the 
 _Avoid_: Level calc
 
 **Behind schedule**:
-How many synchro levels short you are of where the level-up pace, counted from the newest milestone, puts you today. The part of it your stock could already pay for is hoarded, not missing.
+How many synchro levels short you are of where the level-up pace, counted from the newest known level (the last milestone, or a newer Profile reading), puts you today. One level short is only due a level-up, since levels land in jumps. The part of it your stock could already pay for is hoarded, not missing.
 _Avoid_: Behind plan, delay
 
 ## Interception

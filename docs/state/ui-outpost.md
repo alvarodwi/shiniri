@@ -19,7 +19,7 @@ line with a pencil underline). Field groups sit on `StickyNote`s in page order: 
 level (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
 is the `<details>`) and the Total, a sticky `savebar` strip; on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
 the goal answer (pink), the Pace note (mint) and "Edit what you have" (blue, also the `<details>`), the reach line
-inside the goal note. A 🎯 emoji sticker sits beside the goal number. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
+inside the goal note. A 🎯 emoji sticker sits beside the goal number, a ⏳ beside the Pace note's date. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
 are `sticker-sm`.
 
 ## Resource gen
@@ -115,23 +115,29 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
 
 ## Pace (on Level-up sim)
 
-The same goal read through the level-up pace (GLOSSARY.md). Pure logic in `services/outpost/pace.ts`,
-tests in `pace.test.ts`; milestones are `levelStore.history`, so a save on the Level tab moves it at once.
+Time, from the level-up pace (GLOSSARY.md). Pure logic in `services/outpost/pace.ts`, tests in
+`pace.test.ts`; milestones are `levelStore.history`, so a save on the Level tab moves it at once.
 
 - `levelPace`: days per synchro level over the last 90 days, counted as the Level-up pace fact counts it
   (`levelFacts.ts#daysPerLevel`, exported for this; the milestone before the window is its start), else all
-  time. Fewer than two milestones: no pace, the Pace note says "Log two level-ups to see a pace." and the
-  goal date line is hidden.
-- Projections start from today (`gameDay`) and the sim's synchro level (Profile, or as typed) and stop at 200
-  levels (`MAX_LEVELS`): `goalDate` (rounded to a day; past the cap "Too far out to guess."), `levelBy`
-  (whole levels), `paceHorizon` (the by-date field's max).
-- Goal note: one line under the reach, "At your pace, around 21 Dec 2026 (in ~9 days)."
-- Pace note (shown when there is a synchro level): the pace and its window ("≈ 1.9 days a level, last 90
-  days."); `behind`, counted from the newest Level milestone (expected = its level + whole levels since its
-  date), "On pace you'd be about 819 by now; you're at 816, 3 behind." and "Your stock already pays for 2 of
-  them (818)." (the reach line's levels under the current mode, never more than are behind), or "About N
-  ahead of pace." / "Right on pace."; then the By date field (`shiniri.outpost.byDate`, default today + 30,
-  a stored day before today reads as the default) and "By 11 Jan 2027, around level 821.".
+  time.
+- Projections start from today and the sim's synchro level (Profile, or as typed) and stop at 200 levels
+  (`MAX_LEVELS`): `goalDate` (rounded to a day), `levelBy` (whole levels), `paceHorizon` (the by-date
+  field's max). Today is `gameDay`, read again when the page becomes visible (`useDocumentVisibility`).
+- `behind` counts from the newest known level: the last milestone, or the Profile synchro reading
+  (`readLatest` returns `synchroDate`) when that is newer, so unlogged level-ups don't read as speed.
+  Expected = that level + whole levels since its date.
+- Pace note (mint, shown when there is a synchro level), headed like the goal note: an `h3` with
+  "Around 21 Dec" (the day in the mincho at chapter-title scale; a date in another year shows the
+  year instead of "Around") and a ⏳ sticker, then a bold verdict: "3 behind pace." (two or more,
+  wavy ink underline), "Due a level-up." (one; levels land in jumps), "Right on pace." or "About N
+  ahead of pace.". Under it "Level 810 at your pace, in ~9 days." (or "…is too far out to guess."
+  past the cap) and, when behind, "About 819 by now; your stock covers 2." (the reach line's levels
+  under the current mode, never more than are behind). Then the pencilled pace ("≈ 1.9 days a level,
+  last 90 days."), the By date field (`shiniri.outpost.byDate`, default today + 30, a stored day
+  before today reads as the default) and "By 11 Jan 2027, around level 821.".
+- Without a head the note keeps a small "Pace" label: "Reading the level log…" while `levelStore`
+  loads, its error on a failed read, "Log two level-ups to see a pace." with fewer than two milestones.
 - Dates carry the year (`levelStore.ts#prettyDate`).
 
 ## Gotchas and gaps
@@ -139,8 +145,8 @@ tests in `pace.test.ts`; milestones are `levelStore.history`, so a save on the L
 - The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
   columns. Nothing enforces it.
-- The mock Level tab has milestones that leave the mock synchro level ahead of pace, so only the "ahead"
-  line shows there; the behind lines are covered by `pace.test.ts` only.
+- The mock Profile synchro reading is older than today, so the mock shows "N behind pace"; the
+  other verdicts and the loading and error states are covered by `pace.test.ts` or checked by hand.
 - Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key, `nextMilestone`
   and `Outpost.vue#growthWorth`. The pages and components are checked by hand in mock mode.
 - The box images (`ui/public/img/items/cases/`: `challenger_box`, `cg_supply_box`, `growth_set_box`)
