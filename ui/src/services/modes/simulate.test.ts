@@ -16,7 +16,7 @@ const base = {
 describe('simulate', () => {
   it('climbs 3 floors on each open day and counts 1 shard a floor, 5 on every 5th', () => {
     // Tue: floors 1-3 = 3 shards. Fri: floors 4-6 = 1 + 5 + 1 = 7, so 10 on Friday.
-    expect(simulate(base)).toEqual({ kind: 'on', date: '2026-12-18', days: 3 })
+    expect(simulate(base)).toEqual({ kind: 'on', date: '2026-12-18', days: 3, floor: 6 })
   })
 
   it('reads reached when the shards already held cover N', () => {
@@ -24,12 +24,18 @@ describe('simulate', () => {
   })
 
   it('counts the start day when it is an open day, and skips a closed one', () => {
-    expect(simulate({ ...base, n: 3 })).toEqual({ kind: 'on', date: '2026-12-15', days: 0 })
+    expect(simulate({ ...base, n: 3 })).toEqual({
+      kind: 'on',
+      date: '2026-12-15',
+      days: 0,
+      floor: 3,
+    })
     // Monday is closed to Elysion: the first clears are on Tuesday.
     expect(simulate({ ...base, n: 3, start: '2026-12-14' })).toEqual({
       kind: 'on',
       date: '2026-12-15',
       days: 1,
+      floor: 3,
     })
   })
 
@@ -39,17 +45,19 @@ describe('simulate', () => {
       kind: 'on',
       date: '2026-12-15',
       days: 0,
+      floor: 20,
     })
     // Floors 29-31 hold no multiple of 20; floor 40 comes on the 4th open day (Tue 22).
     expect(simulate({ ...base, perfect: true, floor: 28, n: 5 })).toEqual({
       kind: 'on',
       date: '2026-12-22',
       days: 7,
+      floor: 40,
     })
     // Pilgrim opens Wednesday, and floors 29-31 hold its 30th.
     expect(
       simulate({ ...base, tower: 'Pilgrim', perfect: true, floor: 28, n: 5, start: '2026-12-16' }),
-    ).toEqual({ kind: 'on', date: '2026-12-16', days: 0 })
+    ).toEqual({ kind: 'on', date: '2026-12-16', days: 0, floor: 30 })
   })
 
   it('stops at the cap and reports the shards reachable there', () => {
