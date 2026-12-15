@@ -46,7 +46,6 @@ export type RecapColumn = {
   title: string // "Week" or "Month"
   span: string // "3 to 10 Dec"; from the first snapshot when none is old enough
   floors: number // the headline: floors climbed across all five towers
-  synchro: number // synchro levels gained, written beside it
   sections: RecapSection[]
 }
 export type Recap = { asOf: string; columns: RecapColumn[] } | null // null = fewer than two snapshots
@@ -162,7 +161,6 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
     title,
     span,
     floors: TOWERS.reduce((n, [, key]) => n + gained(key), 0),
-    synchro: gained('synchroLevel'),
     sections,
   }
 }

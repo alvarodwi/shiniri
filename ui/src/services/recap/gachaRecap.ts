@@ -65,7 +65,7 @@ export type NikkeGot = { name: string; copies: number; isNew: boolean }
 // `costume` is null when CostumeDatabase had no safe match (or could not be read): shown as text.
 export type CostumeGot = { text: string; costume: Costume | null }
 // `pulls` is the headline: recruit pulls (Social, Event, Ordinary) in the span.
-export type GachaColumn = Omit<RecapColumn, 'floors' | 'synchro'> & {
+export type GachaColumn = Omit<RecapColumn, 'floors'> & {
   pulls: number
   nikkes: NikkeGot[]
   costumes: CostumeGot[]

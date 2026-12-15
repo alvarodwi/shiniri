@@ -14,7 +14,6 @@ import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import { formatSigned } from '@/services/stats/format'
 import { useRecapStore } from '@/stores/recapStore'
 
 const store = useRecapStore()
@@ -64,9 +63,8 @@ for (const m of ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const) {
 }
 for (const r of RECYCLE_ROWS) ROW_ART[`Recycle ${r}`] = color(recycleArt(r))
 
-// The headline is floors climbed across all five towers; synchro levels sit in the remark beside it.
+// The headline is floors climbed across all five towers.
 const total = computed(() => column.value?.floors ?? 0)
-const synchro = computed(() => column.value?.synchro ?? 0)
 // The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
 const shown = ref(0)
 watch(
@@ -112,7 +110,7 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
             <span v-if="!quiet" class="sr-only">{{ total }} </span>{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
-                : `${Math.abs(total) === 1 ? 'floor' : 'floors'}${synchro ? ` · ${formatSigned(synchro)} synchro` : ''}, `
+                : `${Math.abs(total) === 1 ? 'floor' : 'floors'}, `
             }}{{ column.span }}
           </p>
         </div>

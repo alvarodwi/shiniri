@@ -89,13 +89,12 @@ describe('recap', () => {
     expect(rows(r, 'Week', 'Account')).toEqual([]) // blank baseline cell is not 0
   })
 
-  it('heads each column with floors across all five towers and synchro levels gained', () => {
+  it('heads each column with floors climbed across all five towers', () => {
     const r = run([
-      snap('2026-12-01', { tribeTower: 100, tetraTower: 50, pilgrimTower: '', synchroLevel: 800 }),
-      snap('2026-12-08', { tribeTower: 103, tetraTower: 59, pilgrimTower: 40, synchroLevel: 809 }),
+      snap('2026-12-01', { tribeTower: 100, tetraTower: 50, pilgrimTower: '' }),
+      snap('2026-12-08', { tribeTower: 103, tetraTower: 59, pilgrimTower: 40 }),
     ])
     expect(col(r, 'Week').floors).toBe(12) // the blank Pilgrim baseline adds nothing
-    expect(col(r, 'Week').synchro).toBe(9)
   })
 
   it('shows resources as balance with net change, negative included', () => {
