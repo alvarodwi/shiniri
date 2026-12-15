@@ -17,6 +17,7 @@ import {
   type Grid,
   type Tone,
 } from '@/services/gachaHeatmap/heatmap'
+import { addDays } from '@/services/stats/rules'
 import { useGachaHeatmapStore } from '@/stores/gachaHeatmapStore'
 
 const store = useGachaHeatmapStore()
@@ -96,9 +97,30 @@ const pickYear = (y: number) => {
 const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(', '))
 // Kept as a date, so a view or filter change shows that same day's figures from the new data.
 const pickedDay = ref<string | null>(null)
-const picked = computed(
-  () => grid.value?.weeks.flat().find((c) => c && c.day === pickedDay.value) ?? null,
+const cells = computed(() => (grid.value?.weeks.flat() ?? []).filter((c): c is Day => !!c))
+const picked = computed(() => cells.value.find((c) => c.day === pickedDay.value) ?? null)
+// Tapping the picked day again puts it down.
+const pickDay = (d: string) => (pickedDay.value = pickedDay.value === d ? null : d)
+// Roving focus: the grid is one tab stop, on the last focused day, the picked one, or today.
+const focusDay = ref<string | null>(null)
+const tabStop = computed(
+  () =>
+    [focusDay.value, pickedDay.value].find((d) => cells.value.some((c) => c.day === d)) ??
+    cells.value.at(-1)?.day,
 )
+const STEP: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+// Arrows move focus only (Enter or Space picks); they stop at the year's first day and at today.
+const move = (e: KeyboardEvent) => {
+  const from = (e.target as HTMLElement).dataset.day
+  if (!(e.key in STEP) || !from) return
+  e.preventDefault()
+  const to = addDays(from, STEP[e.key]!)
+  const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-day="${to}"]`)
+  if (el) {
+    focusDay.value = to
+    el.focus()
+  }
+}
 // Half-track bar for a weekday's diff: grows right when lucky, left when not, scaled to the widest.
 const reach = computed(() =>
   Math.max(
@@ -194,7 +216,7 @@ const most = computed(() => {
                 >{{ m.label }}</span
               >
             </div>
-            <div class="flex">
+            <div class="flex" role="group" aria-label="Days" @keydown="move">
               <div
                 v-for="(week, wi) in grid.weeks"
                 :key="wi"
@@ -211,8 +233,12 @@ const most = computed(() => {
                     "
                     :style="style(cell, grid)"
                     :aria-label="label(cell)"
+                    :aria-pressed="picked?.day === cell.day"
+                    :tabindex="cell.day === tabStop ? 0 : -1"
+                    :data-day="cell.day"
                     :title="label(cell)"
-                    @click="pickedDay = cell.day"
+                    @focus="focusDay = cell.day"
+                    @click="pickDay(cell.day)"
                   />
                   <span v-else class="size-7" />
                 </template>
