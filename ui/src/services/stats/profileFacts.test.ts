@@ -61,9 +61,9 @@ const gems = (range: { range: string }, what = 'free gems') => ({ ...range, what
 // [id, values, rows, expected]
 const CASES: [string, Record<string, string>, Row[], string | null][] = [
   // from the snapshot before the range
-  ['change', gems(nov), ROWS, '+11,000 (+12,000 / -1,000)'],
+  ['change', gems(nov), ROWS, '+11,000 (+12,000 / −1,000)'],
   ['change', gems({ range: 'in 2025' }), ROWS, null], // one snapshot only
-  ['change', gems(any, 'total gems'), ROWS, '+11,000 (+12,000 / -1,000)'],
+  ['change', gems(any, 'total gems'), ROWS, '+11,000 (+12,000 / −1,000)'],
   ['change', gems(any, 'paid gems'), ROWS, '0 (0 / 0)'],
   ['change', gems(none), ROWS, null],
   // 11,000 over 312 days

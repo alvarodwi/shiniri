@@ -124,7 +124,7 @@ const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
   ['hq-pity', {}, ROWS, '1 (10 of 50 shards toward the next)'], // 5 x 12
   ['hq-pity', {}, [['2026-01-01', 'HQ Mold', 2, 0, '']], '0 (24 of 50 shards toward the next)'],
   ['hq-pity', {}, WINS, null],
-  ['vs-odds', { ...any, mold: 'Elysion' }, ROWS, '-0.5 (3 against 3.5 expected)'],
+  ['vs-odds', { ...any, mold: 'Elysion' }, ROWS, '−0.5 (3 against 3.5 expected)'],
   ['vs-odds', plain, WINS, '+1.5 (3 against 1.5 expected)'],
   ['vs-odds', plain, PERFECT, null],
   ['packed-session', plain, ROWS, '2 (1 Jan 2026)'],

@@ -38,7 +38,7 @@ function spanText(from: string, to: string) {
 export type Period = {
   base: Snapshot
   latest: Snapshot
-  span: string // "3 to 10 Dec", or "since 19 Nov" when no snapshot is old enough
+  span: string // "3 to 10 Dec"; from the first snapshot when none is old enough
   inSpan: (day: string) => boolean // after the baseline day, up to the latest day
 }
 
@@ -51,7 +51,7 @@ export function period(list: Snapshot[], days: number): Period {
   return {
     base,
     latest,
-    span: older.length ? spanText(base.day, latest.day) : `since ${formatDate(base.day)}`,
+    span: spanText(base.day, latest.day), // both ends, so the short history shows in the dates
     inSpan: (day) => day > base.day && day <= latest.day,
   }
 }

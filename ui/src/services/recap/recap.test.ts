@@ -41,9 +41,9 @@ describe('recap', () => {
     ])
   })
 
-  it('labels a column since the first snapshot when none is old enough', () => {
+  it('spans a column from the first snapshot when none is old enough', () => {
     const r = run([snap('2026-11-19', { level: 400 }), snap('2026-12-08', { level: 410 })])
-    expect(col(r, 'Month').span).toBe('since 19 Nov 2026')
+    expect(col(r, 'Month').span).toBe('19 Nov 2026 to 8 Dec 2026')
     expect(rows(r, 'Month', 'Account')[0].change).toBe('+10')
   })
 
@@ -80,13 +80,21 @@ describe('recap', () => {
     ])
     expect(rows(r, 'Week', 'Stages')).toEqual([
       { label: 'Normal campaign', value: null, change: '40-10 → 40-12' },
-      { label: 'Tribe tower', value: '103', change: '+3 floors' },
+      { label: 'Tribe tower', value: '103', change: '+3', unit: 'floors' },
     ])
     expect(rows(r, 'Week', 'Recycle room and outpost').map((x) => x.label)).toEqual([
-      'Recycle Personal',
+      'Personal', // the section title already says Recycle room
       'Outpost level',
     ])
     expect(rows(r, 'Week', 'Account')).toEqual([]) // blank baseline cell is not 0
+  })
+
+  it('heads each column with floors climbed across all five towers', () => {
+    const r = run([
+      snap('2026-12-01', { tribeTower: 100, tetraTower: 50, pilgrimTower: '' }),
+      snap('2026-12-08', { tribeTower: 103, tetraTower: 59, pilgrimTower: 40 }),
+    ])
+    expect(col(r, 'Week').floors).toBe(12) // the blank Pilgrim baseline adds nothing
   })
 
   it('shows resources as balance with net change, negative included', () => {
@@ -95,8 +103,8 @@ describe('recap', () => {
       snap('2026-12-08', { credits: 4000, coreDust: 1200 }),
     ])
     expect(rows(r, 'Week', 'Resources')).toEqual([
-      { label: 'Credits', value: '4,000', change: '-1,000 net' },
-      { label: 'Core dust', value: '1,200', change: '+300 net' },
+      { label: 'Credits', value: '4,000', change: '\u22121,000' },
+      { label: 'Core dust', value: '1,200', change: '+300' },
     ])
   })
 

@@ -1,27 +1,18 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import {
-  classArt,
-  color,
-  corpArt,
-  currencyArt,
-  recycleArt,
-  rockArt,
-  white,
-} from '@/components/gear/art'
+import { color, corpArt, currencyArt, recycleArt, rockArt, white } from '@/components/gear/art'
 import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import { formatDate } from '@/services/stats/format'
 import { useRecapStore } from '@/stores/recapStore'
 
 const store = useRecapStore()
 onMounted(() => store.load())
 
-// Week is first; the toggle picks which column the one note shows.
-const period = ref('Week')
+// The page owns the span (shared with Gacha); the toggle picks which column the one note shows.
+const period = defineModel<string>('period', { required: true })
 const index = computed(() => {
   const st = store.state
   return st.status === 'ready' && st.recap
@@ -51,9 +42,6 @@ const RECYCLE_ROWS = [
   'Abnormal',
 ]
 const ROW_ART: Record<string, Art> = {
-  Attacker: white(classArt('Attacker')),
-  Defender: white(classArt('Defender')),
-  Supporter: white(classArt('Supporter')),
   Credits: color(currencyArt('credits')),
   'Battle data': color(currencyArt('battle_data')),
   'Core dust': color(currencyArt('core_dust')),
@@ -62,9 +50,10 @@ const ROW_ART: Record<string, Art> = {
 for (const m of ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const) {
   ROW_ART[`${m} tower`] = white(corpArt(m))
 }
-for (const r of RECYCLE_ROWS) ROW_ART[`Recycle ${r}`] = color(recycleArt(r))
+for (const r of RECYCLE_ROWS) ROW_ART[r] = color(recycleArt(r))
 
-const total = computed(() => column.value?.sections.reduce((n, s) => n + s.rows.length, 0) ?? 0)
+// The headline is floors climbed across all five towers.
+const total = computed(() => column.value?.floors ?? 0)
 // The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
 const shown = ref(0)
 watch(
@@ -92,12 +81,15 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
       Reading the sheet…
     </p>
     <template v-else-if="store.state.status === 'error'">
-      <p role="alert" class="py-4">{{ store.state.error }}</p>
-      <button type="button" class="focus press" @click="store.load()">Retry</button>
+      <p role="alert" class="flex flex-wrap items-center gap-2 py-4 text-sm">
+        <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
+        <button type="button" class="btn-tape focus" @click="store.load()">
+          <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
+        </button>
+      </p>
     </template>
     <p v-else-if="!store.state.recap" class="ink-soft py-8">Needs two daily snapshots</p>
     <template v-else>
-      <p class="ink-soft text-sm">As of {{ formatDate(store.state.recap.asOf) }}</p>
       <TapGroup :options="options" :selected="period" label="Recap span" @pick="period = $event" />
       <StickyNote
         v-if="column"
@@ -108,18 +100,19 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span class="sr-only">{{ total }} changes, </span
-            >{{
+            <span v-if="!quiet" class="sr-only">{{ total }} </span>{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
-                : `${total === 1 ? 'change' : 'changes'}, `
+                : `${Math.abs(total) === 1 ? 'floor' : 'floors'}, `
             }}{{ column.span }}
           </p>
         </div>
         <section v-for="s in column.sections" :key="s.title" class="flex flex-col gap-1">
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
-          <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
-          <ul v-else class="flex flex-col">
+          <p v-if="!s.rows.length" class="ink-soft text-sm">
+            {{ s.title === 'Gear and modules' ? 'None' : 'No change' }}
+          </p>
+          <ul v-else class="grid grid-cols-[max-content_1fr] gap-x-3">
             <RecapLine
               v-for="r in s.rows"
               :key="r.label"

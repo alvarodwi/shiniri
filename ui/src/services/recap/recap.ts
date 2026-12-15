@@ -2,7 +2,7 @@ import { ANOMALY_TAB, GEAR_TAB, PROFILE_TAB } from '@/config/sheets'
 import { blank, datedRows, num, period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatSigned } from '@/services/stats/format'
+import { formatCount, formatSigned, formatSignedShort } from '@/services/stats/format'
 import { ANOMALY_SOURCE, GEAR_SOURCES } from '@/types/gear'
 
 // What the Recap page reads, in the shape the Facts loader takes.
@@ -38,12 +38,14 @@ export const RECAP_READS: Fact['reads'] = [
   { tab: GEAR_TAB, columns: ['date', 'source'] },
 ]
 
-// One line: `value` is where it stands now (null for a count), `change` what the column's span did.
-export type RecapRow = { label: string; value: string | null; change: string }
+// One line: `value` is where it stands now (null for a count), `change` what the column's span did,
+// `unit` a word set small beside the figure so it never shrinks it.
+export type RecapRow = { label: string; value: string | null; change: string; unit?: string }
 export type RecapSection = { title: string; rows: RecapRow[] } // no rows = "No change"
 export type RecapColumn = {
   title: string // "Week" or "Month"
-  span: string // "3 to 10 Dec", or "since 19 Nov" when no snapshot is old enough
+  span: string // "3 to 10 Dec"; from the first snapshot when none is old enough
+  floors: number // the headline: floors climbed across all five towers
   sections: RecapSection[]
 }
 export type Recap = { asOf: string; columns: RecapColumn[] } | null // null = fewer than two snapshots
@@ -81,7 +83,7 @@ const level = (label: string, key: string, from: Snapshot, to: Snapshot): RecapR
   const [a, b] = [num(from[key]), num(to[key])]
   return a === null || b === null || a === b
     ? []
-    : [{ label, value: formatCount(b), change: formatSigned(b - a) }]
+    : [{ label, value: formatCount(b), change: formatSignedShort(b - a) }]
 }
 
 const stage = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {
@@ -89,13 +91,6 @@ const stage = (label: string, key: string, from: Snapshot, to: Snapshot): RecapR
   return blank(a) || blank(b) || String(a) === String(b)
     ? []
     : [{ label, value: null, change: `${a} → ${b}` }]
-}
-
-const resource = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {
-  const [a, b] = [num(from[key]), num(to[key])]
-  return a === null || b === null || a === b
-    ? []
-    : [{ label, value: formatCount(b), change: `${formatSigned(b - a)} net` }]
 }
 
 function column(title: string, days: number, list: Snapshot[], cols: Columns): RecapColumn {
@@ -126,18 +121,18 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
       rows: [
         ...each(STAGES, stage),
         ...each(TOWERS, (label, key, a, b) =>
-          level(label, key, a, b).map((r) => ({ ...r, change: `${r.change} floors` })),
+          level(label, key, a, b).map((r) => ({ ...r, unit: 'floors' })),
         ),
       ],
     },
     {
       title: 'Recycle room and outpost',
       rows: [
-        ...each(RECYCLE, (label, key, a, b) => level(`Recycle ${label}`, key, a, b)),
+        ...each(RECYCLE, (label, key, a, b) => level(label, key, a, b)),
         ...level('Outpost level', 'outpostLevel', base, latest),
       ],
     },
-    { title: 'Resources', rows: each(RESOURCES, resource) },
+    { title: 'Resources', rows: each(RESOURCES, level) },
     {
       title: 'Gear and modules',
       rows: [
@@ -150,9 +145,15 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
       ],
     },
   ]
+  // A blank end on either side adds nothing, as on the rows.
+  const gained = (key: string) => {
+    const [a, b] = [num(base[key]), num(latest[key])]
+    return a === null || b === null ? 0 : b - a
+  }
   return {
     title,
     span,
+    floors: TOWERS.reduce((n, [, key]) => n + gained(key), 0),
     sections,
   }
 }
