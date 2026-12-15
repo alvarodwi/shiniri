@@ -10,6 +10,7 @@ import {
   formatPercent,
   formatPlural,
   formatSigned,
+  formatSignedShort,
 } from './format'
 
 const MIN = 60_000
@@ -49,7 +50,9 @@ describe('stats answer formatting', () => {
   })
   it('signs changes', () => {
     expect(formatSigned(3600)).toBe('+3,600')
-    expect(formatSigned(-18_400)).toBe('-18,400')
+    expect(formatSigned(-18_400)).toBe('\u221218,400')
+    expect(formatSignedShort(9_999_999)).toBe('+9,999,999')
+    expect(formatSignedShort(-12_240_000)).toBe('\u221212.2M')
     expect(formatSigned(0)).toBe('0')
   })
   it('writes money in rupiah with dollars', () => {

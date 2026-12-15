@@ -48,9 +48,9 @@ describe('gachaRecap', () => {
     })
     expect(rows(r, 'Gems and vouchers')).toEqual([
       { label: 'Gems', value: '180', change: '+30' },
-      { label: 'Gems spent', value: null, change: '-3,000' },
-      { label: 'Recruit vouchers spent', value: null, change: '-5' }, // blank balance: no row
-      { label: 'Advanced recruit vouchers spent', value: null, change: '-2' },
+      { label: 'Gems spent', value: null, change: '−3,000' },
+      { label: 'Recruit vouchers spent', value: null, change: '−5' }, // blank balance: no row
+      { label: 'Advanced recruit vouchers spent', value: null, change: '−2' },
     ])
     expect(rows(r, 'Mileage')).toEqual([])
     expect(rows(r, 'Pulls')).toEqual([
@@ -72,7 +72,7 @@ describe('gachaRecap', () => {
     // goldMileage is 10 at both ends: the balance still shows, beside what was spent.
     expect(rows(r, 'Mileage')).toEqual([
       { label: 'Gold mileage', value: '10', change: '0' },
-      { label: 'Gold mileage spent', value: null, change: '-400' },
+      { label: 'Gold mileage spent', value: null, change: '−400' },
     ])
     expect(rows(r, 'Pulls')).toEqual([
       { label: 'Copies from Gold Mileage', value: null, change: '2' },
@@ -169,8 +169,8 @@ describe('gachaRecap', () => {
     })
     const spent = rows(r, 'Shards').filter((x) => x.label.endsWith('spent'))
     expect(spent).toEqual([
-      { label: 'HQ shards spent', value: null, change: '-150' },
-      { label: 'Elysion shards spent', value: null, change: '-100' },
+      { label: 'HQ shards spent', value: null, change: '−150' },
+      { label: 'Elysion shards spent', value: null, change: '−100' },
     ])
   })
 

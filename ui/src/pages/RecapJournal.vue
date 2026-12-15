@@ -119,7 +119,7 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
         <section v-for="s in column.sections" :key="s.title" class="flex flex-col gap-1">
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
           <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
-          <ul v-else class="flex flex-col">
+          <ul v-else class="grid grid-cols-[max-content_1fr] gap-x-3">
             <RecapLine
               v-for="r in s.rows"
               :key="r.label"

@@ -22,7 +22,7 @@ import { datedRows, num, period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatMoney, formatSigned } from '@/services/stats/format'
+import { formatCount, formatMoney, formatSigned, formatSignedShort } from '@/services/stats/format'
 
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
 export const shardLabel = (type: string) =>
@@ -84,7 +84,7 @@ const sumOf = (cols: Cols, key: string, rows: { i: number }[]) =>
 const net = (label: string, from: number | null, to: number | null, keep = false): RecapRow[] =>
   from === null || to === null || (from === to && !keep)
     ? []
-    : [{ label, value: formatCount(to), change: formatSigned(to - from) }]
+    : [{ label, value: formatCount(to), change: formatSignedShort(to - from) }]
 // A balance followed by what was spent of it; the balance shows at 0 when something was spent.
 const withSpent = (label: string, from: number | null, to: number | null, spent: number) => [
   ...net(label, from, to, spent > 0),

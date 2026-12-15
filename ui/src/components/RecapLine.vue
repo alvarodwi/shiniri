@@ -9,7 +9,10 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
 
 <template>
   <li class="row">
-    <span class="delta" :class="{ long: row.change.length > 7 }">{{ row.change }}</span>
+    <span class="delta-cell"
+      ><span class="delta" :class="{ long: row.change.length > 7 }">{{ row.change }}</span
+      ><span v-if="row.unit" class="unit text-sm">{{ row.unit }}</span></span
+    >
     <span class="flex flex-col pb-1" :class="{ 'pr-11': art }">
       <span class="text-sm">{{ row.label }}</span>
       <span v-if="row.value !== null" class="ink-soft text-sm">now {{ row.value }}</span>
@@ -24,22 +27,27 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
 <style scoped>
 .row {
   position: relative;
-  display: flex;
+  /* Every row shares its list's figure column, so the labels keep one left edge. */
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: 12px;
-  padding-block: 4px;
-  border-bottom: 1px solid var(--rule);
+  padding-block: 7px;
+}
+.delta-cell {
+  white-space: nowrap;
+}
+.unit {
+  margin-left: 0.3em;
 }
 .delta {
   font-family: 'Zen Old Mincho', Literata, serif;
   font-size: 2.25rem;
   line-height: 1.1;
   font-variant-numeric: tabular-nums lining-nums;
-  min-width: 5.5rem;
 }
 .delta.long {
   font-size: 1.25rem;
-  min-width: 5.5rem;
 }
 .art {
   position: absolute;

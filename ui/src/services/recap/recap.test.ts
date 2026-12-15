@@ -80,7 +80,7 @@ describe('recap', () => {
     ])
     expect(rows(r, 'Week', 'Stages')).toEqual([
       { label: 'Normal campaign', value: null, change: '40-10 → 40-12' },
-      { label: 'Tribe tower', value: '103', change: '+3 floors' },
+      { label: 'Tribe tower', value: '103', change: '+3', unit: 'floors' },
     ])
     expect(rows(r, 'Week', 'Recycle room and outpost').map((x) => x.label)).toEqual([
       'Recycle Personal',
@@ -95,8 +95,8 @@ describe('recap', () => {
       snap('2026-12-08', { credits: 4000, coreDust: 1200 }),
     ])
     expect(rows(r, 'Week', 'Resources')).toEqual([
-      { label: 'Credits', value: '4,000', change: '-1,000 net' },
-      { label: 'Core dust', value: '1,200', change: '+300 net' },
+      { label: 'Credits', value: '4,000', change: '\u22121,000', unit: 'net' },
+      { label: 'Core dust', value: '1,200', change: '+300', unit: 'net' },
     ])
   })
 

@@ -43,7 +43,12 @@ export const formatShareOf = (part: number, total: number) =>
 export const formatShare = (part: number, total: number) =>
   String(Math.round((part / total) * 1000) / 10)
 
-export const formatSigned = (n: number) => `${n > 0 ? '+' : ''}${formatCount(n)}`
+// A true minus (U+2212), not the hyphen, beside the plus.
+const sign = (n: number) => (n > 0 ? '+' : n < 0 ? '\u2212' : '')
+export const formatSigned = (n: number) => `${sign(n)}${formatCount(Math.abs(n))}`
+// Eight digits and up go short ("+12.2M") where the figure is set big.
+export const formatSignedShort = (n: number) =>
+  Math.abs(n) >= 10_000_000 ? `${sign(n)}${formatLarge(Math.abs(n))}` : formatSigned(n)
 
 // "+1.2 (10 against 8.8 expected)". Expected comes times 100, to have stayed in whole numbers.
 export function formatVsOdds(got: number, dueX100: number) {

@@ -2,7 +2,7 @@ import { ANOMALY_TAB, GEAR_TAB, PROFILE_TAB } from '@/config/sheets'
 import { blank, datedRows, num, period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatSigned } from '@/services/stats/format'
+import { formatCount, formatSigned, formatSignedShort } from '@/services/stats/format'
 import { ANOMALY_SOURCE, GEAR_SOURCES } from '@/types/gear'
 
 // What the Recap page reads, in the shape the Facts loader takes.
@@ -38,8 +38,9 @@ export const RECAP_READS: Fact['reads'] = [
   { tab: GEAR_TAB, columns: ['date', 'source'] },
 ]
 
-// One line: `value` is where it stands now (null for a count), `change` what the column's span did.
-export type RecapRow = { label: string; value: string | null; change: string }
+// One line: `value` is where it stands now (null for a count), `change` what the column's span did,
+// `unit` a word set small beside the figure so it never shrinks it.
+export type RecapRow = { label: string; value: string | null; change: string; unit?: string }
 export type RecapSection = { title: string; rows: RecapRow[] } // no rows = "No change"
 export type RecapColumn = {
   title: string // "Week" or "Month"
@@ -81,7 +82,7 @@ const level = (label: string, key: string, from: Snapshot, to: Snapshot): RecapR
   const [a, b] = [num(from[key]), num(to[key])]
   return a === null || b === null || a === b
     ? []
-    : [{ label, value: formatCount(b), change: formatSigned(b - a) }]
+    : [{ label, value: formatCount(b), change: formatSignedShort(b - a) }]
 }
 
 const stage = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {
@@ -95,7 +96,7 @@ const resource = (label: string, key: string, from: Snapshot, to: Snapshot): Rec
   const [a, b] = [num(from[key]), num(to[key])]
   return a === null || b === null || a === b
     ? []
-    : [{ label, value: formatCount(b), change: `${formatSigned(b - a)} net` }]
+    : [{ label, value: formatCount(b), change: formatSignedShort(b - a), unit: 'net' }]
 }
 
 function column(title: string, days: number, list: Snapshot[], cols: Columns): RecapColumn {
@@ -126,7 +127,7 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
       rows: [
         ...each(STAGES, stage),
         ...each(TOWERS, (label, key, a, b) =>
-          level(label, key, a, b).map((r) => ({ ...r, change: `${r.change} floors` })),
+          level(label, key, a, b).map((r) => ({ ...r, unit: 'floors' })),
         ),
       ],
     },
