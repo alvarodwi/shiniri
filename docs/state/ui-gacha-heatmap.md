@@ -25,24 +25,50 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
 
 - `services/gachaHeatmap/heatmap.ts`: `buildHeatmap(cols, range, today, kind = 'pulls')` returns
   `days`, `overall`, `weekdays` (with `diff`), `best` and `grids` (one per year, newest first,
-  Monday-first weeks as columns with blank cells around the year). `Day.pulls` is the count (molds
+  Monday-first weeks as columns with blank cells around the year and after `today`, so the
+  current year stops at today). `Day.pulls` is the count (molds
   opened in the Molds view); `expected` is set only by Molds. `diff` is rate minus overall (Pulls) or
   (SSR minus expected) per open (Molds). `cellTone(cell, overallRate, fullStrength)` gives hue (SSR above
   or below the cell's `expected`, else overall rate times its pulls) and strength
   (`min(pulls / fullStrength, 1)`). `LIMITS[kind]` holds the thresholds. `READS` is what the loader reads.
 - `stores/gachaHeatmapStore.ts`: `show(api, now)` with `state` (loading, ready, empty, error) and
-  `view` (`'pulls' | 'molds'`, default Pulls, not kept between visits) and `filter` (default `'all'`;
+  `view` (`'pulls' | 'molds'`, default Pulls; kept while the app is open, reset on reload, like
+  Report's period) and `filter` (default `'all'`;
   the page resets it when the view changes). It uses
   always All time (no period picker: a year left too many weekdays under the minimum; the year stepper only picks which grid shows) and reruns if the view or filter changes mid-read.
-- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a `SeasonStepper` (label Year) that steps one year's `StickyNote` at a time, newest first (the grid only; a year change clears the picked day), and the weekday note, which still counts every year.
+- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a
+  `SeasonStepper` (label Year) that steps one year's `StickyNote` at a time, newest first (the grid
+  only; a year change clears the picked day; with one year it is a plain running head), and the
+  weekday note, which still counts every year.
+  - Grid: the Mon/Wed/Fri column sits outside the horizontal scroller, so it stays on screen. A
+    swatch legend (`Less` green ramp `More`, `trails`, `even`) sits under the grid inside its note,
+    with the full sentence for screen readers.
+  - Picked day: kept as a date (`pickedDay`), so a view or filter change shows that date's figures
+    from the new data, or clears it if the date is gone. A Molds day with no opens shows 0.0
+    expected. Tapping it again clears it. It is marked with TapGroup's pencil underline drawn inside
+    the cell (rows are 2px apart) and `aria-pressed`.
+  - Keyboard: the grid is one tab stop (roving `tabindex`: last focused day, else the picked one,
+    else today). ↑↓ move a day, ←→ a week; arrows move focus only (Enter or Space picks) and stop
+    at the year's first day and at today.
+  - Weekday note, three cases: a winner (`best`) is "Luckiest day" on mint. Two or more weekdays past
+    the cutoff with no winner: "No weekday beats the rate yet" ("odds" in Molds), blue, with the
+    rows. Fewer than two: "Too few pulls to call a lucky day" plus one line ("Most so far: Thu, 64
+    of 100 pulls", or "Only Thu has 100 pulls so far"), blue, no rows. Every case shows the
+    `Overall` line in the rows' shape, the baseline they are measured against. A row under the
+    cutoff reads "under 100 pulls" (or "under 30 molds").
+  - Error: Facts' block (`role="alert"`, tape Retry). Title carries a 🗓️ sticker.
 
 ## Invariants
 
-- `best` needs `LIMITS[kind].minWeekday` on that weekday: 100 pulls, or 30 opens. A tie lists every
-  tied weekday. Pulls compare rates exactly by cross-multiplying; Molds compare `diff` and tie within
+- `best` needs `LIMITS[kind].minWeekday` on that weekday (100 pulls, or 30 opens), at least two
+  weekdays past it, and a `diff` above 0: it must beat the overall rate (Molds: the odds), else
+  `best` is null. A tie lists every tied weekday. Pulls compare rates exactly by cross-multiplying; Molds compare `diff` and tie within
   1e-9, because the expected SSR is fractional.
 - Full colour: 100 pulls, or 10 opens (the owner opens molds in sessions of about 10, a few a week).
 - Shortcut: strength is the count only, not a significance test.
 - Colour never carries meaning alone: each cell is a button whose label has the counts. A mold cell
   reads `Mon 3 Dec 2026 · 12 molds · 8 SSR · 6.1 expected · +1.9`.
+- Tap targets stay 28px with 2px gaps, like GitHub's grid on a phone: there is no room for a larger
+  hit area without overlapping the next day. A mis-tap is cheap: the note names the day and the
+  underline shows which one was hit. (Critique F14, closed as won't-fix.)
 - The route was never released under its old name (`/stats/pulls-heatmap`), so there is no redirect.

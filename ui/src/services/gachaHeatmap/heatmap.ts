@@ -72,7 +72,8 @@ export type Heatmap = {
   days: Day[]
   overall: Tally
   weekdays: Weekday[]
-  // Weekday indexes (Monday 0) tied for the best diff, earliest first; null when none qualifies.
+  // Weekday indexes (Monday 0) tied for the best diff, earliest first. Null unless two weekdays have
+  // enough pulls and the best beats the overall rate (Molds: the odds).
   best: number[] | null
   grids: Grid[]
 }
@@ -107,7 +108,8 @@ const tally = (pulls: number, ssr: number): Tally => ({
   rate: pulls > 0 ? ssr / pulls : null,
 })
 
-function gridOf(year: string, byDay: Map<string, Day>): Grid {
+// Days after `today` stay blank, so the current year's grid stops at today.
+function gridOf(year: string, byDay: Map<string, Day>, today: string): Grid {
   const first = `${year}-01-01`
   const lead = weekdayOf(first)
   const length = new Date(`${year}-12-31`).getTime() - new Date(first).getTime()
@@ -115,7 +117,7 @@ function gridOf(year: string, byDay: Map<string, Day>): Grid {
   const cells: (Day | null)[] = Array(lead).fill(null)
   for (let i = 0; i < total; i++) {
     const day = addDays(first, i)
-    cells.push(byDay.get(day) ?? { day, pulls: 0, ssr: 0 })
+    cells.push(day > today ? null : (byDay.get(day) ?? { day, pulls: 0, ssr: 0 }))
   }
   while (cells.length % 7) cells.push(null)
   const weeks = Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
@@ -205,10 +207,12 @@ export function buildHeatmap(
     (t, i) => (t === undefined || beats(i, t) > 0 ? i : t),
     undefined,
   )
-  const best = top === undefined ? null : eligible.filter((i) => beats(i, top) === 0)
+  // A lucky day has to beat at least one other weekday and the overall rate (Molds: the odds).
+  const lucky = top !== undefined && eligible.length >= 2 && weekdays[top]!.diff! > 1e-9
+  const best = lucky ? eligible.filter((i) => beats(i, top) === 0) : null
 
   const years = [...new Set(days.map((d) => d.day.slice(0, 4)))].sort().reverse()
-  return { days, overall, weekdays, best, grids: years.map((y) => gridOf(y, byDay)) }
+  return { days, overall, weekdays, best, grids: years.map((y) => gridOf(y, byDay, today)) }
 }
 
 export type Tone = { hue: 'better' | 'worse' | 'even'; strength: number }
