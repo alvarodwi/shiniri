@@ -10,7 +10,7 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
 <template>
   <li class="row">
     <span class="delta" :class="{ long: row.change.length > 7 }">{{ row.change }}</span>
-    <span class="flex flex-col pb-1">
+    <span class="flex flex-col pb-1" :class="{ 'pr-11': art }">
       <span class="text-sm">{{ row.label }}</span>
       <span v-if="row.value !== null" class="ink-soft text-sm">now {{ row.value }}</span>
     </span>
@@ -43,7 +43,7 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
 }
 .art {
   position: absolute;
-  right: -22px;
+  right: -14px;
   top: 50%;
   translate: 0 -50%;
   width: 3.5rem;

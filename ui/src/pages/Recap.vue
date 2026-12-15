@@ -14,7 +14,7 @@ const current = ref<keyof typeof pages>('journal')
 </script>
 
 <template>
-  <main class="flex w-full max-w-3xl flex-col gap-4 px-4 pb-10">
+  <main class="recap flex w-full max-w-3xl flex-col gap-4 px-4 pb-10">
     <header class="flex flex-col gap-1 pt-4">
       <p class="running-head">Stats</p>
       <h2 class="page-title">Recap</h2>
@@ -33,3 +33,10 @@ const current = ref<keyof typeof pages>('journal')
     </div>
   </main>
 </template>
+
+<style scoped>
+/* The tilted stickers overhang the note; clip (not hidden) so the page never pans sideways. */
+.recap {
+  overflow-x: clip;
+}
+</style>
