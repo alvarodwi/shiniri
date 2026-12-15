@@ -14,14 +14,14 @@ import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import { formatDate, formatSigned } from '@/services/stats/format'
+import { formatSigned } from '@/services/stats/format'
 import { useRecapStore } from '@/stores/recapStore'
 
 const store = useRecapStore()
 onMounted(() => store.load())
 
-// Week is first; the toggle picks which column the one note shows.
-const period = ref('Week')
+// The page owns the span (shared with Gacha); the toggle picks which column the one note shows.
+const period = defineModel<string>('period', { required: true })
 const index = computed(() => {
   const st = store.state
   return st.status === 'ready' && st.recap
@@ -99,7 +99,6 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
     </template>
     <p v-else-if="!store.state.recap" class="ink-soft py-8">Needs two daily snapshots</p>
     <template v-else>
-      <p class="ink-soft text-sm">As of {{ formatDate(store.state.recap.asOf) }}</p>
       <TapGroup :options="options" :selected="period" label="Recap span" @pick="period = $event" />
       <StickyNote
         v-if="column"

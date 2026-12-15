@@ -8,7 +8,6 @@ import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { costumeImage } from '@/services/costume/costumeDatabase'
 import { openedLabel, shardLabel } from '@/services/recap/gachaRecap'
-import { formatDate } from '@/services/stats/format'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'
 import { MOLD_TYPES } from '@/types/molds'
 
@@ -16,7 +15,7 @@ const store = useGachaRecapStore()
 onMounted(() => store.load())
 
 // Week is first; the toggle picks which column the one note shows.
-const period = ref('Week')
+const period = defineModel<string>('period', { required: true })
 const ready = computed(() => {
   const st = store.state
   return st.status === 'ready' && st.recap ? st : null
@@ -85,7 +84,6 @@ const broken = ref(new Set<string>())
     </template>
     <p v-else-if="!ready" class="ink-soft py-8">Needs two daily snapshots</p>
     <template v-else-if="column">
-      <p class="ink-soft text-sm">As of {{ formatDate(ready.recap!.asOf) }}</p>
       <TapGroup :options="options" :selected="period" label="Recap span" @pick="period = $event" />
       <StickyNote
         :key="column.title"

@@ -44,7 +44,7 @@ export type RecapRow = { label: string; value: string | null; change: string; un
 export type RecapSection = { title: string; rows: RecapRow[] } // no rows = "No change"
 export type RecapColumn = {
   title: string // "Week" or "Month"
-  span: string // "3 to 10 Dec", or "since 19 Nov" when no snapshot is old enough
+  span: string // "3 to 10 Dec"; from the first snapshot when none is old enough
   floors: number // the headline: floors climbed across all five towers
   synchro: number // synchro levels gained, written beside it
   sections: RecapSection[]

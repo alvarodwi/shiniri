@@ -11,6 +11,8 @@ const OPTIONS = [
 ]
 const pages = { journal: RecapJournal, gacha: RecapGacha }
 const current = ref<keyof typeof pages>('journal')
+// One span for both tabs: Month on Journal stays Month on Gacha.
+const period = ref('Week')
 </script>
 
 <template>
@@ -28,7 +30,7 @@ const current = ref<keyof typeof pages>('journal')
     </header>
     <div :id="`recap-panel-${current}`" role="tabpanel" :aria-labelledby="`recap-tab-${current}`">
       <KeepAlive>
-        <component :is="pages[current]" />
+        <component :is="pages[current]" v-model:period="period" />
       </KeepAlive>
     </div>
   </main>

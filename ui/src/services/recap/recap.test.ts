@@ -41,9 +41,9 @@ describe('recap', () => {
     ])
   })
 
-  it('labels a column since the first snapshot when none is old enough', () => {
+  it('spans a column from the first snapshot when none is old enough', () => {
     const r = run([snap('2026-11-19', { level: 400 }), snap('2026-12-08', { level: 410 })])
-    expect(col(r, 'Month').span).toBe('since 19 Nov 2026')
+    expect(col(r, 'Month').span).toBe('19 Nov 2026 to 8 Dec 2026')
     expect(rows(r, 'Month', 'Account')[0].change).toBe('+10')
   })
 
