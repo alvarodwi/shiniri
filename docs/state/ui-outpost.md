@@ -121,18 +121,21 @@ Time, from the level-up pace (GLOSSARY.md). Pure logic in `services/outpost/pace
 - `levelPace`: days per synchro level over the last 90 days, counted as the Level-up pace fact counts it
   (`levelFacts.ts#daysPerLevel`, exported for this; the milestone before the window is its start), else all
   time.
-- Projections start from today and the sim's synchro level (Profile, or as typed) and stop at 200 levels
-  (`MAX_LEVELS`): `goalDate` (rounded to a day), `levelBy` (whole levels), `paceHorizon` (the by-date
-  field's max). Today is `gameDay`, read again when the page becomes visible (`useDocumentVisibility`).
-- `behind` counts from the newest known level: the last milestone, or the Profile synchro reading
-  (`readLatest` returns `synchroDate`) when that is newer, so unlogged level-ups don't read as speed.
-  Expected = that level + whole levels since its date.
+- Projections start from the last LevelLog milestone (level and date), as the sheet's own estimate
+  does, and stop at 200 levels (`MAX_LEVELS`): `goalDate` (`Math.round`ed to a day, so it can sit a
+  day after the sheet's, which truncates), `levelBy` (whole levels), `paceHorizon` (the by-date
+  field's max). The Profile or typed synchro level never moves a date; it only sets the reach line
+  and the default goal. Today is `gameDay`, read again when the page becomes visible
+  (`useDocumentVisibility`).
+- `behind` counts from the last milestone too: expected = its level + whole levels since its date.
+  An unlogged level-up reads as behind until it is logged (the Profile reading's date is when
+  `watch` read it, not when the level landed).
 - Pace note (mint, shown when there is a synchro level), headed like the goal note: an `h3` with
   "Around 21 Dec" (the day in the mincho at chapter-title scale; a date in another year shows the
   year instead of "Around") and a ⏳ sticker, then a bold verdict: "3 behind pace." (two or more,
   wavy ink underline), "Due a level-up." (one; levels land in jumps), "Right on pace." or "About N
-  ahead of pace.". Under it "Level 810 at your pace, in ~9 days." (or "…is too far out to guess."
-  past the cap) and, when behind, "About 819 by now; your stock covers 2." (the reach line's levels
+  ahead of pace.". Under it "Level 810 at your pace, in ~9 days." ("…overdue by N days." once the date
+  has passed; "…is too far out to guess." past the cap) and, when behind, "About 819 by now; your stock covers 2." (the reach line's levels
   under the current mode, never more than are behind). Then the pencilled pace ("≈ 1.9 days a level,
   last 90 days."), the By date field (`shiniri.outpost.byDate`, default today + 30, a stored day
   before today reads as the default) and "By 11 Jan 2027, around level 821.".
@@ -145,7 +148,7 @@ Time, from the level-up pace (GLOSSARY.md). Pure logic in `services/outpost/pace
 - The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
   columns. Nothing enforces it.
-- The mock Profile synchro reading is older than today, so the mock shows "N behind pace"; the
+- The mock's last milestone is older than today, so the mock shows "N behind pace"; the
   other verdicts and the loading and error states are covered by `pace.test.ts` or checked by hand.
 - Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key, `nextMilestone`
   and `Outpost.vue#growthWorth`. The pages and components are checked by hand in mock mode.

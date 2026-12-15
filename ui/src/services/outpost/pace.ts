@@ -19,38 +19,33 @@ export function levelPace(history: LevelPoint[], today: string): Pace | null {
 // Past this many levels a pace is no longer a guess worth showing.
 const MAX_LEVELS = 200
 
-// The day the pace reaches the goal from today, or null past the cap.
-export const goalDate = (pace: number, from: number, goal: number, today: string) =>
-  goal - from > MAX_LEVELS ? null : addDays(today, Math.round((goal - from) * pace))
+// Every projection counts from the last logged milestone, as the sheet's own estimate does, so
+// unlogged level-ups and a typed synchro level never move a date.
+
+// The day the pace reaches the goal from the milestone, or null past the cap.
+export const goalDate = (pace: number, from: LevelPoint, goal: number) =>
+  goal - from.level > MAX_LEVELS ? null : addDays(from.date, Math.round((goal - from.level) * pace))
 
 // The level the pace brings by a date, in whole levels.
-export const levelBy = (pace: number, from: number, date: string, today: string) =>
-  from + Math.floor(daysBetween(today, date) / pace)
+export const levelBy = (pace: number, from: LevelPoint, date: string) =>
+  from.level + Math.floor(daysBetween(from.date, date) / pace)
 
 // The furthest date worth asking about: where the pace adds the capped number of levels.
-export const paceHorizon = (pace: number, today: string) =>
-  addDays(today, Math.floor(MAX_LEVELS * pace))
+export const paceHorizon = (pace: number, from: LevelPoint) =>
+  addDays(from.date, Math.floor(MAX_LEVELS * pace))
 
-// Where the pace, counted from the newest known level, puts you today; how many levels short of it
-// you stand (negative when ahead); and how many of those the stock's reach already pays for. A
-// Profile reading newer than the last milestone counts from there, so unlogged levels aren't speed.
+// Where the pace puts you today; how many levels short of it you stand (negative when ahead); and
+// how many of those the stock's reach already pays for.
 export function behind(
   history: LevelPoint[],
   pace: number,
   synchro: number,
   reach: number,
   today: string,
-  reading: LevelPoint | null = null,
 ) {
   const last = history.at(-1)
-  const newer =
-    reading &&
-    (!last ||
-      reading.date > last.date ||
-      (reading.date === last.date && reading.level > last.level))
-  const anchor = newer ? reading : last
-  if (!anchor) return null
-  const expected = levelBy(pace, anchor.level, today, anchor.date)
+  if (!last) return null
+  const expected = levelBy(pace, last, today)
   const levels = expected - synchro
   return { expected, levels, backed: Math.max(0, Math.min(reach, levels)) }
 }

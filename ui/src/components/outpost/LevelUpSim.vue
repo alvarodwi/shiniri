@@ -150,14 +150,23 @@ watch(visibility, (v) => {
   if (v === 'visible') today.value = gameDay()
 })
 const pace = computed(() => levelPace(levelLog.history, today.value))
+// Every projection counts from the last logged milestone, as the sheet's estimate does.
+const anchor = computed(() => levelLog.history.at(-1) ?? null)
 const paceLine = computed(() =>
   pace.value ? `≈ ${pace.value.days.toFixed(1)} days a level, ${pace.value.window}.` : null,
 )
 // The goal read through the pace: its day, split for the Pace note's head, or 'far' past the cap.
 const when = computed(() => {
-  if (!pace.value || synchro.value === null || goal.value === null || goal.value <= synchro.value)
+  if (
+    !pace.value ||
+    !anchor.value ||
+    synchro.value === null ||
+    goal.value === null ||
+    goal.value <= synchro.value ||
+    goal.value <= anchor.value.level
+  )
     return null
-  const d = goalDate(pace.value.days, synchro.value, goal.value, today.value)
+  const d = goalDate(pace.value.days, anchor.value, goal.value)
   if (d === null) return 'far'
   const [day, month, year] = prettyDate(d).split(' ')
   return {
@@ -169,16 +178,7 @@ const when = computed(() => {
 })
 const lagRaw = computed(() =>
   pace.value && synchro.value !== null
-    ? behind(
-        levelLog.history,
-        pace.value.days,
-        synchro.value,
-        run.value?.levels ?? 0,
-        today.value,
-        props.latest.synchroLevel !== null && props.latest.synchroDate
-          ? { level: props.latest.synchroLevel, date: props.latest.synchroDate }
-          : null,
-      )
+    ? behind(levelLog.history, pace.value.days, synchro.value, run.value?.levels ?? 0, today.value)
     : null,
 )
 // Where you stand against the pace, as the Pace note's verdict. Levels land in jumps, so one
@@ -204,10 +204,12 @@ const byDate = ref(
   isDay(readLocal(DATE_KEY)) ? (readLocal(DATE_KEY) as string) : addDays(today.value, 30),
 )
 watch(byDate, (d) => saveLocal(DATE_KEY, d))
-const maxDate = computed(() => (pace.value ? paceHorizon(pace.value.days, today.value) : undefined))
+const maxDate = computed(() =>
+  pace.value && anchor.value ? paceHorizon(pace.value.days, anchor.value) : undefined,
+)
 const byLevel = computed(() =>
-  pace.value && synchro.value !== null && isDay(byDate.value) && byDate.value <= maxDate.value!
-    ? levelBy(pace.value.days, synchro.value, byDate.value, today.value)
+  pace.value && anchor.value && isDay(byDate.value) && byDate.value <= maxDate.value!
+    ? levelBy(pace.value.days, anchor.value, byDate.value)
     : null,
 )
 
@@ -392,6 +394,10 @@ const boxWord = (count: number) =>
         </h3>
         <p v-if="when || lag?.behind" class="-mt-1 flex flex-col" aria-live="polite">
           <span v-if="when === 'far'">Level {{ goal }} is too far out to guess.</span>
+          <span v-else-if="when && when.days < 0"
+            >Level {{ goal }} at your pace, overdue by {{ -when.days }}
+            {{ plural(-when.days, 'day', 'days') }}.</span
+          >
           <span v-else-if="when"
             >Level {{ goal }} at your pace, in ~{{ when.days }}
             {{ plural(when.days, 'day', 'days') }}.</span
