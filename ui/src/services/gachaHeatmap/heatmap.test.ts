@@ -68,7 +68,7 @@ describe('buildHeatmap', () => {
   })
 
   it('lays out Monday-first weeks with blank leading and trailing cells', () => {
-    const [g] = build(cols([['2026-12-03', 10, 1]])).grids
+    const [g] = buildHeatmap(cols([['2026-12-03', 10, 1]]), ANY_PERIOD, '2026-12-31').grids
     expect(g!.year).toBe('2026')
     // 1 Jan 2026 is a Thursday: three blanks, then Jan 1.
     expect(g!.weeks[0]!.slice(0, 4).map((c) => c?.day ?? null)).toEqual([
@@ -93,6 +93,13 @@ describe('buildHeatmap', () => {
     expect(g!.months[11]!.week).toBe(48)
   })
 
+  it('leaves the days after today blank', () => {
+    const [g] = build(cols([['2026-12-03', 10, 1]])).grids
+    const days = g!.weeks.flat().filter(Boolean)
+    expect(days.at(-1)!.day).toBe(TODAY)
+    expect(days).toHaveLength(342)
+  })
+
   it('has 366 days in a leap year', () => {
     const [g] = build(cols([['2024-03-01', 10, 1]])).grids
     expect(g!.weeks.flat().filter(Boolean)).toHaveLength(366)
@@ -115,11 +122,26 @@ describe('buildHeatmap', () => {
     it('ignores a thin leader', () => {
       const h = build(
         cols([
-          ['2026-12-03', 100, 2],
-          ['2026-12-04', 10, 9],
+          ['2026-12-03', 100, 5],
+          ['2026-12-02', 100, 1],
+          ['2026-12-04', 10, 2],
         ]),
       )
       expect(h.best).toEqual([3])
+    })
+    it('is null with only one weekday past the cutoff', () => {
+      expect(build(cols([['2026-12-03', 100, 5]])).best).toBeNull()
+    })
+    it('is null when no weekday beats the overall rate', () => {
+      // The thin Friday lifts the overall rate above both full weekdays.
+      const h = build(
+        cols([
+          ['2026-12-03', 100, 1],
+          ['2026-12-02', 100, 1],
+          ['2026-12-04', 10, 5],
+        ]),
+      )
+      expect(h.best).toBeNull()
     })
     it('lists a tie, earliest first', () => {
       const h = build(
@@ -236,6 +258,16 @@ describe('molds view', () => {
     // Thu and Wed are on Purple (6.3 expected), Fri on HQ (18.3 expected): Fri trails.
     expect(h.best).toEqual([2, 3])
     expect(h.weekdays[4]!.diff).toBeCloseTo((20 - 18.3) / 30)
+  })
+
+  it('names no weekday when every full one trails the odds', () => {
+    const h = build(
+      molds([
+        ['2026-12-03', 'HQ Mold', 30, 10],
+        ['2026-12-04', 'HQ Mold', 30, 10],
+      ]),
+    )
+    expect(h.best).toBeNull()
   })
 
   it('tones by SSR against the cell odds, full colour at 10 opens', () => {

@@ -84,11 +84,15 @@ const year = computed(() =>
 const grid = computed(() => heatmap.value?.grids.find((g) => Number(g.year) === year.value))
 const pickYear = (y: number) => {
   chosen.value = y
-  picked.value = null
+  pickedDay.value = null
   nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth)))
 }
 const best = computed(() => heatmap.value?.best?.map((i) => WEEKDAYS[i]).join(', '))
-const picked = ref<Day | null>(null)
+// Kept as a date, so a view or filter change shows that same day's figures from the new data.
+const pickedDay = ref<string | null>(null)
+const picked = computed(
+  () => grid.value?.weeks.flat().find((c) => c && c.day === pickedDay.value) ?? null,
+)
 // Half-track bar for a weekday's diff: grows right when lucky, left when not, scaled to the widest.
 const reach = computed(() =>
   Math.max(
@@ -170,7 +174,7 @@ const style = (cell: Day | null, grid: Grid) => {
                   :style="style(cell, grid)"
                   :aria-label="label(cell)"
                   :title="label(cell)"
-                  @click="picked = cell"
+                  @click="pickedDay = cell.day"
                 />
                 <span v-else class="size-7" />
               </template>
