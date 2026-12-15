@@ -175,7 +175,10 @@ const most = computed(() => {
 
 <template>
   <main class="flex w-full max-w-xl flex-1 flex-col gap-5 px-4 pt-4 pb-10">
-    <h2 class="page-title">Heatmap</h2>
+    <h2 class="page-title flex items-center gap-3">
+      Heatmap
+      <span class="emoji-sticker inline-block -rotate-6 text-[1.75rem]" aria-hidden="true">🗓️</span>
+    </h2>
     <TapGroup label="View" :options="VIEWS" :selected="store.view" @pick="pick" />
     <TapGroup
       :label="store.view === 'molds' ? 'Mold type' : 'Source'"
@@ -185,10 +188,16 @@ const most = computed(() => {
     />
 
     <p v-if="store.state.status === 'loading'" class="ink-soft italic">Loading…</p>
-    <div v-else-if="store.state.status === 'error'" class="flex items-center gap-3">
-      <p class="ink-soft">{{ store.state.error }}</p>
-      <button type="button" class="focus underline" @click="load">Retry</button>
-    </div>
+    <p
+      v-else-if="store.state.status === 'error'"
+      role="alert"
+      class="flex flex-wrap items-center gap-2 text-sm"
+    >
+      <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
+      <button type="button" class="btn-tape focus" @click="load">
+        <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
+      </button>
+    </p>
     <p v-else-if="store.state.status === 'empty'" class="italic">Nothing logged</p>
 
     <template v-else-if="heatmap">
@@ -237,11 +246,7 @@ const most = computed(() => {
                   <button
                     v-if="cell"
                     type="button"
-                    class="focus size-7 rounded-sm border border-current/15"
-                    :class="
-                      picked?.day === cell.day &&
-                      'outline outline-2 outline-offset-1 outline-current'
-                    "
+                    class="focus relative size-7 rounded-sm border border-current/15"
                     :style="style(cell, grid)"
                     :aria-label="label(cell)"
                     :aria-pressed="picked?.day === cell.day"
@@ -250,7 +255,19 @@ const most = computed(() => {
                     :title="label(cell)"
                     @focus="focusDay = cell.day"
                     @click="pickDay(cell.day)"
-                  />
+                  >
+                    <!-- The pencil underline of TapGroup, drawn inside the cell: rows are 2px apart. -->
+                    <svg
+                      v-if="picked?.day === cell.day"
+                      class="tap-mark chapter-mark"
+                      style="inset: auto 4px 4px; width: calc(100% - 8px)"
+                      viewBox="0 0 100 8"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 5 C18 3 38 6 58 4.5 C74 3.5 88 5.5 97 3" />
+                    </svg>
+                  </button>
                   <span v-else class="size-7" />
                 </template>
               </div>
