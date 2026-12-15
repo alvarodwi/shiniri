@@ -3,20 +3,21 @@
 ## Purpose
 
 A read-only Gacha page showing what the gacha side did over the last 7 and 30 days. It copies the
-Journal recap (`ui-recap.md`): Week | Month `TapGroup`, one yellow `StickyNote`, count-up headline
-(the span's recruit pulls, Social + Event + Ordinary; molds not counted),
-"No change" sections, zero rows hidden. Nothing is written. Paths are under `ui/src/`.
+Journal recap (`ui-recap.md`): the Week | Month span shared with the Journal tab, one `StickyNote`,
+count-up headline (the span's recruit pulls, Social + Event + Ordinary; molds not counted), zero rows
+hidden. An empty balance section says "No change"; the event sections (Molds opened, Pulls, Spending,
+`EVENT_SECTIONS`) say "None". Nothing is written. Paths are under `ui/src/`.
 
 ## Public surface
 - Page: `pages/RecapGacha.vue`, the Gacha tab of `pages/Recap.vue` (nav in `router/nav.ts`,
-  `nav.test.ts`, route in `router/index.ts`). Under the note: a "Nikke obtained" strip and a "Costumes" strip, neither counted in
-  the headline. Its styles are a copy of `Recap.vue`'s on purpose.
+  `nav.test.ts`, route in `router/index.ts`). Under the note: a "Nikke obtained" strip (portraits as `photo-sticker` prints, tilted
+  by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournal.vue`'s on purpose.
 - Logic: `services/recap/gachaRecap.ts#gachaRecap(cols, costumes)` returns `{ asOf, columns: [Week, Month] }`
-  or `null` (fewer than two snapshots). Each column is a `RecapColumn` plus `pulls` (the headline), `nikkes` and `costumes`.
+  or `null` (fewer than two snapshots). Each column is a `RecapColumn` (without `floors`) plus `pulls` (the headline), `nikkes` and `costumes`.
   `GACHA_RECAP_READS` lists the tabs read. Tests: `services/recap/gachaRecap.test.ts`.
 - Store: `stores/gachaRecapStore.ts`. Core tabs go through the Facts loader and the shared stats cache.
   `readCostumes` and `readNikkes` (icons) are read directly and are optional: a failure sets `artMissing`
-  and only drops the art. A core failure shows the error and Retry.
+  and only drops the art. A core failure shows the error and a Retry tape.
 - Shared with the Journal recap: `services/recap/period.ts` (`snapshots`, `period`, `datedRows`, `num`,
   `blank`), `RecapRow`/`RecapSection` types from `recap.ts`.
 

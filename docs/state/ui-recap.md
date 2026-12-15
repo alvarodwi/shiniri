@@ -2,47 +2,62 @@
 
 ## Purpose
 
-`/stats/recap`, Journal tab (`pages/RecapJournal.vue`; `pages/Recap.vue` wraps it and the Gacha tab with a ChapterTabs switch): a read-only page showing what the account gained over the last 7 and 30
-days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Paths are under `ui/src/`.
+`/stats/recap`, Journal tab (`pages/RecapJournal.vue`): a read-only page showing what the account gained
+over the last 7 and 30 days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Paths
+are under `ui/src/`.
 
 ## Public surface
-- Page: `pages/RecapJournal.vue`, first in the Stats nav group, under the `pages/Recap.vue` wrapper (route in `router/index.ts`). A Week | Month
-- Page: `pages/Recap.vue`. Last in the Journal nav group, route in `router/index.ts`. A Week | Month
-  `TapGroup` picks which column the one yellow `StickyNote` shows; Week first.
+
+- Page: `pages/Recap.vue` wraps the Journal and Gacha tabs (`ChapterTabs`) and owns the span: one `period`
+  ref passed down as `v-model:period`, so Week or Month stays picked across both tabs. Each tab shows its
+  own Week | Month `TapGroup`, which picks the column the one `StickyNote` shows. Route in
+  `router/index.ts`.
 - Logic: `services/recap/recap.ts#recap` takes the loader's columns for `RECAP_READS` and returns
   `{ asOf, columns: [Week, Month] }`, or `null` when fewer than two snapshots exist (page says "Needs two
-  daily snapshots"). Each column is `{ title, span, sections: [{ title, rows: [{ label, value, change }] }] }`.
-  Tests: `services/recap/recap.test.ts`.
-- Shared helpers (`snapshots`, `period`, `datedRows`) live in `services/recap/period.ts`; `ui-gacha-recap.md` uses them too.
+  daily snapshots"). Each column is `{ title, span, floors, sections }`; a row is
+  `{ label, value, change, unit? }`. Tests: `services/recap/recap.test.ts`.
+- Shared helpers (`snapshots`, `period`, `datedRows`) live in `services/recap/period.ts`; `ui-gacha-recap.md`
+  uses them too.
 - Store: `stores/recapStore.ts` reads the three tabs through the Facts loader and shares the stats read
-  cache (`useStatsStore`). Loading, error (with Retry) and ready states.
+  cache (`useStatsStore`). Loading, error and ready states; the error shows the loader's message and a
+  Retry tape.
 
 ## Invariants and rules
 
 - Both columns anchor on the latest `Profile` snapshot, never on today. The baseline is the nearest
-  snapshot on or before latest minus 7 or 30 days; with none, the first snapshot and the span reads
-  "since <date>". A gap makes the span longer, and the span shows the real dates.
+  snapshot on or before latest minus 7 or 30 days; with none, the first snapshot. The span always names
+  both real dates ("20 Nov 2026 to 15 Dec 2026"), so a short history or a gap shows in the dates.
+- `floors` (the headline) sums floors gained over all five towers; a blank end on either side adds 0.
 - Modules (`Anomaly`) and gear (`Gear`, by source) count rows dated after the baseline day up to and
   including the latest day, so a column covers one stretch. Anomaly gear is counted only via `Gear`.
   Dates go through the Facts game-day conversion.
 - A row is hidden when its change is 0, or when a baseline or latest cell is blank (never read as 0).
-  A section with no rows says "No change". Campaigns show a stage range; towers show floors gained;
-  resources show the balance and the net change.
+  An empty section says "No change", except Gear and modules (it counts events), which says "None".
+  Campaigns show a stage range; towers show floors gained with the unit `floors`; levels and resources
+  show the signed change and "now X". Recycle rows are labelled by console alone ("Personal"), since the
+  section title says Recycle room.
+- Signed changes use `formatSignedShort` (`services/stats/format.ts`): a true minus (U+2212, also in
+  `formatSigned` app-wide) and a short form ("+12.2M") from 8 digits up.
 - Raids, `LevelLog` and `Special` are not read.
 
 ## Look
 
-- The headline is the column's row count in Zen Old Mincho at 6rem, counting up over 700ms when a note is
-  pressed on (`watch(total)`); it shows at once under `prefers-reduced-motion`. Quiet columns say
-  "A quiet week." in the Klee One remark.
-- Each row leads with its change at 2.25rem (1.25rem when the change is longer than 7 characters), then the
-  label and "now X". The row is the shared `RecapLine` (also the Gacha recap). Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `components/gear/art.ts`) is a 3.5rem sticker overhanging the note edge by 22px:
-  white glyphs through `Glyph`, colour art with a white keyline. Tower rows keep the inked corp glyph; the nine `Recycle X` rows use the coloured console (`recycleArt`, Personal is the plain `recycle_console`). Section titles have no icon. DESIGN.md, The Ledger Rule.
+- The headline is the column's tower floors in Zen Old Mincho at 6rem, with "floors, <span>" in the Klee One
+  remark. It counts up over 700ms when a note is pressed on (`watch(total)`) and shows at once under
+  `prefers-reduced-motion`. A column with no changed row says "A quiet week." instead.
+- Rows are the shared `RecapLine` (also the Gacha recap). Each section's list is a grid whose rows are
+  subgrids, so the figure column is shared and labels keep one left edge; no ruled lines. The change is
+  2.25rem (1.25rem when the numeral is longer than 7 characters), the unit sits small beside it.
+- Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `components/gear/art.ts`) overhangs the note
+  edge by 14px: colour art 3.5rem with a keyline, inked glyphs (`Glyph`, tower rows) 2.5rem. A row with art
+  pads its label so it wraps before the sticker. `Recap.vue` clips `overflow-x` so tilted art never makes
+  the page pan. Section titles have no icon. DESIGN.md, The Ledger Rule.
 
 ## Gotchas
 
-- `Profile` history starts 2026-11-19, so Month reads "since 19 Nov" until about 19 Dec 2026.
-- The overhanging stickers are not checked on a 390px screen or in night mode.
+- `Profile` history starts 2026-11-19, so Month starts on 19 Nov until about 19 Dec 2026.
+- The shared figure column is as wide as a section's widest figure, so long labels wrap to two or three
+  lines at 390px (Gacha's "Advanced recruit vouchers spent").
 
 ## Known gaps
 
