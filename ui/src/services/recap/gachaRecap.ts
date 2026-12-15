@@ -11,6 +11,7 @@ import {
 } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { Costume } from '@/services/costume/costumeDatabase'
+import { SPARK } from '@/services/mileage/mileage'
 import {
   SHARDS_PER_PERFECT,
   TOWER_FAMILIES,
@@ -26,6 +27,8 @@ import { formatCount, formatMoney, formatSigned } from '@/services/stats/format'
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
 export const shardLabel = (type: string) =>
   type === 'HQ Perfect Mold' ? 'HQ shards' : `${type.replace(' Mold', '')} shards`
+// The Molds opened row of a mold type: "HQ Molds opened".
+export const openedLabel = (type: string) => `${type.replace(/Mold$/, 'Molds')} opened`
 // Opening one of these costs SHARDS_PER_PERFECT of its own shards (a normal HQ open gives shards instead).
 const spendsShards = (type: string) =>
   type === 'HQ Perfect Mold' ||
@@ -53,7 +56,7 @@ export const GACHA_RECAP_READS: Fact['reads'] = [
   { tab: ORDINARY_TAB, columns: ['date', 'gems', 'tickets', 'pulls', 'totalSsr'] },
   { tab: MOLD_TAB, columns: ['date', 'moldType', 'pulls', 'totalSsr'] },
   { tab: EXCHANGE_TAB, columns: ['date', 'source'] },
-  { tab: EXTRA_TAB, columns: ['date'] },
+  { tab: EXTRA_TAB, columns: ['date', 'source'] },
   { tab: ALL_PULLS_TAB, columns: ['date', 'nikke', 'copy'] },
   { tab: SPENDING_TAB, columns: ['date', 'packageName', 'type', 'priceIdr', 'priceUsd'] },
 ]
@@ -61,27 +64,40 @@ export const GACHA_RECAP_READS: Fact['reads'] = [
 export type NikkeGot = { name: string; copies: number; isNew: boolean }
 // `costume` is null when CostumeDatabase had no safe match (or could not be read): shown as text.
 export type CostumeGot = { text: string; costume: Costume | null }
-export type GachaColumn = RecapColumn & { nikkes: NikkeGot[]; costumes: CostumeGot[] }
+// `pulls` is the headline: recruit pulls (Social, Event, Ordinary) in the span.
+export type GachaColumn = RecapColumn & {
+  pulls: number
+  nikkes: NikkeGot[]
+  costumes: CostumeGot[]
+}
 export type GachaRecap = { asOf: string; columns: GachaColumn[] } | null
 
-const GACHA_PER_COSTUME = 6
-const GAINED_TYPES = ['Costume', 'Event Pass', 'Mission Pass']
+// Each of these purchases gains its costume ("Costume Gacha" is a one-off buy despite the name).
+const GAINED_TYPES = ['Costume', 'Costume Gacha', 'Event Pass', 'Mission Pass']
 type Cols = Record<string, unknown[]> | undefined
 const text = (c: unknown) => String(c ?? '').trim()
 const sumOf = (cols: Cols, key: string, rows: { i: number }[]) =>
   rows.reduce((n, r) => n + (num(cols?.[key]?.[r.i]) ?? 0), 0)
 
 // Net change of a value read at both ends; null while either end is blank, so a gap never reads as 0.
-const net = (label: string, from: number | null, to: number | null): RecapRow[] =>
-  from === null || to === null || from === to
+// `keep` shows a 0 change, so a spent row never stands without its balance.
+const net = (label: string, from: number | null, to: number | null, keep = false): RecapRow[] =>
+  from === null || to === null || (from === to && !keep)
     ? []
     : [{ label, value: formatCount(to), change: formatSigned(to - from) }]
+// A balance followed by what was spent of it; the balance shows at 0 when something was spent.
+const withSpent = (label: string, from: number | null, to: number | null, spent: number) => [
+  ...net(label, from, to, spent > 0),
+  ...(spent ? [{ label: `${label} spent`, value: null, change: formatSigned(-spent) }] : []),
+]
+// An event row: a plain count, the label says what happened.
+const happened = (label: string, n: number): RecapRow => ({
+  label,
+  value: null,
+  change: formatCount(n),
+})
 
 const add = (a: number | null, b: number | null) => (a === null || b === null ? null : a + b)
-
-function fromProfile(label: string, key: string, a: Snapshot, b: Snapshot) {
-  return net(label, num(a[key]), num(b[key]))
-}
 
 // The sheet's packageName minus its type suffix: "Anis Costume Gacha" and "Anis Event Pass (March)".
 export const nikkeOfPackage = (name: string) =>
@@ -124,27 +140,29 @@ function column(
   ].map(inRange)
 
   const gems = (s: Snapshot) => add(num(s.paidGems), num(s.freeGems))
-  const spent = (label: string, key: string): RecapRow[] => {
-    const n = sumOf(cols.Event, key, event) + sumOf(cols.Ordinary, key, ordinary)
-    return n ? [{ label, value: null, change: formatSigned(-n) }] : []
-  }
+  const profile = (label: string, key: string, spent: number) =>
+    withSpent(label, num(base[key]), num(latest[key]), spent)
+  // Event pulls use advanced recruit vouchers, Ordinary pulls plain ones.
   const gemsAndVouchers = [
-    ...net('Gems', gems(base), gems(latest)),
-    ...fromProfile('Recruit vouchers', 'recruitVouchers', base, latest),
-    ...fromProfile('Advanced recruit vouchers', 'advRecruitVouchers', base, latest),
-    ...spent('Gems spent on pulls', 'gems'),
-    ...spent('Tickets spent on pulls', 'tickets'),
+    ...withSpent(
+      'Gems',
+      gems(base),
+      gems(latest),
+      sumOf(cols.Event, 'gems', event) + sumOf(cols.Ordinary, 'gems', ordinary),
+    ),
+    ...profile('Recruit vouchers', 'recruitVouchers', sumOf(cols.Ordinary, 'tickets', ordinary)),
+    ...profile(
+      'Advanced recruit vouchers',
+      'advRecruitVouchers',
+      sumOf(cols.Event, 'tickets', event),
+    ),
   ]
 
-  const sparks = (source: string): RecapRow[] => {
-    const n = exchange.filter((r) => cols.Exchange.source[r.i] === source).length
-    return n ? [{ label: `${source.split(' ')[0]} sparks hit`, value: null, change: `+${n}` }] : []
-  }
+  const exchanged = (source: string) =>
+    exchange.filter((r) => text(cols.Exchange.source[r.i]) === source).length
   const mileage = [
-    ...fromProfile('Gold mileage', 'goldMileage', base, latest),
-    ...fromProfile('Silver mileage', 'silverMileage', base, latest),
-    ...sparks('Gold Mileage'),
-    ...sparks('Silver Mileage'),
+    ...profile('Gold mileage', 'goldMileage', exchanged('Gold Mileage') * SPARK),
+    ...profile('Silver mileage', 'silverMileage', exchanged('Silver Mileage') * SPARK),
   ]
 
   // hqShardsOf / towerShardsOf read whole tabs as rows, header first.
@@ -168,10 +186,8 @@ function column(
     from === undefined || to === undefined ? [] : net(label, from, to)
   const towerFrom = towerShardsOf(moldRows, profileRows, base.day)
   const towerTo = towerShardsOf(moldRows, profileRows, latest.day)
-  const molds = [
-    ...[...opened]
-      .filter(([, n]) => n)
-      .map(([t, n]) => ({ label: t, value: null, change: `+${n}` })),
+  const moldsOpened = [...opened].filter(([, n]) => n).map(([t, n]) => happened(openedLabel(t), n))
+  const shards = [
     ...shardRow('HQ shards', hqShardsOf(moldRows, base.day), hqShardsOf(moldRows, latest.day)),
     ...Object.keys(towerTo ?? {}).flatMap((k) =>
       shardRow(shardLabel(k), towerFrom?.[k as never], towerTo?.[k as never]),
@@ -185,22 +201,33 @@ function column(
       })),
   ]
 
-  const ssr = (name: string, cols_: Cols, rows: { i: number }[]): RecapRow[] => {
-    const n = sumOf(cols_, 'totalSsr', rows)
-    const pulls = sumOf(cols_, 'pulls', rows)
+  // Shown whenever there were pulls, 0 SSRs included, so the rows add up to the headline.
+  const ssr = (name: string, cols_: Cols, rows: { i: number }[], unit = 'pulls'): RecapRow[] => {
+    const n = sumOf(cols_, 'pulls', rows)
     return n
-      ? [{ label: `${name} (${formatCount(pulls)} pulls)`, value: null, change: `+${n}` }]
+      ? [happened(`SSR from ${name}, ${formatCount(n)} ${unit}`, sumOf(cols_, 'totalSsr', rows))]
       : []
   }
-  const count = (label: string, rows: unknown[]): RecapRow[] =>
-    rows.length ? [{ label, value: null, change: `+${rows.length}` }] : []
+  // One row per source; Exchange and Extra write one row per copy.
+  const copies = (tab: Cols, rows: { i: number }[]) => {
+    const by = new Map<string, number>()
+    for (const r of rows) {
+      const source = text(tab?.source?.[r.i])
+      if (source) by.set(source, (by.get(source) ?? 0) + 1)
+    }
+    return [...by].map(([source, n]) => happened(`Copies from ${source}`, n))
+  }
+  const recruitPulls = [cols.Social, cols.Event, cols.Ordinary].reduce(
+    (n, tab, k) => n + sumOf(tab, 'pulls', [social, event, ordinary][k]),
+    0,
+  )
   const pulls = [
     ...ssr('Social', cols.Social, social),
     ...ssr('Event', cols.Event, event),
     ...ssr('Ordinary', cols.Ordinary, ordinary),
-    ...ssr('Mold', cols.Mold, mold),
-    ...count('Exchange copies', exchange),
-    ...count('Extra rows', extra),
+    ...ssr('molds', cols.Mold, mold, 'opened'),
+    ...copies(cols.Exchange, exchange),
+    ...copies(cols.Extra, extra),
   ]
 
   // Purchases fall on their own calendar day (WIB): plain dates, no game-day shift.
@@ -215,40 +242,22 @@ function column(
   }
   const spans = bought.filter((p) => inSpan(p.day))
   const types = [...new Set(spans.map((p) => p.type))]
-  const gachaCount = new Map<string, number>() // costume gacha rows per Nikke, all history to latest
-  const gained: { day: string; i: number; name: string }[] = []
-  const progress = new Map<string, { n: number; k: number }>() // rows in total, rows in the span
-  for (const p of bought.filter((b) => b.day <= latest.day)) {
-    if (p.type === 'Costume Gacha') {
-      const who = nikkeOfPackage(p.name)
-      const n = (gachaCount.get(who) ?? 0) + 1
-      gachaCount.set(who, n)
-      if (inSpan(p.day)) progress.set(who, { n, k: (progress.get(who)?.k ?? 0) + 1 })
-      if (n === GACHA_PER_COSTUME && inSpan(p.day)) gained.push(p)
-    } else if (inSpan(p.day) && (GAINED_TYPES.includes(p.type) || /, Costume$/.test(p.name)))
-      gained.push(p)
-  }
+  const gained = spans.filter((p) => GAINED_TYPES.includes(p.type) || /, Costume$/.test(p.name))
   const priceOf = (i: number) => formatMoney(num(sp.priceIdr[i]) ?? 0, num(sp.priceUsd[i]) ?? 0)
   const spending: RecapRow[] = spans.length
     ? [
         {
-          label: `Spent, ${spans.length} ${spans.length === 1 ? 'purchase' : 'purchases'}`,
+          label: `Total, ${spans.length} ${spans.length === 1 ? 'purchase' : 'purchases'}`,
           value: null,
           change: money(spans),
         },
-        ...types.map((t) => ({
+        // The breakdown would only repeat the total when there is one type.
+        ...(types.length < 2 ? [] : types).map((t) => ({
           label: t,
           value: null,
           change: money(spans.filter((p) => p.type === t)),
         })),
         ...gained.map((p) => ({ label: p.name, value: null, change: priceOf(p.i) })),
-        ...[...progress]
-          .filter(([, { n }]) => n < GACHA_PER_COSTUME)
-          .map(([who, { n, k }]) => ({
-            label: `${who} Costume Gacha · ${n} of ${GACHA_PER_COSTUME}`,
-            value: null,
-            change: `+${k}`,
-          })),
       ]
     : []
 
@@ -274,11 +283,12 @@ function column(
   const sections: RecapSection[] = [
     { title: 'Gems and vouchers', rows: gemsAndVouchers },
     { title: 'Mileage', rows: mileage },
-    { title: 'Molds', rows: molds },
+    { title: 'Molds opened', rows: moldsOpened },
+    { title: 'Shards', rows: shards },
     { title: 'Pulls', rows: pulls },
     { title: 'Spending', rows: spending },
   ]
-  return { title, span, sections, nikkes, costumes: costumesGot }
+  return { title, span, sections, pulls: recruitPulls, nikkes, costumes: costumesGot }
 }
 
 // Week and Month, anchored on the latest Profile snapshot like the Journal recap.

@@ -7,7 +7,7 @@ import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { costumeImage } from '@/services/costume/costumeDatabase'
-import { shardLabel } from '@/services/recap/gachaRecap'
+import { openedLabel, shardLabel } from '@/services/recap/gachaRecap'
 import { formatDate } from '@/services/stats/format'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'
 import { MOLD_TYPES } from '@/types/molds'
@@ -29,27 +29,28 @@ const options = computed(
   () => ready.value?.recap?.columns.map((c) => ({ value: c.title, label: c.title })) ?? [],
 )
 
-// Row art by label; the Nikke-named SSR rows and the counts have none.
-const ROW_ART: Record<string, Art> = {
-  Gems: color(currencyArt('gems')),
-  'Gems spent on pulls': color(currencyArt('gems')),
-  'Recruit vouchers': color(currencyArt('recruit_voucher')),
-  'Tickets spent on pulls': color(currencyArt('recruit_voucher')),
-  'Advanced recruit vouchers': color(currencyArt('adv_recruit_voucher')),
-  'Gold mileage': color(currencyArt('gold_mileage')),
-  'Silver mileage': color(currencyArt('silver_mileage')),
-}
+// Row art by label, a balance and its "spent" row alike; the SSR and copies rows have none.
+const ROW_ART: Record<string, Art> = {}
+const CURRENCY_ROWS = {
+  Gems: 'gems',
+  'Recruit vouchers': 'recruit_voucher',
+  'Advanced recruit vouchers': 'adv_recruit_voucher',
+  'Gold mileage': 'gold_mileage',
+  'Silver mileage': 'silver_mileage',
+} as const
+for (const [label, c] of Object.entries(CURRENCY_ROWS))
+  ROW_ART[label] = ROW_ART[`${label} spent`] = color(currencyArt(c))
 for (const t of MOLD_TYPES) {
   const art = color(moldArt(t))
-  ROW_ART[t] = art // the "+n opened" row
+  ROW_ART[openedLabel(t)] = art
   if (t !== 'HQ Mold' && t !== 'Purple Mold' && t !== 'Yellow Mold') {
     ROW_ART[shardLabel(t)] = art
     ROW_ART[`${shardLabel(t)} spent`] = art
   }
 }
 
-// The headline counts the five sections only, not the strips.
-const total = computed(() => column.value?.sections.reduce((n, s) => n + s.rows.length, 0) ?? 0)
+// The headline is the span's recruit pulls.
+const total = computed(() => column.value?.pulls ?? 0)
 // The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
 const shown = ref(0)
 watch(
@@ -94,11 +95,11 @@ const broken = ref(new Set<string>())
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span class="sr-only">{{ total }} changes, </span
+            <span class="sr-only">{{ total }} {{ total === 1 ? 'pull' : 'pulls' }}, </span
             >{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
-                : `${total === 1 ? 'change' : 'changes'}, `
+                : `${total === 1 ? 'pull' : 'pulls'}, `
             }}{{ column.span }}
           </p>
         </div>

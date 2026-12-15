@@ -38,32 +38,50 @@ describe('gachaRecap', () => {
     expect(gachaRecap(tabs({ Profile: [profile[0]] }), null)).toBeNull()
   })
 
-  it('shows net changes, hides zero ones, and spent gems from Event and Ordinary', () => {
+  it('pairs each balance with its spending, advanced vouchers from Event, plain from Ordinary', () => {
     const r = run({
       Event: [{ date: '2026-12-05', gems: 3000, tickets: 2, pulls: 12, totalSsr: 1 }],
-      Ordinary: [{ date: '2026-12-01', gems: 9999, totalSsr: 5 }], // baseline day: outside
+      Ordinary: [
+        { date: '2026-12-06', tickets: 5, pulls: 5, totalSsr: 0 },
+        { date: '2026-12-01', gems: 9999, totalSsr: 5 }, // baseline day: outside
+      ],
     })
     expect(rows(r, 'Gems and vouchers')).toEqual([
       { label: 'Gems', value: '180', change: '+30' },
-      { label: 'Gems spent on pulls', value: null, change: '-3,000' },
-      { label: 'Tickets spent on pulls', value: null, change: '-2' },
+      { label: 'Gems spent', value: null, change: '-3,000' },
+      { label: 'Recruit vouchers spent', value: null, change: '-5' }, // blank balance: no row
+      { label: 'Advanced recruit vouchers spent', value: null, change: '-2' },
     ])
     expect(rows(r, 'Mileage')).toEqual([])
-    expect(rows(r, 'Pulls')).toEqual([{ label: 'Event (12 pulls)', value: null, change: '+1' }])
+    expect(rows(r, 'Pulls')).toEqual([
+      { label: 'SSR from Event, 12 pulls', value: null, change: '1' },
+      { label: 'SSR from Ordinary, 5 pulls', value: null, change: '0' },
+    ])
+    expect(r.columns[0].pulls).toBe(17)
   })
 
-  it('counts sparks per currency, Union Chip earning none', () => {
+  it('shows mileage spent on exchanges, and copies per source in Pulls', () => {
     const r = run({
       Exchange: [
         { date: '2026-12-03', source: 'Gold Mileage' },
         { date: '2026-12-04', source: 'Gold Mileage' },
         { date: '2026-12-04', source: 'Union Chip' },
       ],
+      Extra: [{ date: '2026-12-04', source: 'Welfare Unit' }],
     })
-    expect(rows(r, 'Mileage')).toEqual([{ label: 'Gold sparks hit', value: null, change: '+2' }])
+    // goldMileage is 10 at both ends: the balance still shows, beside what was spent.
+    expect(rows(r, 'Mileage')).toEqual([
+      { label: 'Gold mileage', value: '10', change: '0' },
+      { label: 'Gold mileage spent', value: null, change: '-400' },
+    ])
+    expect(rows(r, 'Pulls')).toEqual([
+      { label: 'Copies from Gold Mileage', value: null, change: '2' },
+      { label: 'Copies from Union Chip', value: null, change: '1' },
+      { label: 'Copies from Welfare Unit', value: null, change: '1' },
+    ])
   })
 
-  it('totals purchases by plain date and tracks a costume gacha toward 6', () => {
+  it('totals purchases by plain date, a costume gacha gaining its costume at once', () => {
     const r = run({
       Spending: [
         {
@@ -83,24 +101,34 @@ describe('gachaRecap', () => {
         { date: '2026-12-01', packageName: 'Old', type: 'Music Pack', priceIdr: 1, priceUsd: 1 },
       ],
     })
-    const s = rows(r, 'Spending')
-    expect(s[0].label).toBe('Spent, 2 purchases')
-    expect(s.map((x) => x.label)).toContain('Anis Costume Gacha · 1 of 6')
-    expect(s.map((x) => x.label)).toContain('Anis Event Pass (December)')
+    expect(rows(r, 'Spending').map((x) => x.label)).toEqual([
+      'Total, 2 purchases',
+      'Costume Gacha',
+      'Event Pass',
+      'Anis Costume Gacha',
+      'Anis Event Pass (December)',
+    ])
   })
 
-  it('gains a costume when the 6th gacha row lands in the span', () => {
-    const old = Array.from({ length: 5 }, () => ({
-      date: '2026-11-20',
-      packageName: 'Anis Costume Gacha',
-      type: 'Costume Gacha',
-      priceIdr: 1,
-      priceUsd: 1,
-    }))
+  it('skips the type breakdown when there is one type', () => {
+    const r = run({
+      Spending: [
+        {
+          date: '2026-12-02',
+          packageName: 'Monthly',
+          type: 'Monthly Pass',
+          priceIdr: 79000,
+          priceUsd: 4.99,
+        },
+      ],
+    })
+    expect(rows(r, 'Spending').map((x) => x.label)).toEqual(['Total, 1 purchase'])
+  })
+
+  it('shows a costume gacha costume in the strip', () => {
     const r = run(
       {
         Spending: [
-          ...old,
           {
             date: '2026-12-03',
             packageName: 'Anis Costume Gacha',
@@ -113,7 +141,6 @@ describe('gachaRecap', () => {
       [costume({})],
     )
     expect(r.columns[0].costumes.map((c) => c.costume?.costumeName)).toEqual(['Sparkling Summer'])
-    expect(rows(r, 'Spending').some((x) => x.label.includes('of 6'))).toBe(false)
   })
 
   it('counts molds opened by type in the span only', () => {
@@ -123,11 +150,13 @@ describe('gachaRecap', () => {
         { date: '2026-12-01', moldType: 'Pilgrim Perfect Mold', pulls: 9, totalSsr: 0 },
       ],
     })
-    expect(rows(r, 'Molds')).toContainEqual({
-      label: 'Pilgrim Perfect Mold',
-      value: null,
-      change: '+2',
-    })
+    expect(rows(r, 'Molds opened')).toEqual([
+      { label: 'Pilgrim Perfect Molds opened', value: null, change: '2' },
+    ])
+    expect(rows(r, 'Pulls')).toEqual([
+      { label: 'SSR from molds, 2 opened', value: null, change: '1' },
+    ])
+    expect(r.columns[0].pulls).toBe(0) // molds are not recruit pulls
   })
 
   it('shows the shards spent on Perfect and tower opens, none on a normal HQ open', () => {
@@ -138,7 +167,7 @@ describe('gachaRecap', () => {
         { date: '2026-12-05', moldType: 'HQ Mold', pulls: 4, totalSsr: 1 },
       ],
     })
-    const spent = rows(r, 'Molds').filter((x) => x.label.endsWith('spent'))
+    const spent = rows(r, 'Shards').filter((x) => x.label.endsWith('spent'))
     expect(spent).toEqual([
       { label: 'HQ shards spent', value: null, change: '-150' },
       { label: 'Elysion shards spent', value: null, change: '-100' },
