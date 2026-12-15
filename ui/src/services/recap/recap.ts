@@ -93,13 +93,6 @@ const stage = (label: string, key: string, from: Snapshot, to: Snapshot): RecapR
     : [{ label, value: null, change: `${a} → ${b}` }]
 }
 
-const resource = (label: string, key: string, from: Snapshot, to: Snapshot): RecapRow[] => {
-  const [a, b] = [num(from[key]), num(to[key])]
-  return a === null || b === null || a === b
-    ? []
-    : [{ label, value: formatCount(b), change: formatSignedShort(b - a), unit: 'net' }]
-}
-
 function column(title: string, days: number, list: Snapshot[], cols: Columns): RecapColumn {
   const { base, latest, span, inSpan } = period(list, days)
 
@@ -135,11 +128,11 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
     {
       title: 'Recycle room and outpost',
       rows: [
-        ...each(RECYCLE, (label, key, a, b) => level(`Recycle ${label}`, key, a, b)),
+        ...each(RECYCLE, (label, key, a, b) => level(label, key, a, b)),
         ...level('Outpost level', 'outpostLevel', base, latest),
       ],
     },
-    { title: 'Resources', rows: each(RESOURCES, resource) },
+    { title: 'Resources', rows: each(RESOURCES, level) },
     {
       title: 'Gear and modules',
       rows: [

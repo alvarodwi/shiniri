@@ -83,7 +83,7 @@ describe('recap', () => {
       { label: 'Tribe tower', value: '103', change: '+3', unit: 'floors' },
     ])
     expect(rows(r, 'Week', 'Recycle room and outpost').map((x) => x.label)).toEqual([
-      'Recycle Personal',
+      'Personal', // the section title already says Recycle room
       'Outpost level',
     ])
     expect(rows(r, 'Week', 'Account')).toEqual([]) // blank baseline cell is not 0
@@ -103,8 +103,8 @@ describe('recap', () => {
       snap('2026-12-08', { credits: 4000, coreDust: 1200 }),
     ])
     expect(rows(r, 'Week', 'Resources')).toEqual([
-      { label: 'Credits', value: '4,000', change: '\u22121,000', unit: 'net' },
-      { label: 'Core dust', value: '1,200', change: '+300', unit: 'net' },
+      { label: 'Credits', value: '4,000', change: '\u22121,000' },
+      { label: 'Core dust', value: '1,200', change: '+300' },
     ])
   })
 

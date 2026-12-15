@@ -10,6 +10,7 @@ import { costumeImage } from '@/services/costume/costumeDatabase'
 import { openedLabel, shardLabel } from '@/services/recap/gachaRecap'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'
 import { MOLD_TYPES } from '@/types/molds'
+import { stickerStyle } from '@/utils/sticker'
 
 const store = useGachaRecapStore()
 onMounted(() => store.load())
@@ -29,6 +30,8 @@ const options = computed(
 )
 
 // Row art by label, a balance and its "spent" row alike; the SSR and copies rows have none.
+// Sections that count what happened, not a balance: nothing there is "None", not "No change".
+const EVENT_SECTIONS = new Set(['Molds opened', 'Pulls', 'Spending'])
 const ROW_ART: Record<string, Art> = {}
 const CURRENCY_ROWS = {
   Gems: 'gems',
@@ -79,8 +82,12 @@ const broken = ref(new Set<string>())
       Reading the sheet…
     </p>
     <template v-else-if="store.state.status === 'error'">
-      <p role="alert" class="py-4">{{ store.state.error }}</p>
-      <button type="button" class="focus press" @click="store.load()">Retry</button>
+      <p role="alert" class="flex flex-wrap items-center gap-2 py-4 text-sm">
+        <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
+        <button type="button" class="btn-tape focus" @click="store.load()">
+          <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
+        </button>
+      </p>
     </template>
     <p v-else-if="!ready" class="ink-soft py-8">Needs two daily snapshots</p>
     <template v-else-if="column">
@@ -93,8 +100,7 @@ const broken = ref(new Set<string>())
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span class="sr-only">{{ total }} {{ total === 1 ? 'pull' : 'pulls' }}, </span
-            >{{
+            <span v-if="!quiet" class="sr-only">{{ total }} </span>{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
                 : `${total === 1 ? 'pull' : 'pulls'}, `
@@ -103,7 +109,9 @@ const broken = ref(new Set<string>())
         </div>
         <section v-for="s in column.sections" :key="s.title" class="flex flex-col gap-1">
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
-          <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
+          <p v-if="!s.rows.length" class="ink-soft text-sm">
+            {{ EVENT_SECTIONS.has(s.title) ? 'None' : 'No change' }}
+          </p>
           <ul v-else class="grid grid-cols-[max-content_1fr] gap-x-3">
             <RecapLine
               v-for="r in s.rows"
@@ -122,13 +130,14 @@ const broken = ref(new Set<string>())
           None this {{ period.toLowerCase() }}
         </p>
         <ul v-else class="strip">
-          <li v-for="n in column.nikkes" :key="n.name" class="relative">
+          <li v-for="(n, i) in column.nikkes" :key="n.name" class="relative">
             <img
               v-if="ready.icons[n.name]"
               :src="ready.icons[n.name]"
               :alt="n.name"
               :title="n.name"
-              class="block h-14 w-14 object-cover"
+              class="photo-sticker block h-14 w-14"
+              :style="stickerStyle(i)"
             />
             <span v-else class="ink-soft text-sm">{{ n.name }}</span>
             <span

@@ -1,15 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import {
-  classArt,
-  color,
-  corpArt,
-  currencyArt,
-  recycleArt,
-  rockArt,
-  white,
-} from '@/components/gear/art'
+import { color, corpArt, currencyArt, recycleArt, rockArt, white } from '@/components/gear/art'
 import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -50,9 +42,6 @@ const RECYCLE_ROWS = [
   'Abnormal',
 ]
 const ROW_ART: Record<string, Art> = {
-  Attacker: white(classArt('Attacker')),
-  Defender: white(classArt('Defender')),
-  Supporter: white(classArt('Supporter')),
   Credits: color(currencyArt('credits')),
   'Battle data': color(currencyArt('battle_data')),
   'Core dust': color(currencyArt('core_dust')),
@@ -61,7 +50,7 @@ const ROW_ART: Record<string, Art> = {
 for (const m of ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'] as const) {
   ROW_ART[`${m} tower`] = white(corpArt(m))
 }
-for (const r of RECYCLE_ROWS) ROW_ART[`Recycle ${r}`] = color(recycleArt(r))
+for (const r of RECYCLE_ROWS) ROW_ART[r] = color(recycleArt(r))
 
 // The headline is floors climbed across all five towers.
 const total = computed(() => column.value?.floors ?? 0)
@@ -92,8 +81,12 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
       Reading the sheet…
     </p>
     <template v-else-if="store.state.status === 'error'">
-      <p role="alert" class="py-4">{{ store.state.error }}</p>
-      <button type="button" class="focus press" @click="store.load()">Retry</button>
+      <p role="alert" class="flex flex-wrap items-center gap-2 py-4 text-sm">
+        <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
+        <button type="button" class="btn-tape focus" @click="store.load()">
+          <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
+        </button>
+      </p>
     </template>
     <p v-else-if="!store.state.recap" class="ink-soft py-8">Needs two daily snapshots</p>
     <template v-else>
@@ -116,7 +109,9 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
         </div>
         <section v-for="s in column.sections" :key="s.title" class="flex flex-col gap-1">
           <h3 class="text-sm font-semibold tracking-wide uppercase">{{ s.title }}</h3>
-          <p v-if="!s.rows.length" class="ink-soft text-sm">No change</p>
+          <p v-if="!s.rows.length" class="ink-soft text-sm">
+            {{ s.title === 'Gear and modules' ? 'None' : 'No change' }}
+          </p>
           <ul v-else class="grid grid-cols-[max-content_1fr] gap-x-3">
             <RecapLine
               v-for="r in s.rows"

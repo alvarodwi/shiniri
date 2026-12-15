@@ -17,7 +17,7 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
       <span class="text-sm">{{ row.label }}</span>
       <span v-if="row.value !== null" class="ink-soft text-sm">now {{ row.value }}</span>
     </span>
-    <span v-if="art" class="art">
+    <span v-if="art" class="art" :class="{ glyph: art.white }">
       <Glyph v-if="art.white" :src="art.src" :index="index" />
       <img v-else :src="art.src" alt="" class="color-art" />
     </span>
@@ -57,6 +57,12 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
   width: 3.5rem;
   height: 3.5rem;
   pointer-events: none;
+}
+/* An inked glyph is solid ink, so it sits smaller than colour art or it outweighs the figure. */
+.art.glyph {
+  right: -8px;
+  width: 2.5rem;
+  height: 2.5rem;
 }
 .art :deep(img) {
   width: 100%;
