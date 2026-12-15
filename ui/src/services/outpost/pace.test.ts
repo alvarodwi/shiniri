@@ -29,32 +29,38 @@ describe('levelPace', () => {
   })
 })
 
+// The last logged milestone every projection counts from.
+const LAST = { date: '2026-12-04', level: 815 }
+
 describe('goalDate', () => {
-  it('lands the goal at pace from today, rounded to a day', () => {
-    // 4 levels at 2.6 days is 10.4 days.
-    expect(goalDate(2.6, 816, 820, TODAY)).toBe('2026-12-22')
+  it('lands the goal at pace from the last milestone, rounded to a day', () => {
+    // 6 levels at 2.28 days is 13.68 days, so 18 Dec, not counted from today.
+    expect(goalDate(2.28, LAST, 821)).toBe('2026-12-18')
+  })
+  it('can land before today when the pace has slipped', () => {
+    expect(goalDate(2.28, LAST, 817)! < TODAY).toBe(true)
   })
   it('will not guess past 200 levels', () => {
-    expect(goalDate(2.5, 816, 1016, TODAY)).toBe('2028-04-25')
-    expect(goalDate(2.5, 816, 1017, TODAY)).toBeNull()
+    expect(goalDate(2.5, LAST, 1015)).toBe('2028-04-17')
+    expect(goalDate(2.5, LAST, 1016)).toBeNull()
   })
 })
 
 describe('levelBy', () => {
   it('counts only whole levels the pace has reached by the date', () => {
     // 30 days at 2.5 is 12 levels; at 2.6 it is 11.5, so 11.
-    expect(levelBy(2.5, 816, '2027-01-11', TODAY)).toBe(828)
-    expect(levelBy(2.6, 816, '2027-01-11', TODAY)).toBe(827)
+    expect(levelBy(2.5, LAST, '2027-01-03')).toBe(827)
+    expect(levelBy(2.6, LAST, '2027-01-03')).toBe(826)
   })
-  it('stays where you are today', () => {
-    expect(levelBy(2.5, 816, TODAY, TODAY)).toBe(816)
+  it('stays at the milestone on its own day', () => {
+    expect(levelBy(2.5, LAST, LAST.date)).toBe(815)
   })
 })
 
 describe('paceHorizon', () => {
-  it('is the day the pace adds 200 levels', () => {
-    expect(paceHorizon(2.5, TODAY)).toBe('2028-04-25')
-    expect(levelBy(2.5, 816, paceHorizon(2.5, TODAY), TODAY)).toBe(1016)
+  it('is the day the pace adds 200 levels to the milestone', () => {
+    expect(paceHorizon(2.5, LAST)).toBe('2028-04-17')
+    expect(levelBy(2.5, LAST, paceHorizon(2.5, LAST))).toBe(1015)
   })
 })
 
@@ -75,22 +81,5 @@ describe('behind', () => {
   })
   it('has nothing to count from without a milestone', () => {
     expect(behind([], 2.5, 816, 2, TODAY)).toBeNull()
-  })
-  it('counts from a Profile reading newer than the last milestone', () => {
-    // 821 read two days ago: 821 by now, so a lagging log isn't read as ahead.
-    const reading = { date: '2026-12-10', level: 821 }
-    expect(behind(history, 2.5, 821, 0, TODAY, reading)).toEqual({
-      expected: 821,
-      levels: 0,
-      backed: 0,
-    })
-  })
-  it('ignores a Profile reading older than the last milestone', () => {
-    const reading = { date: '2026-11-20', level: 810 }
-    expect(behind(history, 2.5, 816, 2, TODAY, reading)).toEqual({
-      expected: 819,
-      levels: 3,
-      backed: 2,
-    })
   })
 })

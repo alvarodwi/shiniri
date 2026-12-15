@@ -168,7 +168,6 @@ describe('readLatest', () => {
     )
     expect(got.outpostLevel).toBe(747)
     expect(got.synchroLevel).toBe(800)
-    expect(got.synchroDate).toBe('2026-12-01')
     expect(got.stock).toEqual({
       date: '2026-12-02',
       have: { credits: 5, battleData: 6, coreDust: 0 },
@@ -182,7 +181,6 @@ describe('readLatest', () => {
     expect(await read({}, {})).toEqual({
       outpostLevel: null,
       synchroLevel: null,
-      synchroDate: null,
       stock: null,
     })
   })
