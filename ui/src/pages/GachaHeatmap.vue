@@ -16,6 +16,7 @@ import {
   type Day,
   type Grid,
   type Tone,
+  type Tally,
 } from '@/services/gachaHeatmap/heatmap'
 import { addDays } from '@/services/stats/rules'
 import { useGachaHeatmapStore } from '@/stores/gachaHeatmapStore'
@@ -141,6 +142,16 @@ const style = (cell: Day | null, grid: Grid) => {
   const tone = cellTone(cell, heatmap.value?.overall.rate ?? null, LIMITS[store.view].fullStrength)
   return tone ? { background: tint(tone), '--year': grid.year } : {}
 }
+// A weekday's counts, or the overall ones under `head`: the baseline the rows are measured against.
+const tallyLine = (head: string, t: Tally) =>
+  [
+    head,
+    `${t.pulls} ${noun.value}`,
+    `${t.ssr} SSR`,
+    t.expected !== undefined ? `${t.expected.toFixed(1)} expected` : pct(t.rate),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 // The legend's swatches: the green ramp by strength, then one full orange and one full grey.
 const legend = computed(() =>
   store.view === 'molds'
@@ -307,6 +318,7 @@ const most = computed(() => {
           <h3 class="running-head">Too few {{ noun }} to call a lucky day</h3>
           <p class="text-sm tabular-nums">{{ most }}.</p>
         </div>
+        <p class="text-xs tabular-nums">{{ tallyLine('Overall', heatmap.overall) }}</p>
         <ol v-if="full >= 2" class="m-0 flex list-none flex-col gap-3 p-0">
           <li
             v-for="(w, i) in heatmap.weekdays"
@@ -323,7 +335,9 @@ const most = computed(() => {
               <span class="absolute inset-y-0 left-1/2 w-px bg-current/40" />
               <span class="absolute inset-y-0.5 rounded-sm" :style="bar(w.diff)" />
             </span>
-            <span v-else class="text-xs italic">too few to tell</span>
+            <span v-else class="text-xs italic"
+              >under {{ LIMITS[store.view].minWeekday }} {{ noun }}</span
+            >
             <span class="text-sm tabular-nums">{{
               w.pulls < LIMITS[store.view].minWeekday
                 ? ''
@@ -332,9 +346,7 @@ const most = computed(() => {
                   : signed(w.diff)
             }}</span>
             <span class="col-start-2 col-end-4 text-xs font-normal tabular-nums">{{
-              w.expected !== undefined
-                ? `${w.pulls} molds · ${w.ssr} SSR · ${w.expected.toFixed(1)} expected`
-                : `${w.pulls} pulls · ${w.ssr} SSR · ${pct(w.rate)}`
+              tallyLine('', w)
             }}</span>
           </li>
         </ol>
