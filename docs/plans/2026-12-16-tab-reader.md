@@ -82,9 +82,9 @@ One commit per line. Each parser switches to the row view and its tests to `test
 | `outpost.ts` `readLatest` | `readTab` Profile | `readBlock` stays (10) |
 | `mileage.ts` (`mileageBalance`, `stockBalance`) | `readTab` ×4 | |
 | `overcore.ts` (`readOvercore` / copy starts) | `readTab` AllPulls + RosterLog | live `api` stays live; then delete `readTab` |
-| `recap/period.ts` `snapshots` | already columnar | use shared `latest` |
+| `recap/period.ts` `snapshots` | already columnar | ~~use shared `latest`~~ kept: it takes each day's last whole row, not the newest non-blank cell per column, so `latest` would change answers |
 | `stores/soloRaidStore.ts` (`toRecords`, `nextSeason`, `pastBosses`) | raw `A:G`, **formatted** | live read; Rush's "Mon YYYY" branch in `rush.ts` `recordMonth` goes |
-| `stores/levelStore.ts` (`lastLevel`, `levelHistory`) | raw `A:B` | live (`sheetsApi`); `lastLevel` needs the sheet row → `row` |
+| `stores/levelStore.ts` (`lastLevel`, `levelHistory`) | raw `A:B` | live (`sheetsApi`); `lastLevel` returns the date itself, so no sheet row is needed |
 | `stores/spendingStore.ts` (`toHistory`) | raw `A1:G` + `checkHeaders` | |
 | `nikkeDatabase.ts` (`toNikkes`) | raw + `checkHeaders` | `rules.ts` `missingFromPool` already columnar |
 | `costumeDatabase.ts` (`toCostumes`) | raw + `checkHeaders`, `priceUsd` by `findIndex` | `priceUsd` optional (9) |
