@@ -7,6 +7,7 @@ import { baseline, overcoreValues } from './overcoreTestData'
 import { NIKKE_DATABASE_TAB, EXTRA_TAB } from '@/config/sheets'
 import type { Banner } from '@/services/banner/banners'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readFake } from '@/services/sheets/testTables'
 
 const DB = "'NikkeDatabase'!A1:L"
 const dbRow = (code: string, name: string, manufacturer: string, id = '12', limited = false) => [
@@ -40,7 +41,7 @@ function fakeApi() {
   }
   return {
     values,
-    getValues: vi.fn(async (_id: string, range: string) => values[range] ?? []),
+    getValues: vi.fn(async (_id: string, range: string) => readFake(values, range)),
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),
     batchUpdateValues: vi.fn<SheetsApi['batchUpdateValues']>(async (_id, data) => ({
       updatedRanges: data.map((d) => d.range),

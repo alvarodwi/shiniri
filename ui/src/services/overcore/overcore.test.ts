@@ -13,7 +13,7 @@ import {
 import { OVERCORE_LINES, OVERSPEC_LINE } from '@/config/overcoreLines'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { HeaderMismatchError } from '@/services/sheets/tabWriter'
+import { readFake, table } from '@/services/sheets/testTables'
 
 const AP_H = ['date', 'nikke', 'source', 'spook', 'copy', 'isOvercore']
 const RL_H = ['date', 'nameCode', 'nikke', 'copies']
@@ -30,6 +30,8 @@ const pulls = [
   ['2026-11-24', 'Liter', 'Mold', '', '', ''],
   ['x'],
 ]
+// Header-first rows as a table.
+const t = (rows: string[][]) => table(rows[0].join(' '), rows.slice(1))
 const nikke = (name: string, manufacturer: string): Nikke => ({
   nameCode: '1',
   name,
@@ -69,7 +71,7 @@ describe('overcore', () => {
   })
 
   it('copyStarts uses the last AllPulls copy, else the baseline, else 0', () => {
-    const s = copyStarts(pulls, roster)
+    const s = copyStarts(t(pulls), t(roster))
     expect(s.baseline).toBe('2026-11-21')
     expect([s.start('Rapi'), s.start('Noah'), s.start('Liter'), s.start('Nobody')]).toEqual([
       11, 11, 0, 0,
@@ -78,22 +80,22 @@ describe('overcore', () => {
 
   it('a blank copy on the last row falls back to the baseline', () => {
     const p = [AP_H, ['2026-11-24', 'Rapi', 'Event', '', '12', ''], ['2026-11-25', 'Rapi', 'Event']]
-    expect(copyStarts(p, roster).start('Rapi')).toBe(10)
+    expect(copyStarts(t(p), t(roster)).start('Rapi')).toBe(10)
   })
 
   it('a dated RosterLog row with a blank name does not set the baseline', () => {
     const r = [RL_H, ['2026-11-01', '', '', ''], ...roster.slice(1)]
-    expect(copyStarts(pulls, r).baseline).toBe('2026-11-21')
+    expect(copyStarts(t(pulls), t(r)).baseline).toBe('2026-11-21')
   })
 
   it('an error value in AllPulls copy throws naming it and the Nikke', () => {
     const p = [AP_H, ['2026-11-24', 'Rapi', 'Event', '', '#VALUE!', '']]
-    expect(() => copyStarts(p, roster)).toThrow('AllPulls copy shows #VALUE! for Rapi')
+    expect(() => copyStarts(t(p), t(roster))).toThrow('AllPulls copy shows #VALUE! for Rapi')
   })
 
   it('same Nikke twice in a save is C8 then C9', () => {
     expect(
-      findOvercores(['Rapi', 'Rapi', 'Liter'], '2026-11-26', copyStarts(pulls, roster)),
+      findOvercores(['Rapi', 'Rapi', 'Liter'], '2026-11-26', copyStarts(t(pulls), t(roster))),
     ).toEqual([
       { name: 'Rapi', copy: 12 },
       { name: 'Rapi', copy: 13 },
@@ -101,11 +103,11 @@ describe('overcore', () => {
   })
 
   it('a save on or before the baseline finds nothing, even at copy 11', () => {
-    expect(findOvercores(['Noah'], '2026-11-21', copyStarts(pulls, roster))).toEqual([])
+    expect(findOvercores(['Noah'], '2026-11-21', copyStarts(t(pulls), t(roster)))).toEqual([])
   })
 
   it('no RosterLog rows means no baseline and nothing found', () => {
-    expect(findOvercores(['Noah'], '2026-11-26', copyStarts(pulls, [RL_H]))).toEqual([])
+    expect(findOvercores(['Noah'], '2026-11-26', copyStarts(t(pulls), t([RL_H])))).toEqual([])
   })
 
   it('overcoreRows title-cases the maker and blanks unknown Nikkes', () => {
@@ -162,13 +164,12 @@ describe('overcore', () => {
   }
   const fakeApi = (values: Record<string, string[][]>) =>
     ({
-      getValues: vi.fn(async (_id: string, range: string) => values[range] ?? []),
+      getValues: vi.fn(async (_id: string, range: string) => readFake(values, range)),
     }) as unknown as SheetsApi
 
   it('checkOvercores throws on an AllPulls header mismatch', async () => {
     const api = fakeApi({ "'AllPulls'!A1:F": [['date', 'nikke']], "'RosterLog'!A1:D": roster })
-    await expect(checkOvercores(api, input)).rejects.toThrow(HeaderMismatchError)
-    await expect(checkOvercores(api, input)).rejects.toThrow(/^AllPulls: /)
+    await expect(checkOvercores(api, input)).rejects.toThrow('Tab AllPulls has no header "copy".')
   })
 
   it('checkOvercores returns rows and remark', async () => {

@@ -1,10 +1,9 @@
 import { OVERCORE_LINES, OVERSPEC_LINE } from '@/config/overcoreLines'
 import { ALL_PULLS_TAB, ROSTER_LOG_TAB } from '@/config/sheets'
-import type { TabSpec } from '@/config/sheets'
 import { asText, cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { checkHeaders, columnLetter } from '@/services/sheets/tabWriter'
+import { readTabs, rowsOf, type Table, type TabRead } from '@/services/sheets/tabReader'
 import type { Cell } from '@/types/sheet'
 
 export type OvercoreSource = 'Social' | 'Event' | 'Ordinary' | 'Mold' | 'Exchange' | 'Extra'
@@ -33,24 +32,28 @@ export function painLevel(from: OvercoreSource, detail: string): number {
   }
 }
 
-// Both inputs include their header row.
+export const COPY_READS: TabRead[] = [
+  { tab: ALL_PULLS_TAB, columns: ['nikke', 'copy'] },
+  { tab: ROSTER_LOG_TAB, columns: ['date', 'nikke', 'copies'] },
+]
+
 export function copyStarts(
-  allPulls: string[][],
-  rosterLog: string[][],
+  allPulls: Table | undefined,
+  rosterLog: Table | undefined,
 ): { baseline: string | null; start: (name: string) => number } {
-  const roster = rosterLog.slice(1).map((r) => ({
-    date: cellToIsoDate(String(r[0] ?? '')),
-    name: String(r[2] ?? '').trim(),
-    copies: Number(r[3]),
+  const roster = rowsOf(rosterLog).map((r) => ({
+    date: cellToIsoDate(String(r.cell('date'))),
+    name: r.text('nikke'),
+    copies: Number(r.cell('copies')),
   }))
   // Matches the sheet formula, which needs both a date and a name.
   const dated = roster.filter((r) => r.date && r.name)
   const baseline = dated.length ? dated.map((r) => r.date).reduce((a, b) => (b < a ? b : a)) : null
   const lastCopy = new Map<string, number | null>()
-  for (const r of allPulls.slice(1)) {
-    const name = String(r[1] ?? '').trim()
+  for (const r of rowsOf(allPulls)) {
+    const name = r.text('nikke')
     if (!name) continue
-    const copy = String(r[4] ?? '').trim()
+    const copy = r.text('copy')
     // An error cell must fail the save, not silently skip an Overcore row.
     if (copy !== '' && Number.isNaN(Number(copy)))
       throw new Error(`AllPulls copy shows ${copy} for ${name}`)
@@ -127,23 +130,6 @@ export function remark(
   return overspec ? `${line} ${OVERSPEC_LINE}` : line
 }
 
-// The whole tab from row 1, after checking its headers.
-export async function readTab(api: SheetsApi, spec: TabSpec): Promise<string[][]> {
-  const last = columnLetter(spec.headers.length)
-  const rows = await api.getValues(
-    spec.spreadsheetId,
-    `'${spec.tab.replace(/'/g, "''")}'!A1:${last}`,
-    'UNFORMATTED_VALUE',
-  )
-  try {
-    checkHeaders(spec, rows[0] ?? [])
-  } catch (e) {
-    if (e instanceof Error) e.message = `${spec.tab}: ${e.message}`
-    throw e
-  }
-  return rows
-}
-
 // What a roster stage is called once `copy` copies are owned: Base, 1★ to 3★, then C1 up (C8+ is Overcore).
 export function stageOf(copy: number): string {
   if (copy <= 0) return 'Not owned'
@@ -152,11 +138,8 @@ export function stageOf(copy: number): string {
 }
 
 export async function readCopyStarts(api: SheetsApi): Promise<ReturnType<typeof copyStarts>> {
-  const [allPulls, rosterLog] = await Promise.all([
-    readTab(api, ALL_PULLS_TAB),
-    readTab(api, ROSTER_LOG_TAB),
-  ])
-  return copyStarts(allPulls, rosterLog)
+  const cols = await readTabs(api, COPY_READS)
+  return copyStarts(cols[ALL_PULLS_TAB.tab], cols[ROSTER_LOG_TAB.tab])
 }
 
 export async function checkOvercores(
