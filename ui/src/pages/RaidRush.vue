@@ -10,7 +10,6 @@ import { propertyOf } from '@/services/bosses/bosses'
 import {
   bestSeason,
   frameTier,
-  recordMonth,
   rushTotal,
   rushYear,
   rushYears,
@@ -51,15 +50,12 @@ const rushLines = computed(() =>
   WEAKNESSES.map((w) => ({ w, s: rush.value.best.find((s) => s.weakness.trim() === w) })),
 )
 
-const month = (date: string) => {
-  const at = recordMonth(date)
-  return at ? MONTHS[Number(at.slice(5, 7)) - 1] : ''
-}
+const month = (at: string | null) => (at ? MONTHS[Number(at.slice(5, 7)) - 1] : '')
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
-// A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
+// The damage cell reads unformatted, so plain digits get their separators here.
 const withSeparators = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 const subLine = (s: SoloRecord) =>
-  [month(s.date), withSeparators(s.damage)].filter(Boolean).join(' · ')
+  [month(s.month), withSeparators(s.damage)].filter(Boolean).join(' · ')
 // Fixed per-year boss tilts and per-season tag colours (never random), so each step turns up its own.
 const BOSS_TILT = [8, -7, 5]
 const bossTilt = (y: number) => ({ rotate: `${BOSS_TILT[y % BOSS_TILT.length]}deg` })

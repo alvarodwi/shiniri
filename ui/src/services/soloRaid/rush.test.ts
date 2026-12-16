@@ -1,19 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  bestSeason,
-  frameTier,
-  recordMonth,
-  rushYear,
-  rushTotal,
-  rushYears,
-  unreadableSeasons,
-} from './rush'
+import { bestSeason, frameTier, rushYear, rushTotal, rushYears, unreadableSeasons } from './rush'
 import type { SoloRecord } from './soloRaidRows'
 
-const rec = (season: number, date: string): SoloRecord => ({
+const rec = (season: number, month: string | null): SoloRecord => ({
   season,
-  date,
+  month,
   boss: '',
   weakness: '',
   damage: '',
@@ -24,25 +16,19 @@ const rec = (season: number, date: string): SoloRecord => ({
 describe('rushYears', () => {
   it('groups seasons by attempt year from 2026 on, oldest first inside a year', () => {
     const years = rushYears([
-      rec(30, '2025-12-10'),
-      rec(44, '2026-10-15'),
-      rec(43, '2026-09-12'),
-      rec(56, '2027-01-14'),
-      rec(57, ''),
+      rec(30, '2025-12'),
+      rec(44, '2026-10'),
+      rec(43, '2026-09'),
+      rec(56, '2027-01'),
+      rec(57, null),
     ])
     expect([...years.keys()]).toEqual([2026, 2027])
     expect(years.get(2026)!.map((r) => r.season)).toEqual([43, 44])
     expect(years.get(2027)!.map((r) => r.season)).toEqual([56])
   })
 
-  it('reads the month-formatted cells the real sheet shows', () => {
-    const years = rushYears([rec(43, 'November 2026'), rec(30, 'December 2025')])
-    expect([...years.keys()]).toEqual([2026])
-    expect(years.get(2026)!.map((r) => r.season)).toEqual([43])
-  })
-
   it('is empty with nothing from 2026 on', () => {
-    expect(rushYears([rec(30, '2025-12-10')]).size).toBe(0)
+    expect(rushYears([rec(30, '2025-12')]).size).toBe(0)
   })
 })
 
@@ -50,37 +36,23 @@ describe('rushYear', () => {
   const ranked = (season: number, date: string, rank: string) => ({ ...rec(season, date), rank })
 
   it('opens on the latest year with a ranked season, else the latest year', () => {
-    const jan = rushYears([ranked(44, '2026-11-02', '#12'), ranked(56, '2027-01-14', '')])
+    const jan = rushYears([ranked(44, '2026-11', '#12'), ranked(56, '2027-01', '')])
     expect(rushYear(jan)).toBe(2026)
-    const feb = rushYears([ranked(44, '2026-11-02', '#12'), ranked(56, '2027-01-14', '4%')])
+    const feb = rushYears([ranked(44, '2026-11', '#12'), ranked(56, '2027-01', '4%')])
     expect(rushYear(feb)).toBe(2027)
-    expect(rushYear(rushYears([rec(56, '2027-01-14')]))).toBe(2027)
+    expect(rushYear(rushYears([rec(56, '2027-01')]))).toBe(2027)
     expect(rushYear(new Map())).toBeNull()
   })
 })
 
 describe('unreadableSeasons', () => {
   it('names the seasons whose month cannot be read', () => {
-    expect(unreadableSeasons([rec(43, 'November 2026'), rec(44, '2026-9'), rec(45, '')])).toEqual([
-      44, 45,
-    ])
-  })
-})
-
-describe('recordMonth', () => {
-  it('reads an ISO day or a month-formatted cell as YYYY-MM', () => {
-    expect(recordMonth('2026-09-12')).toBe('2026-09')
-    expect(recordMonth('November 2026')).toBe('2026-11')
-    expect(recordMonth('Sep 2026')).toBe('2026-09')
-  })
-
-  it('is null for anything else', () => {
-    for (const s of ['', 'soon', 'Smarch 2026']) expect(recordMonth(s)).toBeNull()
+    expect(unreadableSeasons([rec(43, '2026-11'), rec(44, null), rec(45, null)])).toEqual([44, 45])
   })
 })
 
 describe('bestSeason and frameTier', () => {
-  const ranked = (season: number, rank: string): SoloRecord => ({ ...rec(season, ''), rank })
+  const ranked = (season: number, rank: string): SoloRecord => ({ ...rec(season, null), rank })
 
   it('takes a placement over any %, then the lower one, skipping unranked seasons', () => {
     expect(
@@ -100,7 +72,7 @@ describe('bestSeason and frameTier', () => {
 
 describe('rushTotal', () => {
   const hit = (season: number, weakness: string, damage: string): SoloRecord => ({
-    ...rec(season, ''),
+    ...rec(season, null),
     weakness,
     damage,
   })

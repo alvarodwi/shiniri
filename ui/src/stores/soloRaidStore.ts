@@ -2,8 +2,15 @@ import { defineStore } from 'pinia'
 
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readTabs } from '@/services/sheets/tabReader'
 import { readColumnA, writeTabsAtEnd } from '@/services/sheets/tabWriter'
-import { nextSeason, pastBosses, toRecords, toRow } from '@/services/soloRaid/soloRaidRows'
+import {
+  SOLO_RAID_READ,
+  nextSeason,
+  pastBosses,
+  toRecords,
+  toRow,
+} from '@/services/soloRaid/soloRaidRows'
 import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 import { sheetsApi } from '@/stores/authStore'
 import type { RaidEntry, RankMode, Weakness } from '@/types/soloRaid'
@@ -52,11 +59,10 @@ export const useSoloRaidStore = defineStore('soloRaid', {
       this.status = 'loading'
       this.error = null
       try {
-        const rows = await api.getValues(SOLO_RAID_TAB.spreadsheetId, `'${SOLO_RAID_TAB.tab}'!A:G`)
-        const col = (i: number) => rows.map((r) => String(r[i] ?? ''))
-        this.entry.season = nextSeason(col(0))
-        this.bosses = pastBosses(col(2))
-        this.records = toRecords(rows)
+        const t = (await readTabs(api, [SOLO_RAID_READ]))[SOLO_RAID_TAB.tab]
+        this.entry.season = nextSeason(t)
+        this.bosses = pastBosses(t)
+        this.records = toRecords(t)
         this.status = 'idle'
         return true
       } catch (e) {
