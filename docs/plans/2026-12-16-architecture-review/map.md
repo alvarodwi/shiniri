@@ -1,0 +1,22 @@
+# Architecture review, 2026-12-16: open findings
+
+A review of the hot spots in `ui/` found seven deepening opportunities. #1 (one way to walk rows) and
+#2 (one way to read a tab) shipped as the tab reader (`docs/plans/archive/2026-12-16-tab-reader.md`,
+ADR 0025). The rest are tickets here, in suggested order. Each is `needs-triage`: grill it (design
+questions, then a spec) before any code.
+
+| Ticket | Finding | Strength |
+| --- | --- | --- |
+| `01-report-numeric-answers.md` | Report ranks by parsing formatted answer text | Worth exploring |
+| `02-level-plan-out-of-levelupsim.md` | Untested projection logic in `LevelUpSim.vue` | Worth exploring |
+| `03-one-solo-raid-model.md` | Solo Raid still parsed twice | Worth exploring, weaker after the tab reader |
+| `04-computed-read-stores.md` | Four stores repeat one loading lifecycle | Speculative |
+| `05-one-route-table.md` | Every page edits three route lists | Speculative |
+
+Settled facts, so no one re-derives them:
+
+- Caching is not a finding. Read-only pages already share the IndexedDB read cache through
+  `cachedSheetsApi` (ADR 0018); live `sheetsApi` is for reads that decide a write.
+- Reads go through `readTabs` by header name, unformatted (`docs/state/sheet-writer.md`, ADR 0025).
+  Only Outpost's Metadata `readBlock` reads directly.
+- The vocabulary is `/codebase-design`'s: module, interface, depth, seam, adapter, leverage, locality.
