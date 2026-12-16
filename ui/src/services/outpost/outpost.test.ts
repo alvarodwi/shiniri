@@ -9,7 +9,7 @@ import {
   MAXED,
   needFor,
   oneHourBoxes,
-  readLatest,
+  latestOf,
   readLevelCosts,
   readRates,
   toLevel,
@@ -19,8 +19,8 @@ import {
   type Rates,
 } from './outpost'
 
-import { PROFILE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { table } from '@/services/sheets/testTables'
 
 // Level 700 from the Metadata tab; the expected boxes are what BoxCalc showed at that level.
 const L700: Rates = { credits: 755.0721, battleData: 8547.4458, coreDust: 1.3506 }
@@ -148,16 +148,16 @@ describe('readRates', () => {
   })
 })
 
-describe('readLatest', () => {
-  const read = (...rows: Record<string, unknown>[]) =>
-    readLatest(
-      api({
-        'A1:AU': [
-          [...PROFILE_TAB.headers],
-          ...rows.map((r) => PROFILE_TAB.headers.map((h) => r[h] ?? '')),
-        ],
-      }),
+describe('latestOf', () => {
+  const read = async (...rows: Record<string, unknown>[]) => {
+    const heads = [...new Set(rows.flatMap(Object.keys))]
+    return latestOf(
+      table(
+        heads.join(' '),
+        rows.map((r) => heads.map((h) => r[h] ?? '')),
+      ),
     )
+  }
   const stock = { date: '2026-12-02', credits: 5, battleData: 6, coreDust: 0 }
 
   it('takes the newest row that has each value', async () => {

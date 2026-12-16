@@ -1,7 +1,7 @@
 import { LEVEL_COST_TAB, OUTPOST_RATES_TAB, PROFILE_TAB, type TabSpec } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { readTab } from '@/services/overcore/overcore'
+import { readTabs, rowsOf, type Table, type TabRead } from '@/services/sheets/tabReader'
 import { checkHeaders } from '@/services/sheets/tabWriter'
 
 export const HOURS = [1, 2, 4, 8, 12, 24] as const
@@ -131,32 +131,34 @@ export type Latest = {
   stock: { date: string; have: Rates } | null
 }
 
+const LATEST_READ: TabRead = {
+  tab: PROFILE_TAB,
+  columns: ['date', 'outpostLevel', 'synchroLevel', ...RESOURCES],
+}
+
 // Rows are appended, so the last one with a value is the newest.
-export async function readLatest(api: SheetsApi): Promise<Latest> {
-  const at = (h: string) => PROFILE_TAB.headers.indexOf(h)
-  const rows = (await readTab(api, PROFILE_TAB)).slice(1).reverse()
-  const num = (r: unknown[], h: string) => (r[at(h)] === '' ? NaN : Number(r[at(h)]))
-  const newest = (h: string) => rows.find((r) => num(r, h) > 0)
-  const level = (h: string) => {
-    const r = newest(h)
-    return r ? num(r, h) : null
-  }
-  const full = rows.find((r) => RESOURCES.every((k) => num(r, k) >= 0))
+export function latestOf(profile: Table | undefined): Latest {
+  const rows = rowsOf(profile).reverse()
+  const newest = (h: string) => rows.find((r) => (r.num(h) ?? 0) > 0)?.num(h) ?? null
+  const full = rows.find((r) => RESOURCES.every((k) => (r.num(k) ?? -1) >= 0))
   return {
-    outpostLevel: level('outpostLevel'),
-    synchroLevel: level('synchroLevel'),
+    outpostLevel: newest('outpostLevel'),
+    synchroLevel: newest('synchroLevel'),
     stock: full
       ? {
-          date: cellToIsoDate(String(full[at('date')])),
+          date: cellToIsoDate(String(full.cell('date'))),
           have: {
-            credits: num(full, 'credits'),
-            battleData: num(full, 'battleData'),
-            coreDust: num(full, 'coreDust'),
+            credits: full.num('credits')!,
+            battleData: full.num('battleData')!,
+            coreDust: full.num('coreDust')!,
           },
         }
       : null,
   }
 }
+
+export const readLatest = async (api: SheetsApi) =>
+  latestOf((await readTabs(api, [LATEST_READ])).Profile)
 
 // One box: whole units, rounded down per box like BoxCalc's ROUNDDOWN.
 export const boxValue = (perMin: number, mod: number, hours: number) =>
