@@ -12,8 +12,13 @@ UI:
 
 - `writeTabsAtEnd` in `ui/src/services/sheets/tabWriter.ts`. One call writes every target tab of one
   spreadsheet plus its audit row. Returns `{ updatedRanges }` for the data tabs only.
-- Reads used by forms and the Log: `readColumnA`, `readRows`, `nextEmptyRow`, `checkHeaders`,
+- Reads the writer and its guards need: `readColumnA`, `readRows`, `nextEmptyRow`, `checkHeaders`,
   `columnLetter` (same file). Errors: `HeaderMismatchError`, `TargetNotEmptyError`.
+- Every other UI read goes through `readTabs(api, reads, read?)` in
+  `ui/src/services/sheets/tabReader.ts` (tests: `tabReader.test.ts`). A `TabRead` names a tab and the
+  columns wanted; the result is `Columns` (tab name → column name → cells). Row view over one table:
+  `rowsOf`, `datedRows` (by game day, then sheet order), `latest`, `text`, `num`. Test helpers in
+  `testTables.ts`: `table('date pulls', rows)` and `readFake` for range-keyed fake APIs.
 - `SheetsApi` (`getValues`, `batchGetValues` (optional on an implementation; the proxy always forwards it), `batchUpdateValues`, `ensureRows`) and `createSheetsApi` in
   `ui/src/services/google/sheetsApi.ts`. The app's instance is `sheetsApi` in
   `ui/src/stores/authStore.ts`. After a successful `batchUpdateValues` it drops the read cache's
@@ -41,6 +46,14 @@ CLI:
   `Refusing to write: ... is not empty.`). Tested in `tabWriter.test.ts` and `test_sheets.py`.
 - Headers are checked before any write: the first row must equal the `TabSpec` headers after
   trimming. Mismatch writes nothing, audit tab included.
+- Reads go by header name and are unformatted (ADR 0025): `readTabs` reads each tab's header row,
+  then only the named columns, batched per spreadsheet. A missing header throws `Tab X has no header
+  "y".` unless the column is in `optional` (read as blank; `priceUsd` uses it). Every column of a
+  tab comes back padded to the tab's longest, so trailing blanks are `''`. Extra or reordered
+  columns never break a read. The one exception is Outpost's Metadata blocks (`readBlock` in
+  `ui/src/services/outpost/outpost.ts`), which are hand-laid blocks, not logged tabs.
+- The caller picks `cachedSheetsApi` or live `sheetsApi`. `readTabs` holds no state; the stats
+  store passes `memoRanges()` for its in-memory copy, so a live read is never served from memory.
 - Next row comes from the last non-empty cell of column A, read at call time, unformatted. Every
   row therefore needs a value in column A, and a function cell is refused there.
 - One `values:batchUpdate` carries all data and the audit row, so the audit row exists only if the

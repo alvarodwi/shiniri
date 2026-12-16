@@ -12,14 +12,15 @@ are under `ui/src/`.
   ref passed down as `v-model:period`, so Week or Month stays picked across both tabs. Each tab shows its
   own Week | Month `TapGroup`, which picks the column the one `StickyNote` shows. Route in
   `router/index.ts`.
-- Logic: `services/recap/recap.ts#recap` takes the loader's columns for `RECAP_READS` and returns
+- Logic: `services/recap/recap.ts#recap` takes the read columns for `RECAP_READS` and returns
   `{ asOf, columns: [Week, Month] }`, or `null` when fewer than two snapshots exist (page says "Needs two
   daily snapshots"). Each column is `{ title, span, floors, sections }`; a row is
   `{ label, value, change, unit? }`. Tests: `services/recap/recap.test.ts`.
-- Shared helpers (`snapshots`, `period`, `datedRows`) live in `services/recap/period.ts`; `ui-gacha-recap.md`
+- Shared helpers (`snapshots`, `period`) live in `services/recap/period.ts`, rows come from
+  `datedRows` (`services/sheets/tabReader.ts`); `ui-gacha-recap.md`
   uses them too.
-- Store: `stores/recapStore.ts` reads the three tabs through the Facts loader and shares the stats read
-  cache (`useStatsStore`). Loading, error and ready states; the error shows the loader's message and a
+- Store: `stores/recapStore.ts` reads the three tabs through `useStatsStore().load` and shares the stats read
+  cache (`useStatsStore`). Loading, error and ready states; the error shows the read's message and a
   Retry tape.
 
 ## Invariants and rules
