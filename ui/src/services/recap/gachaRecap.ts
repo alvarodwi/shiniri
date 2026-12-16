@@ -166,18 +166,6 @@ function column(
     ...profile('Silver mileage', 'silverMileage', exchanged('Silver Mileage') * SPARK),
   ]
 
-  // hqShardsOf / towerShardsOf read whole tabs as rows, header first.
-  const asRows = (tab: Cols, names: string[], days_: { day: string; i: number }[]) => [
-    names,
-    ...days_.map(({ day, i }) => names.map((n) => (n === 'date' ? day : tab?.[n]?.[i]))),
-  ]
-  const moldNames = ['date', 'moldType', 'pulls', 'totalSsr']
-  const moldRows = asRows(cols.Mold, moldNames, datedRows(cols.Mold))
-  const towerNames = ['date', 'elysionTower', 'missilisTower', 'tetraTower', 'pilgrimTower']
-  const profileRows = [
-    towerNames,
-    ...list.map((s) => towerNames.map((n) => (n === 'date' ? s.day : s[n]))),
-  ]
   const opened = new Map<string, number>()
   for (const r of mold) {
     const type = text(cols.Mold.moldType[r.i])
@@ -185,11 +173,11 @@ function column(
   }
   const shardRow = (label: string, from: number | undefined, to: number | undefined) =>
     from === undefined || to === undefined ? [] : net(label, from, to)
-  const towerFrom = towerShardsOf(moldRows, profileRows, base.day)
-  const towerTo = towerShardsOf(moldRows, profileRows, latest.day)
+  const towerFrom = towerShardsOf(cols.Mold, cols.Profile, base.day)
+  const towerTo = towerShardsOf(cols.Mold, cols.Profile, latest.day)
   const moldsOpened = [...opened].filter(([, n]) => n).map(([t, n]) => happened(openedLabel(t), n))
   const shards = [
-    ...shardRow('HQ shards', hqShardsOf(moldRows, base.day), hqShardsOf(moldRows, latest.day)),
+    ...shardRow('HQ shards', hqShardsOf(cols.Mold, base.day), hqShardsOf(cols.Mold, latest.day)),
     ...Object.keys(towerTo ?? {}).flatMap((k) =>
       shardRow(shardLabel(k), towerFrom?.[k as never], towerTo?.[k as never]),
     ),

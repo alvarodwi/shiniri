@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  HQ_SHARDS_AT,
+  hqShardsOf,
   isPerfect,
   moldFamily,
   moldPool,
@@ -12,6 +14,7 @@ import {
 } from './moldRows'
 
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
+import { table } from '@/services/sheets/testTables'
 import type { MoldsEntry } from '@/types/molds'
 
 const nikke = (
@@ -130,23 +133,34 @@ describe('tower shards', () => {
   })
 
   it('adds floors since the calibration day and takes 50 per mold opened after it', () => {
-    const profile = [
-      ['date', 'elysionTower', 'missilisTower', 'tetraTower', 'pilgrimTower'],
+    const profile = table('date elysionTower missilisTower tetraTower pilgrimTower', [
       ['2026-12-01', '890', '890', '890', '890'],
       ['2026-12-02', '895', '895', '895', '895'],
       ['2026-12-03', '900', '900', '900', '900'],
-    ]
-    const mold = [
-      ['date', 'moldType', 'pulls'],
+    ])
+    const mold = table('date moldType pulls', [
       ['2026-12-02', 'Elysion Mold', '1'], // before the reading: already in it
       ['2026-12-03', 'Elysion Mold', '2'],
-    ]
+    ])
     const out = towerShardsOf(mold, profile)
     // 896..900: 1+1+1+1+5 = 9 normal; 900 is a Perfect floor in every tower
     expect(out?.['Elysion Mold']).toBe(104 + 9 - 100)
     expect(out?.['Pilgrim Mold']).toBe(149 + 9)
     expect(out?.['Pilgrim Perfect Mold']).toBe(25)
     expect(out?.['Tetra Perfect Mold']).toBe(15)
-    expect(towerShardsOf(mold, [profile[0]])).toBeNull()
+    expect(towerShardsOf(mold, {})).toBeNull()
+  })
+})
+
+describe('hqShardsOf', () => {
+  it('starts at the calibration and counts only rows from its date', () => {
+    const mold = table('date moldType pulls totalSsr', [
+      ['2026-10-24', 'HQ Mold', 4, 0], // before: already in the reading
+      [HQ_SHARDS_AT.date, 'HQ Mold', 10, 3],
+      ['2099-01-01', 'Yellow Mold', 10, 0],
+      ['2099-01-02', 'HQ Perfect Mold', 1, 1],
+    ])
+    expect(hqShardsOf(mold)).toBe(HQ_SHARDS_AT.shards + 7 * 12 - 50)
+    expect(hqShardsOf({})).toBe(HQ_SHARDS_AT.shards)
   })
 })

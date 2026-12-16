@@ -1,8 +1,20 @@
-import { MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
-import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
+import { PROFILE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { towerShardsOf, type TowerShardKey } from '@/services/molds/moldRows'
-import { readTab } from '@/services/overcore/overcore'
+import {
+  SHARD_READS,
+  TOWER_COLUMNS,
+  towerShardsOf,
+  type TowerShardKey,
+} from '@/services/molds/moldRows'
+import {
+  latest,
+  readTabs,
+  rowsOf,
+  text,
+  type Columns,
+  type Row,
+  type TabRead,
+} from '@/services/sheets/tabReader'
 import { MAKERS } from '@/services/tower/rotation'
 
 export type TowerNow = {
@@ -19,39 +31,29 @@ export type Modes = {
   stale: string | null
 }
 
-// Profile rows are appended, so the last non-blank cell of a column is the newest.
-function latest(rows: string[][], head: string[], column: string): string | null {
-  const col = head.indexOf(column)
-  const cell =
-    col < 0
-      ? undefined
-      : rows
-          .map((r) => String(r[col] ?? '').trim())
-          .filter(Boolean)
-          .at(-1)
-  return cell ?? null
-}
+const latestText = (rows: Row[], column: string) => text(latest(rows, column)) || null
 
 const floorOf = (cell: string | null) => (cell !== null && /^\d+$/.test(cell) ? Number(cell) : null)
 
-// Rows are the Mold and Profile tabs, header first. Floors are the newest the Profile holds; shards
-// are what the Molds page shows for those floors.
-export function buildModes(moldRows: string[][], profileRows: string[][], today: string): Modes {
-  const head = (profileRows[0] ?? []).map(String)
-  const rows = profileRows.slice(1)
-  const shards = towerShardsOf(moldRows, profileRows)
-  const lastDay = rows
-    .map((r) => cellToIsoDate(String(r[0] ?? '')))
-    .filter(Boolean)
-    .at(-1)
+const PROFILE_COLUMNS = ['date', 'normalCampaign', 'hardCampaign', 'tribeTower', ...TOWER_COLUMNS]
+export const MODES_READS: TabRead[] = [
+  SHARD_READS[0],
+  { tab: PROFILE_TAB, columns: PROFILE_COLUMNS },
+]
+
+// Floors are the newest the Profile holds; shards are what the Molds page shows for those floors.
+export function buildModes(cols: Columns, today: string): Modes {
+  const rows = rowsOf(cols.Profile)
+  const shards = towerShardsOf(cols.Mold, cols.Profile)
+  const lastDay = rows.filter((r) => r.day).at(-1)?.day
   return {
     campaign: {
-      normal: latest(rows, head, 'normalCampaign'),
-      hard: latest(rows, head, 'hardCampaign'),
+      normal: latestText(rows, 'normalCampaign'),
+      hard: latestText(rows, 'hardCampaign'),
     },
-    tribe: floorOf(latest(rows, head, 'tribeTower')),
+    tribe: floorOf(latestText(rows, 'tribeTower')),
     towers: MAKERS.map((tower) => {
-      const floor = floorOf(latest(rows, head, `${tower.toLowerCase()}Tower`))
+      const floor = floorOf(latestText(rows, `${tower.toLowerCase()}Tower`))
       const at = (perfect: boolean) =>
         shards![`${tower}${perfect ? ' Perfect' : ''} Mold` as TowerShardKey]
       return {
@@ -65,6 +67,5 @@ export function buildModes(moldRows: string[][], profileRows: string[][], today:
 }
 
 export async function readModes(api: SheetsApi, today: string): Promise<Modes> {
-  const [mold, profile] = await Promise.all([readTab(api, MOLD_TAB), readTab(api, PROFILE_TAB)])
-  return buildModes(mold, profile, today)
+  return buildModes(await readTabs(api, MODES_READS), today)
 }

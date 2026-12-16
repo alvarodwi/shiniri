@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { balanceTrack, mileageBalance, stockBalance } from './mileage'
 
 import { PROFILE_TAB } from '@/config/sheets'
-import { HQ_SHARDS_AT, hqShardsOf } from '@/services/molds/moldRows'
 
 const profileRow = (date: string, silver: unknown, gold: unknown) =>
   PROFILE_TAB.headers.map((h) =>
@@ -57,21 +56,6 @@ describe('mileageBalance', () => {
       balance: 11,
       since: '2026-11-19',
     })
-  })
-})
-
-describe('hqShardsOf', () => {
-  it('starts at the calibration and counts only rows from its date', () => {
-    // Mold: [date, moldType, pulls, totalSsr, ...]
-    const rows = [
-      H,
-      ['2026-10-24', 'HQ Mold', 4, 0], // before: already in the reading
-      [HQ_SHARDS_AT.date, 'HQ Mold', 10, 3],
-      ['2099-01-01', 'Yellow Mold', 10, 0],
-      ['2099-01-02', 'HQ Perfect Mold', 1, 1],
-    ]
-    expect(hqShardsOf(rows)).toBe(HQ_SHARDS_AT.shards + 7 * 12 - 50)
-    expect(hqShardsOf([H])).toBe(HQ_SHARDS_AT.shards)
   })
 })
 
