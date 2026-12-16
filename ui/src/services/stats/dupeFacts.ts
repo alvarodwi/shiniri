@@ -4,10 +4,11 @@ import {
   NIKKE_DATABASE_TAB,
   ROSTER_LOG_TAB,
 } from '@/config/sheets'
+import { datedRows, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
-import { ATTRIBUTES, dated, traits, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
+import { ATTRIBUTES, traits, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
@@ -29,8 +30,6 @@ const DB = NIKKE_DATABASE_TAB.tab
 const NONE = 'None' // an empty tracker is a real answer
 const MAX_COPY = 11 // core 7
 
-const text = (cell: unknown) => String(cell ?? '').trim()
-
 // The NIKKE with dupes waiting, in tab order. A negative row is a logging gap.
 function holding(cols: Columns) {
   const t = cols[TRACKER]
@@ -45,7 +44,7 @@ function holding(cols: Columns) {
 
 // Pulls that left a dupe: copy 2 to 11. The formula leaves copy blank up to the RosterLog baseline.
 const dupePulls = (cols: Columns) =>
-  dated(cols, ALL_PULLS_TAB.tab, 'date').flatMap(({ day, get }) => {
+  datedRows(cols[ALL_PULLS_TAB.tab]).flatMap(({ day, text: get }) => {
     const copy = Number(get('copy'))
     return copy >= 2 && copy <= MAX_COPY ? [{ day, nikke: get('nikke'), copy }] : []
   })
@@ -53,7 +52,7 @@ const dupePulls = (cols: Columns) =>
 // Each dupe with the first RosterLog date that reaches its copy (undefined while unused). A date
 // before the pull is a logging gap and drops the dupe.
 function history(cols: Columns) {
-  const roster = dated(cols, ROSTER_LOG_TAB.tab, 'date').map(({ day, get }) => ({
+  const roster = datedRows(cols[ROSTER_LOG_TAB.tab]).map(({ day, text: get }) => ({
     day,
     nikke: get('nikke'),
     copies: Number(get('copies')),

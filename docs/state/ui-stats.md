@@ -36,7 +36,7 @@ Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.
   the same for Campaign and Tower (`clearLine`, `clearRows`, `countClears`, `busiest`).
 - `ui/src/services/stats/ranges.ts`: the Date range filter (`dateRange`, `customRange`), `RANGE_PRESETS`,
   `ANY_PERIOD`, `inRange`, `dateFields` and `chipText`.
-- `ui/src/services/stats/loader.ts`: `createLoader()`, the header-and-column reads (batched per spreadsheet when the API has `batchGetValues`) and the cache. Two reads of one tab merge their columns.
+- Reads: `readTabs` in `ui/src/services/sheets/tabReader.ts` (`sheet-writer.md`), with `memoRanges()` as the store's in-memory copy. Two reads of one tab merge their columns. Row walking uses its row view (`rowsOf`, `datedRows`, `text`).
   `roll.ts`: `rollValues`, the random pick of every filter. Both have tests beside them.
 - The card, its stores, the page and its sheets are in `ui-stats-card.md`.
 
@@ -93,9 +93,9 @@ A new tab or header is a sheet change the owner makes by hand. Say so when a fac
 ## Loading and cache
 
 - Nothing loads at app start. A tab loads when a fact that reads it is shown.
-- `load` reads the header row (`'Tab'!1:1`) once per tab, finds each declared column by header
-  name, then reads that column (`'Tab'!C:C`). It uses `UNFORMATTED_VALUE`.
-- The cache is a `Map` inside the store, keyed on `spreadsheetId!range`, holding the read's
+- `load` is `readTabs` (`sheet-writer.md`): the header row (`'Tab'!1:1`) once per tab, then each
+  declared column (`'Tab'!C:C`), unformatted, columns padded to the tab's length.
+- The cache is `memoRanges()` inside the store, keyed on `spreadsheetId!range`, holding the read's
   promise. It lives in memory for the session, so concurrent asks share one read. A failed read is
   evicted so Retry refetches. Below it, `cachedSheetsApi` keeps reads across reloads (`ui-read-cache.md`).
 - `setFilter` re-runs `show` against the cache, so changing a filter makes no new read.

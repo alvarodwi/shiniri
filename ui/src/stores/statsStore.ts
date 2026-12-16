@@ -2,9 +2,9 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { memoRanges, readTabs } from '@/services/sheets/tabReader'
 import { FACTS } from '@/services/stats/facts'
 import type { Breakdown, Fact, Values } from '@/services/stats/facts'
-import { createLoader } from '@/services/stats/loader'
 import { rollValues } from '@/services/stats/roll'
 import { cachedSheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
@@ -28,7 +28,9 @@ export type Card =
 
 export const useStatsStore = defineStore('stats', () => {
   const card = ref<Card>({ status: 'idle' })
-  const load = createLoader()
+  // In-memory for the session, above the IndexedDB read cache: one read per header row and column.
+  const memo = memoRanges()
+  const load = (api: SheetsApi, fact: Pick<Fact, 'reads'>) => readTabs(api, fact.reads, memo)
 
   // Kept so Retry on a failed roll picks again instead of landing on a pending card.
   let lastPick: ((options: Options) => Values) | undefined

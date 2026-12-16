@@ -14,7 +14,7 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
 
 ## Invariants and rules
 
-- Costumes: reads `A1:I`; `priceUsd` is found by header name (Free = 0 shows a Free sticker, blank or
+- Costumes: reads by header (`readCostumes`); `priceUsd` is an optional column (Free = 0 shows a Free sticker, blank or
   text shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
   `character/mi/<name>.webp`. The page column is `max-w-2xl`; the album is a fixed two columns and ends with an "End of the album" line once every result is loaded (never on a no-match search). Paperback album: search, the owned count with the total spent, and a
   Refresh tape on a yellow note; then owned costumes sorted by `newestReleaseFirst` (newest release

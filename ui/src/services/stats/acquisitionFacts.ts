@@ -1,4 +1,5 @@
 import { ACQUISITION_LOG_TAB, NIKKE_DATABASE_TAB } from '@/config/sheets'
+import { text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
@@ -16,8 +17,6 @@ const STAGES: Record<string, string> = {
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`c${n}`, `core ${n}`])),
 }
 const SLOTS = Object.keys(STAGES)
-
-const text = (cell: unknown) => String(cell ?? '').trim()
 
 type Copy = { day: string; source: string }
 // A filled slot is date, newline, source. '?' (untracked), blank and row 2's slot number are null.

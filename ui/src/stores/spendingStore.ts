@@ -4,7 +4,8 @@ import { SPENDING_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { checkHeaders, writeTabsAtEnd } from '@/services/sheets/tabWriter'
+import { readTabs } from '@/services/sheets/tabReader'
+import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import {
   lastPrices,
   packageName,
@@ -32,15 +33,11 @@ const newEntry = (): SpendingEntry => ({
   notes: '',
 })
 
-async function readHistory(api: SheetsApi): Promise<Purchase[]> {
-  const rows = await api.getValues(
-    SPENDING_TAB.spreadsheetId,
-    `'${SPENDING_TAB.tab}'!A1:G`,
-    'UNFORMATTED_VALUE',
+const HISTORY_COLUMNS = ['packageName', 'type', 'priceIdr', 'priceUsd', 'platform']
+const readHistory = async (api: SheetsApi): Promise<Purchase[]> =>
+  toHistory(
+    (await readTabs(api, [{ tab: SPENDING_TAB, columns: HISTORY_COLUMNS }]))[SPENDING_TAB.tab],
   )
-  checkHeaders(SPENDING_TAB, rows[0] ?? [])
-  return toHistory(rows.slice(1))
-}
 
 export const useSpendingStore = defineStore('spending', {
   state: () => ({

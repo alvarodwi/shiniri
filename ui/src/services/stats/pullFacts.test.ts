@@ -3,12 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { FACTS, fillQuestion } from './facts'
 import type { Values } from './facts'
 
+import { table } from '@/services/sheets/testTables'
+
 const TODAY = '2026-11-28'
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
-
-// Columns by name, from rows in header order.
-const table = (headers: string, rows: unknown[][]) =>
-  Object.fromEntries(headers.split(' ').map((h, i) => [h, rows.map((r) => r[i])]))
 
 type Tabs = Partial<
   Record<

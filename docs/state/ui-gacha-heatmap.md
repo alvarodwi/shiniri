@@ -5,8 +5,7 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
 
 ## Data
 
-- One read serves both views (`READS`, through the shared facts loader `createLoader`, via
-  `useStatsStore().load`), so the toggle recomputes from the cache. Exchange and Extra are not read.
+- One read serves both views (`READS`, through `readTabs` via `useStatsStore().load`), so the toggle recomputes from the cache. Exchange and Extra are not read.
 - Pulls: `Social`, `Event`, `Ordinary` (`date`, `pulls`, `totalSsr`). A day is the sum over the three
   tabs placed on that game day (`cellGameDay`).
 - Molds: `Mold` (`date`, `moldType`, `pulls`, `totalSsr`). Plain molds only: Perfect molds always hit,
@@ -30,7 +29,7 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
   opened in the Molds view); `expected` is set only by Molds. `diff` is rate minus overall (Pulls) or
   (SSR minus expected) per open (Molds). `cellTone(cell, overallRate, fullStrength)` gives hue (SSR above
   or below the cell's `expected`, else overall rate times its pulls) and strength
-  (`min(pulls / fullStrength, 1)`). `LIMITS[kind]` holds the thresholds. `READS` is what the loader reads.
+  (`min(pulls / fullStrength, 1)`). `LIMITS[kind]` holds the thresholds. `READS` is what it reads.
 - `stores/gachaHeatmapStore.ts`: `show(api, now)` with `state` (loading, ready, empty, error) and
   `view` (`'pulls' | 'molds'`, default Pulls; kept while the app is open, reset on reload, like
   Report's period) and `filter` (default `'all'`;

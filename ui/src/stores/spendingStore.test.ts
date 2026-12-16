@@ -5,6 +5,7 @@ import { useSpendingStore } from './spendingStore'
 
 import { NIKKE_DATABASE_TAB, SPENDING_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readFake } from '@/services/sheets/testTables'
 
 const DB = "'NikkeDatabase'!A1:L"
 const HISTORY = "'Spending'!A1:G"
@@ -24,7 +25,7 @@ function fakeApi(history: unknown[][] = []) {
     ],
   }
   return {
-    getValues: vi.fn(async (_id: string, range: string) => (values[range] ?? []) as string[][]),
+    getValues: vi.fn(async (_id: string, range: string) => readFake(values, range) as string[][]),
     batchGetValues(
       this: { getValues: (id: string, range: string) => Promise<string[][]> },
       id: string,
@@ -57,11 +58,11 @@ describe('spendingStore', () => {
   it('fails the load on a renamed header', async () => {
     const api = fakeApi()
     api.getValues.mockImplementation(async (_id, range) =>
-      range === HISTORY ? [['Date', 'packageName']] : [],
+      range === "'Spending'!1:1" ? [['date', 'Package name']] : [],
     )
     const store = useSpendingStore()
     expect(await store.load(api)).toBe(false)
-    expect(store.error).toMatch(/date/)
+    expect(store.error).toMatch(/packageName/)
   })
 
   it('fills the monthly pass prices from the last one', async () => {

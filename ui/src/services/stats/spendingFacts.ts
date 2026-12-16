@@ -1,4 +1,5 @@
 import { SPENDING_TAB } from '@/config/sheets'
+import { rowsOf, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -9,16 +10,7 @@ import {
   formatPercent,
 } from '@/services/stats/format'
 import { ANY_PERIOD, dateFields, dateRange, inRange } from '@/services/stats/ranges'
-import {
-  addDays,
-  best,
-  cellGameDay,
-  daysBetween,
-  entry,
-  longestGap,
-  reply,
-  sum,
-} from '@/services/stats/rules'
+import { addDays, best, daysBetween, entry, longestGap, reply, sum } from '@/services/stats/rules'
 import { SPENDING_TYPES } from '@/types/spending'
 import type { SpendingType } from '@/types/spending'
 
@@ -33,21 +25,19 @@ const COSTUME_TYPES: string[] = [
 ] satisfies SpendingType[]
 const PASS_DAYS = 30
 
-const text = (cell: unknown) => String(cell ?? '').trim()
-
 // Rows with any content, in row order. An undeclared column reads as blank.
 function purchases(cols: Columns) {
-  const t = cols[tab]
-  const length = Math.max(0, ...Object.values(t).map((column) => column.length))
-  return Array.from({ length }, (_, i) => ({
-    date: t.date?.[i],
-    day: cellGameDay(t.date?.[i]) ?? '',
-    name: text(t.packageName?.[i]),
-    type: text(t.type?.[i]),
-    idr: Number(t.priceIdr?.[i] ?? 0),
-    usd: Number(t.priceUsd?.[i] ?? 0),
-    platform: text(t.platform?.[i]),
-  })).filter((p) => p.type || p.idr)
+  return rowsOf(cols[tab])
+    .map((r) => ({
+      date: r.cell('date'),
+      day: r.day ?? '',
+      name: r.text('packageName'),
+      type: r.text('type'),
+      idr: Number(r.cell('priceIdr')),
+      usd: Number(r.cell('priceUsd')),
+      platform: r.text('platform'),
+    }))
+    .filter((p) => p.type || p.idr)
 }
 type Purchase = ReturnType<typeof purchases>[number]
 

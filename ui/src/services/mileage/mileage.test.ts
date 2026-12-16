@@ -1,35 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import { balanceTrack, mileageBalance, stockBalance } from './mileage'
+import { balanceTrack, mileageBalance, readMileages, stockBalance } from './mileage'
 
-import { PROFILE_TAB } from '@/config/sheets'
-import { HQ_SHARDS_AT, hqShardsOf } from '@/services/molds/moldRows'
+import { MOCK_SHEETS } from '@/services/mock/fixtures'
+import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
+import { table } from '@/services/sheets/testTables'
 
-const profileRow = (date: string, silver: unknown, gold: unknown) =>
-  PROFILE_TAB.headers.map((h) =>
-    h === 'date' ? date : h === 'silverMileage' ? silver : h === 'goldMileage' ? gold : '',
-  )
-const H = ['header']
-const PROFILE = [
-  H,
-  profileRow('2026-11-19', 120, 150),
-  profileRow('2026-11-18', 100, 999), // older, even listed later
-]
-// Event: [date, rateUpName, rateUpType, gems, tickets, pulls, ...]
-const EVENT = [
-  H,
-  ['2026-11-19', 'A', 'Regular', 0, 10, 10], // same day: skipped
-  ['2026-11-20', 'A', 'Regular', 0, 40, 40],
-  ['2026-11-21', 'A', 'Regular', 3000, 20, 30],
-]
-// Ordinary: [date, gems, tickets, pulls, ...]
-const ORDINARY = [H, ['2026-11-20', 0, 5, 5]]
-const EXCHANGE = [
-  H,
-  ['2026-11-21', 'Rapi', 'Gold Mileage', ''],
-  ['2026-11-19', 'Rapi', 'Gold Mileage', ''], // same day: skipped
-  ['2026-11-22', 'Flora', 'Silver Mileage', ''],
-]
+const PROFILE = table('date silverMileage goldMileage', [
+  ['2026-11-19', 120, 150],
+  ['2026-11-18', 100, 999], // older, even listed later
+])
+const EVENT = table('date gems tickets pulls', [
+  ['2026-11-19', 0, 10, 10], // same day: skipped
+  ['2026-11-20', 0, 40, 40],
+  ['2026-11-21', 3000, 20, 30],
+])
+const ORDINARY = table('date gems tickets pulls', [['2026-11-20', 0, 5, 5]])
+const EXCHANGE = table('date nikke source', [
+  ['2026-11-21', 'Rapi', 'Gold Mileage'],
+  ['2026-11-19', 'Rapi', 'Gold Mileage'], // same day: skipped
+  ['2026-11-22', 'Flora', 'Silver Mileage'],
+])
 
 describe('mileageBalance', () => {
   it('adds later pulls and takes 200 per later exchange of that kind', () => {
@@ -44,54 +35,30 @@ describe('mileageBalance', () => {
   })
 
   it('is null without a usable Profile row', () => {
-    expect(mileageBalance([H], EVENT, EXCHANGE, 'gold')).toBeNull()
+    expect(mileageBalance({}, EVENT, EXCHANGE, 'gold')).toBeNull()
     expect(
-      mileageBalance([H, profileRow('2026-11-19', '', '')], EVENT, EXCHANGE, 'gold'),
+      mileageBalance(table('date goldMileage', [['2026-11-19', '']]), EVENT, EXCHANGE, 'gold'),
     ).toBeNull()
   })
 
   it('reads serial dates', () => {
     // 46345 is 2026-11-19
-    const p = [H, profileRow('46345', 0, 10)]
-    expect(mileageBalance(p, [H, [46346, '', '', 0, 1, 1]], [H], 'gold')).toEqual({
+    const p = table('date goldMileage', [['46345', 10]])
+    expect(mileageBalance(p, table('date pulls', [[46346, 1]]), {}, 'gold')).toEqual({
       balance: 11,
       since: '2026-11-19',
     })
   })
 })
 
-describe('hqShardsOf', () => {
-  it('starts at the calibration and counts only rows from its date', () => {
-    // Mold: [date, moldType, pulls, totalSsr, ...]
-    const rows = [
-      H,
-      ['2026-10-24', 'HQ Mold', 4, 0], // before: already in the reading
-      [HQ_SHARDS_AT.date, 'HQ Mold', 10, 3],
-      ['2099-01-01', 'Yellow Mold', 10, 0],
-      ['2099-01-02', 'HQ Perfect Mold', 1, 1],
-    ]
-    expect(hqShardsOf(rows)).toBe(HQ_SHARDS_AT.shards + 7 * 12 - 50)
-    expect(hqShardsOf([H])).toBe(HQ_SHARDS_AT.shards)
-  })
-})
-
 describe('stockBalance', () => {
-  const row = (date: string, paid: unknown, free: unknown, voucher: unknown, adv: unknown) =>
-    PROFILE_TAB.headers.map((h) =>
-      h === 'date'
-        ? date
-        : h === 'paidGems'
-          ? paid
-          : h === 'freeGems'
-            ? free
-            : h === 'recruitVouchers'
-              ? voucher
-              : h === 'advRecruitVouchers'
-                ? adv
-                : '',
-    )
-  const profile = [H, row('2026-11-19', 1000, 500, 20, 7)]
-  const ordinary = [H, ['2026-11-19', 600, 9], ['2026-11-20', 900, 3]]
+  const row = (date: string, ...v: unknown[]) =>
+    table('date paidGems freeGems recruitVouchers advRecruitVouchers', [[date, ...v]])
+  const profile = row('2026-11-19', 1000, 500, 20, 7)
+  const ordinary = table('date gems tickets', [
+    ['2026-11-19', 600, 9],
+    ['2026-11-20', 900, 3],
+  ])
 
   it('takes later Event and Ordinary spend off gems, and each page its own vouchers', () => {
     expect(stockBalance(profile, EVENT, ordinary, 'gems')).toEqual({
@@ -103,7 +70,7 @@ describe('stockBalance', () => {
   })
 
   it('is null without a snapshot holding a number', () => {
-    expect(stockBalance([H, row('2026-11-19', '', '', '', '')], EVENT, ordinary, 'gems')).toBeNull()
+    expect(stockBalance(row('2026-11-19', '', '', '', ''), EVENT, ordinary, 'gems')).toBeNull()
   })
 })
 
@@ -127,5 +94,13 @@ describe('balanceTrack', () => {
     expect(balanceTrack(165, 165, 200)).toBeNull()
     expect(balanceTrack(3, 5, 1)).toBeNull()
     expect(balanceTrack(165, -35, 200)).toBeNull()
+  })
+})
+
+describe('readMileages', () => {
+  it('reads every balance from the mock sheet', async () => {
+    const read = await readMileages(createMockSheetsApi(MOCK_SHEETS))
+    expect(read.gold?.since).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(read.gems?.since).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

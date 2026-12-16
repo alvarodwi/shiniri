@@ -1,8 +1,6 @@
 import { EVENT_TAB, EXCHANGE_TAB, ORDINARY_TAB, PROFILE_TAB } from '@/config/sheets'
-import type { TabSpec } from '@/config/sheets'
-import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { readTab } from '@/services/overcore/overcore'
+import { datedRows, readTabs, type Table, type TabRead } from '@/services/sheets/tabReader'
 
 // One pull earns 1 mileage; one exchanged copy costs SPARK.
 export const SPARK = 200
@@ -30,43 +28,33 @@ const STOCKS: Record<StockKind, string[]> = {
 // Despite the name, any balance with its snapshot date.
 export type Mileage = { balance: number; since: string }
 
-const day = (c: unknown) => cellToIsoDate(String(c ?? ''))
-
-// The latest Profile row dated with a number in any of `cols`, as [row, summed value].
-function snapshot(profile: unknown[][], cols: string[]) {
-  const idx = cols.map((c) => PROFILE_TAB.headers.indexOf(c))
-  const has = (r: unknown[]) =>
-    idx.some((i) => String(r[i] ?? '').trim() !== '' && !isNaN(Number(r[i])))
-  const snap = profile
-    .slice(1)
-    .filter((r) => day(r[0]) && has(r))
-    .reduce<unknown[] | null>((a, r) => (!a || day(r[0]) >= day(a[0]) ? r : a), null)
-  return snap && { since: day(snap[0]), value: idx.reduce((n, i) => n + (Number(snap[i]) || 0), 0) }
+// The latest dated Profile row with a number in any of `cols`, as its day and summed value.
+function snapshot(profile: Table | undefined, cols: string[]) {
+  const snap = datedRows(profile)
+    .filter((r) => cols.some((c) => r.num(c) !== null))
+    .at(-1)
+  return snap && { since: snap.day, value: cols.reduce((n, c) => n + (snap.num(c) ?? 0), 0) }
 }
 
-// Sum of `column` over rows dated after `since`; same-day rows can't be placed against the snapshot.
-const after = (rows: unknown[][], tab: TabSpec, column: string, since: string) =>
-  rows
-    .slice(1)
-    .filter((r) => day(r[0]) > since)
-    .reduce((n, r) => n + (Number(r[tab.headers.indexOf(column)]) || 0), 0)
+// Rows dated after `since`; same-day rows can't be placed against the snapshot.
+const after = (t: Table | undefined, since: string) => datedRows(t).filter((r) => r.day > since)
+const sumAfter = (t: Table | undefined, column: string, since: string) =>
+  after(t, since).reduce((n, r) => n + (r.num(column) ?? 0), 0)
 
 // The latest Profile snapshot, plus pulls and minus exchanges dated after its game day. Same-day rows
-// are skipped: a row has no time, so it can't be placed before or after the snapshot. Every input
-// includes its header row. Null without a dated Profile row.
+// are skipped: a row has no time, so it can't be placed before or after the snapshot. Null without a
+// dated Profile row.
 export function mileageBalance(
-  profile: unknown[][],
-  pulls: unknown[][],
-  exchange: unknown[][],
+  profile: Table | undefined,
+  pulls: Table | undefined,
+  exchange: Table | undefined,
   kind: MileageKind,
 ): Mileage | null {
   const snap = snapshot(profile, [`${kind}Mileage`])
   if (!snap) return null
   const source = kind === 'gold' ? 'Gold Mileage' : 'Silver Mileage'
-  const earned = after(pulls, kind === 'gold' ? EVENT_TAB : ORDINARY_TAB, 'pulls', snap.since)
-  const spent = exchange
-    .slice(1)
-    .filter((r) => day(r[0]) > snap.since && String(r[2] ?? '').trim() === source).length
+  const earned = sumAfter(pulls, 'pulls', snap.since)
+  const spent = after(exchange, snap.since).filter((r) => r.text('source') === source).length
   return { balance: snap.value + earned - spent * SPARK, since: snap.since }
 }
 
@@ -74,30 +62,40 @@ export function mileageBalance(
 // purchases aren't logged, so this only ever falls. Event pays with advanced vouchers, Ordinary with
 // plain ones; both pay gems.
 export function stockBalance(
-  profile: unknown[][],
-  event: unknown[][],
-  ordinary: unknown[][],
+  profile: Table | undefined,
+  event: Table | undefined,
+  ordinary: Table | undefined,
   kind: StockKind,
 ): Mileage | null {
   const snap = snapshot(profile, STOCKS[kind])
   if (!snap) return null
+  const column = kind === 'gems' ? 'gems' : 'tickets'
   const spent =
-    (kind !== 'vouchers'
-      ? after(event, EVENT_TAB, kind === 'gems' ? 'gems' : 'tickets', snap.since)
-      : 0) +
-    (kind !== 'advVouchers'
-      ? after(ordinary, ORDINARY_TAB, kind === 'gems' ? 'gems' : 'tickets', snap.since)
-      : 0)
+    (kind !== 'vouchers' ? sumAfter(event, column, snap.since) : 0) +
+    (kind !== 'advVouchers' ? sumAfter(ordinary, column, snap.since) : 0)
   return { balance: snap.value - spent, since: snap.since }
 }
 
-// All balances from one read of each tab.
+const READS: TabRead[] = [
+  {
+    tab: PROFILE_TAB,
+    columns: ['date', 'goldMileage', 'silverMileage', ...Object.values(STOCKS).flat()],
+  },
+  { tab: EVENT_TAB, columns: ['date', 'gems', 'tickets', 'pulls'] },
+  { tab: ORDINARY_TAB, columns: ['date', 'gems', 'tickets', 'pulls'] },
+  { tab: EXCHANGE_TAB, columns: ['date', 'source'] },
+]
+
+// All balances from one read.
 export async function readMileages(
   api: SheetsApi,
 ): Promise<Record<MileageKind | StockKind, Mileage | null>> {
-  const [profile, event, ordinary, exchange] = await Promise.all(
-    [PROFILE_TAB, EVENT_TAB, ORDINARY_TAB, EXCHANGE_TAB].map((t) => readTab(api, t)),
-  )
+  const {
+    Profile: profile,
+    Event: event,
+    Ordinary: ordinary,
+    Exchange: exchange,
+  } = await readTabs(api, READS)
   return {
     gold: mileageBalance(profile, event, exchange, 'gold'),
     silver: mileageBalance(profile, ordinary, exchange, 'silver'),

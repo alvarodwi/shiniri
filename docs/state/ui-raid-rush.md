@@ -13,7 +13,6 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
   same season still steps).
 - Logic: `ui/src/services/soloRaid/rush.ts`, tested in `rush.test.ts`:
   - `rushYears`: seasons by year, from `RUSH_FIRST_YEAR`, oldest first.
-  - `recordMonth`: reads column B as a month (`November 2026`) or as an ISO day.
   - `rushYear`: the year the page opens on.
   - `unreadableSeasons`: seasons whose month can't be read.
   - `bestSeason` and `frameTier`.
@@ -22,7 +21,7 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
 
 ## Invariants & rules
 
-- Data comes from `useSoloRaidStore().records` (formatted text). The page loads them itself when it
+- Data comes from `useSoloRaidStore().records`: each carries `month` (YYYY-MM from the unformatted date cell, null when unreadable); the page writes separators into plain-digit damage. The page loads them itself when it
   is opened first. It is never `cachedSheetsApi` (ADR 0018): the same read sets Solo's next season.
 - Opening year (`rushYear`): the latest year with a ranked season, else the latest year. A
   January with only a pending season still opens on last year. The stepper (`SeasonStepper`,

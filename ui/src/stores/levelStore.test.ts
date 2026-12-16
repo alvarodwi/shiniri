@@ -8,7 +8,6 @@ import type { SheetsApi } from '@/services/google/sheetsApi'
 
 const DATE = '2026-11-19'
 const COL_A = "'LevelLog'!A:A"
-const COL_AB = "'LevelLog'!A:B"
 
 function fakeApi(levels: string[]) {
   const values: Record<string, string[][]> = {
@@ -16,9 +15,10 @@ function fakeApi(levels: string[]) {
     "'AuditLog'!A:A": [['savedAt']],
     "'LevelLog'!A1:D1": [[...LEVEL_TAB.headers]],
     // 45968 is 2025-11-07 as a sheet serial; every fake row shares it
-    // The writer reads column A for the next empty row; the page reads A:B for the chart.
+    // The writer reads column A for the next empty row; the page reads columns by header.
     [COL_A]: [['synchroLevel'], ...levels.map((l) => [l])],
-    [COL_AB]: [['synchroLevel', 'date'], ...levels.map((l) => [l, '45968'])],
+    "'LevelLog'!1:1": [['synchroLevel', 'date']],
+    "'LevelLog'!B:B": [['date'], ...levels.map(() => ['45968'])],
   }
   return {
     values,
@@ -113,11 +113,9 @@ describe('levelStore', () => {
     const { store, api } = setup(['210'])
     await store.load(api)
     store.target = 225
-    api.values[COL_AB] = [
-      ['synchroLevel', 'date'],
-      ['210', '45968'],
-      ['225', '45968'],
-    ]
+    // Another device logged 225 since the load.
+    api.values[COL_A] = [['synchroLevel'], ['210'], ['225']]
+    api.values["'LevelLog'!B:B"] = [['date'], ['45968'], ['45968']]
     await store.save(api)
     expect(api.batchUpdateValues).not.toHaveBeenCalled()
     expect(store.status).toBe('error')

@@ -12,6 +12,7 @@ import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import { propertyOf } from '@/services/bosses/bosses'
 import { damageDelta, parseDamage } from '@/services/soloRaid/soloRaidRows'
+import { formatMonth } from '@/services/stats/format'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
 import type { RankMode, Weakness } from '@/types/soloRaid'
@@ -98,7 +99,9 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         :season="shown"
         @pick="pick"
       >
-        <span>{{ record ? record.date : 'new · not logged yet' }}</span>
+        <span>{{
+          record ? (record.month ? formatMonth(record.month) : 'no month') : 'new · not logged yet'
+        }}</span>
       </SeasonStepper>
       <p v-if="store.entry.season === null" role="alert" class="text-accent-ink py-3">
         The last season in column A of SoloRaid isn't a number. Fix it in the sheet, then reload.

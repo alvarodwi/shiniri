@@ -6,6 +6,7 @@ import { useSocialStore } from './socialStore'
 
 import { NIKKE_DATABASE_TAB, SOCIAL_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readFake } from '@/services/sheets/testTables'
 
 const DB = "'NikkeDatabase'!A1:L"
 
@@ -36,9 +37,8 @@ function fakeApi() {
   return {
     values,
     getValues: vi.fn(async (_id: string, range: string) => {
-      const v = values[range]
-      if (range === DB && v === undefined) throw new Error('no access')
-      return v ?? []
+      if (range.startsWith("'NikkeDatabase'!") && !values[DB]) throw new Error('no access')
+      return readFake(values, range)
     }),
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),
     batchUpdateValues: vi.fn<SheetsApi['batchUpdateValues']>(async (_id, data) => ({

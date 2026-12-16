@@ -5,16 +5,20 @@ import { isPlaced, readEquipCompare, toEquipRows } from './equipCompare'
 import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
-import { HeaderMismatchError } from '@/services/sheets/tabWriter'
+import { table } from '@/services/sheets/testTables'
+
+const t = (rows: unknown[][]) => table(EQUIP_COMPARE_TAB.headers.join(' '), rows)
 
 describe('toEquipRows', () => {
   it('reads numbers, treats blanks and errors as 0, drops empty triples', () => {
     expect(
-      toEquipRows([
-        ['Tetra', 'Attacker', 'Helmet', 1, 2, -1],
-        ['Elysion', 'Defender', 'Boots', '', '#N/A', ''],
-        ['Missilis', 'Supporter', 'Torso', '3', '', '3'],
-      ]),
+      toEquipRows(
+        t([
+          ['Tetra', 'Attacker', 'Helmet', 1, 2, -1],
+          ['Elysion', 'Defender', 'Boots', '', '#N/A', ''],
+          ['Missilis', 'Supporter', 'Torso', '3', '', '3'],
+        ]),
+      ),
     ).toEqual([
       {
         manufacturer: 'Tetra',
@@ -44,16 +48,20 @@ describe('readEquipCompare', () => {
   it('refuses changed headers', async () => {
     const { spreadsheetId, tab } = EQUIP_COMPARE_TAB
     const api = createMockSheetsApi({ [spreadsheetId]: { [tab]: [['nope']] } })
-    await expect(readEquipCompare(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+    await expect(readEquipCompare(api)).rejects.toThrow(
+      'Tab EquipCompare has no header "manufacturer".',
+    )
   })
 })
 
 describe('isPlaced', () => {
   it('rejects a row with an unknown slot', () => {
-    const [ok, bad] = toEquipRows([
-      ['Tetra', 'Attacker', 'Helmet', 1, 1, 0],
-      ['Tetra', 'Attacker', 'Hat', 1, 1, 0],
-    ])
+    const [ok, bad] = toEquipRows(
+      t([
+        ['Tetra', 'Attacker', 'Helmet', 1, 1, 0],
+        ['Tetra', 'Attacker', 'Hat', 1, 1, 0],
+      ]),
+    )
     expect([isPlaced(ok), isPlaced(bad)]).toEqual([true, false])
   })
 })

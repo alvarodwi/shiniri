@@ -8,11 +8,12 @@ import type { GroupDef } from './types'
 
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
-import { createLoader } from '@/services/stats/loader'
+import { readTabs } from '@/services/sheets/tabReader'
 
 const TODAY = '2026-12-02'
 const api = () => createMockSheetsApi(MOCK_SHEETS)
-const run = (g: GroupDef, year?: string) => computeGroup(g, createLoader(), api(), year, TODAY)
+const run = (g: GroupDef, year?: string) =>
+  computeGroup(g, (a, f) => readTabs(a, f.reads), api(), year, TODAY)
 
 describe('report engine', () => {
   it('lists All time, then the current game year down to 2022', () => {

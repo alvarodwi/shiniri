@@ -1,41 +1,38 @@
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
+import { SOLO_RAID_TAB } from '@/config/sheets'
 import { asText } from '@/services/anomaly/anomalyRows'
+import { rowsOf, text, type Table, type TabRead } from '@/services/sheets/tabReader'
+import { cellGameDay } from '@/services/stats/rules'
 import type { Cell } from '@/types/sheet'
 import type { RankMode, RaidEntry } from '@/types/soloRaid'
 
-// The highest season in column A (row 1 is the header) + 1. Null when the last filled cell isn't a number,
-// so the form stays hidden instead of the app guessing.
-export function nextSeason(colA: string[]): number | null {
-  let i = colA.length - 1
-  while (i >= 1 && !colA[i].trim()) i--
-  if (i < 1) return 1
-  if (!Number.isInteger(Number(colA[i].trim()))) return null
+// The highest season + 1. Null when the last filled season cell isn't a number, so the form stays
+// hidden instead of the app guessing.
+export function nextSeason(t: Table | undefined): number | null {
+  const seasons = rowsOf(t)
+    .map((r) => r.text('season'))
+    .filter(Boolean)
+  if (!seasons.length) return 1
+  if (!Number.isInteger(Number(seasons.at(-1)))) return null
   // The highest season, not the last row's, so a tab sorted by hand can't reopen a logged season.
-  return (
-    Math.max(
-      ...colA
-        .slice(1)
-        .map((c) => Number(c.trim()))
-        .filter(Number.isInteger),
-    ) + 1
-  )
+  return Math.max(...seasons.map(Number).filter(Number.isInteger)) + 1
 }
 
-// Distinct bosses from column C, most recent first, for the boss field's suggestions.
-export const pastBosses = (colC: string[]): string[] => [
+// Distinct bosses, most recent first, for the boss field's suggestions.
+export const pastBosses = (t: Table | undefined): string[] => [
   ...new Set(
-    colC
-      .slice(1)
-      .map((b) => b.trim())
+    rowsOf(t)
+      .map((r) => r.text('boss'))
       .filter(Boolean)
       .reverse(),
   ),
 ]
 
-// A logged season as the sheet shows it, for the read-only record. Shown, never parsed.
+// A logged season for the read-only record and Raid Rush. `month` is YYYY-MM, null when column B
+// isn't a date. Damage and rank are text as typed; a rank stored as a percent number reads as "x%".
 export type SoloRecord = {
   season: number
-  date: string
+  month: string | null
   boss: string
   weakness: string
   damage: string
@@ -43,20 +40,23 @@ export type SoloRecord = {
   notes: string
 }
 
-// Rows of SoloRaid A:G (formatted, header first) with a whole-number season, oldest first.
-export const toRecords = (rows: string[][]): SoloRecord[] =>
-  rows
-    .slice(1)
-    .map((r) => r.map((c) => String(c ?? '').trim()))
-    .filter((r) => /^\d+$/.test(r[0] ?? ''))
-    .map(([season, date = '', boss = '', weakness = '', damage = '', rank = '', notes = '']) => ({
-      season: Number(season),
-      date,
-      boss,
-      weakness,
-      damage,
-      rank,
-      notes,
+export const SOLO_RAID_READ: TabRead = { tab: SOLO_RAID_TAB, columns: [...SOLO_RAID_TAB.headers] }
+
+const rankCell = (cell: unknown) =>
+  typeof cell === 'number' ? `${parseRank(cell)!.pct.toFixed(2)}%` : text(cell)
+
+// Rows with a whole-number season, oldest first.
+export const toRecords = (t: Table | undefined): SoloRecord[] =>
+  rowsOf(t)
+    .filter((r) => /^\d+$/.test(r.text('season')))
+    .map((r) => ({
+      season: Number(r.text('season')),
+      month: cellGameDay(r.cell('month'))?.slice(0, 7) ?? null,
+      boss: r.text('boss'),
+      weakness: r.text('weakness'),
+      damage: r.text('damage'),
+      rank: rankCell(r.cell('rank')),
+      notes: r.text('notes'),
     }))
     .sort((a, b) => a.season - b.season)
 

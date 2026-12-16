@@ -28,7 +28,7 @@ rejected: `docs/decisions/0018-disposable-client-read-cache.md`.
 - Invalidation is in the `sheetsApi` proxy: after a successful `batchUpdateValues`, every cached range
   of a tab in `updatedRanges` (AuditLog included) is dropped (`authStore.test.ts`).
 - Sign-out clears everything (`authStore.signOut`, async).
-- The stats loader's in-memory map sits above this cache and only dedupes within a page load.
+- The stats store's in-memory copy (`memoRanges`) sits above this cache and only dedupes within a page load.
 
 ## Known gaps
 

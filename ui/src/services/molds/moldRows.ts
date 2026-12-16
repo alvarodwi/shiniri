@@ -1,6 +1,8 @@
-import { asText, cellToIsoDate } from '@/services/anomaly/anomalyRows'
+import { MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
+import { asText } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
+import { datedRows, type Table, type TabRead } from '@/services/sheets/tabReader'
 import { MOLD_TYPES } from '@/types/molds'
 import type { MoldsEntry, MoldType } from '@/types/molds'
 import type { Cell } from '@/types/sheet'
@@ -36,17 +38,16 @@ export const hqShards = (busts: number, perfectsOpened: number): number =>
 // were logged that day before the reading. Recalibrate by reading the game again and editing this.
 export const HQ_SHARDS_AT = { date: '2026-12-02', shards: 2 }
 
-// Shards held: the calibration plus HQ busts in and HQ Perfect opens out since it. Header row included.
+// Shards held: the calibration plus HQ busts in and HQ Perfect opens out since it.
 // `upTo` (YYYY-MM-DD, inclusive) reads the balance as of that day; callers pass none before the calibration.
-export function hqShardsOf(rows: unknown[][], upTo = '9999-12-31'): number {
+export function hqShardsOf(mold: Table | undefined, upTo = '9999-12-31'): number {
   let busts = 0
   let perfects = 0
-  for (const r of rows.slice(1)) {
-    const day = cellToIsoDate(String(r[0] ?? ''))
-    if (day < HQ_SHARDS_AT.date || day > upTo) continue
-    const type = String(r[1] ?? '').trim()
-    const opens = Number(r[2]) || 0
-    if (type === 'HQ Mold') busts += opens - (Number(r[3]) || 0)
+  for (const r of datedRows(mold)) {
+    if (r.day < HQ_SHARDS_AT.date || r.day > upTo) continue
+    const type = r.text('moldType')
+    const opens = r.num('pulls') ?? 0
+    if (type === 'HQ Mold') busts += opens - (r.num('totalSsr') ?? 0)
     else if (type === 'HQ Perfect Mold') perfects += opens
   }
   return HQ_SHARDS_AT.shards + hqShards(busts, perfects)
@@ -74,6 +75,13 @@ export const TOWER_SHARDS_AT: { date: string; shards: Record<TowerShardKey, numb
   },
 }
 
+// What hqShardsOf and towerShardsOf read.
+export const TOWER_COLUMNS = TOWER_FAMILIES.map((f) => `${f.toLowerCase()}Tower`)
+export const SHARD_READS: TabRead[] = [
+  { tab: MOLD_TAB, columns: ['date', 'moldType', 'pulls', 'totalSsr'] },
+  { tab: PROFILE_TAB, columns: ['date', ...TOWER_COLUMNS] },
+]
+
 export const isTowerShardKey = (t: string): t is TowerShardKey => t in TOWER_SHARDS_AT.shards
 
 // Shards for floors from+1 … to.
@@ -89,32 +97,30 @@ export function towerGain(family: string, perfect: boolean, from: number, to: nu
 
 // Shards held per tower mold: the calibration, plus floors climbed between the Profile row at the
 // calibration date and the newest one, minus 50 per mold opened in Mold rows after that date.
-// Header rows included. Null when Profile has no row to start from. `upTo` (inclusive) reads the
-// balance as of that day; callers pass none before the calibration.
+// Null when Profile has no row to start from. `upTo` (inclusive) reads the balance as of that day;
+// callers pass none before the calibration.
 export function towerShardsOf(
-  moldRows: unknown[][],
-  profileRows: unknown[][],
+  mold: Table | undefined,
+  profile: Table | undefined,
   upTo = '9999-12-31',
 ): Record<TowerShardKey, number> | null {
-  const head = (profileRows[0] ?? []).map(String)
-  const dated = profileRows.slice(1).map((r) => ({ r, day: cellToIsoDate(String(r[0] ?? '')) }))
+  const days = datedRows(profile)
+  const molds = datedRows(mold)
   const out = {} as Record<TowerShardKey, number>
   for (const key of Object.keys(TOWER_SHARDS_AT.shards) as TowerShardKey[]) {
     const family = key.split(' ')[0]
     const perfect = key.includes('Perfect')
-    const col = head.indexOf(`${family.toLowerCase()}Tower`)
-    const floors = dated.flatMap(({ r, day }) =>
-      col >= 0 && /^\d+$/.test(String(r[col] ?? '').trim()) ? [{ day, floor: Number(r[col]) }] : [],
+    const col = `${family.toLowerCase()}Tower`
+    const floors = days.flatMap((r) =>
+      /^\d+$/.test(r.text(col)) ? [{ day: r.day, floor: Number(r.text(col)) }] : [],
     )
     const base = floors.filter((f) => f.day <= TOWER_SHARDS_AT.date).at(-1)
     const now = floors.filter((f) => f.day <= upTo).at(-1)
     if (!base || !now) return null
     let opened = 0
-    for (const r of moldRows.slice(1)) {
-      const day = cellToIsoDate(String(r[0] ?? ''))
-      if (day > TOWER_SHARDS_AT.date && day <= upTo && String(r[1]).trim() === key)
-        opened += Number(r[2]) || 0
-    }
+    for (const r of molds)
+      if (r.day > TOWER_SHARDS_AT.date && r.day <= upTo && r.text('moldType') === key)
+        opened += r.num('pulls') ?? 0
     out[key] =
       TOWER_SHARDS_AT.shards[key] +
       towerGain(family, perfect, base.floor, now.floor) -

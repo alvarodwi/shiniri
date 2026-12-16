@@ -16,18 +16,20 @@ import type { Nikke } from './nikkeDatabase'
 import { NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
-import { HeaderMismatchError } from '@/services/sheets/tabWriter'
+import { table } from '@/services/sheets/testTables'
 
 const id = NIKKE_DATABASE_TAB.spreadsheetId
 const tab = NIKKE_DATABASE_TAB.tab
 const headers = [...NIKKE_DATABASE_TAB.headers]
+// Rows in header order as a table.
+const t = (rows: unknown[][]) => table(headers.join(' '), rows)
 
 describe('toNikkes', () => {
   it('maps every column in header order', () => {
     const rows = [
       ['5001', 'Rapi', 'SSR', 'ELYSION', 'Attacker', 'Step3', 'Fire', 'AR', '10', '45000', 'TRUE'],
     ]
-    expect(toNikkes(rows)).toEqual([
+    expect(toNikkes(t(rows))).toEqual([
       {
         nameCode: '5001',
         name: 'Rapi',
@@ -46,10 +48,12 @@ describe('toNikkes', () => {
   })
 
   it('keeps a blank releaseDate blank, also when trailing cells are missing', () => {
-    const [full, short] = toNikkes([
-      ['5003', 'Asuka', 'SSR', 'ABNORMAL', 'Attacker', 'Step3', 'Fire', 'AR', '312', ''],
-      ['5002', 'Anis', 'SSR'],
-    ])
+    const [full, short] = toNikkes(
+      t([
+        ['5003', 'Asuka', 'SSR', 'ABNORMAL', 'Attacker', 'Step3', 'Fire', 'AR', '312', ''],
+        ['5002', 'Anis', 'SSR'],
+      ]),
+    )
     expect(full.releaseDate).toBe('')
     expect(short.weapon).toBe('')
     expect(short.releaseDate).toBe('')
@@ -60,7 +64,7 @@ describe('toNikkes', () => {
       ...['5001', 'Rapi', '', '', '', '', '', '', '', ''],
       limited,
     ])
-    expect(toNikkes([...rows, ['5002', 'Anis']]).map((n) => n.limited)).toEqual([
+    expect(toNikkes(t([...rows, ['5002', 'Anis']])).map((n) => n.limited)).toEqual([
       true,
       true,
       false,
@@ -76,7 +80,7 @@ describe('toNikkes', () => {
       ...['5001', 'Rapi', '', '', '', '', '', '', '', '', ''],
       overspec,
     ])
-    expect(toNikkes([...rows, ['5002', 'Anis']]).map((n) => n.overspec)).toEqual([
+    expect(toNikkes(t([...rows, ['5002', 'Anis']])).map((n) => n.overspec)).toEqual([
       true,
       true,
       false,
@@ -89,8 +93,8 @@ describe('toNikkes', () => {
 
   it('trims cells and skips rows with a blank nameCode or name', () => {
     const rows = [['', 'X', 'SSR'], ['5003', '  ', 'SSR'], [], [' 5004 ', ' Neon ']]
-    expect(toNikkes(rows)).toMatchObject([{ nameCode: '5004', name: 'Neon' }])
-    expect(toNikkes(rows)).toHaveLength(1)
+    expect(toNikkes(t(rows))).toMatchObject([{ nameCode: '5004', name: 'Neon' }])
+    expect(toNikkes(t(rows))).toHaveLength(1)
   })
 })
 
@@ -104,7 +108,7 @@ describe('readNikkes', () => {
   it('rejects a renamed header', async () => {
     const renamed = headers.map((h) => (h === 'nikke' ? 'Nikke' : h))
     const api = createMockSheetsApi({ [id]: { [tab]: [renamed, ['5001', 'Rapi']] } })
-    await expect(readNikkes(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+    await expect(readNikkes(api)).rejects.toThrow('Tab NikkeDatabase has no header "nikke".')
   })
 
   it('returns [] for a header-only tab', async () => {
@@ -128,7 +132,7 @@ describe('nikkeIcon', () => {
 
 describe('filterNikkes', () => {
   const nikke = (name: string, manufacturer = '', element = '', burst = ''): Nikke => ({
-    ...toNikkes([['1', name]])[0],
+    ...toNikkes(t([['1', name]]))[0],
     manufacturer,
     element,
     burst,
@@ -157,7 +161,7 @@ describe('filterNikkes', () => {
 })
 
 describe('attribute helpers', () => {
-  const nikke = (weapon: string) => ({ ...toNikkes([['1', 'x']])[0], weapon })
+  const nikke = (weapon: string) => ({ ...toNikkes(t([['1', 'x']]))[0], weapon })
 
   it('always offers the known values in game order, then others from the data', () => {
     expect(attrOptions([nikke('SMG'), nikke('Odd'), nikke('odd')], 'weapon')).toEqual([
@@ -192,7 +196,7 @@ describe('attribute helpers', () => {
 
 describe('facetCounts', () => {
   const n = (name: string, element: string, weapon: string): Nikke => ({
-    ...toNikkes([['1', name]])[0],
+    ...toNikkes(t([['1', name]]))[0],
     element,
     weapon,
   })
@@ -213,7 +217,7 @@ describe('facetCounts', () => {
 
 describe('database page filters', () => {
   const nikke = (name: string, over: Partial<Nikke>): Nikke => ({
-    ...toNikkes([['1', name]])[0],
+    ...toNikkes(t([['1', name]]))[0],
     ...over,
   })
   const list = [

@@ -1,4 +1,4 @@
-import type { TabSpec } from '@/config/sheets'
+import type { Columns, TabRead } from '@/services/sheets/tabReader'
 import { ACQUISITION_FACTS } from '@/services/stats/acquisitionFacts'
 import { ANOMALY_FACTS } from '@/services/stats/anomalyFacts'
 import { CAMPAIGN_FACTS } from '@/services/stats/campaignFacts'
@@ -25,7 +25,7 @@ import { UNION_RAID_FACTS } from '@/services/stats/unionRaidFacts'
 
 // A fact is the code-defined catalog entry; see docs/decisions/0008. `reads` names the tab and the
 // header-named columns it needs; compute gets those columns (cells below the header) per tab name.
-export type Columns = Record<string, Record<string, unknown[]>>
+export type { Columns }
 // answer: null = no answer; "0" is a real answer. The breakdown shows what made it, one line each:
 // rows are the inputs (newest first, or best first for a superlative); tied lists every item sharing
 // the top score, the named winner first, and is empty without a tie. See docs/decisions/0017.
@@ -65,7 +65,7 @@ export type Fact = {
   title: string
   question: string // {filterId} is filled with the chosen value
   filters?: Filter[]
-  reads: { tab: Pick<TabSpec, 'spreadsheetId' | 'tab'>; columns: string[] }[]
+  reads: TabRead[]
   compute: (cols: Columns, values: Values, today: string) => Answer // today = game day, YYYY-MM-DD
 }
 

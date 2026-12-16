@@ -1,7 +1,7 @@
 import { NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { checkHeaders } from '@/services/sheets/tabWriter'
+import { readTabs, rowsOf, type Table } from '@/services/sheets/tabReader'
 
 // Read-only view of the NikkeDatabase tab; the cli writes it. Nothing is cached here.
 
@@ -20,56 +20,38 @@ export type Nikke = {
   overspec: boolean
 }
 
-// Data rows only (no header). Blank or short rows are skipped or padded, never a crash.
-export function toNikkes(rows: string[][]): Nikke[] {
-  return rows.flatMap((row) => {
-    const [
-      nameCode,
-      name,
-      rarity,
-      manufacturer,
-      cls,
-      burst,
-      element,
-      weapon,
-      resourceId,
-      date,
-      limited,
-      overspec,
-    ] = NIKKE_DATABASE_TAB.headers.map((_, i) => String(row[i] ?? '').trim())
+// Blank rows are skipped, never a crash. A column the table lacks reads as blank.
+export function toNikkes(t: Table | undefined): Nikke[] {
+  return rowsOf(t).flatMap((r) => {
+    const nameCode = r.text('nameCode')
+    const name = r.text('nikke')
     if (!nameCode || !name) return []
-    const releaseDate = cellToIsoDate(date)
     return [
       {
         nameCode,
         name,
-        rarity,
-        manufacturer,
-        class: cls,
-        burst,
-        element,
-        weapon,
-        resourceId,
-        releaseDate,
-        limited: limited.toUpperCase() === 'TRUE',
-        overspec: overspec.toUpperCase() === 'TRUE',
+        rarity: r.text('rarity'),
+        manufacturer: r.text('manufacturer'),
+        class: r.text('class'),
+        burst: r.text('burst'),
+        element: r.text('element'),
+        weapon: r.text('weapon'),
+        resourceId: r.text('resourceId'),
+        releaseDate: cellToIsoDate(r.text('releaseDate')),
+        limited: r.text('limited').toUpperCase() === 'TRUE',
+        overspec: r.text('overspec').toUpperCase() === 'TRUE',
       },
     ]
   })
 }
 
-export async function readNikkes(api: SheetsApi): Promise<Nikke[]> {
-  const { spreadsheetId, tab, headers } = NIKKE_DATABASE_TAB
-  const last = String.fromCharCode(64 + headers.length)
-  // Unformatted, so ids carry no number formatting and a typed date is a serial number.
-  const [header = [], ...rows] = await api.getValues(
-    spreadsheetId,
-    `'${tab.replace(/'/g, "''")}'!A1:${last}`,
-    'UNFORMATTED_VALUE',
+// Unformatted, so ids carry no number formatting and a typed date is a serial number.
+export const readNikkes = async (api: SheetsApi): Promise<Nikke[]> =>
+  toNikkes(
+    (await readTabs(api, [{ tab: NIKKE_DATABASE_TAB, columns: [...NIKKE_DATABASE_TAB.headers] }]))[
+      NIKKE_DATABASE_TAB.tab
+    ],
   )
-  checkHeaders(NIKKE_DATABASE_TAB, header)
-  return toNikkes(rows)
-}
 
 export function nikkeIcon(resourceId: string): string | null {
   const id = resourceId.trim()

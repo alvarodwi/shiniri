@@ -10,6 +10,7 @@ import {
   SOCIAL_TAB,
 } from '@/config/sheets'
 import type { TabSpec } from '@/config/sheets'
+import { datedRows, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { chasing, failed } from '@/services/stats/eventFacts'
 import { ANY_EXCHANGE, MILEAGE } from '@/services/stats/exchangeFacts'
@@ -62,24 +63,12 @@ const AGO: Record<string, number> = { '1 month ago': 1, '1 year ago': 12, '2 yea
 const RESCUE_DAYS = 30
 const SPARK_SOURCE = 'Gold Mileage'
 
-const text = (cell: unknown) => String(cell ?? '').trim()
 const within = ({ range = ANY_PERIOD }: Values, today: string) => inRange(range, today)
-
-// The dated rows of the named columns, by game day then row. An undeclared column reads as blank.
-export function dated(cols: Columns, tab: string, first: string) {
-  const t = cols[tab]
-  return t[first]
-    .flatMap((_, i) => {
-      const day = cellGameDay(t.date[i])
-      return day ? [{ day, get: (name: string) => text(t[name]?.[i]) }] : []
-    })
-    .sort((a, b) => a.day.localeCompare(b.day))
-}
 
 // --- Social, Event and Ordinary sessions -------------------------------------------------------
 
 function sessions(cols: Columns, source: string) {
-  return dated(cols, PULL_TABS[source].tab, 'date').map(({ day, get }) => ({
+  return datedRows(cols[PULL_TABS[source].tab]).map(({ day, text: get }) => ({
     day,
     source,
     pulls: Number(get('pulls')),
@@ -313,7 +302,7 @@ const SESSION_FACTS: Fact[] = [
 // --- AllPulls ----------------------------------------------------------------------------------
 
 const arrivals = (cols: Columns) =>
-  dated(cols, ALL, 'nikke').flatMap(({ day, get }) => {
+  datedRows(cols[ALL]).flatMap(({ day, text: get }) => {
     const nikke = get('nikke')
     return nikke ? [{ day, nikke, source: get('source') }] : []
   })
@@ -477,9 +466,9 @@ const ALL_FACTS: Fact[] = [
       { tab: NIKKE_DATABASE_TAB, columns: ['nikke', 'rarity', 'releaseDate'] },
     ],
     compute: (c) => {
-      const events = dated(c, EVENT_TAB.tab, 'date')
+      const events = datedRows(c[EVENT_TAB.tab])
       if (!events.length) return reply(null)
-      const chased = new Set(events.map((e) => e.get('rateUpName')))
+      const chased = new Set(events.map((e) => e.text('rateUpName')))
       const db = c[DB]
       const skipped = new Set(
         db.nikke.map(text).filter((name, i) => {
@@ -507,9 +496,9 @@ const ALL_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const inside = within(v, today)
       return topWithCount(
-        dated(c, ALL, 'source')
+        datedRows(c[ALL])
           .filter((r) => inside(r.day))
-          .map((r) => r.get('source')),
+          .map((r) => r.text('source')),
         'SSR',
       )
     },
@@ -583,7 +572,7 @@ const ALL_FACTS: Fact[] = [
 // --- Mileage and wasted exchanges --------------------------------------------------------------
 
 const exchanges = (cols: Columns) =>
-  dated(cols, EXCHANGE_TAB.tab, 'source').map(({ day, get }) => ({
+  datedRows(cols[EXCHANGE_TAB.tab]).map(({ day, text: get }) => ({
     day,
     nikke: get('nikke'),
     source: get('source'),
@@ -593,7 +582,7 @@ const exchanges = (cols: Columns) =>
 // took. Liberations are free, so never wasted.
 function wasted(cols: Columns) {
   const left = exchanges(cols).filter((e) => e.source !== 'Liberation')
-  return dated(cols, OVERCORE_TAB.tab, 'nikke').flatMap(({ day, get }) => {
+  return datedRows(cols[OVERCORE_TAB.tab]).flatMap(({ day, text: get }) => {
     const i = left.map((e) => e.nikke === get('nikke') && e.day <= day).lastIndexOf(true)
     return i < 0 ? [] : left.splice(i, 1)
   })
@@ -622,7 +611,7 @@ const MILEAGE_AND_WASTE_FACTS: Fact[] = [
     ],
     compute: (c, v, today) => {
       const mileage = exchanges(c).filter((e) => MILEAGE.includes(e.source))
-      const free = dated(c, EXTRA_TAB.tab, 'source').flatMap(({ day, get }) =>
+      const free = datedRows(c[EXTRA_TAB.tab]).flatMap(({ day, text: get }) =>
         get('source') === FREE_PULLS &&
         get('ssrDetails').split(',').map(text).includes(get('rateUpName'))
           ? [{ day, nikke: get('rateUpName') }]

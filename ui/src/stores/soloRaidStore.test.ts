@@ -5,6 +5,7 @@ import { useSoloRaidStore } from './soloRaidStore'
 
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readFake } from '@/services/sheets/testTables'
 
 const COL_A = "'SoloRaid'!A:A"
 
@@ -14,7 +15,7 @@ function fakeApi() {
     "'AuditLog'!A:A": [['savedAt']],
     "'SoloRaid'!A1:G1": [[...SOLO_RAID_TAB.headers]],
     [COL_A]: [['season'], ['1'], ['2']],
-    "'SoloRaid'!A:G": [
+    "'SoloRaid'!A1:G": [
       [...SOLO_RAID_TAB.headers],
       ['1', '2026-10-01', 'Mother Whale', 'Water', '9,000,000', '12.50%'],
       ['2', '2026-10-15', 'Gravedigger', 'Fire', '10,000,000', '#40', 'close'],
@@ -22,7 +23,7 @@ function fakeApi() {
   }
   return {
     values,
-    getValues: vi.fn(async (_id: string, range: string) => values[range] ?? []),
+    getValues: vi.fn(async (_id: string, range: string) => readFake(values, range)),
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),
     batchUpdateValues: vi.fn<SheetsApi['batchUpdateValues']>(async (_id, data) => ({
       updatedRanges: data.map((d) => d.range),

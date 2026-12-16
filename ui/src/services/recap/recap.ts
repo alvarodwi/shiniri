@@ -1,6 +1,7 @@
 import { ANOMALY_TAB, GEAR_TAB, PROFILE_TAB } from '@/config/sheets'
-import { blank, datedRows, num, period, snapshots } from '@/services/recap/period'
+import { blank, period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
+import { datedRows, num } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatSigned, formatSignedShort } from '@/services/stats/format'
 import { ANOMALY_SOURCE, GEAR_SOURCES } from '@/types/gear'

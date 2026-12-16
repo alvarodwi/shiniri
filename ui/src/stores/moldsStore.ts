@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 
-import { OVERCORE_TAB, MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
+import { OVERCORE_TAB, MOLD_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
   MOLD_FAMILIES,
+  SHARD_READS,
   SHARDS_PER_PERFECT,
   hqShards,
   hqShardsOf,
@@ -16,8 +17,8 @@ import {
 import type { TowerShardKey } from '@/services/molds/moldRows'
 import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { readTab } from '@/services/overcore/overcore'
 import { checkOvercores } from '@/services/overcore/overcore'
+import { readTabs } from '@/services/sheets/tabReader'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
 import type { MoldsEntry, MoldType } from '@/types/molds'
@@ -90,14 +91,11 @@ export const useMoldsStore = defineStore('molds', {
       try {
         this.nikkes = await readNikkes(api)
         // The preview is a nicety: a failed read hides it and never blocks Save.
-        const [mold, profile] = await Promise.allSettled([
-          readTab(api, MOLD_TAB),
-          readTab(api, PROFILE_TAB),
-        ])
-        this.shards = mold.status === 'fulfilled' ? hqShardsOf(mold.value) : null
+        const [mold, profile] = await Promise.allSettled(SHARD_READS.map((r) => readTabs(api, [r])))
+        this.shards = mold.status === 'fulfilled' ? hqShardsOf(mold.value.Mold) : null
         this.towerShards =
           mold.status === 'fulfilled' && profile.status === 'fulfilled'
-            ? towerShardsOf(mold.value, profile.value)
+            ? towerShardsOf(mold.value.Mold, profile.value.Profile)
             : null
         this.status = 'idle'
         return true

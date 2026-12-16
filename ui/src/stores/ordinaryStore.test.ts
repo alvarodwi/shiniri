@@ -6,6 +6,7 @@ import { baseline, overcoreValues } from './overcoreTestData'
 
 import { NIKKE_DATABASE_TAB, ORDINARY_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
+import { readFake } from '@/services/sheets/testTables'
 
 const DB = "'NikkeDatabase'!A1:L"
 const dbRow = (code: string, name: string, manufacturer: string) => [
@@ -39,7 +40,7 @@ function fakeApi() {
   }
   return {
     values,
-    getValues: vi.fn(async (_id: string, range: string) => values[range] ?? []),
+    getValues: vi.fn(async (_id: string, range: string) => readFake(values, range)),
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),
     batchUpdateValues: vi.fn<SheetsApi['batchUpdateValues']>(async (_id, data) => ({
       updatedRanges: data.map((d) => d.range),
@@ -95,8 +96,8 @@ describe('ordinaryStore', () => {
     store.entry.tix = '1'
     store.add('Elysion')
     api.getValues.mockImplementation(async (_id: string, range: string) => {
-      if (range === DB) throw new Error('read failed')
-      return api.values[range] ?? []
+      if (range.startsWith("'NikkeDatabase'!")) throw new Error('read failed')
+      return readFake(api.values, range)
     })
     await store.save(api)
     expect(store.entry.names).toEqual([])

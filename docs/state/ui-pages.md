@@ -81,6 +81,6 @@ Nothing persistent. Entry state is in-memory Pinia state. The sheet is the only 
   the gacha one; Anomaly, Gear, Level and Solo Raid are in the journal one. A tab in `TabSpec` with
   a wrong id fails the header check.
 - `NikkeDatabase` and `CostumeDatabase` are written by the CLI; the UI only reads them. The owner's
-  own columns (`priceUsd`) sit right of the checked headers.
+  own columns (`priceUsd`) sit right of the CLI's; reads find columns by name, so position is free.
 - New forms follow the steps in `../../ui/CLAUDE.md` ("Adding a form"); `services/google` and
   `services/sheets` should not change.

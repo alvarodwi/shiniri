@@ -11,58 +11,61 @@ import {
 } from './soloRaidRows'
 import type { SoloRecord } from './soloRaidRows'
 
+import { SOLO_RAID_TAB } from '@/config/sheets'
+import { table } from '@/services/sheets/testTables'
 import type { RaidEntry } from '@/types/soloRaid'
+
+const seasons = (...v: string[]) => ({ season: v })
 
 describe('nextSeason', () => {
   it('is the last season + 1, skipping trailing blanks', () => {
-    expect(nextSeason(['season', '1', '2'])).toBe(3)
-    expect(nextSeason(['season', '2', '', ' '])).toBe(3)
+    expect(nextSeason(seasons('1', '2'))).toBe(3)
+    expect(nextSeason(seasons('2', '', ' '))).toBe(3)
   })
 
   it('is the highest season + 1 when rows are out of order', () => {
-    expect(nextSeason(['season', '3', '1', '2'])).toBe(4)
+    expect(nextSeason(seasons('3', '1', '2'))).toBe(4)
   })
 
   it('is 1 for a header-only tab', () => {
-    expect(nextSeason(['season'])).toBe(1)
+    expect(nextSeason(seasons())).toBe(1)
   })
 
   it('is null when the last cell is not a number', () => {
-    expect(nextSeason(['season', '2', 'x'])).toBeNull()
+    expect(nextSeason(seasons('2', 'x'))).toBeNull()
   })
 })
 
 describe('pastBosses', () => {
   it('lists distinct bosses, most recent first', () => {
-    expect(pastBosses(['boss', 'A', 'B', 'A', ' ', ''])).toEqual(['A', 'B'])
+    expect(pastBosses({ boss: ['A', 'B', 'A', ' ', ''] })).toEqual(['A', 'B'])
   })
 })
 
 describe('toRecords', () => {
-  it('keeps whole-number seasons, oldest first, with missing cells as blanks', () => {
+  it('keeps whole-number seasons, oldest first, reading the month and a percent-number rank', () => {
     const rows = [
-      ['season', 'month'],
-      ['12', 'Nov 2026', 'Gravedigger', 'Fire', '1,000', '#3', 'ok'],
+      ['12', 46327, 'Gravedigger', 'Fire', 1000, '#3', 'ok'],
       ['', 'stray'],
       ['note to self'],
-      [' 11 ', 'Oct 2026', 'Mother Whale'],
+      [' 11 ', 'Oct 2026', 'Mother Whale', '', '', 0.0412],
     ]
-    expect(toRecords(rows)).toEqual([
+    expect(toRecords(table(SOLO_RAID_TAB.headers.join(' '), rows))).toEqual([
       {
         season: 11,
-        date: 'Oct 2026',
+        month: null,
         boss: 'Mother Whale',
         weakness: '',
         damage: '',
-        rank: '',
+        rank: '4.12%',
         notes: '',
       },
       {
         season: 12,
-        date: 'Nov 2026',
+        month: '2026-11',
         boss: 'Gravedigger',
         weakness: 'Fire',
-        damage: '1,000',
+        damage: '1000',
         rank: '#3',
         notes: 'ok',
       },
@@ -157,7 +160,7 @@ describe('toRow', () => {
 describe('damageDelta', () => {
   const rec = (season: number, weakness: string, damage: string): SoloRecord => ({
     season,
-    date: '',
+    month: null,
     boss: '',
     weakness,
     damage,
