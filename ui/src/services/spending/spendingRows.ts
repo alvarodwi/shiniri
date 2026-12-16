@@ -1,6 +1,7 @@
 import { asText } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
+import { rowsOf, type Table } from '@/services/sheets/tabReader'
 import type { Cell } from '@/types/sheet'
 import { MONTHLY, MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
 import type { SpendingEntry } from '@/types/spending'
@@ -18,17 +19,15 @@ export type Purchase = {
   platform: string
 }
 
-const cell = (v: unknown) => String(v ?? '').trim()
-
-// Data rows of Spending A:G (no header), oldest first. Rows without a packageName are skipped.
-export function toHistory(rows: unknown[][]): Purchase[] {
-  return rows
+// Oldest first. Rows without a packageName are skipped.
+export function toHistory(t: Table | undefined): Purchase[] {
+  return rowsOf(t)
     .map((r) => ({
-      packageName: cell(r[1]),
-      type: cell(r[2]),
-      priceIdr: cell(r[3]),
-      priceUsd: cell(r[4]),
-      platform: cell(r[5]),
+      packageName: r.text('packageName'),
+      type: r.text('type'),
+      priceIdr: r.text('priceIdr'),
+      priceUsd: r.text('priceUsd'),
+      platform: r.text('platform'),
     }))
     .filter((p) => p.packageName)
 }

@@ -10,6 +10,8 @@ import {
   toRow,
 } from './spendingRows'
 
+import { SPENDING_TAB } from '@/config/sheets'
+import { table } from '@/services/sheets/testTables'
 import type { SpendingEntry } from '@/types/spending'
 
 const entry = (over: Partial<SpendingEntry> = {}): SpendingEntry => ({
@@ -25,15 +27,17 @@ const entry = (over: Partial<SpendingEntry> = {}): SpendingEntry => ({
   ...over,
 })
 
-const history = toHistory([
-  [46000, '30-day supply', 'Monthly Pass', 82140, 4.99, 'GooglePlay', ''],
-  [46001, 'Isabel Event Pass (November)', 'Event Pass, Costume', 314333, 19.99, 'Apple', ''],
-  [46002, 'T.T.S Summer Pack V.1', 'Music Pack', 89000, 4.99, 'Apple', ''],
-  [46003, 'Grave Event Pass (May)', 'Event Pass', 334721, 19.99, 'DebitCard', ''],
-  [46004, '30-day supply', 'Monthly Pass', 79000, 4.99, 'RazerGold', 'from midas buy'],
-  [46005, 'T.T.S Summer Pack V.1', 'Music Pack', 89000, 4.99, 'Apple'],
-  ['', '', '', '', '', '', ''],
-])
+const history = toHistory(
+  table(SPENDING_TAB.headers.join(' '), [
+    [46000, '30-day supply', 'Monthly Pass', 82140, 4.99, 'GooglePlay', ''],
+    [46001, 'Isabel Event Pass (November)', 'Event Pass, Costume', 314333, 19.99, 'Apple', ''],
+    [46002, 'T.T.S Summer Pack V.1', 'Music Pack', 89000, 4.99, 'Apple', ''],
+    [46003, 'Grave Event Pass (May)', 'Event Pass', 334721, 19.99, 'DebitCard', ''],
+    [46004, '30-day supply', 'Monthly Pass', 79000, 4.99, 'RazerGold', 'from midas buy'],
+    [46005, 'T.T.S Summer Pack V.1', 'Music Pack', 89000, 4.99, 'Apple'],
+    ['', '', '', '', '', '', ''],
+  ]),
+)
 
 describe('packageName', () => {
   it('builds each type its own way', () => {
