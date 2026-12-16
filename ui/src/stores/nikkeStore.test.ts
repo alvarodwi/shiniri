@@ -35,9 +35,10 @@ describe('nikkeStore', () => {
   })
 
   it('load ignores a second call while loading', async () => {
-    const getValues = vi.fn(async () => [header, row])
+    const getValues = vi.fn<SheetsApi['getValues']>(async () => [header, row])
     const store = useNikkeStore()
     await Promise.all([store.load(apiWith(getValues)), store.load(apiWith(getValues))])
-    expect(getValues).toHaveBeenCalledTimes(1)
+    // One header-row read means one load.
+    expect(getValues.mock.calls.filter((c) => String(c[1]).endsWith('!1:1'))).toHaveLength(1)
   })
 })

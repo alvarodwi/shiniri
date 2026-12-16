@@ -96,7 +96,7 @@ describe('ordinaryStore', () => {
     store.entry.tix = '1'
     store.add('Elysion')
     api.getValues.mockImplementation(async (_id: string, range: string) => {
-      if (range === DB) throw new Error('read failed')
+      if (range.startsWith("'NikkeDatabase'!")) throw new Error('read failed')
       return readFake(api.values, range)
     })
     await store.save(api)

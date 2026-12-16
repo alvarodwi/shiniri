@@ -17,11 +17,13 @@ import type { Costume } from './costumeDatabase'
 import { COSTUME_DATABASE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
-import { HeaderMismatchError } from '@/services/sheets/tabWriter'
+import { table } from '@/services/sheets/testTables'
 
 const id = COSTUME_DATABASE_TAB.spreadsheetId
 const tab = COSTUME_DATABASE_TAB.tab
 const headers = [...COSTUME_DATABASE_TAB.headers]
+// Rows in header order, priceUsd last, as a table.
+const t = (rows: unknown[][]) => table([...headers, 'priceUsd'].join(' '), rows)
 
 const row = (cid: string, nikke: string, name: string, owned: unknown = true) =>
   [cid, nikke, name, 'Unique', 'Costume Gacha', 'character/mi/mi_c019_01_s.webp', owned] as string[]
@@ -29,17 +31,19 @@ const row = (cid: string, nikke: string, name: string, owned: unknown = true) =>
 describe('toCostumes', () => {
   it('maps every column in header order', () => {
     expect(
-      toCostumes([
-        [
-          '130007',
-          'Marian: Queen',
-          'Last Affection',
-          'Unique',
-          'Costume Gacha',
-          'character/mi/mi_c019_01_s.webp',
-          'TRUE',
-        ],
-      ]),
+      toCostumes(
+        t([
+          [
+            '130007',
+            'Marian: Queen',
+            'Last Affection',
+            'Unique',
+            'Costume Gacha',
+            'character/mi/mi_c019_01_s.webp',
+            'TRUE',
+          ],
+        ]),
+      ),
     ).toEqual([
       {
         costumeId: '130007',
@@ -64,21 +68,21 @@ describe('toCostumes', () => {
       row('5', 'E', 'e', ''),
       row('6', 'F', 'f').slice(0, 6),
     ]
-    expect(toCostumes(rows).map((c) => c.owned)).toEqual([true, true, true, false, false, false])
+    expect(toCostumes(t(rows)).map((c) => c.owned)).toEqual([true, true, true, false, false, false])
   })
 
   it('skips rows with a blank costumeId or nikke, but keeps one with a blank costumeName', () => {
     const rows = [row('', 'A', 'a'), row('2', ' ', 'b'), row('3', 'C', ''), [], row('5', 'E', 'e')]
-    expect(toCostumes(rows).map((c) => c.costumeId)).toEqual(['3', '5'])
+    expect(toCostumes(t(rows)).map((c) => c.costumeId)).toEqual(['3', '5'])
   })
 
   it('reads releaseDate from column H, typed or as a date serial', () => {
     const dated = (v: unknown) => [...row('1', 'A', 'a'), v] as string[]
-    expect(toCostumes([dated(45000), dated('2024-02-01')]).map((c) => c.releaseDate)).toEqual([
+    expect(toCostumes(t([dated(45000), dated('2024-02-01')])).map((c) => c.releaseDate)).toEqual([
       '2023-03-15',
       '2024-02-01',
     ])
-    expect(toCostumes([row('1', 'A', 'a')])[0].releaseDate).toBe('')
+    expect(toCostumes(t([row('1', 'A', 'a')]))[0].releaseDate).toBe('')
   })
 })
 
@@ -133,9 +137,12 @@ describe('priceUsd', () => {
   it('reads the named column; Free is 0, blank, text and negative are null', () => {
     const r = (v: unknown) => [...row('1', 'A', 'a'), '', v] as string[]
     expect(
-      toCostumes([r(4.99), r('Free'), r(0), r(''), r('?'), r(-1)], 8).map((c) => c.priceUsd),
+      toCostumes(t([r(4.99), r('Free'), r(0), r(''), r('?'), r(-1)])).map((c) => c.priceUsd),
     ).toEqual([4.99, 0, 0, null, null, null])
-    expect(toCostumes([r(4.99)])[0].priceUsd).toBeNull()
+  })
+  it('reads as null when the sheet has no priceUsd header', async () => {
+    const api = createMockSheetsApi({ [id]: { [tab]: [headers, row('1', 'A', 'a')] } })
+    expect((await readCostumes(api))[0].priceUsd).toBeNull()
   })
 })
 
@@ -147,10 +154,10 @@ describe('readCostumes', () => {
     expect(costumes.some((c) => c.owned) && costumes.some((c) => !c.owned)).toBe(true)
   })
 
-  it('throws HeaderMismatchError on a renamed header', async () => {
+  it('rejects a renamed header', async () => {
     const renamed = headers.map((h) => (h === 'nikke' ? 'Nikke' : h))
     const api = createMockSheetsApi({ [id]: { [tab]: [renamed, row('1', 'A', 'a')] } })
-    await expect(readCostumes(api)).rejects.toBeInstanceOf(HeaderMismatchError)
+    await expect(readCostumes(api)).rejects.toThrow('Tab CostumeDatabase has no header "nikke".')
   })
 })
 
@@ -180,7 +187,7 @@ describe('newestReleaseFirst and byReleaseMonth', () => {
 })
 
 describe('skins', () => {
-  const c = (image: string): Costume => ({ ...toCostumes([['1', 'N']])[0], image })
+  const c = (image: string): Costume => ({ ...toCostumes(t([['1', 'N']]))[0], image })
   it('parses rid and skin from the image path', () => {
     expect(parseSkin('character/mi/mi_c010_02_s.webp')).toEqual({ rid: 10, skin: 2 })
     expect(parseSkin('character/mi/oops.webp')).toBeNull()

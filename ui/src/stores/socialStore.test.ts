@@ -37,8 +37,7 @@ function fakeApi() {
   return {
     values,
     getValues: vi.fn(async (_id: string, range: string) => {
-      const v = values[range]
-      if (range === DB && v === undefined) throw new Error('no access')
+      if (range.startsWith("'NikkeDatabase'!") && !values[DB]) throw new Error('no access')
       return readFake(values, range)
     }),
     ensureRows: vi.fn<SheetsApi['ensureRows']>(async () => {}),

@@ -1,7 +1,7 @@
 import { COSTUME_DATABASE_TAB } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { checkHeaders } from '@/services/sheets/tabWriter'
+import { readTabs, rowsOf, type Table, type TabRead } from '@/services/sheets/tabReader'
 
 // Read-only view of the CostumeDatabase tab; the cli writes it. Nothing is cached here.
 
@@ -25,41 +25,37 @@ function toUsd(cell: unknown): number | null {
   return Number.isFinite(n) && n >= 0 ? n : null
 }
 
-// Data rows only (no header). `priceCol` is the priceUsd column index, omitted when the sheet has none.
-export function toCostumes(rows: string[][], priceCol?: number): Costume[] {
-  return rows.flatMap((row) => {
-    const [costumeId, nikke, costumeName, grade, source, image, owned, releaseDate] =
-      COSTUME_DATABASE_TAB.headers.map((_, i) => String(row[i] ?? '').trim())
+// Blank rows are skipped. priceUsd is the owner's optional column: blank when the sheet lacks it.
+export function toCostumes(t: Table | undefined): Costume[] {
+  return rowsOf(t).flatMap((r) => {
+    const costumeId = r.text('costumeId')
+    const nikke = r.text('nikke')
     if (!costumeId || !nikke) return []
     return [
       {
         costumeId,
         nikke,
-        costumeName,
-        grade,
-        source,
-        image,
-        owned: owned.toUpperCase() === 'TRUE',
-        releaseDate: cellToIsoDate(releaseDate),
-        priceUsd: priceCol === undefined ? null : toUsd(row[priceCol]),
+        costumeName: r.text('costumeName'),
+        grade: r.text('grade'),
+        source: r.text('source'),
+        image: r.text('image'),
+        owned: r.text('owned').toUpperCase() === 'TRUE',
+        releaseDate: cellToIsoDate(r.text('releaseDate')),
+        priceUsd: toUsd(r.cell('priceUsd')),
       },
     ]
   })
 }
 
-export async function readCostumes(api: SheetsApi): Promise<Costume[]> {
-  const { spreadsheetId, tab } = COSTUME_DATABASE_TAB
-  // Unformatted, so a date is a serial number.
-  const [header = [], ...rows] = await api.getValues(
-    spreadsheetId,
-    `'${tab.replace(/'/g, "''")}'!A1:I`,
-    'UNFORMATTED_VALUE',
-  )
-  checkHeaders(COSTUME_DATABASE_TAB, header)
-  // The owner's column sits outside the header check; find it by name.
-  const priceCol = header.findIndex((h) => String(h).trim() === 'priceUsd')
-  return toCostumes(rows, priceCol < 0 ? undefined : priceCol)
+const READ: TabRead = {
+  tab: COSTUME_DATABASE_TAB,
+  columns: [...COSTUME_DATABASE_TAB.headers, 'priceUsd'],
+  optional: ['priceUsd'],
 }
+
+// Unformatted, so a date is a serial number.
+export const readCostumes = async (api: SheetsApi): Promise<Costume[]> =>
+  toCostumes((await readTabs(api, [READ]))[COSTUME_DATABASE_TAB.tab])
 
 // Appended rows follow the game's id order, so the newest costume is the last row.
 export const ownedNewestFirst = (costumes: Costume[]): Costume[] =>
