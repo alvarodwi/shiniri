@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 
 import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
-import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
   type LevelPoint,
@@ -11,23 +10,18 @@ import {
   levelSteps,
   toRows,
 } from '@/services/level/levelRows'
+import { readTabs } from '@/services/sheets/tabReader'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
 
-// The last level and its date as ISO text, plus the history for the chart. Read unformatted so the
-// display format can't matter.
+// The last level and its date as ISO text, plus the history for the chart.
 async function readLast(api: SheetsApi) {
-  const rows = await api.getValues(
-    LEVEL_TAB.spreadsheetId,
-    `'${LEVEL_TAB.tab}'!A:B`,
-    'UNFORMATTED_VALUE',
-  )
-  const entry = lastLevel(rows.map((r) => String(r[0] ?? '')))
-  const history = levelHistory(rows)
-  if (!entry) return { level: null, date: null, history }
-  const b = String(rows[entry.row - 1]?.[1] ?? '')
-  return { level: entry.level, date: cellToIsoDate(b) || null, history }
+  const t = (await readTabs(api, [{ tab: LEVEL_TAB, columns: ['synchroLevel', 'date'] }]))[
+    LEVEL_TAB.tab
+  ]
+  const entry = lastLevel(t)
+  return { level: entry?.level ?? null, date: entry?.date ?? null, history: levelHistory(t) }
 }
 
 // "8 Nov 2026" for an ISO date; the sheet and the axis keep ISO.

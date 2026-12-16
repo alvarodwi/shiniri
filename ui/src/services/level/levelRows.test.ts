@@ -2,22 +2,30 @@ import { describe, expect, it } from 'vitest'
 
 import { lastLevel, levelHistory, levelSteps, toRows } from './levelRows'
 
+import { table } from '@/services/sheets/testTables'
+
+// Header-first rows as a table.
+const t = (rows: string[][]) => table(rows[0].join(' '), rows.slice(1))
+const levels = (...v: string[]) => t([['synchroLevel'], ...v.map((l) => [l])])
+
 describe('lastLevel', () => {
-  it('reads the last level and its sheet row, skipping trailing blanks', () => {
-    expect(lastLevel(['synchroLevel', '200', '205', '210', '', ' '])).toEqual({
-      level: 210,
-      row: 4,
-    })
+  it('reads the last level and its date, skipping trailing blanks', () => {
+    const rows = t([
+      ['synchroLevel', 'date'],
+      ['200', '2026-11-01'],
+      ['210', '46345'],
+      ['', '2026-12-30'],
+    ])
+    expect(lastLevel(rows)).toEqual({ level: 210, date: '2026-11-19' })
+    expect(lastLevel(levels('200', '205', '210', '', ' '))).toEqual({ level: 210, date: null })
   })
 
   it('refuses a last row that is not a number, since the next save lands below it', () => {
-    expect(() => lastLevel(['synchroLevel', '210', '#REF!'])).toThrow(
-      "LevelLog row 3 isn't a level: #REF!",
-    )
+    expect(() => lastLevel(levels('210', '#REF!'))).toThrow("LevelLog row 3 isn't a level: #REF!")
   })
 
   it('is null for a header-only tab', () => {
-    expect(lastLevel(['synchroLevel'])).toBeNull()
+    expect(lastLevel(levels())).toBeNull()
   })
 })
 
@@ -82,7 +90,7 @@ describe('levelHistory', () => {
       ['', '2026-11-09'],
       ['780', 'soon'],
     ]
-    expect(levelHistory(rows)).toEqual([
+    expect(levelHistory(t(rows))).toEqual([
       { date: '2026-10-02', level: 760 },
       { date: '2026-11-08', level: 775 },
     ])
