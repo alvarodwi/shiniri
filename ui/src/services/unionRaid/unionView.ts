@@ -1,9 +1,8 @@
 import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
-import type { TabSpec } from '@/config/sheets'
 import { toProperty, weakTo } from '@/services/bosses/bosses'
 import type { Property } from '@/services/bosses/bosses'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { checkHeaders, columnLetter } from '@/services/sheets/tabWriter'
+import { readTabs, rowsOf, type Row, type Table } from '@/services/sheets/tabReader'
 import { cellGameDay, sum } from '@/services/stats/rules'
 import { ME } from '@/services/stats/unionRaidFacts'
 
@@ -37,45 +36,41 @@ export type SeasonRow = {
   damageDealt: number | null
 }
 
-const col = (tab: TabSpec, name: string) => tab.headers.indexOf(name)
-
-// Data rows only. A row with no season or no mode is skipped; blanks never crash.
-export function toHits(rows: unknown[][]): UnionHit[] {
-  const get = (r: unknown[], name: string) => String(r[col(UNION_RAID_TAB, name)] ?? '').trim()
-  return rows
-    .flatMap((r) => {
-      if (!get(r, 'season') || !get(r, 'mode')) return []
-      const nickname = get(r, 'nickname')
+// A row with no season or no mode is skipped; blanks never crash.
+export function toHits(t: Table | undefined): UnionHit[] {
+  return rowsOf(t)
+    .map((row) => row.text)
+    .flatMap((get) => {
+      if (!get('season') || !get('mode')) return []
+      const nickname = get('nickname')
       return [
         {
-          season: Number(get(r, 'season')),
-          day: Number(get(r, 'day')),
-          mode: get(r, 'mode').toLowerCase(),
-          level: Number(get(r, 'level')),
-          step: Number(get(r, 'step')),
-          boss: get(r, 'boss'),
-          property: toProperty(get(r, 'bossElement')),
-          weakness: weakTo(get(r, 'bossElement')),
-          memberId: get(r, 'memberId') || nickname,
+          season: Number(get('season')),
+          day: Number(get('day')),
+          mode: get('mode').toLowerCase(),
+          level: Number(get('level')),
+          step: Number(get('step')),
+          boss: get('boss'),
+          property: toProperty(get('bossElement')),
+          weakness: weakTo(get('bossElement')),
+          memberId: get('memberId') || nickname,
           nickname,
-          damage: Number(get(r, 'damage')) || 0,
-          final: get(r, 'finalHit').toUpperCase() === 'TRUE',
-          squad: ['slot1', 'slot2', 'slot3', 'slot4', 'slot5']
-            .map((s) => get(r, s))
-            .filter(Boolean),
+          damage: Number(get('damage')) || 0,
+          final: get('finalHit').toUpperCase() === 'TRUE',
+          squad: ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'].map(get).filter(Boolean),
         },
       ]
     })
     .sort((a, b) => a.season - b.season || a.day - b.day)
 }
 
-export function toSeasons(rows: unknown[][]): SeasonRow[] {
-  const raw = (r: unknown[], name: string) => r[col(UNION_SEASON_TAB, name)]
-  const num = (r: unknown[], name: string) => {
-    const v = String(raw(r, name) ?? '').trim()
+export function toSeasons(t: Table | undefined): SeasonRow[] {
+  const raw = (r: Row, name: string) => r.cell(name)
+  const num = (r: Row, name: string) => {
+    const v = r.text(name)
     return v ? Number(v) : null
   }
-  return rows
+  return rowsOf(t)
     .flatMap((r) => {
       const season = num(r, 'season')
       if (season === null) return []
@@ -97,23 +92,12 @@ export function toSeasons(rows: unknown[][]): SeasonRow[] {
     .sort((a, b) => a.season - b.season)
 }
 
-async function readRows(api: SheetsApi, tab: TabSpec) {
-  const last = columnLetter(tab.headers.length)
-  const [header = [], ...rows] = await api.getValues(
-    tab.spreadsheetId,
-    `'${tab.tab.replace(/'/g, "''")}'!A1:${last}`,
-    'UNFORMATTED_VALUE',
-  )
-  checkHeaders(tab, header.map(String))
-  return rows
-}
-
 export async function readUnionRaid(api: SheetsApi) {
-  const [raid, season] = await Promise.all([
-    readRows(api, UNION_RAID_TAB),
-    readRows(api, UNION_SEASON_TAB),
-  ])
-  return { hits: toHits(raid), seasons: toSeasons(season) }
+  const cols = await readTabs(
+    api,
+    [UNION_RAID_TAB, UNION_SEASON_TAB].map((tab) => ({ tab, columns: [...tab.headers] })),
+  )
+  return { hits: toHits(cols[UNION_RAID_TAB.tab]), seasons: toSeasons(cols[UNION_SEASON_TAB.tab]) }
 }
 
 export type MemberRow = {

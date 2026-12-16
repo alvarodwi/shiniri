@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { bossRows, memberRows, toHits, toSeasons } from './unionView'
 
+import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
+import { table } from '@/services/sheets/testTables'
+
+const raid = (rows: unknown[][]) => table(UNION_RAID_TAB.headers.join(' '), rows)
+const season = (rows: unknown[][]) => table(UNION_SEASON_TAB.headers.join(' '), rows)
+
 // season day mode level step boss bossElement memberId nickname damage finalHit slot1..5
 const row = (
   season: number,
@@ -33,14 +39,16 @@ const row = (
   '',
 ]
 
-const hits = toHits([
-  row(46, 2, 'hard', 1, 2, 'B', '1', 'VAROA', 100),
-  row(46, 2, 'hard', 1, 1, 'A', '2', 'LONE', 300, true),
-  row(46, 1, 'hard', 1, 1, 'A', '1', 'VAROA', 50),
-  row(46, 1, 'normal', 1, 1, 'A', '1', 'VAROA', 9),
-  row(45, 1, 'hard', 1, 1, 'A', '3', 'OLD', 1),
-  ['', '', '', '', '', '', '', '', '', '', ''], // blank row
-])
+const hits = toHits(
+  raid([
+    row(46, 2, 'hard', 1, 2, 'B', '1', 'VAROA', 100),
+    row(46, 2, 'hard', 1, 1, 'A', '2', 'LONE', 300, true),
+    row(46, 1, 'hard', 1, 1, 'A', '1', 'VAROA', 50),
+    row(46, 1, 'normal', 1, 1, 'A', '1', 'VAROA', 9),
+    row(45, 1, 'hard', 1, 1, 'A', '3', 'OLD', 1),
+    ['', '', '', '', '', '', '', '', '', '', ''], // blank row
+  ]),
+)
 
 describe('toHits', () => {
   it('skips blank rows and reads squad, weakness and the final flag', () => {
@@ -79,7 +87,7 @@ describe('bossRows', () => {
 
 describe('toSeasons', () => {
   it('reads progress, leaving blank numbers null', () => {
-    const [s] = toSeasons([[46, '2026-10-30', '2026-11-05', 'Hard', 4, '', '', 1000]])
+    const [s] = toSeasons(season([[46, '2026-10-30', '2026-11-05', 'Hard', 4, '', '', 1000]]))
     expect(s).toMatchObject({
       season: 46,
       mode: 'hard',
