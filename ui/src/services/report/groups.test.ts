@@ -9,13 +9,14 @@ import { ROSTER } from './roster'
 import { SPENDING } from './spending'
 import type { GroupDef, Line } from './types'
 
+import type { SheetsApi } from '@/services/google/sheetsApi'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
+import { readTabs, type TabRead } from '@/services/sheets/tabReader'
 import { FACTS } from '@/services/stats/facts'
-import { createLoader } from '@/services/stats/loader'
 
 const api = createMockSheetsApi(MOCK_SHEETS)
-const load = createLoader()
+const load = (a: SheetsApi, f: { reads: TabRead[] }) => readTabs(a, f.reads)
 
 // Every line must name a real fact and only use values and `each` filters that fact really offers.
 describe.each(GROUPS)('report group $id', (group) => {

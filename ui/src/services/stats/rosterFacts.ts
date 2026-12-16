@@ -1,4 +1,5 @@
 import { NIKKE_DATABASE_TAB, ROSTER_LOG_TAB } from '@/config/sheets'
+import { datedRows, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import { GOALS } from '@/services/stats/eventFacts'
 import type { Columns, Fact, Filter } from '@/services/stats/facts'
@@ -7,7 +8,6 @@ import {
   ANY_TRAIT,
   ATTRIBUTES,
   anyTraitFilter,
-  dated,
   traits,
   withTrait,
 } from '@/services/stats/pullFacts'
@@ -21,8 +21,6 @@ const DB = NIKKE_DATABASE_TAB.tab
 const NONE = 'None' // nothing missing is a real answer
 const CORE_7 = GOALS['core 7']! // copies
 const STAGES = ['MLB', 'core 7']
-
-const text = (cell: unknown) => String(cell ?? '').trim()
 
 export const ssrs = (cols: Columns) => {
   const db = cols[DB]
@@ -39,7 +37,7 @@ export const ssrs = (cols: Columns) => {
 // NIKKE reached its copies.
 export function changes(cols: Columns) {
   const last = new Map<string, { copies: number; since: string }>()
-  return dated(cols, LOG, 'date').flatMap(({ day, get }) => {
+  return datedRows(cols[LOG]).flatMap(({ day, text: get }) => {
     const code = get('nameCode')
     const copies = Number(get('copies'))
     if (!code || !copies) return []

@@ -2,15 +2,12 @@ import { describe, expect, it } from 'vitest'
 
 import { buildHeatmap, cellTone, weekdayOf } from './heatmap'
 
+import { table } from '@/services/sheets/testTables'
 import type { Columns } from '@/services/stats/facts'
 import { ANY_PERIOD } from '@/services/stats/ranges'
 
 const TODAY = '2026-12-08'
-const tab = (rows: [unknown, unknown, unknown][]) => ({
-  date: rows.map((r) => r[0]),
-  pulls: rows.map((r) => r[1]),
-  totalSsr: rows.map((r) => r[2]),
-})
+const tab = (rows: Rows) => table('date pulls totalSsr', rows)
 type Rows = [unknown, unknown, unknown][]
 const cols = (social: Rows = [], event: Rows = [], ordinary: Rows = []): Columns => ({
   Social: tab(social),

@@ -1,4 +1,5 @@
 import { COSTUME_DATABASE_TAB } from '@/config/sheets'
+import { rowsOf, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -16,22 +17,20 @@ const ANY_GRADE = 'any grade'
 const ANY_SOURCE = 'any source'
 const PASS_SOURCES = ['Event Pass', 'Mission Pass']
 
-const text = (cell: unknown) => String(cell ?? '').trim()
-
 // Rows with any content. An undeclared column reads as blank.
 function costumes(cols: Columns) {
   const t = cols[tab]
-  const length = Math.max(0, ...Object.values(t).map((column) => column.length))
-  return Array.from({ length }, (_, i) => ({
-    nikke: text(t.nikke?.[i]),
-    name: text(t.costumeName?.[i]),
-    date: cellGameDay(t.releaseDate?.[i]),
-    usd: Number(text(t.priceUsd?.[i])) || 0, // Free, blank and text add 0
-    grade: text(t.grade?.[i]),
-    source: text(t.source?.[i]),
-    owned: flagged(t.owned?.[i]),
-    blank: !Object.values(t).some((column) => text(column[i])),
-  })).filter((c) => !c.blank)
+  return rowsOf(t)
+    .filter((r) => Object.keys(t).some((column) => r.text(column)))
+    .map((r) => ({
+      nikke: r.text('nikke'),
+      name: r.text('costumeName'),
+      date: cellGameDay(r.cell('releaseDate')),
+      usd: Number(r.text('priceUsd')) || 0, // Free, blank and text add 0
+      grade: r.text('grade'),
+      source: r.text('source'),
+      owned: flagged(r.cell('owned')),
+    }))
 }
 
 type Costume = ReturnType<typeof costumes>[number]

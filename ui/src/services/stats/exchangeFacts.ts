@@ -1,33 +1,25 @@
 import { EXCHANGE_TAB } from '@/config/sheets'
+import { datedRows, rowsOf, type Row } from '@/services/sheets/tabReader'
 import type { Columns, Fact, Filter } from '@/services/stats/facts'
 import { formatDate, formatPlural } from '@/services/stats/format'
-import {
-  best,
-  cellGameDay,
-  daysBetween,
-  entry,
-  longestGap,
-  topWithCount,
-} from '@/services/stats/rules'
+import { best, daysBetween, entry, longestGap, topWithCount } from '@/services/stats/rules'
 
 const { tab } = EXCHANGE_TAB
 export const ANY_EXCHANGE = 'any exchange'
 export const MILEAGE = ['Gold Mileage', 'Silver Mileage']
 
+const wants = (wanted: string) => (r: Row) =>
+  wanted === ANY_EXCHANGE ? r.text('source') !== '' : r.text('source') === wanted
 // The rows from `wanted`, in row order, dated or not. An undeclared column reads as blank.
-function exchanges(cols: Columns, wanted: string) {
-  const t = cols[tab]
-  return t.source.flatMap((cell, i) => {
-    if (wanted !== ANY_EXCHANGE && String(cell).trim() !== wanted) return []
-    const nikke = String(t.nikke?.[i] ?? '').trim()
-    return [{ day: cellGameDay(t.date?.[i]), nikke }]
-  })
-}
+const exchanges = (cols: Columns, wanted: string) =>
+  rowsOf(cols[tab])
+    .filter(wants(wanted))
+    .map((r) => ({ day: r.day, nikke: r.text('nikke') }))
 // The dated ones, oldest first: what the gaps run between.
 const dated = (cols: Columns, wanted: string) =>
-  exchanges(cols, wanted)
-    .flatMap(({ day, nikke }) => (day ? [{ day, nikke }] : []))
-    .sort((a, b) => a.day.localeCompare(b.day))
+  datedRows(cols[tab])
+    .filter(wants(wanted))
+    .map((r) => ({ day: r.day, nikke: r.text('nikke') }))
 
 const sourceFilter = (options: string[]): Filter => ({
   id: 'source',

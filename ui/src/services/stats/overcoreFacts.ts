@@ -2,10 +2,11 @@ import { OVERCORE_LINES } from '@/config/overcoreLines'
 import { EXCHANGE_TAB, MOLD_TAB, NIKKE_DATABASE_TAB, OVERCORE_TAB } from '@/config/sheets'
 import { painLevel } from '@/services/overcore/overcore'
 import type { OvercoreSource } from '@/services/overcore/overcore'
+import { datedRows, text } from '@/services/sheets/tabReader'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
-import { ATTRIBUTES, dated, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
+import { ATTRIBUTES, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
@@ -24,11 +25,9 @@ const TAB = OVERCORE_TAB.tab
 const ANY_SOURCE = 'any source'
 const SOURCES: OvercoreSource[] = ['Social', 'Event', 'Ordinary', 'Mold', 'Exchange', 'Extra']
 
-const text = (cell: unknown) => String(cell ?? '').trim()
-
 // By day, then row. An undeclared column reads as blank.
 const overcores = (cols: Columns) =>
-  dated(cols, TAB, 'date').map(({ day, get }) => ({
+  datedRows(cols[TAB]).map(({ day, text: get }) => ({
     day,
     source: get('source'),
     nikke: get('nikke'),
@@ -50,12 +49,12 @@ const rows = (list: Overcore[]) => list.map(line).reverse()
 // Overcore stores neither the mold type nor the exchange currency: both come from the Mold or
 // Exchange rows with the same day and NIKKE. null when none matches, or the matches disagree.
 function painOf(cols: Columns) {
-  const molds = dated(cols, MOLD_TAB.tab, 'date').map(({ day, get }) => ({
+  const molds = datedRows(cols[MOLD_TAB.tab]).map(({ day, text: get }) => ({
     day,
     names: get('ssrDetails').split(',').map(text),
     detail: get('moldType'),
   }))
-  const exchanges = dated(cols, EXCHANGE_TAB.tab, 'date').map(({ day, get }) => ({
+  const exchanges = datedRows(cols[EXCHANGE_TAB.tab]).map(({ day, text: get }) => ({
     day,
     names: [get('nikke')],
     detail: get('source'),

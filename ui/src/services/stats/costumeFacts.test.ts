@@ -2,16 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
+import { table } from '@/services/sheets/testTables'
+
 const fact = (id: string) => FACTS.find((f) => f.id === `costume-${id}`)!
 // CostumeDatabase: [nikke, grade, source, owned]
-const cols = (rows: unknown[][]) => ({
-  CostumeDatabase: {
-    nikke: rows.map((r) => r[0]),
-    grade: rows.map((r) => r[1]),
-    source: rows.map((r) => r[2]),
-    owned: rows.map((r) => r[3]),
-  },
-})
+const cols = (rows: unknown[][]) => ({ CostumeDatabase: table('nikke grade source owned', rows) })
 const compute = (id: string, rows: unknown[][], values: Record<string, string> = {}) =>
   fact(id).compute(cols(rows), values, '2026-11-28').answer
 

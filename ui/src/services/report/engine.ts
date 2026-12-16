@@ -1,8 +1,8 @@
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Block, BlockResult, GroupDef, Line, Row } from '@/services/report/types'
+import type { TabRead } from '@/services/sheets/tabReader'
 import { FACTS } from '@/services/stats/facts'
 import type { Columns, Fact, Filter } from '@/services/stats/facts'
-import type { createLoader } from '@/services/stats/loader'
 import { ANY_PERIOD } from '@/services/stats/ranges'
 
 export const ALL_TIME = 'All time'
@@ -119,7 +119,7 @@ function build(
 // Loads every column the group reads in one pass (the loader batches and caches), then builds it.
 export async function computeGroup(
   group: GroupDef,
-  load: ReturnType<typeof createLoader>,
+  load: (api: SheetsApi, fact: { reads: TabRead[] }) => Promise<Columns>,
   api: SheetsApi,
   year: string | undefined,
   today: string,

@@ -1,3 +1,4 @@
+import { rowsOf } from '@/services/sheets/tabReader'
 import type { Columns, Filter } from '@/services/stats/facts'
 import {
   formatCount,
@@ -8,7 +9,7 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
-import { best, cellGameDay, cellTime, entry, groupByGameDay, reply } from '@/services/stats/rules'
+import { best, cellTime, entry, groupByGameDay, reply } from '@/services/stats/rules'
 
 // What the Campaign and Tower tabs share: one row per stage or floor clear.
 
@@ -16,33 +17,33 @@ export const SLOT_NAMES = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5']
 
 // Columns a fact did not declare read as blank.
 export function clears(cols: Columns, tab: 'Campaign' | 'Tower') {
-  const t = cols[tab]
-  const length = Math.max(...Object.values(t).map((c) => c.length))
-  const text = (name: string, i: number) => String(t[name]?.[i] ?? '')
-  return Array.from({ length }, (_, i) => {
-    const mode = text('mode', i)
-    const stage = text('stageName', i)
-    const floor = Number(t.floor?.[i])
-    return {
-      date: t.date?.[i],
-      at: cellTime(t.date?.[i]),
-      day: cellGameDay(t.date?.[i]) ?? '',
-      mode,
-      stage,
-      floor,
-      chapter: Number(t.chapter?.[i]),
-      // "Tetra 1045F", "Hard 46-40 BOSS"
-      name:
-        tab === 'Tower'
-          ? `${mode} ${floor}F`
-          : `${mode} ${stage.replace(/ HARD\b/, '').replace(/ STAGE$/, '')}`,
-      boss: tab === 'Tower' ? floor % 10 === 0 : stage.endsWith('BOSS'),
-      team: SLOT_NAMES.map((s) => text(s, i)).filter(Boolean),
-      rec: Number(t.recommendedCp?.[i]),
-      cp: Number(t.teamCp?.[i]),
-      synchro: text('synchroLevel', i),
-    }
-  }).sort((a, b) => (a.at || Infinity) - (b.at || Infinity) || 0) // undated rows keep sheet order, last
+  return rowsOf(cols[tab])
+    .map(({ cell, day }) => {
+      const text = (name: string) => String(cell(name))
+      const mode = text('mode')
+      const stage = text('stageName')
+      const floor = Number(cell('floor'))
+      return {
+        date: cell('date'),
+        at: cellTime(cell('date')),
+        day: day ?? '',
+        mode,
+        stage,
+        floor,
+        chapter: Number(cell('chapter')),
+        // "Tetra 1045F", "Hard 46-40 BOSS"
+        name:
+          tab === 'Tower'
+            ? `${mode} ${floor}F`
+            : `${mode} ${stage.replace(/ HARD\b/, '').replace(/ STAGE$/, '')}`,
+        boss: tab === 'Tower' ? floor % 10 === 0 : stage.endsWith('BOSS'),
+        team: SLOT_NAMES.map(text).filter(Boolean),
+        rec: Number(cell('recommendedCp')),
+        cp: Number(cell('teamCp')),
+        synchro: text('synchroLevel'),
+      }
+    })
+    .sort((a, b) => (a.at || Infinity) - (b.at || Infinity) || 0) // undated rows keep sheet order, last
 }
 export type Clear = ReturnType<typeof clears>[number]
 

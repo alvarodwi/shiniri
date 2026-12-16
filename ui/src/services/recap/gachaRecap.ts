@@ -18,9 +18,10 @@ import {
   hqShardsOf,
   towerShardsOf,
 } from '@/services/molds/moldRows'
-import { datedRows, num, period, snapshots } from '@/services/recap/period'
+import { period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
+import { datedRows, num } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatMoney, formatSigned, formatSignedShort } from '@/services/stats/format'
 
