@@ -155,7 +155,7 @@ const countChases = (list: Chase[], ...more: ((c: Chase) => unknown)[]) =>
   count(list.length, chaseRows(list, ...more))
 const NAMES = (list: string[]) => {
   const names = [...new Set(list)]
-  return reply(formatCount(names.length), names)
+  return count(names.length, names)
 }
 const mostChase = (list: Chase[], of: (c: Chase) => number) =>
   most(

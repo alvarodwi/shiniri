@@ -246,12 +246,9 @@ export const ANOMALY_FACTS: Fact[] = [
     reads: reads('boss', 'modules'),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return list.length
-        ? {
-            ...reply((sumModules(list) / list.length).toFixed(2), runRows(list)),
-            quantity: sumModules(list) / list.length,
-          }
-        : reply(null)
+      if (!list.length) return reply(null)
+      const perRun = sumModules(list) / list.length
+      return { ...reply(perRun.toFixed(2), runRows(list)), quantity: perRun }
     },
   },
   {

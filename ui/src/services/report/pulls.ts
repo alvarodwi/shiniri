@@ -37,8 +37,11 @@ const copiesFrom = (source: string): Line => ({
 // got it there, then mileage or free pulls did) and failed (never got it at all). The facts count
 // failed as "never from pulls" and rescued as a part of those, so failed here is the difference.
 const factReads = (id: string) => FACTS.find((f) => f.id === id)!.reads
-const factCount = (id: string, c: Columns, range: string, today: string) =>
-  FACTS.find((f) => f.id === id)!.compute(c, { range }, today).quantity ?? 0
+const factCount = (id: string, c: Columns, range: string, today: string) => {
+  const { quantity } = FACTS.find((f) => f.id === id)!.compute(c, { range }, today)
+  if (quantity === undefined) throw new Error(`Fact "${id}" has no quantity.`)
+  return quantity
+}
 const CHASE_READS = [...factReads('event-failed-chases'), ...factReads('pulls-rescued-chases')]
 const chase = (
   label: string,
