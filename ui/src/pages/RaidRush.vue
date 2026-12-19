@@ -9,13 +9,12 @@ import StickyNote from '@/components/StickyNote.vue'
 import { propertyOf } from '@/services/bosses/bosses'
 import {
   bestSeason,
-  frameTier,
   rushTotal,
   rushYear,
   rushYears,
   unreadableSeasons,
 } from '@/services/soloRaid/rush'
-import { parseDamage } from '@/services/soloRaid/soloRaidRows'
+import { frameTier, showRank } from '@/services/soloRaid/soloRaidRows'
 import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 import { MONTHS, formatCount, formatLarge } from '@/services/stats/format'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
@@ -52,10 +51,8 @@ const rushLines = computed(() =>
 
 const month = (at: string | null) => (at ? MONTHS[Number(at.slice(5, 7)) - 1] : '')
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
-// The damage cell reads unformatted, so plain digits get their separators here.
-const withSeparators = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 const subLine = (s: SoloRecord) =>
-  [month(s.month), withSeparators(s.damage)].filter(Boolean).join(' · ')
+  [month(s.month), s.damage === null ? '—' : formatCount(s.damage)].filter(Boolean).join(' · ')
 // Fixed per-year boss tilts and per-season tag colours (never random), so each step turns up its own.
 const BOSS_TILT = [8, -7, 5]
 const bossTilt = (y: number) => ({ rotate: `${BOSS_TILT[y % BOSS_TILT.length]}deg` })
@@ -118,11 +115,11 @@ const seasonTag = (n: number) => ({
             :property="propertyOf(best.weakness)"
           />
           <div class="flex flex-wrap items-end gap-x-3 gap-y-2 pr-16">
-            <p class="best-rank">{{ best.rank }}</p>
+            <p class="best-rank">{{ showRank(best.rank!) }}</p>
             <p class="font-hand pb-2 text-sm leading-snug">
               <span class="block">the year's best</span>
               <span class="block">season {{ best.season }}, {{ best.boss }}</span>
-              <span class="block">tier {{ frameTier(best.rank) }} frame</span>
+              <span class="block">tier {{ frameTier(best.rank!) }} frame</span>
             </p>
           </div>
         </template>
@@ -140,9 +137,7 @@ const seasonTag = (n: number) => ({
               <span class="min-w-0 truncate"
                 >{{ s.boss }} <span class="ink-soft text-sm">· season {{ s.season }}</span></span
               >
-              <span class="ml-auto whitespace-nowrap">{{
-                formatLarge(parseDamage(s.damage)!)
-              }}</span>
+              <span class="ml-auto whitespace-nowrap">{{ formatLarge(s.damage!) }}</span>
             </template>
             <span v-else class="ink-soft text-sm italic">not fought this year</span>
           </li>
@@ -178,7 +173,9 @@ const seasonTag = (n: number) => ({
                 <span class="season-line">
                   <span class="min-w-0 font-bold">{{ s.boss }}</span>
                   <span class="leader" aria-hidden="true" />
-                  <span v-if="s.rank" class="whitespace-nowrap tabular-nums">{{ s.rank }}</span>
+                  <span v-if="s.rank" class="whitespace-nowrap tabular-nums">{{
+                    showRank(s.rank)
+                  }}</span>
                   <span v-else class="ink-soft whitespace-nowrap italic">no rank yet</span>
                 </span>
                 <span class="ink-soft mt-0.5 flex items-center gap-1.5 text-sm italic tabular-nums">

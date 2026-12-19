@@ -48,7 +48,11 @@ describe('soloRaidStore', () => {
     expect(store.entry.season).toBe(3)
     expect(store.bosses).toEqual(['Gravedigger', 'Mother Whale'])
     expect(store.records.map((r) => r.season)).toEqual([1, 2])
-    expect(store.records[1]).toMatchObject({ boss: 'Gravedigger', rank: '#40', notes: 'close' })
+    expect(store.records[1]).toMatchObject({
+      boss: 'Gravedigger',
+      rank: { pct: 0, place: 40 },
+      notes: 'close',
+    })
   })
 
   it('cannot save until every required field is valid', async () => {

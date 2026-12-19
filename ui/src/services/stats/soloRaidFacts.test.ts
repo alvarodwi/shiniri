@@ -88,6 +88,12 @@ const CASES: [string, Record<string, string>, Row[], string | null][] = [
   ['top-damage', against('any weakness'), ROWS, '22.4B, Golem (season 6, Feb 2026)'],
   ['top-damage', against('any weakness'), TIED, '5B, A (season 1, Jan 2025)'],
   ['top-damage', against('Wind'), UNRANKED, null],
+  [
+    'top-damage',
+    against('Wind'),
+    [[1, '2025-01-10', 'A', 'Wind', '12,345,678', '']],
+    '12.3M, A (season 1, Jan 2025)',
+  ], // hand-typed text
   ['last-boss', { boss: 'Digger' }, ROWS, '12.00%, season 3 (Jul 2025)'],
   ['last-boss', { boss: 'DEAD' }, ROWS, null],
   // H2 2025 against H1 2025: 16.7 against a mean of 11

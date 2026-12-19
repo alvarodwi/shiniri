@@ -1,5 +1,12 @@
 import { SOLO_RAID_TAB } from '@/config/sheets'
-import { FRAME_CUTOFFS, parseRank } from '@/services/soloRaid/soloRaidRows'
+import { rowsOf } from '@/services/sheets/tabReader'
+import {
+  damageCell,
+  frameTier,
+  parseRank,
+  rankScore,
+  showRank,
+} from '@/services/soloRaid/soloRaidRows'
 import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import {
@@ -22,22 +29,16 @@ const seasonDay = ({ month }: { month: unknown }) => cellGameDay(month) ?? ''
 // declared but blank season is no row. Columns a fact did not declare read as blank; an empty or "-" damage is not tracked.
 function seasons(cols: Columns) {
   const t = cols[tab]
-  const text = (name: string, i: number) => String(t[name]?.[i] ?? '')
-  return t[t.season ? 'season' : 'month']
-    .flatMap((_, i) => {
-      if (t.season && !text('season', i)) return []
-      const damage = Number(t.damage?.[i])
-      return [
-        {
-          season: Number(t.season?.[i]),
-          month: t.month?.[i],
-          boss: text('boss', i),
-          weakness: text('weakness', i),
-          damage: damage > 0 ? damage : null,
-          rank: parseRank(t.rank?.[i]),
-        },
-      ]
-    })
+  return rowsOf(t)
+    .filter((r) => !t.season || r.text('season'))
+    .map((r) => ({
+      season: Number(r.text('season')),
+      month: r.cell('month'),
+      boss: r.text('boss'),
+      weakness: r.text('weakness'),
+      damage: damageCell(r.cell('damage')),
+      rank: parseRank(r.cell('rank')),
+    }))
     .sort((a, b) => a.season - b.season || seasonDay(a).localeCompare(seasonDay(b)))
 }
 type Season = ReturnType<typeof seasons>[number]
@@ -56,33 +57,27 @@ function select(
 }
 const ranked = (list: Season[]) => list.filter((s): s is Ranked => s.rank !== null)
 
-// 1, 2 or 3, by final rank.
-const [TIER_3, TIER_2] = FRAME_CUTOFFS
-const tier = ({ pct }: { pct: number }) => (pct <= TIER_3 ? 3 : pct <= TIER_2 ? 2 : 1)
-// Higher is better; every placement beats every percentage.
-const rankScore = ({ rank }: Ranked) => (rank.place === undefined ? -rank.pct : 1e6 - rank.place)
-const showRank = ({ rank }: Ranked) =>
-  rank.place === undefined ? `${rank.pct.toFixed(2)}%` : `#${rank.place}`
+const score = (s: Ranked) => rankScore(s.rank)
 
 const monthOf = (s: Season) => (seasonDay(s) ? formatMonth(seasonDay(s)) : null)
 const showSeason = (s: Season) =>
   `${s.boss} (${[`season ${s.season}`, monthOf(s)].filter(Boolean).join(', ')})`
 
-const showResult = (s: Ranked) => `${showRank(s)}, ${showSeason(s)}`
+const showResult = (s: Ranked) => `${showRank(s.rank)}, ${showSeason(s)}`
 // A season as a breakdown line: only what the fact read.
 const seasonLine = (s: Season) =>
   entry(
     s.season > 0 && `season ${s.season}`,
     monthOf(s),
     s.boss,
-    s.rank && showRank(s as Ranked),
+    s.rank && showRank(s.rank),
     s.damage && formatLarge(s.damage),
   )
 // Seasons as rows, newest first.
 const seasonRows = (list: Season[]) => list.map(seasonLine).reverse()
 // The ranked seasons that gave the chosen frame.
 const framed = (cols: Columns, values: Values, today: string) =>
-  ranked(select(cols, values, today)).filter((s) => `tier ${tier(s.rank)}` === values.frame)
+  ranked(select(cols, values, today)).filter((s) => `tier ${frameTier(s.rank)}` === values.frame)
 
 const mean = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0) / numbers.length
 // Rounded so that equal averages tie despite float error.
@@ -176,8 +171,8 @@ export const SOLO_RAID_FACTS: Fact[] = [
     reads: reads(...RESULT),
     compute: (c, v, today) =>
       best(
-        ranked(select(c, v, today)).filter((s) => tier(s.rank) < 3),
-        rankScore,
+        ranked(select(c, v, today)).filter((s) => frameTier(s.rank) < 3),
+        score,
         seasonLine,
         showResult,
       ),
@@ -192,7 +187,7 @@ export const SOLO_RAID_FACTS: Fact[] = [
       const droughts: Ranked[][] = []
       let current: Ranked[] = []
       for (const s of ranked(seasons(c))) {
-        if (tier(s.rank) === 3) current = []
+        if (frameTier(s.rank) === 3) current = []
         else {
           if (!current.length) droughts.push(current)
           current.push(s)
@@ -245,7 +240,7 @@ export const SOLO_RAID_FACTS: Fact[] = [
     question: 'What is my best rank against {weakness} {range}?',
     filters: [weakness, range],
     reads: reads(...RESULT, 'weakness'),
-    compute: (c, v, today) => best(ranked(select(c, v, today)), rankScore, seasonLine, showResult),
+    compute: (c, v, today) => best(ranked(select(c, v, today)), score, seasonLine, showResult),
   },
   {
     id: 'soloraid-top-damage',
@@ -276,7 +271,7 @@ export const SOLO_RAID_FACTS: Fact[] = [
         .at(-1)
       if (!last) return reply(null)
       const month = monthOf(last)
-      return reply(`${showRank(last)}, season ${last.season}${month ? ` (${month})` : ''}`, [
+      return reply(`${showRank(last.rank)}, season ${last.season}${month ? ` (${month})` : ''}`, [
         seasonLine(last),
       ])
     },

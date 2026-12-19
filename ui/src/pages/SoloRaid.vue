@@ -11,8 +11,8 @@ import TapGroup from '@/components/TapGroup.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
 import { SOLO_RAID_TAB } from '@/config/sheets'
 import { propertyOf } from '@/services/bosses/bosses'
-import { damageDelta, parseDamage } from '@/services/soloRaid/soloRaidRows'
-import { formatMonth } from '@/services/stats/format'
+import { damageDelta, parseDamage, showRank } from '@/services/soloRaid/soloRaidRows'
+import { formatCount, formatMonth } from '@/services/stats/format'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { WEAKNESSES } from '@/types/soloRaid'
 import type { RankMode, Weakness } from '@/types/soloRaid'
@@ -60,8 +60,6 @@ watch(
   (f) => f && pick(f.season),
   { immediate: true },
 )
-// A raw sheet number (unformatted cell, or mock data) gets separators like the formatted ones.
-const number = (s: string) => (/^\d+$/.test(s) ? Number(s).toLocaleString('en-US') : s)
 // Fixed boss-slot tilts for past seasons (never random). Three, not five, so the tilt doesn't
 // lock to the note's colour and tilt, which cycle by five.
 const BOSS_TILT = [-6, 5, -3]
@@ -125,7 +123,8 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
           <span class="nm">{{ record.boss }}</span>
         </div>
         <span class="stat wide"
-          ><small>Damage</small><strong>{{ number(record.damage) }}</strong
+          ><small>Damage</small
+          ><strong>{{ record.damage === null ? '—' : formatCount(record.damage) }}</strong
           ><small v-if="delta !== null" class="font-hand"
             >{{ delta.diff >= 0 ? '+' : '−' }}{{ Math.abs(delta.diff).toLocaleString('en-US') }} on
             season {{ delta.against }}</small
@@ -133,7 +132,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         >
         <!-- A blank rank waits for the season's end, then is typed into the sheet by hand. -->
         <span class="stat"
-          ><small>Rank</small><strong>{{ record.rank || '—' }}</strong
+          ><small>Rank</small><strong>{{ record.rank ? showRank(record.rank) : '—' }}</strong
           ><a
             v-if="!record.rank"
             :href="sheetUrl"
