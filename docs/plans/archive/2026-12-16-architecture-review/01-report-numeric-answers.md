@@ -35,4 +35,4 @@ extraction.
 
 ## Comments
 
-2026-12-19: grilled. Spec: `docs/plans/2026-12-19-report-quantity.md`.
+2026-12-19: grilled. Spec: `docs/plans/archive/2026-12-19-report-quantity.md`. Shipped on `feat/report-quantity`.

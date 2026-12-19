@@ -29,7 +29,7 @@ Per-tab rules (what a row means, what a fact leaves out) are in `ui-stats-facts.
   with N more"), and `fillQuestion`, which fills each `{filterId}` in a fact's question with the
   chosen value's question text (`…` while unchosen).
 - `ui/src/services/stats/format.ts`: how answers write dates, months, counts, large numbers,
-  durations, percents, signed changes and money. `rules.ts`: building an `Answer` (`reply`, `entry`
+  durations, percents, signed changes and money. `rules.ts`: building an `Answer` (`reply`, `count` for a count with its quantity, `entry`
   for one line, `cellDate`, `newestFirst`), ties (`allMax`, `firstMax`, `tiedLines`), superlatives
   that fill rows and ties for you (`best`, `most`, `topWithCount`, `longestGap`, `streak`), and the
   instant and game day of a date cell (`cellTime`, `cellGameDay`, `groupByGameDay`). `clears.ts` does
@@ -57,7 +57,7 @@ A `Fact` is a plain object in `FACTS`:
   `spreadsheetId`, so nothing in the code enforces this.
 - `compute(cols, values, today)`: `cols[tabName][header]` is the column's cells below the header,
   `values` the chosen filter values, `today` the game day (`YYYY-MM-DD`). It returns an `Answer`,
-  `{ answer, breakdown: { tied, rows } }` (ADR 0017):
+  `{ answer, breakdown: { tied, rows }, quantity? }` (ADR 0017):
   - `answer`: a string built with `format.ts`, or `null` for no answer. `"0"` is a real answer.
   - `rows`: the inputs as plain lines (`3 Oct 2023 · Tetra · 14 drops`): what was counted, summed,
     averaged, the one row a "first"/"last" came from, the two ends of a difference. Newest first;
@@ -65,6 +65,9 @@ A `Fact` is a plain object in `FACTS`:
     nothing behind it (union progress) may have none.
   - `tied`: every item sharing the top score, the named winner (the earliest) first; empty without a
     tie. A tie is never written into `answer`.
+  - `quantity`: the one number the answer is about (rupiah for money, the part for a share). Set by
+    the facts the report ranks, sums or shares, or that can answer zero there (`ui-report.md`).
+    The Facts card ignores it.
 
 Cells arrive raw (`UNFORMATTED_VALUE`): blanks are `''`, dates are serial numbers or ISO text,
 and the number of rows is the whole tab. Compute filters blanks itself.
@@ -75,7 +78,7 @@ and the number of rows is the whole tab. Compute filters blanks itself.
    imports only types from it, so there is no cycle). Reuse the `TabSpec` constants from `config/sheets.ts`
    in `reads`; use the exact header text from the sheet (ask when unsure).
 2. Declare only the columns `compute` uses. Each one costs a read the first time its tab is used.
-3. Format the answer with `format.ts`; return it through `reply` or a `rules.ts` superlative
+3. Format the answer with `format.ts`; return it through `reply` (`count` for a plain count) or a `rules.ts` superlative
    (`best`, `most`, `topWithCount`), which fill rows and ties. Declare the columns the rows name
    too (a date, a boss, a stage name), or the lines come out bare. Assert the breakdown in the tab's
    test (the tests use `breakdown(...)` beside `compute(...)`).
