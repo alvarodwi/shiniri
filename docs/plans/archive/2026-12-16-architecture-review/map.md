@@ -1,4 +1,4 @@
-# Architecture review, 2026-12-16: open findings
+# Architecture review, 2026-12-16: findings
 
 A review of the hot spots in `ui/` found seven deepening opportunities. #1 (one way to walk rows) and
 #2 (one way to read a tab) shipped as the tab reader (`docs/plans/archive/2026-12-16-tab-reader.md`,
@@ -8,13 +8,10 @@ ADR 0025). Ticket 01 (Report ranks by parsing answer text) shipped as answer qua
 (`docs/plans/archive/2026-12-19-level-up-sim-module.md`). Ticket 03 (Solo Raid parsed twice) shipped
 as one parser per cell (`docs/plans/archive/2026-12-19-solo-raid-parsers.md`). Ticket 04 (four stores repeat one loading
 lifecycle) is won't fix: each store differs in what a shared composable would hide
-(`docs/plans/archive/2026-12-16-architecture-review/04-computed-read-stores.md`). The rest are tickets
-here, in suggested order. Each is `needs-triage`: grill it (design questions, then a
-spec) before any code.
-
-| Ticket | Finding | Strength |
-| --- | --- | --- |
-| `05-one-route-table.md` | Every page edits three route lists | Speculative |
+(`docs/plans/archive/2026-12-16-architecture-review/04-computed-read-stores.md`). Ticket 05 (every
+page edits three route lists) is won't fix: the edit is mechanical and rare, and the label-list test
+became invariant checks (`docs/plans/archive/2026-12-16-architecture-review/05-one-route-table.md`).
+No tickets remain open.
 
 Settled facts, so no one re-derives them:
 

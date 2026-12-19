@@ -10,7 +10,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Header and groups: `ui/src/App.vue`, driven by `NAV` and `groupOf` in `ui/src/router/nav.ts`.
   Groups are Journal (Anomaly, Gear, Equip, Outpost, Raid, Modes), Gacha (Pulls, Costumes, Banners, Spending), Info (News, Log, Database, Data)
   and Stats (Recap, Facts, Report, Heatmap). The open sub-page is `linkOf`: an exact path, else the link the path sits under, so `/stats/<group>` underlines Report.
-- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`; `/journal/level` and `/level` redirect to `/journal/outpost?tab=level`, the Level form being an Outpost tab), `/gacha/*`, `/stats/recap` (Journal and Gacha tabs: `ui-recap.md`, `ui-gacha-recap.md`), `/info/news`, `/info/log`, `/info/database` (`ui-database.md`), `/info/data` (`ui-read-cache.md`), `/stats/random`, `/stats/heatmap` (`ui-gacha-heatmap.md`, declared before `/stats/:group`), `/stats`, `/stats/:group`. `/journal/recap`, `/gacha/recap`, `/stats/gacha-heatmap`, `/facts` and the retired `/stats/pinned` redirect to `/stats/random`. Hash history.
+- Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`; `/journal/level` and `/level` redirect to `/journal/outpost?tab=level`, the Level form being an Outpost tab), `/gacha/*`, `/stats/recap` (Journal and Gacha tabs: `ui-recap.md`, `ui-gacha-recap.md`), `/info/news`, `/info/log`, `/info/database` (`ui-database.md`), `/info/data` (`ui-read-cache.md`), `/stats/random`, `/stats/heatmap` (`ui-gacha-heatmap.md`; static paths outrank `/stats/:group` whatever the list order, tested in `nav.test.ts`), `/stats`, `/stats/:group`. `/journal/recap` and `/gacha/recap` redirect to `/stats/recap`, `/stats/gacha-heatmap` to `/stats/heatmap`, `/facts` and the retired `/stats/pinned` to `/stats/random`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
 - Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
@@ -60,6 +60,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Invariants and rules
 
 - The active group comes from the URL, never from a hand-kept list. Tested in `nav.test.ts`.
+- A new page edits two lists: its link in `NAV` (`router/nav.ts`) and its route in `router/index.ts`. `nav.test.ts` checks invariants, not labels: every link resolves to a page (not a redirect), each group's `to` is one of its links, and every link sits in its own group. One generated route table was considered and dropped: it saves two mechanical lines per page and would need entries with no link (`/stats/:group`).
 - Old bookmarks keep working. Tested in `redirects.test.ts`.
 - Switching form never asks and never discards: `<KeepAlive>` keeps every form's draft, and a tab whose
   store is `isDirty` shows a dot (`dirty` on the `ChapterTabs` option). Leaving Pulls through the header
