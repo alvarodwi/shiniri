@@ -1,6 +1,6 @@
 # Report ranks by parsing formatted answer text
 
-Status: needs-triage
+Status: ready-for-agent
 
 ## Files
 
@@ -32,3 +32,7 @@ extraction.
 - Which facts the Report uses would need a `value`; is it optional, and what does the Report do
   without one?
 - Money answers carry two currencies: which one ranks?
+
+## Comments
+
+2026-12-19: grilled. Spec: `docs/plans/2026-12-19-report-quantity.md`.

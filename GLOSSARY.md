@@ -273,6 +273,10 @@ _Avoid_: Relative date, date shortcut
 The value computed for one fact under one set of filters. It is one finding, which may carry its count or date, or be a comma-separated list of names when the names are the finding; never a chart. Zero is a value; a fact with nothing to say gives no answer.
 _Avoid_: Result, output
 
+**Quantity**:
+The one number an answer is about, kept beside its text: the count, the rupiah of a money answer, the share. A list of names has none. The report ranks, sums and shares by quantity, never by reading the answer's text.
+_Avoid_: Value, amount, figure
+
 **Card**:
 What the viewer sees: one fact's question with its filters filled in and its answer.
 _Avoid_: Tile, widget, panel
