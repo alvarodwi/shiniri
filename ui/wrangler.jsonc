@@ -10,8 +10,8 @@
   },
   "dev": { "port": 8788 },
   "routes": [{ "pattern": "shiniri.varoa.my.id", "custom_domain": true }],
-  // Explicit: routes alone would turn workers.dev off. Set false once the custom domain is confirmed.
-  "workers_dev": true,
+  // One origin: the custom domain. Version and Preview URLs stay on but cannot mint a token without Access.
+  "workers_dev": false,
   "vars": {
     "TEAM_DOMAIN": "varoa.cloudflareaccess.com",
     "POLICY_AUD": "edaa53bface8b8119c7dfedc37d442fddf25df013885cce84408053d162baee0",
