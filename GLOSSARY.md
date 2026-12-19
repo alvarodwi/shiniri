@@ -324,8 +324,12 @@ The Stats page of changes over the last 7 or 30 days, in two tabs: Journal, up t
 ## Progress
 
 **Synchro level**:
-The level the Synchro Device sets for the whole roster, and the only level the Level journal logs and the level-up simulation works toward. It is not the outpost level, which only decides how much the passive-resource boxes pay.
+The level the Synchro Device sets for the whole roster, and the only level the Level journal logs and the level-up simulation works toward. It is not the outpost level, which only decides how much resource cases pay.
 _Avoid_: Level (where the outpost level could be meant), account level
+
+**Resource Case**:
+An inventory item that pays out hours of one outpost resource (core dust, battle data or credits) at the current outpost level. It comes in 24H, 12H, 8H, 4H, 2H and 1H sizes. Challenger boxes, CG supply boxes and growth sets are not resource cases, though some open into them.
+_Avoid_: Outpost box, passive-resource box, Box (a gear box)
 
 **Level-up pace**:
 How many days, on average, it takes to gain one synchro level, from the logged milestones. It is a reading of history, not a promise.

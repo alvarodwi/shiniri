@@ -2,13 +2,15 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
-import ScreenshotDialog from '@/components/anomaly/ScreenshotDialog.vue'
 import { bossArt, rockArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
+import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
+import { readScreenshot } from '@/services/anomaly/readScreenshot'
+import { TEMPLATES } from '@/services/anomaly/readTemplates'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { BOSSES } from '@/types/anomaly'
 import type { Boss } from '@/types/anomaly'
@@ -16,7 +18,7 @@ import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import { stickerStyle } from '@/utils/sticker'
 
 const store = useAnomalyStore()
-const screenshot = ref<InstanceType<typeof ScreenshotDialog> | null>(null)
+const screenshot = ref<{ open: () => void } | null>(null)
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadsheetId}/edit`
 
 onMounted(() => store.load())
@@ -130,7 +132,13 @@ watch(
         <span class="tape-emoji rotate-8" aria-hidden="true">📸</span>Read a screenshot
       </button>
     </StickyNote>
-    <ScreenshotDialog ref="screenshot" @read="store.applyScreenshot" />
+    <ScreenshotDialog
+      ref="screenshot"
+      :reader="(img) => readScreenshot(img, TEMPLATES)"
+      screen="Total Reward"
+      fills="Fills module counts and double day. Check them before saving."
+      @read="store.applyScreenshot"
+    />
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 

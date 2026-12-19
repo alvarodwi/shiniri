@@ -1,0 +1,125 @@
+// What each screenshot in scripts/case-shots/ shows (each cropped to its first slot rows, so slot
+// numbers count from the top-left slot), read by eye: its Resource Cases in grid order
+// (they start at slot 1, after the Challenger box) and the counts of some other items by slot.
+// The cut script learns from it and the tests pin it.
+import type { Resource } from '../src/services/outpost/outpost.ts'
+
+export type CaseShot = { cases: [number, Resource, number][]; others: Record<number, number> }
+
+export const CASE_SHOTS: Record<string, CaseShot> = {
+  // PC 1920x1080
+  'Screenshot_20261127_183259.png': {
+    cases: [
+      [24, 'coreDust', 8],
+      [24, 'battleData', 27],
+      [24, 'credits', 12],
+      [12, 'coreDust', 2],
+      [8, 'coreDust', 1],
+      [12, 'battleData', 26],
+      [8, 'battleData', 13],
+      [12, 'credits', 9],
+      [8, 'credits', 9],
+      [2, 'coreDust', 87],
+      [1, 'coreDust', 1010],
+      [4, 'battleData', 17],
+      [2, 'battleData', 1266],
+      [1, 'battleData', 1675],
+      [4, 'credits', 2],
+      [2, 'credits', 149],
+      [1, 'credits', 228],
+    ],
+    others: {
+      0: 9219,
+      20: 1,
+      21: 55,
+      22: 98,
+      23: 107,
+      24: 95,
+      25: 106,
+      26: 130,
+      27: 125,
+      28: 100,
+      30: 8,
+      31: 26,
+      32: 475,
+      33: 2,
+      34: 139,
+      35: 1,
+    },
+  },
+  // PC cropped to 1911x773
+  'Screenshot_20261217_185326.png': {
+    cases: [
+      [24, 'coreDust', 8],
+      [24, 'battleData', 29],
+      [24, 'credits', 5],
+      [12, 'battleData', 26],
+      [8, 'battleData', 13],
+      [8, 'credits', 4],
+      [4, 'coreDust', 4],
+      [2, 'coreDust', 51],
+      [1, 'coreDust', 419],
+      [4, 'battleData', 22],
+      [2, 'battleData', 1332],
+      [1, 'battleData', 1064],
+      [4, 'credits', 4],
+      [2, 'credits', 73],
+      [1, 'credits', 117],
+    ],
+    others: {
+      0: 9983,
+      18: 1,
+      28: 185,
+      29: 178,
+      30: 197,
+      31: 185,
+      32: 196,
+      33: 190,
+      34: 185,
+      35: 210,
+    },
+  },
+  // phone 1080x2400, all 18 cases
+  'Screenshot_20261203-204647.png': {
+    cases: [
+      [24, 'coreDust', 8],
+      [24, 'battleData', 27],
+      [24, 'credits', 12],
+      [12, 'coreDust', 2],
+      [8, 'coreDust', 1],
+      [12, 'battleData', 26],
+      [8, 'battleData', 13],
+      [12, 'credits', 9],
+      [8, 'credits', 11],
+      [4, 'coreDust', 1],
+      [2, 'coreDust', 102],
+      [1, 'coreDust', 1139],
+      [4, 'battleData', 18],
+      [2, 'battleData', 1281],
+      [1, 'battleData', 1792],
+      [4, 'credits', 3],
+      [2, 'credits', 185],
+      [1, 'credits', 275],
+    ],
+    others: { 0: 9441, 21: 5, 22: 48, 23: 7, 24: 55 },
+  },
+  // phone 1080x2400
+  'Screenshot_20261219-223850.png': {
+    cases: [
+      [24, 'coreDust', 8],
+      [24, 'battleData', 29],
+      [24, 'credits', 4],
+      [12, 'battleData', 26],
+      [8, 'battleData', 13],
+      [4, 'coreDust', 4],
+      [2, 'coreDust', 43],
+      [1, 'coreDust', 47],
+      [4, 'battleData', 22],
+      [2, 'battleData', 1332],
+      [1, 'battleData', 819],
+      [2, 'credits', 2],
+      [1, 'credits', 4],
+    ],
+    others: { 0: 10069 },
+  },
+}
