@@ -1,6 +1,6 @@
 # shiniri ui
 
-Live at <https://shiniri.varoa-dwi.workers.dev/>. It sits behind Cloudflare Access, so only the
+Live at <https://shiniri.varoa.my.id/>. It sits behind Cloudflare Access, so only the
 owner can sign in.
 
 Personal input app for NIKKE progress. It writes straight into Google Sheets, and the sheet is the

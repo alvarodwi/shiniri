@@ -106,7 +106,7 @@ CLI:
   source values (`Molds`, `SpareBody`, `Other`, matched by the owner's `SWITCH` formula) and old
   `AuditLog` `form`/`ranges` rows. Why: `docs/decisions/0004-sheet-names-one-cutover.md`.
 - Releases: Cloudflare deploys `main` as one Worker with static assets (not classic Pages). The live
-  origin is `shiniri.varoa-dwi.workers.dev` (`README.md`). Hash
+  origin is `shiniri.varoa.my.id`, a Worker Custom Domain declared in `ui/wrangler.jsonc` (`README.md`). Hash
   history means no redirect rules. The CLI ships by the homeserver pulling `develop`
   (`CONTRIBUTING.md`, `ui/CLAUDE.md`).
 

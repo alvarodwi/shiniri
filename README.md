@@ -1,6 +1,6 @@
 # shiniri
 
-Live at <https://shiniri.varoa-dwi.workers.dev/>. It is a personal app behind Cloudflare Access, so
+Live at <https://shiniri.varoa.my.id/>. It is a personal app behind Cloudflare Access, so
 only the owner can sign in.
 
 shiniri logs NIKKE progress into one Google Sheet, the _NIKKE Progression Journal_ (plus a second
