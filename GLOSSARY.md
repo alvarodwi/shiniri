@@ -319,7 +319,7 @@ _Avoid_: Year filter, date range
 ## Recap
 
 **Recap**:
-The Journal page of changes over the last 7 and 30 days, up to the latest `Profile` snapshot.
+The Stats page of changes over the last 7 or 30 days, in two tabs: Journal, up to the latest `Profile` snapshot, and Gacha, from the gacha tabs.
 
 ## Progress
 
