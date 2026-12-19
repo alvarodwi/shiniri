@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-// The viewer shell shared by the Costumes and Database pages: a native modal dialog (focus trap,
+// The viewer shell shared by the Costumes and Database pages and the Anomaly screenshot reader: a native modal dialog (focus trap,
 // Esc, inert page) over a sepia backdrop. A tap beside the content closes it; arrow keys and a
 // horizontal swipe emit `step` so a page can move to the next print. Mark the content `.viewer-print`
 // to give it the lift-in animation; `.viewer-keep` keeps taps on it from closing the dialog.

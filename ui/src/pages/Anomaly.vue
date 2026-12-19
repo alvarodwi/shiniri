@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import RunCard from '@/components/anomaly/RunCard.vue'
+import ScreenshotDialog from '@/components/anomaly/ScreenshotDialog.vue'
 import { bossArt, rockArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -15,6 +16,7 @@ import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import { stickerStyle } from '@/utils/sticker'
 
 const store = useAnomalyStore()
+const screenshot = ref<InstanceType<typeof ScreenshotDialog> | null>(null)
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadsheetId}/edit`
 
 onMounted(() => store.load())
@@ -119,7 +121,16 @@ watch(
         :selected="store.doubleDay ? ['double'] : []"
         @pick="store.setDoubleDay(!store.doubleDay)"
       />
+      <button
+        v-if="!store.locked && store.runs.length"
+        type="button"
+        class="btn-tape focus self-start"
+        @click="screenshot?.open()"
+      >
+        <span class="tape-emoji rotate-8" aria-hidden="true">📸</span>Read a screenshot
+      </button>
     </StickyNote>
+    <ScreenshotDialog ref="screenshot" @read="store.applyScreenshot" />
 
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
