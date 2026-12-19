@@ -1,6 +1,6 @@
 # Solo Raid still parsed twice
 
-Status: needs-triage
+Status: ready-for-agent
 
 ## Files
 
@@ -35,3 +35,10 @@ One parser per cell; the next yearly recap starts from a shared record instead o
 - `SoloRecord.damage` is text because the form and `damageDelta` show what was typed; does a numeric
   field replace it or sit beside it?
 - Whether Rush's year span really matches Recap's `period`, or only looks like it.
+
+## Comments
+
+2026-12-19: Grilled. Spec: `docs/plans/2026-12-19-solo-raid-parsers.md`. Narrowed to one parser per
+cell (shared `damageCell`, `parseRank`, `showRank`, `frameTier`, rank order); facts keep their own
+row shape on `rowsOf`. Both open questions closed: numeric damage replaces the text field; Rush's
+year span only looks like Recap's `period`, so the Recap-sibling direction is dropped.

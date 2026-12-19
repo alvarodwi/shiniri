@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { bestSeason, frameTier, rushYear, rushTotal, rushYears, unreadableSeasons } from './rush'
+import { bestSeason, rushYear, rushTotal, rushYears, unreadableSeasons } from './rush'
+import { parseRank } from './soloRaidRows'
 import type { SoloRecord } from './soloRaidRows'
 
 const rec = (season: number, month: string | null): SoloRecord => ({
@@ -8,8 +9,8 @@ const rec = (season: number, month: string | null): SoloRecord => ({
   month,
   boss: '',
   weakness: '',
-  damage: '',
-  rank: '',
+  damage: null,
+  rank: null,
   notes: '',
 })
 
@@ -33,7 +34,10 @@ describe('rushYears', () => {
 })
 
 describe('rushYear', () => {
-  const ranked = (season: number, date: string, rank: string) => ({ ...rec(season, date), rank })
+  const ranked = (season: number, date: string, rank: string) => ({
+    ...rec(season, date),
+    rank: parseRank(rank),
+  })
 
   it('opens on the latest year with a ranked season, else the latest year', () => {
     const jan = rushYears([ranked(44, '2026-11', '#12'), ranked(56, '2027-01', '')])
@@ -51,8 +55,11 @@ describe('unreadableSeasons', () => {
   })
 })
 
-describe('bestSeason and frameTier', () => {
-  const ranked = (season: number, rank: string): SoloRecord => ({ ...rec(season, null), rank })
+describe('bestSeason', () => {
+  const ranked = (season: number, rank: string): SoloRecord => ({
+    ...rec(season, null),
+    rank: parseRank(rank),
+  })
 
   it('takes a placement over any %, then the lower one, skipping unranked seasons', () => {
     expect(
@@ -64,14 +71,10 @@ describe('bestSeason and frameTier', () => {
     ).toBe(43)
     expect(bestSeason([ranked(41, '')])).toBeNull()
   })
-
-  it('gives the frame tier by cutoff', () => {
-    expect(['#12', '3%', '3.01%', '10%', '10.5%', ''].map(frameTier)).toEqual([3, 3, 2, 2, 1, null])
-  })
 })
 
 describe('rushTotal', () => {
-  const hit = (season: number, weakness: string, damage: string): SoloRecord => ({
+  const hit = (season: number, weakness: string, damage: number | null): SoloRecord => ({
     ...rec(season, null),
     weakness,
     damage,
@@ -79,12 +82,12 @@ describe('rushTotal', () => {
 
   it('adds each weakness best damage once, skipping unreadable seasons', () => {
     const { total, best } = rushTotal([
-      hit(41, 'Wind', '9,000,000,000'),
-      hit(42, 'Fire', '10000000000'),
-      hit(43, 'Wind', '12,000,000,000'),
-      hit(44, 'Fire', '8,000,000,000'),
-      hit(45, '', '50,000,000,000'),
-      hit(46, 'Iron', ''),
+      hit(41, 'Wind', 9_000_000_000),
+      hit(42, 'Fire', 10_000_000_000),
+      hit(43, 'Wind', 12_000_000_000),
+      hit(44, 'Fire', 8_000_000_000),
+      hit(45, '', 50_000_000_000),
+      hit(46, 'Iron', null),
     ])
     expect(total).toBe(22_000_000_000)
     expect(best.map((s) => s.season).sort()).toEqual([42, 43])

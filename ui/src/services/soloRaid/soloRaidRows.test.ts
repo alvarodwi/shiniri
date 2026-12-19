@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  damageCell,
   damageDelta,
+  frameTier,
   nextSeason,
   parseDamage,
   pastBosses,
+  rankScore,
   rankText,
+  showRank,
   toRecords,
   toRow,
 } from './soloRaidRows'
@@ -43,7 +47,7 @@ describe('pastBosses', () => {
 })
 
 describe('toRecords', () => {
-  it('keeps whole-number seasons, oldest first, reading the month and a percent-number rank', () => {
+  it('keeps whole-number seasons, oldest first, parsing the month, damage and rank', () => {
     const rows = [
       ['12', 46327, 'Gravedigger', 'Fire', 1000, '#3', 'ok'],
       ['', 'stray'],
@@ -56,8 +60,8 @@ describe('toRecords', () => {
         month: null,
         boss: 'Mother Whale',
         weakness: '',
-        damage: '',
-        rank: '4.12%',
+        damage: null,
+        rank: { pct: 4.12 },
         notes: '',
       },
       {
@@ -65,8 +69,8 @@ describe('toRecords', () => {
         month: '2026-11',
         boss: 'Gravedigger',
         weakness: 'Fire',
-        damage: '1000',
-        rank: '#3',
+        damage: 1000,
+        rank: { pct: 0, place: 3 },
         notes: 'ok',
       },
     ])
@@ -85,6 +89,40 @@ describe('parseDamage', () => {
 
   it('rejects separators that are not thousands groups, so 12.5 is not read as 125', () => {
     for (const s of ['12.5', '1,23,456', '12,345.678']) expect(parseDamage(s)).toBeNull()
+  })
+})
+
+describe('damageCell', () => {
+  it('takes a number cell above zero as is', () => {
+    expect(damageCell(12345678901)).toBe(12345678901)
+  })
+
+  it('reads a hand-typed text cell with thousands separators', () => {
+    expect(damageCell('12,345,678')).toBe(12345678)
+  })
+
+  it('is null for a blank, zero, dash or slip like 12.5', () => {
+    for (const c of ['', undefined, 0, -5, '-', '12.5']) expect(damageCell(c)).toBeNull()
+  })
+})
+
+describe('showRank, frameTier and rankScore', () => {
+  const place = (n: number) => ({ pct: 0, place: n })
+
+  it('shows a percentage with two decimals and a placement with #', () => {
+    expect([{ pct: 4.1 }, place(12)].map(showRank)).toEqual(['4.10%', '#12'])
+  })
+
+  it('gives the frame tier by cutoff, a placement being tier 3', () => {
+    const ranks = [place(12), { pct: 3 }, { pct: 3.01 }, { pct: 10 }, { pct: 10.5 }]
+    expect(ranks.map(frameTier)).toEqual([3, 3, 2, 2, 1])
+    expect(frameTier({ pct: 5, place: 3 })).toBe(3) // reads the placement, not its pct
+  })
+
+  it('scores any placement above any percentage, then lower is better', () => {
+    const order = [{ pct: 8.4 }, { pct: 2.1 }, place(12), place(3)].map(rankScore)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(new Set(order).size).toBe(4)
   })
 })
 
@@ -158,21 +196,21 @@ describe('toRow', () => {
 })
 
 describe('damageDelta', () => {
-  const rec = (season: number, weakness: string, damage: string): SoloRecord => ({
+  const rec = (season: number, weakness: string, damage: number | null): SoloRecord => ({
     season,
     month: null,
     boss: '',
     weakness,
     damage,
-    rank: '',
+    rank: null,
     notes: '',
   })
   const records = [
-    rec(40, 'Wind', '1,000,000'),
-    rec(41, 'Iron', '5,000,000'),
-    rec(42, 'Wind', '1,500,000'),
-    rec(43, 'Fire', '9,000,000'),
-    rec(44, 'Wind', '1,200,000'),
+    rec(40, 'Wind', 1_000_000),
+    rec(41, 'Iron', 5_000_000),
+    rec(42, 'Wind', 1_500_000),
+    rec(43, 'Fire', 9_000_000),
+    rec(44, 'Wind', 1_200_000),
   ]
 
   it('compares against the latest earlier season with the same weakness', () => {
@@ -186,16 +224,8 @@ describe('damageDelta', () => {
   })
 
   it('is null when the weakness is blank or a damage is missing', () => {
-    expect(damageDelta([rec(1, '', '10'), rec(2, '', '20')], 2)).toBeNull()
-    expect(damageDelta([rec(1, 'Wind', ''), rec(2, 'Wind', '20')], 2)).toBeNull()
-    expect(damageDelta([rec(1, 'Wind', '10'), rec(2, 'Wind', '-')], 2)).toBeNull()
-    expect(damageDelta([rec(1, 'Wind', '0'), rec(2, 'Wind', '20')], 2)).toBeNull()
-  })
-
-  it('reads a raw sheet number as well as formatted text', () => {
-    expect(damageDelta([rec(1, 'Iron', '1000'), rec(2, 'Iron', '1,500')], 2)).toEqual({
-      diff: 500,
-      against: 1,
-    })
+    expect(damageDelta([rec(1, '', 10), rec(2, '', 20)], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', null), rec(2, 'Wind', 20)], 2)).toBeNull()
+    expect(damageDelta([rec(1, 'Wind', 10), rec(2, 'Wind', null)], 2)).toBeNull()
   })
 })

@@ -1,4 +1,4 @@
-import { FRAME_CUTOFFS, parseDamage, parseRank } from '@/services/soloRaid/soloRaidRows'
+import { rankScore } from '@/services/soloRaid/soloRaidRows'
 import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 import { WEAKNESSES } from '@/types/soloRaid'
 
@@ -30,21 +30,13 @@ export const unreadableSeasons = (records: SoloRecord[]): number[] =>
 // The year's best season: any placement beats any %, then the lower one; a tie keeps the later season.
 // Seasons still waiting for their rank don't count; null when none has one.
 export function bestSeason(seasons: SoloRecord[]): SoloRecord | null {
-  let best: { s: SoloRecord; key: number } | null = null
+  let best: { s: SoloRecord; score: number } | null = null
   for (const s of seasons) {
-    const r = parseRank(s.rank)
-    if (!r) continue
-    const key = r.place !== undefined ? r.place - 1e6 : r.pct
-    if (!best || key <= best.key) best = { s, key }
+    if (!s.rank) continue
+    const score = rankScore(s.rank)
+    if (!best || score >= best.score) best = { s, score }
   }
   return best?.s ?? null
-}
-
-// The frame tier a rank earns (FRAME_CUTOFFS): 3 within the top 3%, 2 within 10%, else 1.
-export function frameTier(rank: string): number | null {
-  const r = parseRank(rank)
-  if (!r) return null
-  return 3 - FRAME_CUTOFFS.filter((cut) => r.place === undefined && r.pct > cut).length
 }
 
 // The Raid Rush score: each weakness's best Solo Raid damage of the year, added up. Seasons with no
@@ -53,7 +45,7 @@ export function rushTotal(seasons: SoloRecord[]): { total: number; best: SoloRec
   const best = new Map<string, { s: SoloRecord; dmg: number }>()
   for (const s of seasons) {
     const w = s.weakness.trim()
-    const dmg = parseDamage(s.damage)
+    const dmg = s.damage
     if (!w || dmg === null) continue
     if (dmg > (best.get(w)?.dmg ?? 0)) best.set(w, { s, dmg })
   }

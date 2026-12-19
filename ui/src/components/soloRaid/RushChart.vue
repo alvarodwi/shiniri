@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { FRAME_CUTOFFS, parseRank } from '@/services/soloRaid/soloRaidRows'
+import { FRAME_CUTOFFS, showRank } from '@/services/soloRaid/soloRaidRows'
 import type { SoloRecord } from '@/services/soloRaid/soloRaidRows'
 
 // One year's seasons, oldest first.
@@ -10,7 +10,7 @@ const props = defineProps<{ seasons: SoloRecord[] }>()
 // A guide line per frame cutoff, so the tier each season earned shows at a glance.
 const GUIDES = FRAME_CUTOFFS
 
-const ranks = computed(() => props.seasons.map((s) => parseRank(s.rank)))
+const ranks = computed(() => props.seasons.map((s) => s.rank))
 // Lower is better, so the axis runs from 0% at the top down to the year's worst, with headroom;
 // never shorter than the 10% guide, so both guides always show.
 const floor = computed(
@@ -33,7 +33,7 @@ const points = computed(() =>
           y: y(r.pct),
           place: r.place,
           lone: r.place === undefined && !ranks.value[i - 1] && !ranks.value[i + 1],
-          rank: props.seasons[i]!.rank,
+          rank: showRank(r),
         }
       : null,
   ),
@@ -51,7 +51,9 @@ const runs = computed(() => {
 const label = computed(
   () =>
     'Rank per season: ' +
-    props.seasons.map((s) => `season ${s.season} ${s.rank || 'no rank yet'}`).join(', '),
+    props.seasons
+      .map((s) => `season ${s.season} ${s.rank ? showRank(s.rank) : 'no rank yet'}`)
+      .join(', '),
 )
 </script>
 

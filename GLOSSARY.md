@@ -57,6 +57,9 @@ _Avoid_: Element, boss element
 **Frame**:
 The reward for a season, decided by rank: tier 3 for top 3% or better, tier 2 for top 10% or better, tier 1 otherwise. Not playing a season gives none.
 
+**Raid Rush**:
+A yearly score: the sum, over each weakness, of that year's best Solo Raid damage. It is not logged; it comes from Solo Raid seasons, from 2026 on.
+
 **Member**:
 A player in a union, known by a member id and shown by nickname.
 
