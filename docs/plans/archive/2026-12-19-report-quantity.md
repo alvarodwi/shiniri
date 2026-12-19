@@ -68,4 +68,4 @@ percent, not the count. And the totals and "Others" the engine writes are `Strin
 ## Done when
 
 `num` is gone, nothing in `services/report/` parses answer text, every group passes
-`groups.test.ts`, and `npm run test`, `type-check` and `lint` pass in `ui/`.
+`groups.test.ts`, and `yarn test`, `yarn typecheck` and `yarn lint` pass in `ui/`.
