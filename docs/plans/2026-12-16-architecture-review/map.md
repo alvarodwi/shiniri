@@ -11,7 +11,7 @@ spec) before any code.
 
 | Ticket | Finding | Strength |
 | --- | --- | --- |
-| `03-one-solo-raid-model.md` | Solo Raid still parsed twice | Worth exploring, weaker after the tab reader |
+| `03-one-solo-raid-model.md` | Solo Raid still parsed twice | Grilled: spec `docs/plans/2026-12-19-solo-raid-parsers.md` |
 | `04-computed-read-stores.md` | Four stores repeat one loading lifecycle | Speculative |
 | `05-one-route-table.md` | Every page edits three route lists | Speculative |
 
