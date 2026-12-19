@@ -57,7 +57,7 @@ function select(
 }
 const ranked = (list: Season[]) => list.filter((s): s is Ranked => s.rank !== null)
 
-const score = (s: Ranked) => rankScore(s.rank)
+const seasonScore = (s: Ranked) => rankScore(s.rank)
 
 const monthOf = (s: Season) => (seasonDay(s) ? formatMonth(seasonDay(s)) : null)
 const showSeason = (s: Season) =>
@@ -172,7 +172,7 @@ export const SOLO_RAID_FACTS: Fact[] = [
     compute: (c, v, today) =>
       best(
         ranked(select(c, v, today)).filter((s) => frameTier(s.rank) < 3),
-        score,
+        seasonScore,
         seasonLine,
         showResult,
       ),
@@ -240,7 +240,8 @@ export const SOLO_RAID_FACTS: Fact[] = [
     question: 'What is my best rank against {weakness} {range}?',
     filters: [weakness, range],
     reads: reads(...RESULT, 'weakness'),
-    compute: (c, v, today) => best(ranked(select(c, v, today)), score, seasonLine, showResult),
+    compute: (c, v, today) =>
+      best(ranked(select(c, v, today)), seasonScore, seasonLine, showResult),
   },
   {
     id: 'soloraid-top-damage',

@@ -116,6 +116,7 @@ describe('showRank, frameTier and rankScore', () => {
   it('gives the frame tier by cutoff, a placement being tier 3', () => {
     const ranks = [place(12), { pct: 3 }, { pct: 3.01 }, { pct: 10 }, { pct: 10.5 }]
     expect(ranks.map(frameTier)).toEqual([3, 3, 2, 2, 1])
+    expect(frameTier({ pct: 5, place: 3 })).toBe(3) // reads the placement, not its pct
   })
 
   it('scores any placement above any percentage, then lower is better', () => {

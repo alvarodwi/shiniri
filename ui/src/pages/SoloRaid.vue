@@ -40,7 +40,7 @@ const rankHint = computed(() => MODES.find((m) => m.mode === store.entry.rankMod
 // Echo the damage with separators, so a missing or extra digit is easy to spot.
 const damageEcho = computed(() => {
   const n = parseDamage(store.entry.damage)
-  return n === null ? '' : n.toLocaleString('en-US')
+  return n === null ? '' : formatCount(n)
 })
 
 // Logged seasons, then the next one (the form) as the last stop. Null `picked` is that new stop,
@@ -126,8 +126,8 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
           ><small>Damage</small
           ><strong>{{ record.damage === null ? '—' : formatCount(record.damage) }}</strong
           ><small v-if="delta !== null" class="font-hand"
-            >{{ delta.diff >= 0 ? '+' : '−' }}{{ Math.abs(delta.diff).toLocaleString('en-US') }} on
-            season {{ delta.against }}</small
+            >{{ delta.diff >= 0 ? '+' : '−' }}{{ formatCount(Math.abs(delta.diff)) }} on season
+            {{ delta.against }}</small
           ></span
         >
         <!-- A blank rank waits for the season's end, then is typed into the sheet by hand. -->

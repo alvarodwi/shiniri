@@ -115,8 +115,9 @@ export function parseRank(cell: unknown): Rank | null {
 // Frame cutoffs in top %: within 3% earns a tier 3 frame, within 10% tier 2, anything else tier 1.
 export const FRAME_CUTOFFS = [3, 10] as const
 
-// 1, 2 or 3 by FRAME_CUTOFFS; a placement counts as top 0%, so tier 3.
-export const frameTier = ({ pct }: Rank) => 3 - FRAME_CUTOFFS.filter((cut) => pct > cut).length
+// 1, 2 or 3 by FRAME_CUTOFFS; any placement is tier 3.
+export const frameTier = ({ pct, place }: Rank) =>
+  place !== undefined ? 3 : 3 - FRAME_CUTOFFS.filter((cut) => pct > cut).length
 
 // Higher is better; every placement beats every percentage.
 export const rankScore = ({ pct, place }: Rank) => (place === undefined ? -pct : 1e6 - place)
