@@ -1,6 +1,6 @@
 # Untested projection logic in LevelUpSim.vue
 
-Status: needs-triage
+Status: superseded by `docs/plans/2026-12-19-level-up-sim-module.md`
 
 ## Files
 
