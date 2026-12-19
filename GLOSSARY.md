@@ -362,8 +362,19 @@ The current interception mode. The viewer logs each of its runs on its own.
 The earlier interception mode, replaced by Anomaly Interception. Its history is closed and is logged per game day, with bosses on a fixed five-day rotation.
 
 **Run**:
-One interception attempt against one boss, in either mode.
+One logged reward from interception, in either mode. A round gives one run, or two on a double reward day.
 _Avoid_: Attempt, battle
+
+**Round**:
+One interception attempt against one boss. A day of Anomaly Interception is five rounds.
+_Avoid_: Run
+
+**Total Reward screen**:
+The game's summary of a day's Anomaly Interception rounds, with each round's rewards on its own row under a total row. On a double reward day each round shows its second reward marked Reward+.
+
+**Module**:
+The custom module an interception run can give. Every Anomaly Interception boss gives zero to three per run.
+_Avoid_: Custom module, blue crystal, rock
 
 **Module drop**:
 A run that gave at least one module. Its size is the number of modules that run gave, which in Special Interception is always one.
@@ -394,7 +405,7 @@ An Anomaly Interception run against a boss other than Kraken below stage 9, whic
 A Special Interception run that gave nothing tracked.
 
 **Double reward day**:
-A game day with twice the usual number of runs.
+A game day on which every round gives two runs: its usual reward, then a second one marked Reward+.
 _Avoid_: Bonus day
 
 ## Spending

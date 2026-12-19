@@ -11,11 +11,13 @@ import {
   rowNumbersForDate,
   toRow,
 } from '@/services/anomaly/anomalyRows'
+import { toModuleCounts } from '@/services/anomaly/readScreenshot'
+import type { ScreenshotRead } from '@/services/anomaly/readScreenshot'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { nextEmptyRow, readColumnA, readRows, writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import type { WriteTarget } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
-import type { AnomalyRun, RunDefaults } from '@/types/anomaly'
+import type { AnomalyRun, ModuleCount, RunDefaults } from '@/types/anomaly'
 import { gameDay } from '@/utils/gameDay'
 
 export const useAnomalyStore = defineStore('anomaly', {
@@ -102,6 +104,15 @@ export const useAnomalyStore = defineStore('anomaly', {
 
     setDoubleDay(on: boolean) {
       this.doubleDay = on
+    },
+
+    // A Total Reward screenshot decides double day and every run's module count, nothing else.
+    // Not a touch: boss and stage still carry forward.
+    applyScreenshot(read: ScreenshotRead) {
+      this.doubleDay = read.double
+      toModuleCounts(read).forEach((modules, i) => {
+        this.runs[i] = { ...this.runs[i], modules: modules as ModuleCount }
+      })
     },
 
     async save(api: SheetsApi = sheetsApi) {

@@ -192,6 +192,19 @@ describe('anomalyStore', () => {
     expect(store.activeRuns).toHaveLength(5)
   })
 
+  it('fills module counts and double day from a screenshot, and nothing else', async () => {
+    const { store } = await loaded()
+    store.setRun(0, { note: 'kept', dropped: false })
+    store.applyScreenshot({ double: true, normal: [2, 0, 1, 2, 3], plus: [1, 1, 0, 0, 0] })
+    expect(store.doubleDay).toBe(true)
+    expect(store.activeRuns.map((r) => r.modules)).toEqual([2, 1, 0, 1, 1, 0, 2, 0, 3, 0])
+    expect(store.runs[0]).toMatchObject({ note: 'kept', dropped: false })
+    expect(store.touched.slice(1)).not.toContain(true) // boss and stage still carry forward
+    store.applyScreenshot({ double: false, normal: [1, 0, 2, 1, 1], plus: [0, 0, 0, 0, 0] })
+    expect(store.doubleDay).toBe(false)
+    expect(store.activeRuns.map((r) => r.modules)).toEqual([1, 0, 2, 1, 1])
+  })
+
   it('carries boss changes forward to untouched runs', async () => {
     const { store } = await loaded()
     store.setBossOrStage(1, { boss: 'Kraken' })
