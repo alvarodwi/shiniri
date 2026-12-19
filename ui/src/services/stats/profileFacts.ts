@@ -12,6 +12,7 @@ import {
   addDays,
   best,
   cellGameDay,
+  count,
   daysBetween,
   entry,
   reply,
@@ -146,10 +147,13 @@ export const PROFILE_FACTS: Fact[] = [
       const rises = steps.reduce((sum, n) => sum + Math.max(n, 0), 0)
       const falls = steps.reduce((sum, n) => sum + Math.min(n, 0), 0)
       const net = list[list.length - 1].value - list[0].value
-      return reply(
-        `${formatSigned(net)} (${formatSigned(rises)} / ${formatSigned(falls)})`,
-        list.map(pointLine).reverse(),
-      )
+      return {
+        ...reply(
+          `${formatSigned(net)} (${formatSigned(rises)} / ${formatSigned(falls)})`,
+          list.map(pointLine).reverse(),
+        ),
+        quantity: net,
+      }
     },
   },
   {
@@ -254,7 +258,7 @@ export const PROFILE_FACTS: Fact[] = [
     reads: reads('dailyDone'),
     compute: (c, v, today) => {
       const days = dailies(c, v, today).filter((d) => d.done === false)
-      return reply(formatCount(days.length), days.map((d) => formatDate(d.day)).reverse())
+      return count(days.length, days.map((d) => formatDate(d.day)).reverse())
     },
   },
   {

@@ -3,6 +3,7 @@ import type { Block, BlockResult, GroupDef, Line, Row } from '@/services/report/
 import type { TabRead } from '@/services/sheets/tabReader'
 import { FACTS } from '@/services/stats/facts'
 import type { Columns, Fact, Filter } from '@/services/stats/facts'
+import { formatCount } from '@/services/stats/format'
 import { ANY_PERIOD } from '@/services/stats/ranges'
 
 export const ALL_TIME = 'All time'
@@ -16,11 +17,13 @@ export const periodOptions = (today: string) => {
 const filterOf = (fact: Fact, id: string): Filter | undefined =>
   fact.filters?.find((f) => f.id === id)
 
-// The first number in an answer, commas dropped: "Rp482,333 ($29.97)" is 482333.
-export const num = (answer: string | null) => {
-  const m = answer?.replace(/,/g, '').match(/-?\d+(\.\d+)?/)
-  return m ? Number(m[0]) : null
+// What a bar, a rank or a sum reads: no answer is 0, an answer without a quantity is a bug.
+const need = (r: Row) => {
+  if (r.value === null) return 0
+  if (r.quantity === undefined) throw new Error(`Report line "${r.label}" has no quantity.`)
+  return r.quantity
 }
+const summed = (label: string, n: number): Row => ({ label, value: formatCount(n), quantity: n })
 
 const factOf = (id: string) => {
   const fact = FACTS.find((f) => f.id === id)
@@ -45,11 +48,11 @@ function ask(
   today: string,
 ) {
   if (line.run)
-    return { value: line.run.compute(cols, rangeOf(year), today), dated: !line.run.undated }
+    return { said: line.run.compute(cols, rangeOf(year), today), dated: !line.run.undated }
   const fact = factOf(line.fact!)
   const period = periodValues(fact, year)
   return {
-    value: fact.compute(cols, { ...line.values, ...extra, ...period }, today).answer,
+    said: fact.compute(cols, { ...line.values, ...extra, ...period }, today),
     dated: Object.keys(period).length > 0,
   }
 }
@@ -63,20 +66,23 @@ function row(
   today: string,
 ): Row {
   const pick = ask(line, cols, extra, year, today)
-  const out: Row = { label, value: pick.value }
+  const out: Row = { label, value: pick.said.answer }
+  if (pick.said.quantity !== undefined) out.quantity = pick.said.quantity
   if (!pick.dated) out.undated = true
   else if (year && line.run?.note) out.sub = line.run.note(cols, rangeOf(year), today) ?? undefined
-  else if (year) out.all = ask(line, cols, extra, undefined, today).value
+  else if (year) out.all = ask(line, cols, extra, undefined, today).said.answer
   return out
 }
 
 // A multi-row run: each row gets its all-time value under a year, matched by label.
 function runRows(line: Line, cols: Columns, year: string | undefined, today: string): Row[] {
   const { rows } = line.runRows!
-  const all = year ? new Map(rows(cols, ANY_PERIOD, today).map((r) => [r.label, r.value])) : null
-  return rows(cols, rangeOf(year), today).map((r) => ({
-    ...r,
-    ...(all ? { all: all.get(r.label) ?? '0' } : {}),
+  const all = year ? new Map(rows(cols, ANY_PERIOD, today).map((r) => [r.label, r.answer])) : null
+  return rows(cols, rangeOf(year), today).map(({ label, answer, quantity }) => ({
+    label,
+    value: answer,
+    ...(quantity !== undefined ? { quantity } : {}),
+    ...(all ? { all: all.get(label) ?? '0' } : {}),
   }))
 }
 
@@ -88,9 +94,9 @@ function expand(line: Line, cols: Columns, year: string | undefined, today: stri
   ).filter((o) => !o.startsWith('any'))
   const rows = options.map((o) => row(line, o, cols, { [line.each!]: o }, year, today))
   if (!line.top) return rows
-  const ranked = [...rows].sort((a, b) => (num(b.value) ?? 0) - (num(a.value) ?? 0))
-  const rest = ranked.slice(line.top).reduce((n, r) => n + (num(r.value) ?? 0), 0)
-  return [...ranked.slice(0, line.top), ...(rest ? [{ label: 'Others', value: String(rest) }] : [])]
+  const ranked = [...rows].sort((a, b) => need(b) - need(a))
+  const rest = ranked.slice(line.top).reduce((n, r) => n + need(r), 0)
+  return [...ranked.slice(0, line.top), ...(rest ? [summed('Others', rest)] : [])]
 }
 
 function build(
@@ -108,10 +114,10 @@ function build(
   )
   const out: BlockResult = { title: block.title, bar: !!block.bar, rows }
   if (!block.bar) return out
-  const sum = rows.reduce((n, r) => n + (num(r.value) ?? 0), 0)
+  const sum = rows.reduce((n, r) => n + need(r), 0)
   if (sum === 0) return { ...out, rows: [] } // "Nothing logged"
-  for (const r of rows) r.share = (num(r.value) ?? 0) / sum
-  if (block.total === 'sum') out.total = { label: 'Total', value: String(sum) }
+  for (const r of rows) r.share = need(r) / sum
+  if (block.total === 'sum') out.total = summed('Total', sum)
   else if (block.total) out.total = row(block.total, 'Total', load(block.total), {}, year, today)
   return out
 }
@@ -136,6 +142,6 @@ export async function computeGroup(
     .filter((b) => b.rows.length > 0 || b.bar)
 }
 
-// A group with nothing in it reads "Nothing logged".
+// A group with nothing in it reads "Nothing logged". A text row without a quantity is something.
 export const isNothing = (blocks: BlockResult[]) =>
-  blocks.every((b) => b.rows.every((r) => r.value === null || num(r.value) === 0))
+  blocks.every((b) => b.rows.every((r) => r.value === null || r.quantity === 0))

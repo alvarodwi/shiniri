@@ -5,6 +5,7 @@ import { formatCount, formatDate, formatPercent, formatPlural } from '@/services
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
+  count,
   cellDate,
   entry,
   groupByGameDay,
@@ -62,7 +63,7 @@ type Day = ReturnType<typeof days>[number]
 const dayLines = (list: Day[], text: (d: Day) => string) =>
   list.map((d) => entry(formatDate(d.day), text(d))).reverse()
 const countDays = (list: Day[], text: (d: Day) => string) =>
-  reply(formatCount(list.length), dayLines(list, text))
+  count(list.length, dayLines(list, text))
 
 const boss: Filter = {
   id: 'boss',
@@ -93,8 +94,8 @@ export const SPECIAL_FACTS: Fact[] = [
     reads: reads('boss'),
     compute: (c, v, today) => {
       const rows = select(c, v, today)
-      return reply(
-        formatCount(total(rows, 'runs')),
+      return count(
+        total(rows, 'runs'),
         rowLines(
           rows.filter((r) => r.runs),
           (r) => runsText(r.runs),
@@ -143,15 +144,18 @@ export const SPECIAL_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const rows = select(c, v, today)
       const rate = formatPercent(total(rows, 'drops'), total(rows, 'runs'))
-      return reply(
-        rate,
-        rate === null
-          ? []
-          : rowLines(
-              rows.filter((r) => r.runs),
-              (r) => `${formatCount(r.drops)} of ${runsText(r.runs)}`,
-            ),
-      )
+      return {
+        ...reply(
+          rate,
+          rate === null
+            ? []
+            : rowLines(
+                rows.filter((r) => r.runs),
+                (r) => `${formatCount(r.drops)} of ${runsText(r.runs)}`,
+              ),
+        ),
+        quantity: total(rows, 'drops'),
+      }
     },
   },
   {

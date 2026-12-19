@@ -10,6 +10,7 @@ import { ATTRIBUTES, anyTraitFilter, withTrait } from '@/services/stats/pullFact
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
+  count,
   daysBetween,
   entry,
   gapsBetween,
@@ -144,7 +145,12 @@ export const OVERCORE_FACTS: Fact[] = [
         c,
         overcores(c).filter((o) => inside(o.day)),
       )
-      return list ? reply(formatCount(sum(list, (o) => o.level)), rows(list)) : reply(null)
+      return list
+        ? count(
+            sum(list, (o) => o.level),
+            rows(list),
+          )
+        : reply(null)
     },
   },
   {
@@ -190,7 +196,7 @@ export const OVERCORE_FACTS: Fact[] = [
         .filter(fromSource(v.source!))
         .filter(ofTrait(c, v.trait!))
         .filter((o) => inside(o.day))
-      return reply(formatCount(list.length), rows(list))
+      return count(list.length, rows(list))
     },
   },
   {

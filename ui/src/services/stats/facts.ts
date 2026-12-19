@@ -29,8 +29,10 @@ export type { Columns }
 // answer: null = no answer; "0" is a real answer. The breakdown shows what made it, one line each:
 // rows are the inputs (newest first, or best first for a superlative); tied lists every item sharing
 // the top score, the named winner first, and is empty without a tie. See docs/decisions/0017.
+// quantity: the one number the answer is about (rupiah for money, the part for a share), set by the
+// facts the report ranks, sums or shares; the report never reads the text for it.
 export type Breakdown = { tied: string[]; rows: string[] }
-export type Answer = { answer: string | null; breakdown: Breakdown }
+export type Answer = { answer: string | null; breakdown: Breakdown; quantity?: number }
 // How many items tie with the named one, for "tied with N more".
 export const tiedMore = (b: Breakdown) => Math.max(b.tied.length - 1, 0)
 // The picker lists categories in this order.

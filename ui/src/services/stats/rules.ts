@@ -15,6 +15,12 @@ export const reply = (answer: string | null, rows: string[] = [], tied: string[]
   breakdown: { tied, rows },
 })
 
+// A count answer and its quantity.
+export const count = (n: number, rows: string[] = [], tied: string[] = []): Answer => ({
+  ...reply(formatCount(n), rows, tied),
+  quantity: n,
+})
+
 // One breakdown line: its parts joined by " · ", blanks dropped.
 export const entry = (...parts: unknown[]) =>
   parts.filter((p) => p !== '' && p != null && p !== false).join(' · ')
@@ -187,7 +193,7 @@ export function runs<T extends { day: string }>(
 export function most<T extends { n: number }>(list: T[], name: (item: T) => string): Answer {
   if (!list.length) return reply(null)
   const counted = list.filter((x) => x.n)
-  if (!counted.length) return reply('0')
+  if (!counted.length) return count(0)
   return best(
     counted,
     (x) => x.n,

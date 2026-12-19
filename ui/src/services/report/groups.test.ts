@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { computeGroup, num } from './engine'
+import { ANOMALY } from './anomaly'
+import { computeGroup, isNothing } from './engine'
+import { GEAR } from './gear'
 import { GROUPS } from './index'
 import { PROGRESS } from './progress'
 import { PULLS } from './pulls'
 import { RAIDS } from './raids'
 import { ROSTER } from './roster'
+import { SPECIAL } from './special'
 import { SPENDING } from './spending'
 import type { GroupDef, Line } from './types'
 
@@ -106,9 +109,18 @@ describe('report lines', () => {
     ).toBe(true)
   })
 
-  it('writes the first number of a money answer as the bar value and keeps the USD in the text', async () => {
+  it('ranks money by its rupiah and keeps the USD in the text', async () => {
     const block = await find(SPENDING, 'Money by purchase type')
-    expect(block.total?.value).toMatch(/\(\$/)
-    expect(num(block.total!.value)).toBeGreaterThan(0)
+    expect(block.total?.value).toBe('Rp482,333 ($29.97)')
+    expect(block.total?.quantity).toBe(482333)
   })
+
+  // The mock sheet has no 2022 rows for these, so every zero must carry its quantity.
+  it.each([ANOMALY, SPECIAL, GEAR, PROGRESS])(
+    'reads $id as Nothing logged in an empty year',
+    async (g) => {
+      expect(isNothing(await computeGroup(g, load, api, '2022', '2026-12-02'))).toBe(true)
+      expect(isNothing(await computeGroup(g, load, api, undefined, '2026-12-02'))).toBe(false)
+    },
+  )
 })

@@ -5,9 +5,8 @@ import type { GroupDef, Line } from '@/services/report/types'
 import { chasing } from '@/services/stats/eventFacts'
 import { FACTS } from '@/services/stats/facts'
 import type { Columns } from '@/services/stats/facts'
-import { formatCount } from '@/services/stats/format'
 import { inRange } from '@/services/stats/ranges'
-import { cellGameDay } from '@/services/stats/rules'
+import { cellGameDay, count } from '@/services/stats/rules'
 
 const COPY_SOURCES = ['Social', 'Event', 'Ordinary', 'Mold', 'Exchange', 'Extra']
 const ALL = ALL_PULLS_TAB.tab
@@ -16,7 +15,7 @@ const pullsFrom = (tab: TabSpec): Line => ({
   label: tab.tab,
   run: {
     reads: [{ tab, columns: ['date', 'pulls'] }],
-    compute: (c, range, today) => formatCount(tabTotal(tab, 'pulls', c, range, today)),
+    compute: (c, range, today) => count(tabTotal(tab, 'pulls', c, range, today)),
   },
 })
 
@@ -26,7 +25,7 @@ const copiesFrom = (source: string): Line => ({
     reads: [{ tab: ALL_PULLS_TAB, columns: ['date', 'source'] }],
     compute: (c, range, today) => {
       const inside = inRange(range, today)
-      return formatCount(
+      return count(
         c[ALL].source.filter((s, i) => String(s).trim() === source && inside(c[ALL].date[i]))
           .length,
       )
@@ -39,18 +38,14 @@ const copiesFrom = (source: string): Line => ({
 // failed as "never from pulls" and rescued as a part of those, so failed here is the difference.
 const factReads = (id: string) => FACTS.find((f) => f.id === id)!.reads
 const factCount = (id: string, c: Columns, range: string, today: string) =>
-  Number(
-    FACTS.find((f) => f.id === id)!
-      .compute(c, { range }, today)
-      .answer?.replace(/,/g, '') ?? 0,
-  )
+  FACTS.find((f) => f.id === id)!.compute(c, { range }, today).quantity ?? 0
 const CHASE_READS = [...factReads('event-failed-chases'), ...factReads('pulls-rescued-chases')]
 const chase = (
   label: string,
-  count: (c: Columns, range: string, today: string) => number,
+  chases: (c: Columns, range: string, today: string) => number,
 ): Line => ({
   label,
-  run: { reads: CHASE_READS, compute: (c, range, today) => formatCount(count(c, range, today)) },
+  run: { reads: CHASE_READS, compute: (c, range, today) => count(chases(c, range, today)) },
 })
 const neverFromPulls = (c: Columns, range: string, today: string) =>
   factCount('event-failed-chases', c, range, today)
@@ -101,7 +96,7 @@ export const PULLS: GroupDef = {
                   if (day && inside(d) && Number(c[tab.tab].pulls[i]) > 0) days.add(day)
                 })
               }
-              return formatCount(days.size)
+              return count(days.size)
             },
           },
         },

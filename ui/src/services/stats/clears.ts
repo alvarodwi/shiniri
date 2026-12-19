@@ -9,7 +9,7 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
-import { best, cellTime, entry, groupByGameDay, reply } from '@/services/stats/rules'
+import { best, cellTime, count, entry, groupByGameDay, reply } from '@/services/stats/rules'
 
 // What the Campaign and Tower tabs share: one row per stage or floor clear.
 
@@ -106,12 +106,12 @@ export const favouriteDuo = (list: Clear[], unit: string) =>
   )
 
 export const countClears = (list: Clear[], more?: (c: Clear) => unknown) =>
-  reply(formatCount(list.length), clearRows(list, more))
+  count(list.length, clearRows(list, more))
 export const nikkeClears = (list: Clear[], nikke: string) =>
   countClears(list.filter((c) => c.team.includes(nikke)))
 export const differentNikkes = (list: Clear[]) => {
   const names = nikkesIn(list)
-  return reply(formatCount(names.length), names)
+  return count(names.length, names)
 }
 export function outing(list: Clear[], nikke: string, which: 'first' | 'last') {
   const used = list.filter((c) => c.day && c.team.includes(nikke))
@@ -131,7 +131,7 @@ function longestRun(list: Clear[], joins: (a: Clear, b: Clear) => boolean) {
 }
 // The longest run as the answer, every run as a row; no run at all is 0.
 const longest = (runs: Clear[][], say: (run: Clear[]) => string) =>
-  runs.length ? best(runs, (r) => r.length, say) : reply('0')
+  runs.length ? best(runs, (r) => r.length, say) : count(0)
 
 export const loyalTeam = (list: Clear[], unit: string) =>
   longest(
@@ -222,7 +222,7 @@ export function busiest(list: Clear[], say: (d: ClearDay) => string) {
         (d) => entry(formatDate(d.day), formatPlural(d.list.length, 'clear')),
         say,
       )
-    : reply('0')
+    : count(0)
 }
 
 // "40 days 3 h (before Hard 34-12)": the longest gap between consecutive clears of one mode.

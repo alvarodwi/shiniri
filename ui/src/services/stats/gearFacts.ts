@@ -3,7 +3,15 @@ import { distinct } from '@/services/stats/anomalyFacts'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPercent, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { best, cellGameDay, daysBetween, entry, reply, topWithCount } from '@/services/stats/rules'
+import {
+  best,
+  cellGameDay,
+  count,
+  daysBetween,
+  entry,
+  reply,
+  topWithCount,
+} from '@/services/stats/rules'
 import {
   ANOMALY_SOURCE,
   CLASS_TYPES,
@@ -56,7 +64,7 @@ const pieceLine = (p: Piece) =>
   entry(formatDate(p.day), p.source, [p.manufacturer, p.class, p.slot].filter(Boolean).join(' '))
 // Pieces as rows, newest first.
 const pieceRows = (list: Piece[]) => list.map(pieceLine).reverse()
-const counted = (list: Piece[]) => reply(formatCount(list.length), pieceRows(list))
+const counted = (list: Piece[]) => count(list.length, pieceRows(list))
 
 export const matches = (p: Pick<Piece, 'manufacturer' | 'class' | 'slot'>, values: Values) =>
   (['manufacturer', 'class', 'slot'] as const).every(
@@ -89,13 +97,11 @@ const top = (list: Piece[], key: Key) =>
     list.map((p) => p[key]),
     'piece',
   )
-// Share of the pieces that have the attribute filled in.
+// Share of the pieces that have the attribute filled in. Its quantity is the part.
 function share(list: Piece[], key: Exclude<Key, 'kind'>, value: string) {
   const known = list.filter((p) => p[key])
-  return reply(
-    formatPercent(known.filter((p) => p[key] === value).length, known.length),
-    pieceRows(known),
-  )
+  const part = known.filter((p) => p[key] === value).length
+  return { ...reply(formatPercent(part, known.length), pieceRows(known)), quantity: part }
 }
 
 const sourceFilter = (excluded: string[] = []): Filter => ({

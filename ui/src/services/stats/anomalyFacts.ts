@@ -6,6 +6,7 @@ import {
   best,
   cellDate,
   cellGameDay,
+  count,
   entry,
   groupByGameDay,
   reply,
@@ -48,10 +49,12 @@ type Run = ReturnType<typeof runs>[number]
 
 // Runs as rows, newest first.
 const runRows = (list: Run[]) => list.map((r) => r.line).reverse()
-const counted = (list: Run[]) => reply(formatCount(list.length), runRows(list))
-// A share of `list`: every run it was taken over is a row.
-const shareOf = (part: number, list: Run[]) =>
-  reply(formatPercent(part, list.length), runRows(list))
+const counted = (list: Run[]) => count(list.length, runRows(list))
+// A share of `list`: every run it was taken over is a row. Its quantity is the part.
+const shareOf = (part: number, list: Run[]) => ({
+  ...reply(formatPercent(part, list.length), runRows(list)),
+  quantity: part,
+})
 
 // The runs in range, against the chosen boss when the fact has one.
 export function select(
@@ -186,7 +189,7 @@ export const ANOMALY_FACTS: Fact[] = [
     reads: reads('modules'),
     compute: (c, v, today) => {
       const days = byDay(select(c, v, today)).filter(([, dayRuns]) => sumModules(dayRuns) === 0)
-      return reply(formatCount(days.length), dayLines(days))
+      return count(days.length, dayLines(days))
     },
   },
   {
@@ -244,7 +247,10 @@ export const ANOMALY_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const list = select(c, v, today)
       return list.length
-        ? reply((sumModules(list) / list.length).toFixed(2), runRows(list))
+        ? {
+            ...reply((sumModules(list) / list.length).toFixed(2), runRows(list)),
+            quantity: sumModules(list) / list.length,
+          }
         : reply(null)
     },
   },

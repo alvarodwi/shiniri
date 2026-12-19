@@ -12,6 +12,7 @@ import { ATTRIBUTES, traits, anyTraitFilter, withTrait } from '@/services/stats/
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
+  count,
   daysBetween,
   entry,
   groupByGameDay,
@@ -207,7 +208,7 @@ export const DUPE_FACTS: Fact[] = [
     reads: historyReads,
     compute: (c, v, today) => {
       const list = usedInRange(c, v, today)
-      return reply(formatCount(list.length), usedRows(list))
+      return count(list.length, usedRows(list))
     },
   },
   {

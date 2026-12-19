@@ -15,6 +15,7 @@ import {
   addDays,
   best,
   cellGameDay,
+  count,
   entry,
   firstMax,
   reply,
@@ -270,8 +271,8 @@ export const UNION_RAID_FACTS: Fact[] = [
     compute: (c, v) => {
       const seasons = picked(c, RAID, v.season)
       const days = raidDays(c, v.mode).filter((d) => seasons.has(d.season))
-      return reply(
-        formatCount(sum(days, unused)),
+      return count(
+        sum(days, unused),
         days
           .filter(unused)
           .map((d) => entry(showDay(c, d), `${formatCount(unused(d))} unused`))
@@ -299,7 +300,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [raid('season')],
     compute: (c) => {
       const list = totals(own(c))
-      return reply(formatCount(list.length), list.map(([season]) => `season ${season}`).reverse())
+      return count(list.length, list.map(([season]) => `season ${season}`).reverse())
     },
   }),
   fact({
@@ -326,7 +327,8 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: seasonal('day', 'mode', 'boss', 'damage'),
     compute: (c, v) => {
       const list = hard(c, v)
-      return reply(formatLarge(sum(list, (h) => h.damage)), hitRows(list, damageOf))
+      const damage = sum(list, (h) => h.damage)
+      return { ...reply(formatLarge(damage), hitRows(list, damageOf)), quantity: damage }
     },
   }),
   fact({
@@ -596,7 +598,7 @@ export const UNION_RAID_FACTS: Fact[] = [
     reads: [progress(...PROGRESS)],
     compute: (c) => {
       const list = level4(c)
-      return reply(formatCount(list.length), list.map((s) => `season ${s.season}`).reverse())
+      return count(list.length, list.map((s) => `season ${s.season}`).reverse())
     },
   }),
   fact({

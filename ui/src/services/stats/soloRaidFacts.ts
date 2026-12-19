@@ -10,7 +10,7 @@ import {
   formatSigned,
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
-import { allMax, best, cellGameDay, entry, reply, tiedLines } from '@/services/stats/rules'
+import { allMax, best, cellGameDay, count, entry, reply, tiedLines } from '@/services/stats/rules'
 import { WEAKNESSES } from '@/types/soloRaid'
 
 const { tab } = SOLO_RAID_TAB
@@ -152,7 +152,7 @@ export const SOLO_RAID_FACTS: Fact[] = [
     reads: reads('month', 'rank'),
     compute: (c, v, today) => {
       const list = framed(c, v, today)
-      return reply(formatCount(list.length), seasonRows(list))
+      return count(list.length, seasonRows(list))
     },
   },
   {

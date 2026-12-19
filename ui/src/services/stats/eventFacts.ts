@@ -6,6 +6,7 @@ import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   best,
   cellGameDay,
+  count,
   daysBetween,
   entry,
   flagged,
@@ -151,7 +152,7 @@ const chaseLine = (c: Chase, ...more: unknown[]) => entry(formatDate(c.day), c.r
 const chaseRows = (list: Chase[], ...more: ((c: Chase) => unknown)[]) =>
   list.map((c) => chaseLine(c, ...more.map((m) => m(c)))).reverse()
 const countChases = (list: Chase[], ...more: ((c: Chase) => unknown)[]) =>
-  reply(formatCount(list.length), chaseRows(list, ...more))
+  count(list.length, chaseRows(list, ...more))
 const NAMES = (list: string[]) => {
   const names = [...new Set(list)]
   return reply(formatCount(names.length), names)
@@ -357,8 +358,7 @@ export const EVENT_FACTS: Fact[] = [
     question: 'How many times did chasing {rateUp} spook me {range}?',
     filters: [rateUp, range],
     reads: chaseReads(),
-    compute: (c, v, today) =>
-      reply(formatCount(spookList(c, v, today).length), spookRows(c, v, today)),
+    compute: (c, v, today) => count(spookList(c, v, today).length, spookRows(c, v, today)),
   },
   {
     id: 'event-pilgrim-spooks',
@@ -657,7 +657,7 @@ export const EVENT_FACTS: Fact[] = [
         if (i && list[i - 1].won < 0) streaks[streaks.length - 1].n++
         else streaks.push({ from: x.day, n: 1 })
       })
-      if (!streaks.length) return reply('0')
+      if (!streaks.length) return count(0)
       return best(
         streaks,
         (s) => s.n,
@@ -685,7 +685,7 @@ export const EVENT_FACTS: Fact[] = [
       const guests = all.flatMap(spooks).filter((name) => skipped.has(name))
       const times = new Map<string, number>()
       for (const name of guests) times.set(name, (times.get(name) ?? 0) + 1)
-      if (!times.size) return reply('0')
+      if (!times.size) return count(0)
       return best(
         [...times],
         ([, n]) => n,

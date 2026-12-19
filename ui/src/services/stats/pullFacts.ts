@@ -28,6 +28,7 @@ import {
   addDays,
   best,
   cellGameDay,
+  count,
   entry,
   groupByGameDay,
   longestGap,
@@ -210,7 +211,7 @@ const SESSION_FACTS: Fact[] = [
       const days = byDay(sessions(c, v.source)).filter(
         (d) => inside(d.day) && d.pulls < 10 && d.ssr,
       )
-      return reply(formatCount(days.length), days.map((d) => amountLine(d.day, '', d)).reverse())
+      return count(days.length, days.map((d) => amountLine(d.day, '', d)).reverse())
     },
   },
   {
@@ -622,8 +623,8 @@ const MILEAGE_AND_WASTE_FACTS: Fact[] = [
         const until = addDays(chase.list[chase.list.length - 1].day, RESCUE_DAYS)
         return copies.some((x) => x.nikke === chase.rateUp && x.day >= chase.day && x.day <= until)
       })
-      return reply(
-        formatCount(rescued.length),
+      return count(
+        rescued.length,
         rescued.map((chase) => entry(formatDate(chase.day), chase.rateUp)).reverse(),
       )
     },
@@ -638,7 +639,7 @@ const MILEAGE_AND_WASTE_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const inside = within(v, today)
       const sparks = exchanges(c).filter((e) => e.source === SPARK_SOURCE && inside(e.day))
-      return reply(formatCount(sparks.length), sparks.map(exchangeLine).reverse())
+      return count(sparks.length, sparks.map(exchangeLine).reverse())
     },
   },
   {

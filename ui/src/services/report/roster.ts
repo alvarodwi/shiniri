@@ -4,6 +4,7 @@ import type { Columns } from '@/services/stats/facts'
 import { formatCount } from '@/services/stats/format'
 import { dateFields } from '@/services/stats/ranges'
 import { changes, ssrs } from '@/services/stats/rosterFacts'
+import { count } from '@/services/stats/rules'
 
 // SSRs with a RosterLog row on or before `day` (owned means having one); null before the first row.
 function ownedBy(c: Columns, day: string): number | null {
@@ -25,7 +26,10 @@ const ssrsOwned: Line = {
       { tab: ROSTER_LOG_TAB, columns: ['date', 'nameCode', 'copies'] },
       { tab: NIKKE_DATABASE_TAB, columns: ['nameCode', 'nikke', 'rarity'] },
     ],
-    compute: (c, range, today) => show(ownedBy(c, dateFields(range, today)[1])),
+    compute: (c, range, today) => {
+      const n = ownedBy(c, dateFields(range, today)[1])
+      return n === null ? { answer: null } : count(n)
+    },
     note: (c, range, today) => {
       const [from] = dateFields(range, today)
       return `at start ${show(ownedBy(c, dayBefore(from))) ?? '—'}`
@@ -40,7 +44,7 @@ const untracked: Line = {
     reads: [{ tab: ACQUISITION_LOG_TAB, columns: ['firstCopy'] }],
     undated: true,
     compute: (c) =>
-      formatCount(
+      count(
         c[ACQUISITION_LOG_TAB.tab].firstCopy.filter((x) => String(x ?? '').trim() === '?').length,
       ),
   },

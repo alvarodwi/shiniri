@@ -75,7 +75,11 @@ describe('stats rules', () => {
       answer: '2 (b)',
       breakdown: { tied: ['2 (b)', '2 (c)'], rows: ['2 (b)', '2 (c)'] },
     })
-    expect(most([{ n: 0 }], () => '')).toEqual({ answer: '0', breakdown: { tied: [], rows: [] } })
+    expect(most([{ n: 0 }], () => '')).toEqual({
+      answer: '0',
+      breakdown: { tied: [], rows: [] },
+      quantity: 0,
+    })
     expect(most([], () => '').answer).toBeNull()
   })
   it('takes the game day of a date cell, shifting only timestamps', () => {

@@ -5,7 +5,15 @@ import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { ATTRIBUTES, anyTraitFilter, withTrait } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { best, cellGameDay, daysBetween, entry, reply, topWithCount } from '@/services/stats/rules'
+import {
+  best,
+  cellGameDay,
+  count,
+  daysBetween,
+  entry,
+  reply,
+  topWithCount,
+} from '@/services/stats/rules'
 
 // Facts on the computed AcquisitionLog tab: one row per NIKKE, one slot per copy.
 
@@ -197,7 +205,7 @@ export const ACQUISITION_FACTS: Fact[] = [
           ? [{ day: got.day, line: copyLine(r.nikke, 'firstCopy', got) }]
           : []
       })
-      return reply(formatCount(met.length), newest(met))
+      return count(met.length, newest(met))
     },
   },
   {
@@ -229,7 +237,7 @@ export const ACQUISITION_FACTS: Fact[] = [
           ? [{ day: got.day, line: copyLine(r.nikke, 'firstCopy', got) }]
           : []
       })
-      return reply(formatCount(same.length), newest(same))
+      return count(same.length, newest(same))
     },
   },
   {

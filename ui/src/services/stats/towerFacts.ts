@@ -41,7 +41,7 @@ import {
   formatPlural,
 } from '@/services/stats/format'
 import { dateFields, inRange } from '@/services/stats/ranges'
-import { addDays, best, entry, firstMax, reply } from '@/services/stats/rules'
+import { addDays, best, count, entry, firstMax, reply } from '@/services/stats/rules'
 import { DAILY_LIMIT, MAKERS, OPEN } from '@/services/tower/rotation'
 
 const TRIBE = 'Tribe'
@@ -130,7 +130,7 @@ function openStreak(towers: OpenDay[][], match: (d: OpenDay) => boolean, maker: 
     return found.filter((r) => r.length)
   })
   runs.sort((a, b) => a[0].day.localeCompare(b[0].day))
-  if (!runs.length) return reply('0')
+  if (!runs.length) return count(0)
   return best(
     runs,
     (r) => r.length,
@@ -142,7 +142,7 @@ function openStreak(towers: OpenDay[][], match: (d: OpenDay) => boolean, maker: 
 function cleanSweeps(cols: Columns, values: Values, today: string) {
   const list = timed(all(cols))
   const starts = MAKERS.map((m) => list.find((c) => c.mode === m)?.day)
-  if (starts.some((day) => !day)) return reply('0')
+  if (starts.some((day) => !day)) return count(0)
   const start = (starts as string[]).sort().at(-1)!
   const towers = openDays(cols, { range: values.range }, today)
   const sundays = new Map<string, number>() // Sunday → towers cleared in full
@@ -150,7 +150,7 @@ function cleanSweeps(cols: Columns, values: Values, today: string) {
     if (d.day >= start && new Date(d.day).getUTCDay() === 0 && full(d))
       sundays.set(d.day, (sundays.get(d.day) ?? 0) + 1)
   const swept = [...sundays].filter(([, n]) => n === MAKERS.length).map(([day]) => day)
-  return reply(formatCount(swept.length), swept.sort().reverse().map(formatDate))
+  return count(swept.length, swept.sort().reverse().map(formatDate))
 }
 
 // Both tabs' clears in range.
@@ -479,10 +479,13 @@ const ENTRIES: Entry[] = [
       const days = openDays(c, v, today).flat()
       if (!days.length) return reply(null)
       const used = days.filter(full).length
-      return reply(
-        `${formatCount(used)} of ${formatPlural(days.length, 'open day')} (${formatPercent(used, days.length)}%)`,
-        openRows(days),
-      )
+      return {
+        ...reply(
+          `${formatCount(used)} of ${formatPlural(days.length, 'open day')} (${formatPercent(used, days.length)}%)`,
+          openRows(days),
+        ),
+        quantity: used,
+      }
     },
   },
   {
@@ -493,7 +496,7 @@ const ENTRIES: Entry[] = [
     reads: dayReads,
     compute: (c, v, today) => {
       const days = openDays(c, v, today).flat().filter(idle)
-      return reply(formatCount(days.length), openRows(days))
+      return count(days.length, openRows(days))
     },
   },
   {
