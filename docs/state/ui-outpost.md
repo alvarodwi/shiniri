@@ -70,6 +70,19 @@ are `sticker-sm`.
   `CountInput.vue`: a `v-model` that keeps a whole count up to its `max` and settles the field on
   blur, so a page binds `counts[r][h]` directly and has no setters.
 - Mock mode seeds `Metadata` and a Profile `outpostLevel` of 747.
+- Screenshot read (ADR 0026): "Read a screenshot" at the foot of the Boxes note opens the shared
+  `components/ScreenshotDialog.vue` with `services/outpost/readCases.ts`, which reads the game's
+  Inventory, Consumable tab, from PC or phone, cropped or not. It finds the grid from the saturated
+  rarity bars under every slot (`findSlots`; scale is the pitch over `REF_PITCH`, never the height),
+  names each slot's case by its art and frame (`kinds`, the resource and size group) and its label
+  (`hours`, within the group), skips other items, and reads "xN" with a right-to-left beam search over
+  glyph templates (`decodeCount`). Matched cases must follow `ORDER` in consecutive slots. Any unclear
+  case, size or glyph, or a break in order, fills nothing and the dialog keeps the reason. A good read
+  sets only `counts[resource][hours]` of the cases seen (a case you own none of doesn't show, so the
+  rest keep theirs) and says so under the button ("Filled 13 cases; 5 cases not in the shot kept
+  their counts."). Challenger boxes and funds are never read. Templates: `caseTemplates.ts`, generated
+  by `ui/scripts/cut-case-templates.ts` from the shots in `ui/scripts/case-shots/` (labels in
+  `ui/scripts/caseShots.ts`, which `readCases.test.ts` also pins).
 
 ## Inputs
 
@@ -80,6 +93,13 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
 `outpost.test.ts`, "typed numbers".
 
 ## Gotchas and gaps
+
+- The case templates are learned from four shots and tested on the same four, so the tests pin them
+  rather than prove they generalise; each stage was checked leave-one-shot-out while it was built.
+  A new sample that reads wrong: add it to `case-shots/` and `caseShots.ts`, rerun the cut script.
+- The shots in `case-shots/` are cropped to their first slot rows (3.2 MB for the four), and the phone
+  ones are PNG copies of the phone's JPEGs, because the cut script's decoder reads PNG only. The
+  browser reads either. Slot numbers in `caseShots.ts` count from the crop's top-left slot.
 
 - The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong

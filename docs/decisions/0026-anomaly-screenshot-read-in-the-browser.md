@@ -19,6 +19,15 @@ party.
 - No checksum against the total row: totals run to 15 and the samples hold too few of its digits.
   Instead every match needs a clear margin over the runner-up, or nothing is filled.
 
+## Amendment: Resource Cases (2026-12-20)
+The Outpost page reads Resource Case counts off the Inventory grid the same way: canvas pixels,
+templates cut from real shots, no dependency, no server. Two things differ:
+- Inventory shots come from PC and phone with different column counts, and get cropped, so scale
+  and origin come from the grid itself (the rarity bar under each slot), not from the height.
+- Counts run to four digits, so they are read glyph by glyph (0-9 and x) with a beam search, not as
+  whole templates. Every glyph must lead its runner-up, or nothing is filled.
+The source shots are committed (`ui/scripts/case-shots/`) so the templates can always be recut.
+
 ## Consequences
 A game UI redesign breaks the reader until the templates are cut again. The game's interception
 UI has been stable, which is why this trade was taken.
