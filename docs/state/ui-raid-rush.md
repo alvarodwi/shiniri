@@ -15,22 +15,24 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
   - `rushYears`: seasons by year, from `RUSH_FIRST_YEAR`, oldest first.
   - `rushYear`: the year the page opens on.
   - `unreadableSeasons`: seasons whose month can't be read.
-  - `bestSeason` and `frameTier`.
+  - `bestSeason`.
   - `rushTotal`: the Raid Rush total.
+- Shared with Solo and the Solo Raid facts, in `ui/src/services/soloRaid/soloRaidRows.ts`
+  (tested in `soloRaidRows.test.ts`): `frameTier`, `rankScore` (the best-rank order), `showRank`.
 - Chart: `ui/src/components/soloRaid/RushChart.vue`, a hand-inked SVG like `LevelChart`, with no library.
 
 ## Invariants & rules
 
-- Data comes from `useSoloRaidStore().records`: each carries `month` (YYYY-MM from the unformatted date cell, null when unreadable); the page writes separators into plain-digit damage. The page loads them itself when it
+- Data comes from `useSoloRaidStore().records`: each carries `month` (YYYY-MM from the unformatted date cell, null when unreadable), `damage` as a number and `rank` parsed, each null when blank or unreadable (`toRecords`). The page loads them itself when it
   is opened first. It is never `cachedSheetsApi` (ADR 0018): the same read sets Solo's next season.
 - Opening year (`rushYear`): the latest year with a ranked season, else the latest year. A
   January with only a pending season still opens on last year. The stepper (`SeasonStepper`,
   `label="Year"`) offers only years that have data. The pick is a local ref, kept across tab switches
   by `KeepAlive` and reset on reload, on purpose so the opening rule stays in charge.
 - Best rank: any placement beats any %, then the lower %. Ties go to the later season. Seasons with a
-  blank rank don't count (`bestSeason`).
+  blank or unreadable rank don't count (`bestSeason`).
 - Raid Rush total (`rushTotal`): each weakness's highest damage of the year, added up. Seasons with no
-  weakness or with damage `parseDamage` can't read are skipped. The note lists all five
+  weakness or with null damage are skipped. The note lists all five
   `WEAKNESSES`, and one with no season shows "not fought this year". The note is hidden when the
   total is 0.
 - A season whose month can't be read belongs to no year. The page names it in an alert under the
