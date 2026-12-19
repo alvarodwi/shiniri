@@ -2,14 +2,15 @@
 
 ## Purpose
 
-The Journal-group forms: Anomaly, Gear, Level, Equip and Solo Raid. Shared store shape, save rules
-and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
+The Journal-group forms: Gear, Level, Equip and Solo Raid, and the pieces Anomaly shares with Gear.
+Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and pieces are in
+`ui-pages.md`. All paths are under `ui/src/`.
 
 ## Public surface
 
 | Form | Tab(s) written |
 | --- | --- |
-| Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops |
+| Anomaly (`anomalyStore`) | `Anomaly`, plus `Gear` for gear drops; see `ui-anomaly.md` |
 | Gear (`gearStore`) | `Gear`, plus `Furnace` |
 | Level (`levelStore`) | `LevelLog` |
 | Equip (`equipStore`, read-only) | `EquipCompare` (a sheet formula; `services/equip/equipCompare.ts`; haul starts from the hand-filled `EquipBaseline` tab, ADR 0012; zero rows hidden). The page opens on worn / haul per manufacturer, each on its own `StickyNote` rendered as an open `<details>` (class × slot grid inside, no ruled lines; a glyph-only class column, a wavy ink underline where worn exceeds haul, and, if the owner folds a note, an over-worn cell is named under its title; open, the grid marks it instead), then the unused pieces in a fold-out (`<details>`, open only up to 12 tiles, the count in its title) as a `GearPreview` grid with counts, each tile captioned with its class and slot (three or fewer tiles fill a three-column row). There is no intro text. The Worn / haul heading is the only legend for the order; rows the grid cannot place (unknown manufacturer, class or slot) list under an "Unplaced" heading |
@@ -71,41 +72,14 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
 
 ## Invariants and rules
 
-- Duplicate guards re-read the sheet at save time, because another device may have logged:
-  - Anomaly: any row for the game date locks the day (`loggedRows`, `locked`). Rows are always the
-    full daily limit (5, or 10 on a double day).
+- Duplicate guards re-read the sheet at save time, because another device may have logged (Anomaly's
+  is in `ui-anomaly.md`):
   - Solo Raid: refuses a season already in column A (`isLogged`). `load` reads the tab once through `readTabs` (the
     season stepper, `nextSeason` and `pastBosses` all use it), while `isLogged` reads column A unformatted at save time.
     `load` resets the season every time, so a season logged on another device moves the form on.
   - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
     Rejects a date before the last logged date.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.
-- Anomaly gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
-  9 always drops). `toRow` blanks gear otherwise.
-- Anomaly: Double day is a toggle, not optional runs (ADR 0022). Turning it off only hides runs 6 to
-  10 (`activeRuns` slices); their edits stay in the store and return when it is turned back on. The
-  locked view's "Open the sheet" link shows from `sm` up only. Changing the date only re-reads the day (`readDay`); the drafted runs stay in the store.
-  Boss and stage are carried forward in `components/anomaly/RunCard.vue` (`.set-once`, short boss
-  names in a `TapGroup`). Dropped is a Dropped / No drop `TapGroup` pair, Double day a one-option toggle; stage 9 shows
-  "Stage 9 always drops." is dropped, no note. The summary reads "Stage N · drops <item>", then, once the run is whole (`isRunComplete`), a check
-  with its drop and modules (italic until touched); an incomplete run says nothing there, the empty gear slot and
-  the save hint carry it (ADR 0022). Notes take their colour in page order, a complete run turns mint. A picked
-  gear piece folds to one line (preview, name, Edit) after 700ms and reopens on tap; the run card itself never
-  folds. A pick that finishes a run eases (after 700ms, `nearest`, `scroll-mb-32` clear of the save bar) to the
-  next run needing gear. A card has no "same gear" shortcut: drops are random, so repeats are rare (ADR 0019).
-- Anomaly save bar (`pages/Anomaly.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
-  (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
-  and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
-  completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
-  the date as "10 Dec 2026" (`prettyDate`).
-- Anomaly locked view (`pages/Anomaly.vue`): a summary line (the haul) and one bordered row per
-  logged run, never merged (ADR 0022): boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
-  bestiary image of its Anomaly property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats
-  option art), stage, a drop badge, the note, a `GearPreview` tile only when the row has a
-  class (Kraken and no-drop rows have none), and the module count as a badge on the rock icon,
-  always last so it stays at the right edge.
-  "Log the next day" (steps `store.date` by one) sits above the rows; below them, the desktop-only sheet link.
-  The "Saved ..." note reads "N runs" or "N gear pieces"; the sheet range shows on `sm` and up only (ADR 0020).
 - Raid boss art (Solo Raid record and form, Union Raid boss list): `components/RaidBoss.vue`, an image from
   `findRid` in `services/bosses/bosses.ts` over `ui/public/bosses.json` (fetched once per session by
   `bossesStore`; any failure is an empty lookup). Key is boss name + property: Union Raid reads
@@ -130,16 +104,9 @@ and pieces are in `ui-pages.md`. All paths are under `ui/src/`.
   three, and `rankText` keeps two decimals at most, comma or dot. An empty rank skips `rankText` and
   writes `''`; a non-empty one it rejects still blocks the save (`toRow`).
 
-## Gotchas
-
-- `Anomaly` has a headerless column I (the note); its header list ends with `''`.
-
 ## Known gaps
 
 - Raid boss art covers raptures graded `Boss` or `Centurion` in the bestiary, which is every Union Raid
   boss the CLI fetched; a hand-logged season naming another grade shows its initial. The bestiary has
   both `Thermite β` and `Thermite B` (one image, split elements); no season from Union Raid 35 on uses
   either, so which spelling wins is undecided.
-
-- Anomaly always logs the full daily limit; logging a partial day (1 to the limit runs) was in the first
-  spec and was dropped. (unconfirmed whether still wanted)

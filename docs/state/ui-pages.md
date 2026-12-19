@@ -3,8 +3,8 @@
 ## Purpose
 
 Each log form in the web app is a page, a Pinia store, and pure row logic that turns the entry into
-sheet cells. This doc has what every form shares; per-form rules are in `ui-journal.md` (Anomaly,
-Gear, Level, Equip, Solo Raid) and `ui-gacha.md` (pull forms, Overcore, Spending), with the
+sheet cells. This doc has what every form shares; per-form rules are in `ui-anomaly.md` (Anomaly),
+`ui-journal.md` (Gear, Level, Equip, Solo Raid) and `ui-gacha.md` (pull forms, Overcore, Spending), with the
 read-only Costumes and Banners pages in `ui-costumes-banners.md`. Routing and the Pulls/Log pages are in `ui-navigation.md`; the writer is in
 `sheet-writer.md`. All paths are under `ui/src/`.
 
