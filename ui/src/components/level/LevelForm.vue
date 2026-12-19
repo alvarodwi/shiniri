@@ -6,8 +6,9 @@ import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
-import { prettyDate, useLevelStore } from '@/stores/levelStore'
+import { useLevelStore } from '@/stores/levelStore'
 import { gameDay } from '@/utils/gameDay'
+import { prettyDate } from '@/utils/prettyDate'
 
 const store = useLevelStore()
 

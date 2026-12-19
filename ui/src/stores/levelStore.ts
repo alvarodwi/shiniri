@@ -14,6 +14,7 @@ import { readTabs } from '@/services/sheets/tabReader'
 import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
+import { prettyDate } from '@/utils/prettyDate'
 
 // The last level and its date as ISO text, plus the history for the chart.
 async function readLast(api: SheetsApi) {
@@ -23,16 +24,6 @@ async function readLast(api: SheetsApi) {
   const entry = lastLevel(t)
   return { level: entry?.level ?? null, date: entry?.date ?? null, history: levelHistory(t) }
 }
-
-// "8 Nov 2026" for an ISO date; the sheet and the axis keep ISO.
-export const prettyDate = (iso: string) =>
-  iso
-    ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    : ''
 
 // ISO dates compare as text. A date before the last level's would make its daysElapsed negative.
 const dateProblem = (date: string, lastDate: string | null): string | null =>

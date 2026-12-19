@@ -1,0 +1,87 @@
+# Level-up sim (Outpost tab, `/journal/outpost?tab=sim`)
+
+How far synchro level-ups go with what you have, and the goal read through the level-up pace
+(GLOSSARY.md: Level-up simulation, Reach, Level-up pace, Behind schedule). Part of the Outpost page
+(`ui-outpost.md`, which owns the tabs, the shared `mode`, the box counts and the sheet reads).
+
+- The rules are `ui/src/services/outpost/levelUpSim.ts`: `simGoal` (the Goal note: `state`
+  `noGoal | reached | unpriced | ready`, per-resource rows, verdict, covered and reach sentences)
+  and `simPace` (the Pace note: date, goal and lag lines, by-date level; null without a pace), plus
+  `nextMilestone` and `isDay`. Pure, with the sentences built there; tests in `levelUpSim.test.ts`.
+  `pace.ts` and `outpost.ts` hold the maths they combine.
+- `ui/src/components/outpost/LevelUpSim.vue` keeps only inputs, `localStorage`, today and
+  `levelStore`, and renders what the two functions return.
+
+## Goal and reach
+
+- Costs are `LevelTable`, `Metadata!Y:AB` (`level, credit, battledata, coredust`), read by
+  `readLevelCosts` the same way as the rates (header row found by its `level` cell, headers checked
+  verbatim). Row N is the cost to go from synchro level N to N+1. A bad read shows an error in this
+  tab only. Rows past 1000 are appended by the owner; no code change is needed.
+- In hand: credits, battle data and core dust from the newest Profile row that has all three
+  (`readLatest`), its date shown as ISO (the sheet returns a serial; `cellToIsoDate`). The synchro level is the newest non-empty `Profile.synchroLevel`.
+  Every field can be typed over; none of it is saved.
+- Order on the tab: goal level (with "You're at synchro level N.", or a note to type one when none
+  is logged), the Resources to use toggle (`TapGroup`: In
+  hand, + Boxes, + Funds, default In hand, the shared `mode`), the goal note, the
+  reach remark, then a collapsed "Edit what you have" holding the synchro level and the three in-hand
+  fields. The toggle is a ladder and picks what the goal note and the reach remark spend: the hand, the hand plus the box
+  totals, or those plus the investment funds, all at the outpost level (boxes and funds count as
+  nothing, with a hint, when there are no rates). The key once held `true` or `false`; a stored
+  `true` reads as + Boxes.
+- Goal level (`shiniri.outpost.goal` in `localStorage`, default the next multiple of 5 above the
+  synchro level, `levelUpSim.ts#nextMilestone`): `needFor`
+  sums the costs up to it. One note answers it, goal first (pink, `simGoal`): "Level N" (the number in the mincho at
+  chapter-title scale), a bold verdict ("Short on all three.", "Short on Battle Data.", "You have
+  enough."; a shortfall gets a wavy ink underline, like Equip's "unlogged"), then one row per
+  short resource only: the missing amount, and under it the resource's crate sticker (`caseArt`)
+  with "≈ 13 1H boxes" ("more 1H boxes" once boxes or funds are already counted; `oneHourBoxes`,
+  rounded up, hidden without rates or when a 1H box is worth 0). Covered resources share one line
+  ("Credits covered.", or the spare amounts when all three are). No error colour: the verdict says
+  short. "Show the working" folds a Need table with In hand, then Boxes and Funds columns as far as the mode reaches.
+- "Edit what you have" starts open when there is no synchro level or no full snapshot.
+- Reach line: `levelUps` walks the table from the synchro level, paying all three resources
+  per level, and stops at the first level it can't pay (`stoppedBy`) or when the table has no row.
+  It sits in the goal note under the verdict (also under the goal note's empty states): two lines,
+  where you stop ("What you have now gets you to level 810 (+7).", "with the boxes", "with boxes and funds" by mode, or "…leaves you at level 803.")
+  and why ("Credits runs out first.", the name kept unbroken, or "The level table ends there.").
+- Mock mode seeds `Y:AB` on the same `Metadata` rows (levels 800-806) and a Profile `synchroLevel`.
+
+## Pace
+
+Time, from the level-up pace. The maths is `services/outpost/pace.ts` (tests `pace.test.ts`), read
+through `simPace`; milestones are `levelStore.history`, so a save on the Level tab moves it at once.
+
+- `levelPace`: days per synchro level over the last 90 days, counted as the Level-up pace fact counts it
+  (`levelFacts.ts#daysPerLevel`, exported for this; the milestone before the window is its start), else all
+  time.
+- Projections start from the last LevelLog milestone (level and date), as the sheet's own estimate
+  does, and stop at 200 levels (`MAX_LEVELS`): `goalDate` (`Math.round`ed to a day, so it can sit a
+  day after the sheet's, which truncates), `levelBy` (whole levels), `paceHorizon` (the by-date
+  field's max). The Profile or typed synchro level never moves a date; it only sets the reach line
+  and the default goal. Today is `gameDay`, read again when the page becomes visible
+  (`useDocumentVisibility`).
+- `behind` counts from the last milestone too: expected = its level + whole levels since its date.
+  An unlogged level-up reads as behind until it is logged (the Profile reading's date is when
+  `watch` read it, not when the level landed).
+- Pace note (mint, shown when there is a synchro level), headed like the goal note: an `h3` with
+  "Around 21 Dec" (the day in the mincho at chapter-title scale; a date in another year shows the
+  year instead of "Around") and a ⏳ sticker, then a bold verdict: "3 behind pace." (two or more,
+  wavy ink underline), "Due a level-up." (one; levels land in jumps), "Right on pace." or "About N
+  ahead of pace.". Under it "Level 810 at your pace, in ~9 days." ("…overdue by N days." once the date
+  has passed; "…is too far out to guess." past the cap) and, when behind, "About 819 by now; your stock covers 2." (the reach line's levels
+  under the current mode, never more than are behind). Then the pencilled pace ("≈ 1.9 days a level,
+  last 90 days."), the By date field (`shiniri.outpost.byDate`, default today + 30, a stored day
+  before today reads as the default) and "By 11 Jan 2027, around level 821.".
+- Without a head the note keeps a small "Pace" label: "Reading the level log…" while `levelStore`
+  loads, its error on a failed read, "Log two level-ups to see a pace." with fewer than two milestones.
+- Dates carry the year (`ui/src/utils/prettyDate.ts`).
+
+## Gotchas and gaps
+
+- A typed synchro level under the last milestone (anchor 820, typed 815, goal 818) prices the goal
+  in the Goal note but gives the Pace note no date, since the date counts from the milestone
+  (ADR 0024). Pinned by `levelUpSim.test.ts` as it stands, not a decision.
+- The mock's last milestone is older than today, so the mock shows "N behind pace"; the other
+  verdicts are in `levelUpSim.test.ts`. The loading and error states and the component are checked
+  by hand in mock mode.

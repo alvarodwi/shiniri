@@ -343,6 +343,9 @@ _Avoid_: Synchro requirement
 How many synchro levels the resources in hand can pay for, with and without the boxes you have not opened yet, and how that compares with the cost of a goal level. Beside it, the same goal read through the level-up pace: when you would reach it, what level a date brings, and how far behind schedule you stand.
 _Avoid_: Level calc
 
+**Reach**:
+The synchro level that spending everything in hand, plus the boxes and then the investment funds as chosen, gets you to one level at a time, and which resource runs out first.
+
 **Behind schedule**:
 How many synchro levels short you are of where the level-up pace, counted from the last logged milestone, puts you today. One level short is only due a level-up, since levels land in jumps. The part of it your stock could already pay for is hoarded, not missing.
 _Avoid_: Behind plan, delay
