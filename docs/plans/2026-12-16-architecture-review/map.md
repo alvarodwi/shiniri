@@ -3,13 +3,14 @@
 A review of the hot spots in `ui/` found seven deepening opportunities. #1 (one way to walk rows) and
 #2 (one way to read a tab) shipped as the tab reader (`docs/plans/archive/2026-12-16-tab-reader.md`,
 ADR 0025). Ticket 01 (Report ranks by parsing answer text) shipped as answer quantities
-(`docs/plans/archive/2026-12-19-report-quantity.md`, amendments to ADRs 0013 and 0017). The rest
-are tickets here, in suggested order. Each is `needs-triage`: grill it (design questions, then a
+(`docs/plans/archive/2026-12-19-report-quantity.md`, amendments to ADRs 0013 and 0017). Ticket 02
+(untested projection logic in `LevelUpSim.vue`) shipped as the level-up sim module
+(`docs/plans/archive/2026-12-19-level-up-sim-module.md`). The rest are tickets here, in suggested
+order. Each is `needs-triage`: grill it (design questions, then a
 spec) before any code.
 
 | Ticket | Finding | Strength |
 | --- | --- | --- |
-| `02-level-plan-out-of-levelupsim.md` | Untested projection logic in `LevelUpSim.vue` | Worth exploring |
 | `03-one-solo-raid-model.md` | Solo Raid still parsed twice | Worth exploring, weaker after the tab reader |
 | `04-computed-read-stores.md` | Four stores repeat one loading lifecycle | Speculative |
 | `05-one-route-table.md` | Every page edits three route lists | Speculative |
