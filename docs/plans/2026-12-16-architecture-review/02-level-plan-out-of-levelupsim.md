@@ -1,6 +1,8 @@
 # Untested projection logic in LevelUpSim.vue
 
-Status: superseded by `docs/plans/2026-12-19-level-up-sim-module.md`
+Status: wontfix
+
+Superseded by `docs/plans/2026-12-19-level-up-sim-module.md`.
 
 ## Files
 

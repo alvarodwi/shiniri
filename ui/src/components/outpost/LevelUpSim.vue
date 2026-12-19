@@ -85,7 +85,7 @@ const byDate = ref(
 )
 watch(byDate, (d) => saveLocal(DATE_KEY, d))
 // The Pace note: the goal and a date read through the pace.
-const pace = computed(() =>
+const paceNote = computed(() =>
   synchro.value === null
     ? null
     : simPace({
@@ -235,20 +235,20 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         <span class="field-label pt-1">Pace</span>
         <p role="alert">Couldn't read the level log: {{ levelLog.error }}</p>
       </template>
-      <template v-else-if="!pace">
+      <template v-else-if="!paceNote">
         <span class="field-label pt-1">Pace</span>
         <p>Log two level-ups to see a pace.</p>
       </template>
       <template v-else>
         <h3 class="flex flex-col gap-1.5 pt-1">
           <span
-            v-if="pace.when && pace.when !== 'far'"
+            v-if="paceNote.when && paceNote.when !== 'far'"
             class="font-display flex items-baseline gap-2 leading-none font-semibold"
           >
             <!-- Next year's date has no room for "Around" beside it at phone width. -->
-            <span v-if="!pace.when.year" class="text-2xl">Around</span>
-            <span class="text-5xl">{{ pace.when.day }}</span>
-            <span v-if="pace.when.year" class="text-2xl">{{ pace.when.year }}</span>
+            <span v-if="!paceNote.when.year" class="text-2xl">Around</span>
+            <span class="text-5xl">{{ paceNote.when.day }}</span>
+            <span v-if="paceNote.when.year" class="text-2xl">{{ paceNote.when.year }}</span>
             <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
             <span
               class="sticker ms-auto inline-block text-4xl leading-none"
@@ -259,35 +259,41 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
           </span>
           <span v-else class="field-label">Pace</span>
           <span
-            v-if="pace.lag"
+            v-if="paceNote.lag"
             class="text-lg font-bold"
             :class="
-              pace.lag.behind &&
+              paceNote.lag.behind &&
               'underline decoration-wavy decoration-[1.5px] underline-offset-[5px]'
             "
             aria-live="polite"
-            >{{ pace.lag.verdict }}</span
+            >{{ paceNote.lag.verdict }}</span
           >
         </h3>
-        <p v-if="pace.goalLine || pace.lagLine" class="-mt-1 flex flex-col" aria-live="polite">
-          <span v-if="pace.goalLine">{{ pace.goalLine }}</span>
-          <span v-if="pace.lagLine">{{ pace.lagLine }}</span>
+        <p
+          v-if="paceNote.goalLine || paceNote.lagLine"
+          class="-mt-1 flex flex-col"
+          aria-live="polite"
+        >
+          <span v-if="paceNote.goalLine">{{ paceNote.goalLine }}</span>
+          <span v-if="paceNote.lagLine">{{ paceNote.lagLine }}</span>
         </p>
-        <p class="font-hand">{{ pace.paceLine }}</p>
+        <p class="font-hand">{{ paceNote.paceLine }}</p>
         <label class="flex flex-col gap-1">
           <span class="field-label">By date</span>
           <input
             v-model="byDate"
             type="date"
             :min="today"
-            :max="pace.maxDate"
+            :max="paceNote.maxDate"
             class="input-line w-full"
           />
         </label>
-        <p v-if="pace.byLevel !== null" aria-live="polite">
-          By {{ prettyDate(byDate) }}, around level {{ pace.byLevel }}.
+        <p v-if="paceNote.byLevel !== null" aria-live="polite">
+          By {{ prettyDate(byDate) }}, around level {{ paceNote.byLevel }}.
         </p>
-        <p v-else class="ink-soft">Pick a day from today up to {{ prettyDate(pace.maxDate) }}.</p>
+        <p v-else class="ink-soft">
+          Pick a day from today up to {{ prettyDate(paceNote.maxDate) }}.
+        </p>
       </template>
     </StickyNote>
 

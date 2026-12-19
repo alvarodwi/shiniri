@@ -30,14 +30,14 @@ chain (`when`), the `lag` verdict ladder, the `byDate` / `isDay` horizon clamp, 
      - `state`: `'noGoal' | 'reached' | 'unpriced' | 'ready'` (today's template chain: goal null;
        `goal <= synchro`; no `need`; otherwise ready). Only called with a non-null synchro, as the
        note only shows then.
-     - `rows`: per resource in `RESOURCES` order, `{ r, need, hand, boxes, funds, gap, boxes1h,
-       boxText }`. `boxes` and `funds` are what the counts are worth (0 without rates);
+     - `rows`: per resource in `RESOURCES` order, `{ r, need, hand, boxes, funds, have, gap,
+       boxes1h, boxText }`, and `short`, the rows with a negative gap. `boxes` and `funds` are what the counts are worth (0 without rates);
        `boxes1h` is `oneHourBoxes(-gap, …)` or null without rates; `boxText` is today's
        "≈ N [more ]1H box(es)" sentence, or null.
      - `verdict`, `covered`: today's sentences.
      - `reach`: `{ levels, where, why }` or null, as today. `levels` feeds `simPace`.
    - `simPace({ history, today, synchro, goal, byDate, reachLevels })` returns `null` when
-     `levelPace` gives no pace, otherwise `{ paceLine, when, lag, maxDate, byLevel }`, with `when`
+     `levelPace` gives no pace, otherwise `{ paceLine, when, goalLine, lag, lagLine, maxDate, byLevel }`, with `when`
      (`null | 'far' | { day, year, days }`) and `lag` (`{ expected, levels, backed, behind,
      verdict }` or null) shaped as today.
    - Inputs are plain values; `today` is passed in. The module never reads the clock or storage.

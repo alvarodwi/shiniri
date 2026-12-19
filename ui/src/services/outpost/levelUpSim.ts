@@ -35,6 +35,8 @@ const SPENDING: Record<Mode, string> = {
 // The next milestone (every fifth level) above where you stand.
 export const nextMilestone = (l: number | null) => (l === null ? null : l + 5 - (l % 5))
 
+export type GoalState = 'noGoal' | 'reached' | 'unpriced' | 'ready'
+
 export function simGoal(input: {
   costs: Map<number, Rates>
   // Outpost rates at the chosen level; without them the boxes count as nothing.
@@ -77,7 +79,7 @@ export function simGoal(input: {
     : []
   const short = rows.filter((t) => t.gap < 0)
   const coveredRows = rows.filter((t) => t.gap >= 0)
-  const state =
+  const state: GoalState =
     goal === null ? 'noGoal' : goal <= synchro ? 'reached' : !need ? 'unpriced' : 'ready'
 
   // Where spending everything, a level at a time, stops, and why: two sentences, one line each.
@@ -96,7 +98,7 @@ export function simGoal(input: {
   }
 
   return {
-    state: state as 'noGoal' | 'reached' | 'unpriced' | 'ready',
+    state,
     rows,
     short,
     // One line on whether the goal is within reach, so the figures below read as its evidence.
@@ -159,18 +161,18 @@ export function simPace(input: {
 
   // Where you stand against the pace, as the Pace note's verdict. Levels land in jumps, so one
   // interval without one is only due, not behind.
-  const l = behind(history, pace.days, synchro, reachLevels, today)
-  const lag = l && {
-    ...l,
-    behind: l.levels > 1,
+  const schedule = behind(history, pace.days, synchro, reachLevels, today)
+  const lag = schedule && {
+    ...schedule,
+    behind: schedule.levels > 1,
     verdict:
-      l.levels > 1
-        ? `${l.levels} behind pace.`
-        : l.levels === 1
+      schedule.levels > 1
+        ? `${schedule.levels} behind pace.`
+        : schedule.levels === 1
           ? 'Due a level-up.'
-          : l.levels === 0
+          : schedule.levels === 0
             ? 'Right on pace.'
-            : `About ${-l.levels} ahead of pace.`,
+            : `About ${-schedule.levels} ahead of pace.`,
   }
   const lagLine = lag?.behind
     ? `About ${lag.expected} by now${lag.backed ? `; your stock covers ${lag.backed}` : ''}.`

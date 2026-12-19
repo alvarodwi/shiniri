@@ -45,6 +45,19 @@ describe('simGoal', () => {
       ['credits', 3000, 2500, -500, 1, '≈ 1 1H\u00a0box'],
     ])
   })
+  it('names the one resource short and the two covered', () => {
+    const g = goal({ hand: { credits: 5000, battleData: 5000, coreDust: 250 } })
+    expect(g.verdict).toBe('Short on Core Dust.')
+    expect(g.covered).toBe('Battle Data and Credits covered.')
+  })
+  it('prices a goal above a typed synchro level under the last milestone', () => {
+    // The Pace note dates no goal here (see simPace), but the Goal note still reads short.
+    const costs = new Map<number, Rates>(
+      [815, 816, 817].map((l) => [l, { credits: 1000, battleData: 1000, coreDust: 100 }]),
+    )
+    const g = goal({ costs, synchro: 815, goal: 818 })
+    expect([g.state, g.verdict]).toEqual(['ready', 'Short on all three.'])
+  })
   it('counts the boxes in and says "more" boxes once they are', () => {
     const counts = cleanCounts({ credits: { 1: 2 } })
     const g = goal({ counts, mode: 'boxes' })
