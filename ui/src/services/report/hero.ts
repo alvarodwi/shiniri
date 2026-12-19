@@ -30,8 +30,7 @@ export const HERO: GroupDef = {
             compute: (c, r, t) => {
               const pulls = total(c, r, t, 'pulls')
               if (!pulls) return { answer: null }
-              const rate = (total(c, r, t, 'totalSsr') / pulls) * 100
-              return { answer: `${rate.toFixed(2)}%`, quantity: rate }
+              return { answer: `${((total(c, r, t, 'totalSsr') / pulls) * 100).toFixed(2)}%` }
             },
           },
         },

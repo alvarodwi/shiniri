@@ -274,7 +274,7 @@ The value computed for one fact under one set of filters. It is one finding, whi
 _Avoid_: Result, output
 
 **Quantity**:
-The one number an answer is about, kept beside its text: the count, the rupiah of a money answer, the share. A list of names has none. The report ranks, sums and shares by quantity, never by reading the answer's text.
+The one number an answer is about, kept beside its text: the count, the rupiah of a money answer, the part counted in a share. A list of names has none. The report ranks, sums and shares by quantity, never by reading the answer's text.
 _Avoid_: Value, amount, figure
 
 **Card**:
