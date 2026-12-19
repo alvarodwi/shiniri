@@ -9,8 +9,10 @@ import CountInput from '@/components/outpost/CountInput.vue'
 import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
 import EachHint from '@/components/outpost/EachHint.vue'
 import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
+import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { CASE_TEMPLATES } from '@/services/outpost/caseTemplates'
 import {
   CHALLENGER,
   HOURS,
@@ -41,6 +43,7 @@ import {
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
+import { ORDER, readCases, type CaseCount } from '@/services/outpost/readCases'
 import { cachedSheetsApi } from '@/stores/authStore'
 import { useLevelStore } from '@/stores/levelStore'
 import { stickerStyle } from '@/utils/sticker'
@@ -106,6 +109,21 @@ watch(
   },
   { deep: true },
 )
+
+// A read sets only the cases in the shot; cases you own none of don't show, so the rest keep theirs.
+const screenshot = ref<{ open: () => void } | null>(null)
+const readNote = ref('')
+const cases = (n: number) => `${n} case${n === 1 ? '' : 's'}`
+function applyCases(found: CaseCount[]) {
+  for (const { resource, hours, count } of found)
+    counts.value[resource][hours] = Math.min(count, MAX_BOXES)
+  const kept = ORDER.length - found.length
+  const note =
+    kept === 1
+      ? '; 1 case not in the shot kept its count'
+      : `; ${kept} cases not in the shot kept their counts`
+  readNote.value = `Filled ${cases(found.length)}${kept ? note : ''}.`
+}
 
 const rates = computed(() => (level.value === null ? undefined : table.value.get(level.value)))
 
@@ -254,7 +272,22 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
                 </label>
               </template>
             </div>
+            <button
+              type="button"
+              class="btn-tape focus mt-2 self-start"
+              @click="screenshot?.open()"
+            >
+              <span class="tape-emoji rotate-8" aria-hidden="true">📸</span>Read a screenshot
+            </button>
+            <p v-if="readNote" role="status" class="ink-soft text-xs">{{ readNote }}</p>
           </StickyNote>
+          <ScreenshotDialog
+            ref="screenshot"
+            :reader="(img) => readCases(img, CASE_TEMPLATES)"
+            screen="Inventory (Consumable tab)"
+            fills="Fills the resource case counts it finds. Cases not in the shot keep theirs."
+            @read="applyCases"
+          />
 
           <!-- Flat boxes, opened as battle data or core dust: a count under each. -->
           <StickyNote :index="2" class="flex flex-col gap-2 text-sm" aria-label="Challenger boxes">

@@ -1,15 +1,20 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 import { onBeforeUnmount, ref } from 'vue'
 
 import PrintViewer from '@/components/PrintViewer.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import { readScreenshot } from '@/services/anomaly/readScreenshot'
-import type { ScreenshotRead } from '@/services/anomaly/readScreenshot'
-import { TEMPLATES } from '@/services/anomaly/readTemplates'
+import type { Pixels } from '@/services/screenshot/pixels'
 
-// Takes a Total Reward screenshot by drop, paste or file pick; a good read closes the dialog,
-// a bad one stays with its reason and fills nothing.
-const emit = defineEmits<{ read: [read: ScreenshotRead] }>()
+// Takes a game screenshot by drop, paste or file pick and hands it to `reader`; a good read closes
+// the dialog, a bad one (a string, the reason) stays with it and fills nothing.
+const props = defineProps<{
+  reader: (img: Pixels) => T | string
+  // The screen asked for, as in "Drag the <screen> screenshot here".
+  screen: string
+  // What a read fills.
+  fills: string
+}>()
+const emit = defineEmits<{ read: [read: T] }>()
 
 const viewer = ref<InstanceType<typeof PrintViewer> | null>(null)
 const error = ref('')
@@ -31,10 +36,10 @@ async function take(file: File | null | undefined) {
     const ctx = canvas.getContext('2d')!
     ctx.drawImage(bitmap, 0, 0)
     bitmap.close()
-    const result = readScreenshot(ctx.getImageData(0, 0, canvas.width, canvas.height), TEMPLATES)
+    const result = props.reader(ctx.getImageData(0, 0, canvas.width, canvas.height))
     if (typeof result === 'string') error.value = result
     else {
-      emit('read', result)
+      emit('read', result as T)
       viewer.value?.close()
     }
   } catch {
@@ -78,12 +83,12 @@ defineExpose({ open })
       >
         <span v-if="reading" role="status">Reading…</span>
         <span v-else>
-          Drag the Total Reward screenshot here or paste it.
+          Drag the {{ screen }} screenshot here or paste it.
           <span class="underline underline-offset-3">Or pick a picture.</span>
         </span>
         <input type="file" accept="image/*" class="sr-only" @change="pick" />
       </label>
-      <p class="ink-soft text-xs">Fills module counts and double day. Check them before saving.</p>
+      <p class="ink-soft text-xs">{{ fills }}</p>
       <p v-if="error" role="alert" class="text-accent-ink text-sm">{{ error }}</p>
     </StickyNote>
   </PrintViewer>
