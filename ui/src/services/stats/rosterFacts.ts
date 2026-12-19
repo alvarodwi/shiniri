@@ -12,7 +12,7 @@ import {
   withTrait,
 } from '@/services/stats/pullFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { best, entry, flagged, reply, sum } from '@/services/stats/rules'
+import { best, count, entry, flagged, reply, sum } from '@/services/stats/rules'
 
 // Facts on what the roster holds now and how it grew: SSRs only, joined on nameCode.
 
@@ -185,7 +185,7 @@ export const ROSTER_FACTS: Fact[] = [
       const lines = gains
         .filter(gain)
         .map((r) => entry(formatDate(r.day), names.get(r.code), `+${formatCount(gain(r))}`))
-      return reply(formatCount(sum(gains, gain)), lines.reverse())
+      return count(sum(gains, gain), lines.reverse())
     },
   },
 ]

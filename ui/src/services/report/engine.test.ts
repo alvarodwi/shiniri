@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { ANOMALY } from './anomaly'
-import { ALL_TIME, computeGroup, num, periodOptions } from './engine'
+import { ALL_TIME, computeGroup, isNothing, periodOptions } from './engine'
 import { HERO } from './hero'
 import { PULLS } from './pulls'
 import type { GroupDef } from './types'
@@ -20,19 +20,45 @@ describe('report engine', () => {
     expect(periodOptions(TODAY)).toEqual([ALL_TIME, '2026', '2025', '2024', '2023', '2022'])
   })
 
-  it('reads the first number of an answer', () => {
-    expect(num('Rp482,333 ($29.97)')).toBe(482333)
-    expect(num(null)).toBeNull()
-    expect(num('none')).toBeNull()
+  // A bar block of fixed runs: each answers its own text and quantity.
+  const fixed = (...rows: [string, string | null, number?][]): GroupDef => ({
+    id: 'x',
+    title: 'X',
+    blocks: [
+      {
+        bar: true,
+        total: 'sum',
+        lines: rows.map(([label, answer, quantity]) => ({
+          label,
+          run: { reads: [], compute: () => ({ answer, quantity }) },
+        })),
+      },
+    ],
+  })
+
+  it('sums and shares a bar block by quantity, not by its text, and formats the total', async () => {
+    const [block] = await run(fixed(['a', 'Rp1,500 ($0.10)', 1500], ['b', 'five hundred', 500]))
+    expect(block.rows.map((r) => r.share)).toEqual([0.75, 0.25])
+    expect(block.total?.value).toBe('2,000')
+  })
+
+  it('refuses a bar line whose answer has no quantity', async () => {
+    await expect(run(fixed(['a', '12']))).rejects.toThrow('"a" has no quantity')
   })
 
   it('shares a bar block over its total and adds the all-time sub-line for a year', async () => {
     const [bySource] = await run(PULLS, '2026')
-    expect(bySource.total?.value).toBe(
-      String(bySource.rows.reduce((n, r) => n + (num(r.value) ?? 0), 0)),
-    )
+    expect(bySource.total?.quantity).toBe(bySource.rows.reduce((n, r) => n + (r.quantity ?? 0), 0))
     expect(bySource.rows.reduce((n, r) => n + (r.share ?? 0), 0)).toBeCloseTo(1)
     expect(bySource.rows[0].all).toBeDefined()
+  })
+
+  it('reads a group as nothing when every row is empty or zero, but not past a text row', () => {
+    const block = (...rows: { value: string | null; quantity?: number }[]) => [
+      { bar: false, rows: rows.map((r) => ({ label: 'x', ...r })) },
+    ]
+    expect(isNothing(block({ value: null }, { value: '0', quantity: 0 }))).toBe(true)
+    expect(isNothing(block({ value: null }, { value: 'Rapi, 2 copies' }))).toBe(false)
   })
 
   it('has no sub-line when the period is all time', async () => {
@@ -48,7 +74,7 @@ describe('report engine', () => {
   it('gives the hero strip pulls, SSRs, rate and active days', async () => {
     const [hero] = await run(HERO)
     expect(hero.rows.map((r) => r.label)).toEqual(['Pulls', 'SSRs', 'SSR rate', 'Daily cost'])
-    expect(num(hero.rows[0].value)).toBeGreaterThan(0)
+    expect(hero.rows[0].quantity).toBeGreaterThan(0)
     expect(hero.rows[2].value).toMatch(/%$/)
   })
 

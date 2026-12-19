@@ -10,7 +10,16 @@ import {
   formatPercent,
 } from '@/services/stats/format'
 import { ANY_PERIOD, dateFields, dateRange, inRange } from '@/services/stats/ranges'
-import { addDays, best, daysBetween, entry, longestGap, reply, sum } from '@/services/stats/rules'
+import {
+  addDays,
+  best,
+  count,
+  daysBetween,
+  entry,
+  longestGap,
+  reply,
+  sum,
+} from '@/services/stats/rules'
 import { SPENDING_TYPES } from '@/types/spending'
 import type { SpendingType } from '@/types/spending'
 
@@ -64,7 +73,11 @@ const rows = (list: Purchase[]) =>
     .reverse()
     .sort((a, b) => b.day.localeCompare(a.day))
     .map(line)
-const spent = (list: Purchase[], per = 1) => reply(money(list, per), rows(list))
+// Money ranks by its rupiah.
+const spent = (list: Purchase[], per = 1) => ({
+  ...reply(money(list, per), rows(list)),
+  quantity: sum(list, (p) => p.idr) / per,
+})
 
 // The group that cost the most rupiah; pass the rows in the order ties should go.
 function priciestGroup(list: Purchase[], key: (p: Purchase) => string) {
@@ -140,7 +153,7 @@ export const SPENDING_FACTS: Fact[] = [
     reads: reads('date', 'type'),
     compute: (c, v, today) => {
       const list = select(c, v, today)
-      return reply(formatCount(list.length), rows(list))
+      return count(list.length, rows(list))
     },
   },
   {
@@ -255,7 +268,7 @@ export const SPENDING_FACTS: Fact[] = [
         uncovered = addDays(day > uncovered ? day : uncovered, PASS_DAYS)
       }
       if (today >= uncovered) lapsed += daysBetween(uncovered, today) + 1
-      return reply(formatCount(lapsed), rows(passes))
+      return count(lapsed, rows(passes))
     },
   },
   {

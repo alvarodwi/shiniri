@@ -1,12 +1,13 @@
 import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
+import { formatDate, formatPlural } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
   addDays,
   best,
   cellGameDay,
+  count,
   daysBetween,
   groupByGameDay,
   reply,
@@ -79,7 +80,7 @@ export const LEVEL_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const within = inRange(v.range ?? ANY_PERIOD, today)
       const list = jumps(c).filter((j) => within(j.day))
-      return reply(formatCount(list.length), list.map(jumpLine).reverse())
+      return count(list.length, list.map(jumpLine).reverse())
     },
   },
   {

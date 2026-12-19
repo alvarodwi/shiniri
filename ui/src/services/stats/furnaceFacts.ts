@@ -1,9 +1,8 @@
 import { FURNACE_TAB } from '@/config/sheets'
 import type { Columns, Fact, Values } from '@/services/stats/facts'
-import { formatCount } from '@/services/stats/format'
 import { ANY, kindFilters, kindName, manufacturerFilter, matches } from '@/services/stats/gearFacts'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
-import { cellDate, entry, reply, topWithCount } from '@/services/stats/rules'
+import { cellDate, count, entry, topWithCount } from '@/services/stats/rules'
 
 const { tab } = FURNACE_TAB
 // The one place a sacrifice header is spelled, so declared and read columns cannot drift.
@@ -41,7 +40,7 @@ const pieceLine = (s: Sacrifice & { date: string }) =>
   entry(s.date, s.manufacturer, s.class, s.slot)
 // Counted items as rows, newest first.
 const counted = <T>(list: T[], line: (item: T) => string) =>
-  reply(formatCount(list.length), list.map(line).reverse())
+  count(list.length, list.map(line).reverse())
 const top = (cells: string[]) => topWithCount(cells, 'piece')
 
 // Attempts where one sacrifice shares every one of these parts with the result.

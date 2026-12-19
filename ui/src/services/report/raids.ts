@@ -1,7 +1,7 @@
 import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
 import type { GroupDef, Line } from '@/services/report/types'
 import type { Columns } from '@/services/stats/facts'
-import { formatCount } from '@/services/stats/format'
+import { count } from '@/services/stats/rules'
 import { hard } from '@/services/stats/unionRaidFacts'
 
 const seasonOf = (range: string) =>
@@ -20,14 +20,13 @@ const hardHits: Line = {
       const levels = [...new Set(list.map((h) => h.level).filter((l) => l > 0))].sort(
         (a, b) => a - b,
       )
-      if (!levels.length)
-        return list.length ? [{ label: 'Hits', value: formatCount(list.length) }] : []
+      if (!levels.length) return list.length ? [{ label: 'Hits', ...count(list.length) }] : []
       const rows = levels.map((l) => ({
         label: `Level ${l}`,
-        value: formatCount(list.filter((h) => h.level === l).length),
+        ...count(list.filter((h) => h.level === l).length),
       }))
       const bare = list.filter((h) => !(h.level > 0)).length
-      return bare ? [...rows, { label: 'No level', value: formatCount(bare) }] : rows
+      return bare ? [...rows, { label: 'No level', ...count(bare) }] : rows
     },
   },
 }

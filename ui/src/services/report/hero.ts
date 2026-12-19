@@ -1,7 +1,7 @@
 import { PULL_TABS, tabTotal } from '@/services/report/pullTabs'
 import type { GroupDef } from '@/services/report/types'
 import type { Columns } from '@/services/stats/facts'
-import { formatCount } from '@/services/stats/format'
+import { count } from '@/services/stats/rules'
 
 const TABS = PULL_TABS
 const reads = TABS.map((tab) => ({ tab, columns: ['date', 'pulls', 'totalSsr'] }))
@@ -17,11 +17,11 @@ export const HERO: GroupDef = {
       lines: [
         {
           label: 'Pulls',
-          run: { reads, compute: (c, r, t) => formatCount(total(c, r, t, 'pulls')) },
+          run: { reads, compute: (c, r, t) => count(total(c, r, t, 'pulls')) },
         },
         {
           label: 'SSRs',
-          run: { reads, compute: (c, r, t) => formatCount(total(c, r, t, 'totalSsr')) },
+          run: { reads, compute: (c, r, t) => count(total(c, r, t, 'totalSsr')) },
         },
         {
           label: 'SSR rate',
@@ -29,7 +29,8 @@ export const HERO: GroupDef = {
             reads,
             compute: (c, r, t) => {
               const pulls = total(c, r, t, 'pulls')
-              return pulls ? `${((total(c, r, t, 'totalSsr') / pulls) * 100).toFixed(2)}%` : null
+              if (!pulls) return { answer: null }
+              return { answer: `${((total(c, r, t, 'totalSsr') / pulls) * 100).toFixed(2)}%` }
             },
           },
         },

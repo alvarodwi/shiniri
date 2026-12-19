@@ -37,3 +37,12 @@ Vocabulary is in `GLOSSARY.md` (Report, Line, Report period).
 - A group's lines need data the facts' parsers do not expose, and copying starts. Move the parser
   to a shared module then.
 - The facts engine moves to structured answers. The report and facts could then be one module.
+
+## Amended 2026-12-19: lines read a fact's quantity
+- The code drifted from "do not call `Fact.compute`": most lines do call it, through
+  `services/report/engine.ts`. That stays. A line shows the answer's text and ranks, sums and
+  shares by its **quantity** (`GLOSSARY.md`), which the fact sets next to the text. The engine no
+  longer reads numbers out of answer text, and it throws when a line it does maths on has an
+  answer but no quantity.
+- One optional number is not the "facts engine moves to structured answers" this ADR's Revisit
+  names. The report and the facts page still answer different questions and stay separate.

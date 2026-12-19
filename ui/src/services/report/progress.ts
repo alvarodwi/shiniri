@@ -12,9 +12,9 @@ const accountLevel: Line = {
       const [from, to] = dateFields(range, today)
       const list = milestones(c)
       const inside = list.filter((m) => m.day >= from && m.day <= to)
-      if (!inside.length) return null
+      if (!inside.length) return { answer: null }
       const start = list.filter((m) => m.day < from).at(-1) ?? inside[0]
-      return `${start.level} → ${inside.at(-1)!.level}`
+      return { answer: `${start.level} → ${inside.at(-1)!.level}` }
     },
   },
 }

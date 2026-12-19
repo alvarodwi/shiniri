@@ -33,7 +33,7 @@ import {
 import type { Clear } from '@/services/stats/clears'
 import type { Columns, Fact, Filter, Values } from '@/services/stats/facts'
 import { formatCount, formatDate, formatDuration, formatPlural } from '@/services/stats/format'
-import { best, entry, median, reply } from '@/services/stats/rules'
+import { best, count, entry, median, reply } from '@/services/stats/rules'
 
 const ANY_MODE = 'any mode'
 const ANY_CHAPTER = 'any chapter'
@@ -321,8 +321,11 @@ const ENTRIES: Entry[] = [
     compute: (c, v, today) => {
       const list = select(c, v, today)
       return list.length
-        ? reply(`${formatCount(list.length)} (${kinds(list)})`, clearRows(list))
-        : reply('0')
+        ? {
+            ...reply(`${formatCount(list.length)} (${kinds(list)})`, clearRows(list)),
+            quantity: list.length,
+          }
+        : count(0)
     },
   },
   {
