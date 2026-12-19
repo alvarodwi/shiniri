@@ -8,7 +8,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"],
   },
-  "dev": { "port": 8788 },
+  // host must stay localhost: without it wrangler dev takes the hostname from routes, and the DEV bypass in src/worker.ts only counts on localhost.
+  "dev": { "port": 8788, "host": "localhost" },
   "routes": [{ "pattern": "shiniri.varoa.my.id", "custom_domain": true }],
   // One origin: the custom domain. Version and Preview URLs stay on but cannot mint a token without Access.
   "workers_dev": false,
