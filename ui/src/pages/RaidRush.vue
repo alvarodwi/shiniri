@@ -52,7 +52,7 @@ const rushLines = computed(() =>
 const month = (at: string | null) => (at ? MONTHS[Number(at.slice(5, 7)) - 1] : '')
 const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[]).includes(w)
 const subLine = (s: SoloRecord) =>
-  [month(s.month), s.damage === null ? '—' : formatCount(s.damage)].filter(Boolean).join(' · ')
+  [month(s.month), s.damage !== null && formatCount(s.damage)].filter(Boolean).join(' · ')
 // Fixed per-year boss tilts and per-season tag colours (never random), so each step turns up its own.
 const BOSS_TILT = [8, -7, 5]
 const bossTilt = (y: number) => ({ rotate: `${BOSS_TILT[y % BOSS_TILT.length]}deg` })
