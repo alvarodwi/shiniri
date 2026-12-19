@@ -31,11 +31,13 @@ describe('groupOf', () => {
     expect(linkOf(stats, '/stats/heatmap')?.label).toBe('Heatmap')
     expect(linkOf(stats, '/stats/pulls')?.label).toBe('Report')
   })
-  it('gives each group its sub links', () => {
-    const links = (k: string) => NAV.find((g) => g.key === k)?.links.map((l) => l.label)
-    expect(links('info')).toEqual(['News', 'Log', 'Database', 'Data'])
-    expect(links('journal')).toEqual(['Anomaly', 'Gear', 'Equip', 'Outpost', 'Raid', 'Modes'])
-    expect(links('gacha')).toEqual(['Pulls', 'Costumes', 'Banners', 'Spending'])
-    expect(links('stats')).toEqual(['Recap', 'Facts', 'Report', 'Heatmap'])
+  it('points every link at a page and every group at one of its links', () => {
+    for (const g of NAV) {
+      expect(g.links.map((l) => l.to)).toContain(g.to)
+      for (const l of g.links) {
+        expect(router.resolve(l.to).matched.at(-1)?.components?.default, l.to).toBeTruthy()
+        expect(groupOf(l.to)?.key, l.to).toBe(g.key)
+      }
+    }
   })
 })
