@@ -243,12 +243,12 @@ class Store:
                 )
         return clears
 
-    def state(self) -> dict[str, str]:
+    def state(self) -> dict[str, Any]:
         """When fetch / sync last ran. Lives outside raw/ so it never marks raw as changed."""
         path = self.root / "data" / "state.json"
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
-    def mark(self, event: str, value: str | None = None) -> None:
+    def mark(self, event: str, value: Any = None) -> None:
         state = self.state()
         state[event] = value or datetime.now().strftime("%Y-%m-%d %H:%M")
         atomic_write(self.root / "data" / "state.json", json.dumps(state))

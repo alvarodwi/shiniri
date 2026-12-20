@@ -706,3 +706,21 @@ def test_equip_failure_leaves_the_rest(store, monkeypatch):
         store, monkeypatch, lambda api: "n", lambda *a: "r", fake_equip=boom
     )
     assert lines[-2:] == ["EquipLog: RuntimeError: client died", "CostumeDatabase +0"]
+
+
+def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatch):
+    from shiniri_cli import edelweiss
+
+    calls = []
+    monkeypatch.setattr(
+        edelweiss,
+        "push",
+        lambda st, http, url, token: calls.append((url, token)) or "edelweiss: up to date",
+    )
+    _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
+    assert calls == [] and not any(l.startswith("edelweiss") for l in lines)
+
+    monkeypatch.setattr(edelweiss, "load_config", lambda st: ("https://e", "t"))
+    _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
+    assert calls == [("https://e", "t")]
+    assert lines[-2:] == ["CostumeDatabase +0", "edelweiss: up to date"]

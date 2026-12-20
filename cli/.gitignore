@@ -10,3 +10,4 @@ config/service-account.json
 config/sheets.json
 config/telegram.json
 config/content.json
+config/edelweiss.json
