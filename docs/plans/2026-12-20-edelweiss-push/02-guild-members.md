@@ -1,6 +1,6 @@
 # Fetch the union roster every check and push it
 
-Status: ready-for-agent
+Status: done
 
 Blocked by: 01. Edelweiss ticket 11 (`files/guild_members`) must be deployed before it's turned on.
 
@@ -21,9 +21,9 @@ Spec: `docs/plans/2026-12-20-edelweiss-push.md`. Edelweiss ADR 0005.
 
 ## Acceptance
 
-- [ ] An unchanged roster leaves `guild_members.json` as it was, so nothing is pushed.
-- [ ] A join, a leave or a nickname change rewrites it with a new `fetched_ts`, and the next push
+- [x] An unchanged roster leaves `guild_members.json` as it was, so nothing is pushed.
+- [x] A join, a leave or a nickname change rewrites it with a new `fetched_ts`, and the next push
       sends it.
-- [ ] An empty or failed answer keeps the previous file and logs `roster: <reason>`.
-- [ ] Tests use `httpx.MockTransport` and the sample response in the spec's appendix (fake ids).
-- [ ] `docs/state/cli-watch.md` documents the step and the file.
+- [x] An empty or failed answer keeps the previous file and logs `roster: <reason>`.
+- [x] Tests use `httpx.MockTransport` and the sample response in the spec's appendix (fake ids).
+- [x] `docs/state/cli-watch.md` documents the step and the file.

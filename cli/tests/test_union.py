@@ -1,3 +1,4 @@
+import copy
 import json
 
 from conftest import UNION_FIXTURE
@@ -92,7 +93,9 @@ MEMBERS_OK = {
 }
 
 
-def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"):
+def _client(
+    seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"
+):
     def handler(req):
         name = req.url.path.rsplit("/", 1)[-1]
         body = json.loads(req.content)
@@ -101,7 +104,9 @@ def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id
             seen.append(body)
             data = {"level_info": [], "manager_info": {"id": live_id}}
             return httpx.Response(200, json={"code": 0, "data": data})
-        if name == "GetUnionRaidData":  # no manager_info here, only the level answer carries it
+        if (
+            name == "GetUnionRaidData"
+        ):  # no manager_info here, only the level answer carries it
             data = {"participate_data": []}
             return httpx.Response(200, json={"code": 0, "data": data})
         if name == "GetMyGuildInfo":
@@ -395,3 +400,93 @@ def test_live_needs_openid(union_store):
     client.cookies.clear()
     with pytest.raises(UnionError, match="game_openid"):
         _run(union_store, client, 350, live_only=True)
+
+
+# The spec's appendix sample (ids and names faked).
+GUILD_MEMBERS = {
+    "code": 0,
+    "code_type": 0,
+    "msg": "ok",
+    "seq": "x",
+    "data": {
+        "guild_id": "1",
+        "nikke_area_id": 85,
+        "items": [
+            {
+                "bind_area_id": 85,
+                "icon_id": "509902",
+                "level": 948,
+                "member_id": "9000000000000000001",
+                "nickname": "MEMBERA",
+                "synchro_level": 821,
+            },
+            {
+                "bind_area_id": 85,
+                "icon_id": "518500",
+                "level": 935,
+                "member_id": "9000000000000000002",
+                "nickname": "MEMBERB",
+                "synchro_level": 776,
+            },
+        ],
+    },
+}
+
+
+def _roster(store, members, now, seen=None):
+    from shiniri_cli.union import fetch_guild_members
+
+    return asyncio.run(
+        fetch_guild_members(
+            store, _client([] if seen is None else seen, members=members), now
+        )
+    )
+
+
+def test_guild_members_saved_with_fetched_ts(union_store):
+    seen = []
+    assert _roster(union_store, GUILD_MEMBERS, 5000, seen) == "roster: 2 members, saved"
+    assert ("GetGuildMembers", None) in seen and ("GetMyGuildInfo", None) not in seen
+    assert union_store.load_raw("guild_members") == {
+        **GUILD_MEMBERS["data"],
+        "fetched_ts": 5000,
+    }
+
+
+def test_unchanged_guild_members_leave_the_file(union_store):
+    _roster(union_store, GUILD_MEMBERS, 5000)
+    before = (union_store.raw_dir / "guild_members.json").read_bytes()
+    reordered = copy.deepcopy(GUILD_MEMBERS)
+    reordered["data"]["items"].reverse()
+    assert _roster(union_store, reordered, 6000) == "roster: 2 members, unchanged"
+    assert (union_store.raw_dir / "guild_members.json").read_bytes() == before
+
+
+def test_nickname_change_rewrites_guild_members(union_store):
+    _roster(union_store, GUILD_MEMBERS, 5000)
+    renamed = copy.deepcopy(GUILD_MEMBERS)
+    renamed["data"]["items"][1]["nickname"] = "MEMBERC"
+    assert _roster(union_store, renamed, 6000) == "roster: 2 members, saved"
+    stored = union_store.load_raw("guild_members")
+    assert stored["fetched_ts"] == 6000 and stored["items"][1]["nickname"] == "MEMBERC"
+
+
+@pytest.mark.parametrize(
+    "answer, line",
+    [
+        ({"code": 0, "data": {"items": []}}, "roster: no members"),
+        (
+            {"code": 1303028, "msg": "user not in guild", "data": None},
+            "roster: user not in guild",
+        ),
+        ({"code": 300001, "msg": "game not login"}, "roster: cookie rejected"),
+    ],
+)
+def test_empty_or_failed_answer_keeps_the_file(union_store, answer, line):
+    _roster(union_store, GUILD_MEMBERS, 5000)
+    assert _roster(union_store, answer, 6000) == line
+    assert union_store.load_raw("guild_members")["fetched_ts"] == 5000
+
+
+def test_guild_members_needs_a_stored_season(store):
+    assert _roster(store, GUILD_MEMBERS, 5000) == "roster: no union season stored"

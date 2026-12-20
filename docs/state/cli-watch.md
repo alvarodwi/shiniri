@@ -38,7 +38,8 @@ edits rows (see `../../CLAUDE.md`).
 - Edelweiss push (`edelweiss.py`, after the gacha-sheet steps, every check, not tied to the daily row):
   config from `EDELWEISS_URL` / `EDELWEISS_INGEST_TOKEN` or `config/edelweiss.json` (`url`, `token`);
   without it `push` is never called and nothing is logged. `push` sends the raw files unchanged, in
-  contract order: `raid_list`, `character_id_map`, `nikke_list_en` (`PUT {url}/api/ingest/files/{name}`),
+  contract order: `raid_list`, `character_id_map`, `nikke_list_en`, `guild_members`
+  (`PUT {url}/api/ingest/files/{name}`),
   then every `union/{seasonId}.json` by ascending id (`PUT {url}/api/ingest/seasons/{seasonId}`), with
   `Authorization: Bearer {token}` on its own `httpx.Client()` (no cookies, no other host). A file goes up
   only when its sha256 differs from `state.json` `edelweiss` (`{"raid_list.json": "<sha256>",
@@ -48,6 +49,15 @@ edits rows (see `../../CLAUDE.md`).
   `edelweiss: up to date`, `edelweiss: 401 on 1000046`, or both joined by ` · `. Errors log only their
   type name, so the token never reaches the log. Edelweiss's live season updates only when `sync_union`
   refreshes its file, once per game day.
+- Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
+  config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
+  `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves
+  `data/raw/json/guild_members.json` (blablalink's `data` plus `fetched_ts`) only when `items` differ
+  from the stored ones, compared without order, so `fetched_ts` marks the last change and the push's
+  byte hash sends it only then. Level and synchro changes count as changes. An empty answer, a failed
+  call or a rejected cookie keeps the file and logs `roster: <reason>` (`no members`, the API `msg`,
+  `cookie rejected`, `no union season stored`); otherwise `roster: N members, saved|unchanged`. Never
+  raises.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
@@ -98,7 +108,7 @@ edits rows (see `../../CLAUDE.md`).
 
 - `cli/data/` (gitignored): `daily.json` (guard), `state.json` (last sync marks, content PR state, `edelweiss` push hashes), `watch.pid`,
   `logs/watch-<stamp>.log` (newest 5 kept, `watch.log` links the latest), `raw/json/` reference and
-  clear files.
+  clear files, `union/` seasons and `guild_members.json` (union roster, for Edelweiss).
 - `cli/config/` (gitignored): `cookie.txt`, `sheets.json` (`spreadsheet_id`, optional
   `gacha_spreadsheet_id`), `service-account.json`. Optional `content.json` (`deploy_key`, `repo`; turns the content PR on; `gh` on the server opens the PR), optional `edelweiss.json` (`url`, `token`; turns the Edelweiss push on, read each check), optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
   paths on the CDN).

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from .fetch import AREA_ID, api_call
+from .fetch import AREA_ID, AuthError, api_call
 from .store import Store, write_csv
 
 ELEMENTS = {
@@ -137,11 +137,14 @@ def _ok(resp: dict) -> bool:
     return resp.get("code") == 0 and isinstance(resp.get("data"), dict)
 
 
-async def _members(client: httpx.AsyncClient, guild_id: str) -> list[dict] | None:
-    """The union's current members, or None when the answer isn't a usable one."""
-    resp = await api_call(
+async def _guild_members(client: httpx.AsyncClient, guild_id: str) -> dict:
+    return await api_call(
         client, "GetGuildMembers", {"guild_id": guild_id, "nikke_area_id": str(AREA_ID)}
     )
+
+
+def _usable(resp: dict) -> list[dict] | None:
+    """The members of a GetGuildMembers answer, or None when it isn't a usable one."""
     items = resp["data"].get("items") if _ok(resp) else None
     kept = (
         [m for m in items if isinstance(m, dict) and m.get("member_id")]
@@ -149,6 +152,47 @@ async def _members(client: httpx.AsyncClient, guild_id: str) -> list[dict] | Non
         else []
     )
     return kept or None
+
+
+async def _members(client: httpx.AsyncClient, guild_id: str) -> list[dict] | None:
+    """The union's current members, or None when the answer isn't a usable one."""
+    return _usable(await _guild_members(client, guild_id))
+
+
+def _by_member(items: list) -> list:
+    """Order-free comparison: a reshuffled answer is not a change."""
+    dicts = (m for m in items if isinstance(m, dict))
+    return sorted(dicts, key=lambda m: str(m.get("member_id")))
+
+
+async def fetch_guild_members(
+    store: Store, client: httpx.AsyncClient, now: float
+) -> str:
+    """Save `guild_members.json` (the answer's data plus `fetched_ts`) when its members changed.
+    One log line; never raises, and keeps the stored file on any bad answer."""
+    # the newest season file's union: no extra GetMyGuildInfo call each check
+    seasons = _season_files(store)
+    guild_id = (
+        str((seasons[-1][1].get("guild") or {}).get("guild_id") or "")
+        if seasons
+        else ""
+    )
+    if not guild_id:
+        return "roster: no union season stored"
+    try:
+        resp = await _guild_members(client, guild_id)
+    except AuthError:
+        return "roster: cookie rejected"  # the profile step already sends the Telegram alert
+    members = _usable(resp)
+    if not members:
+        reason = "no members" if _ok(resp) else resp.get("msg") or "no data"
+        return f"roster: {reason}"
+    stored = store.load_raw("guild_members") or {}
+    items = resp["data"].get("items")
+    if _by_member(stored.get("items") or []) == _by_member(items):
+        return f"roster: {len(members)} members, unchanged"
+    store.save_raw("guild_members", {**resp["data"], "fetched_ts": int(now)})
+    return f"roster: {len(members)} members, saved"
 
 
 async def _fetch_live(store, client, card, season, stored, now) -> str:
@@ -168,9 +212,13 @@ async def _fetch_live(store, client, card, season, stored, now) -> str:
     if not (_ok(level) and _ok(raid)):
         return f"failed: {raid.get('msg') or level.get('msg') or 'no data'}"
     live_id = str((level["data"].get("manager_info") or {}).get("id"))
-    if live_id != sid:  # raid_list lagging the game: never file one season under another's name
+    if (
+        live_id != sid
+    ):  # raid_list lagging the game: never file one season under another's name
         return f"failed: live season mismatch ({live_id} ≠ {sid})"
-    members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")
+    members = await _members(client, str(card["guild_id"])) or (stored or {}).get(
+        "members"
+    )
     fresh = {
         "guild": card,
         "level": level["data"],

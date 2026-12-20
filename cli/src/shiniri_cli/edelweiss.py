@@ -8,7 +8,7 @@ import httpx
 
 from .store import Store
 
-REFERENCE = ("raid_list", "character_id_map", "nikke_list_en")
+REFERENCE = ("raid_list", "character_id_map", "nikke_list_en", "guild_members")
 STATE_KEY = "edelweiss"
 
 
