@@ -53,8 +53,9 @@ edits rows (see `../../CLAUDE.md`).
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves
   `data/raw/json/guild_members.json` (blablalink's `data` plus `fetched_ts`) only when `items` differ
-  from the stored ones, compared without order, so `fetched_ts` marks the last change and the push's
-  byte hash sends it only then. Level and synchro changes count as changes. An empty answer, a failed
+  from the stored ones in `member_id` and `nickname` only (a join, a leave or a rename; order, level and
+  synchro are ignored), so `fetched_ts` marks the last change and the push's byte hash sends it only
+  then. Levels in the file are as of that change. An empty answer, a failed
   call or a rejected cookie keeps the file and logs `roster: <reason>` (`no members`, the API `msg`,
   `cookie rejected`, `no union season stored`, or a transport error's name); otherwise
   `roster: N members, saved|unchanged`. Only a disk error raises; `_check` logs it as one line. The

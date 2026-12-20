@@ -159,10 +159,13 @@ async def _members(client: httpx.AsyncClient, guild_id: str) -> list[dict] | Non
     return _usable(await _guild_members(client, guild_id))
 
 
-def _by_member(items: list) -> list:
-    """Order-free comparison: a reshuffled answer is not a change."""
-    dicts = (m for m in items if isinstance(m, dict))
-    return sorted(dicts, key=lambda m: str(m.get("member_id")))
+def _identities(items: list) -> set:
+    """Who is in the union, by name: a reshuffle or a level-up is not a change."""
+    return {
+        (str(m.get("member_id")), m.get("nickname"))
+        for m in items
+        if isinstance(m, dict)
+    }
 
 
 async def fetch_guild_members(
@@ -190,7 +193,7 @@ async def fetch_guild_members(
         return f"roster: {reason}"
     stored = store.load_raw("guild_members") or {}
     items = resp["data"].get("items")
-    if _by_member(stored.get("items") or []) == _by_member(items):
+    if _identities(stored.get("items") or []) == _identities(items):
         return f"roster: {len(members)} members, unchanged"
     store.save_raw("guild_members", {**resp["data"], "fetched_ts": int(now)})
     return f"roster: {len(members)} members, saved"

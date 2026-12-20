@@ -505,3 +505,11 @@ def test_transport_error_keeps_the_file(union_store, monkeypatch):
     line = asyncio.run(fetch_guild_members(union_store, client, 6000))
     assert line == "roster: ConnectError"
     assert union_store.load_raw("guild_members")["fetched_ts"] == 5000
+
+
+def test_level_up_alone_leaves_guild_members(union_store):
+    _roster(union_store, GUILD_MEMBERS, 5000)
+    levelled = copy.deepcopy(GUILD_MEMBERS)
+    levelled["data"]["items"][0].update(level=949, synchro_level=822)
+    assert _roster(union_store, levelled, 6000) == "roster: 2 members, unchanged"
+    assert union_store.load_raw("guild_members")["fetched_ts"] == 5000
