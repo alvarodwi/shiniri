@@ -169,7 +169,8 @@ async def fetch_guild_members(
     store: Store, client: httpx.AsyncClient, now: float
 ) -> str:
     """Save `guild_members.json` (the answer's data plus `fetched_ts`) when its members changed.
-    One log line; never raises, and keeps the stored file on any bad answer."""
+    One log line; a bad answer, a rejected cookie or a transport error (`api_call`'s `{"msg"}`)
+    keeps the stored file and never raises. Only a disk error does."""
     # the newest season file's union: no extra GetMyGuildInfo call each check
     seasons = _season_files(store)
     guild_id = (
@@ -212,13 +213,9 @@ async def _fetch_live(store, client, card, season, stored, now) -> str:
     if not (_ok(level) and _ok(raid)):
         return f"failed: {raid.get('msg') or level.get('msg') or 'no data'}"
     live_id = str((level["data"].get("manager_info") or {}).get("id"))
-    if (
-        live_id != sid
-    ):  # raid_list lagging the game: never file one season under another's name
+    if live_id != sid:  # raid_list lagging the game: never file one season under another's name
         return f"failed: live season mismatch ({live_id} ≠ {sid})"
-    members = await _members(client, str(card["guild_id"])) or (stored or {}).get(
-        "members"
-    )
+    members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")
     fresh = {
         "guild": card,
         "level": level["data"],

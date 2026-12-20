@@ -56,8 +56,10 @@ edits rows (see `../../CLAUDE.md`).
   from the stored ones, compared without order, so `fetched_ts` marks the last change and the push's
   byte hash sends it only then. Level and synchro changes count as changes. An empty answer, a failed
   call or a rejected cookie keeps the file and logs `roster: <reason>` (`no members`, the API `msg`,
-  `cookie rejected`, `no union season stored`); otherwise `roster: N members, saved|unchanged`. Never
-  raises.
+  `cookie rejected`, `no union season stored`, or a transport error's name); otherwise
+  `roster: N members, saved|unchanged`. Only a disk error raises; `_check` logs it as one line. The
+  `guild_id` follows the newest season file, so after a union switch it lags until `sync_union`
+  stores a season of the new union.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,

@@ -93,9 +93,7 @@ MEMBERS_OK = {
 }
 
 
-def _client(
-    seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"
-):
+def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"):
     def handler(req):
         name = req.url.path.rsplit("/", 1)[-1]
         body = json.loads(req.content)
@@ -104,9 +102,7 @@ def _client(
             seen.append(body)
             data = {"level_info": [], "manager_info": {"id": live_id}}
             return httpx.Response(200, json={"code": 0, "data": data})
-        if (
-            name == "GetUnionRaidData"
-        ):  # no manager_info here, only the level answer carries it
+        if name == "GetUnionRaidData":  # no manager_info here, only the level answer carries it
             data = {"participate_data": []}
             return httpx.Response(200, json={"code": 0, "data": data})
         if name == "GetMyGuildInfo":
@@ -490,3 +486,22 @@ def test_empty_or_failed_answer_keeps_the_file(union_store, answer, line):
 
 def test_guild_members_needs_a_stored_season(store):
     assert _roster(store, GUILD_MEMBERS, 5000) == "roster: no union season stored"
+
+
+def test_transport_error_keeps_the_file(union_store, monkeypatch):
+    from shiniri_cli import fetch
+    from shiniri_cli.union import fetch_guild_members
+
+    _roster(union_store, GUILD_MEMBERS, 5000)
+    async def no_wait(s):
+        return None
+
+    monkeypatch.setattr(fetch.asyncio, "sleep", no_wait)  # api_call's retry pause
+
+    def down(req):
+        raise httpx.ConnectError("refused")
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(down))
+    line = asyncio.run(fetch_guild_members(union_store, client, 6000))
+    assert line == "roster: ConnectError"
+    assert union_store.load_raw("guild_members")["fetched_ts"] == 5000

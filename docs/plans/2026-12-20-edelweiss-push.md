@@ -29,7 +29,7 @@ Edelweiss parses them. Edelweiss's ingest endpoint is live. shiniri has no push 
   (`{"<path>": "<sha256>"}`). A hash is recorded only after a `204`, so a failed push retries on the
   next check.
 - This doubles as the backfill. On the first run nothing is recorded, so every stored season goes up,
-  oldest first, after the three reference files. There's no separate command.
+  oldest first, after the four reference files. There's no separate command.
 - The roster has its own fetch every check (`GetGuildMembers`), so a new union member can be invited
   within the hour. Season files still carry `members`, but Edelweiss no longer reads flags from them.
 - Config comes from `EDELWEISS_URL` / `EDELWEISS_INGEST_TOKEN` or `config/edelweiss.json` (`url`,
