@@ -6,7 +6,7 @@ import os
 
 import httpx
 
-from .store import Store, atomic_write
+from .store import Store
 
 REFERENCE = ("raid_list", "character_id_map", "nikke_list_en")
 STATE_KEY = "edelweiss"
@@ -39,10 +39,9 @@ def _files(store: Store) -> list[tuple[str, str, str]]:
 
 def push(store: Store, http: httpx.Client, url: str, token: str) -> str:
     """PUT each file changed since its last 204; one log line. Stops at the first failure, never raises."""
-    pushed, failure = [], ""
+    pushed, failure, name = [], "", "state"
     try:
-        state = store.state()
-        hashes = state.get(STATE_KEY, {})
+        hashes = store.state().get(STATE_KEY, {})
         for key, endpoint, name in _files(store):
             body = (store.raw_dir / key).read_bytes()
             digest = hashlib.sha256(body).hexdigest()
@@ -66,11 +65,10 @@ def push(store: Store, http: httpx.Client, url: str, token: str) -> str:
                 break
             hashes[key] = digest
             # saved per file, so a later failure keeps what already landed
-            state = {**store.state(), STATE_KEY: hashes}
-            atomic_write(store.root / "data" / "state.json", json.dumps(state))
+            store.mark(STATE_KEY, hashes)
             pushed.append(name)
     except Exception as e:  # unreadable state or file  # noqa: BLE001
-        failure = f"{type(e).__name__}"
+        failure = f"{type(e).__name__} on {name}"
     parts = [f"pushed {len(pushed)} ({', '.join(pushed)})"] if pushed else []
     parts += [failure] if failure else []
     return "edelweiss: " + (" · ".join(parts) or "up to date")
