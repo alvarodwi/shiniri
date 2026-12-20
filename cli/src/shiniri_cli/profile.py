@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 
-from . import content_pr, telegram
+from . import content_pr, edelweiss, telegram
 from .fetch import (
     AREA_ID,
     AuthError,
@@ -416,6 +416,13 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("RosterLog: no gacha_spreadsheet_id")
             log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
+        try:
+            if cfg := edelweiss.load_config(store):  # off and silent without config
+                # its own client: the token goes to Edelweiss only, no cookies ride along
+                with httpx.Client() as push_http:
+                    log(edelweiss.push(store, push_http, *cfg))
+        except Exception as e:  # a bad edelweiss.json; push itself never raises  # noqa: BLE001
+            log(f"edelweiss: {type(e).__name__}")
         if content_pr.in_window(now) and (
             line := content_pr.run_once(store, game_day(now), log, sheets=gacha)
         ):
