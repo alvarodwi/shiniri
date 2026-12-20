@@ -10,7 +10,7 @@ URL, TOKEN = "https://edel.test", "s3cret-token"
 
 @pytest.fixture
 def raw(store):
-    for name in ("raid_list", "character_id_map", "nikke_list_en"):
+    for name in ("raid_list", "character_id_map", "nikke_list_en", "guild_members"):
         store.save_raw(name, [{"name": name}])
     for sid in ("1000046", "1000009", "1000035"):
         store.save_raw(f"union/{sid}", {"season": sid})
@@ -35,6 +35,7 @@ def test_first_run_pushes_reference_files_then_seasons_oldest_first(raw):
         "/api/ingest/files/raid_list",
         "/api/ingest/files/character_id_map",
         "/api/ingest/files/nikke_list_en",
+        "/api/ingest/files/guild_members",
         "/api/ingest/seasons/1000009",
         "/api/ingest/seasons/1000035",
         "/api/ingest/seasons/1000046",
@@ -42,10 +43,10 @@ def test_first_run_pushes_reference_files_then_seasons_oldest_first(raw):
     assert all(c.method == "PUT" for c in calls)
     assert calls[0].headers["authorization"] == f"Bearer {TOKEN}"
     assert calls[0].headers["content-type"] == "application/json"
-    assert calls[3].content == (raw.raw_dir / "union" / "1000009.json").read_bytes()
+    assert calls[4].content == (raw.raw_dir / "union" / "1000009.json").read_bytes()
     assert line == (
-        "edelweiss: pushed 6 (raid_list, character_id_map, nikke_list_en,"
-        " 1000009, 1000035, 1000046)"
+        "edelweiss: pushed 7 (raid_list, character_id_map, nikke_list_en,"
+        " guild_members, 1000009, 1000035, 1000046)"
     )
 
 
@@ -66,9 +67,10 @@ def test_changed_season_is_pushed_again(raw):
 
 def test_failure_stops_keeps_earlier_hashes_and_retries(raw):
     line, calls = run(raw, lambda req: 401 if req.url.path.endswith("1000035") else 204)
-    assert len(calls) == 5  # stopped at 1000035, 1000046 never tried
+    assert len(calls) == 6  # stopped at 1000035, 1000046 never tried
     assert line == (
-        "edelweiss: pushed 4 (raid_list, character_id_map, nikke_list_en, 1000009)"
+        "edelweiss: pushed 5 (raid_list, character_id_map, nikke_list_en,"
+        " guild_members, 1000009)"
         " · 401 on 1000035"
     )
     assert TOKEN not in line

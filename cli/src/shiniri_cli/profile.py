@@ -418,6 +418,16 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("CostumeDatabase: no gacha_spreadsheet_id")
         try:
             if cfg := edelweiss.load_config(store):  # off and silent without config
+                from .union import fetch_guild_members
+
+                async def roster_file() -> str:
+                    async with make_client(cookies) as client:
+                        return await fetch_guild_members(store, client, now.timestamp())
+
+                try:  # only Edelweiss reads it, so it is fetched only when the push is on
+                    log(asyncio.run(roster_file()))
+                except Exception as e:  # client setup or a disk error  # noqa: BLE001
+                    log(f"roster: {type(e).__name__}: {e}")
                 # its own client: the token goes to Edelweiss only, no cookies ride along
                 with httpx.Client() as push_http:
                     log(edelweiss.push(store, push_http, *cfg))

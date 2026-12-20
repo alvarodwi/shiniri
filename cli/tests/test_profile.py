@@ -709,8 +709,13 @@ def test_equip_failure_leaves_the_rest(store, monkeypatch):
 
 
 def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatch):
-    from shiniri_cli import edelweiss
+    from shiniri_cli import edelweiss, union
 
+    async def fake_roster(store_, client, now):
+        calls.append("roster")
+        return "roster: 1 members, saved"
+
+    monkeypatch.setattr(union, "fetch_guild_members", fake_roster)
     calls = []
     monkeypatch.setattr(
         edelweiss,
@@ -722,5 +727,9 @@ def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatc
 
     monkeypatch.setattr(edelweiss, "load_config", lambda st: ("https://e", "t"))
     _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
-    assert calls == [("https://e", "t")]
-    assert lines[-2:] == ["CostumeDatabase +0", "edelweiss: up to date"]
+    assert calls == ["roster", ("https://e", "t")]
+    assert lines[-3:] == [
+        "CostumeDatabase +0",
+        "roster: 1 members, saved",
+        "edelweiss: up to date",
+    ]
