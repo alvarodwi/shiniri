@@ -7,8 +7,8 @@ import httpx
 import pytest
 from conftest import PROFILE_FIXTURE
 
-from shiniri_cli.fetch import AuthError
 from shiniri_cli import profile
+from shiniri_cli.fetch import AuthError
 from shiniri_cli.profile import (
     PROFILE_HEADERS,
     WIB,
@@ -437,6 +437,7 @@ def _check_with_gacha(
     fake_costume=lambda api: "CostumeDatabase +0",
     fake_equip=lambda api, database, day: "EquipLog +0",
     now=datetime(2026, 11, 20, 12, 59, tzinfo=WIB),
+    check_once=None,
 ):
     from shiniri_cli import (
         clear_sheet,
@@ -472,7 +473,7 @@ def _check_with_gacha(
     async def fake_sync(store_, client):
         return {"raid_list": "changed"}
 
-    monkeypatch.setattr(profile, "check_once", fake_check_once)
+    monkeypatch.setattr(profile, "check_once", check_once or fake_check_once)
     monkeypatch.setattr(clear_sheet, "sync_clears", fake_clears)
     monkeypatch.setattr(union_sheet, "sync_union", fake_union)
     monkeypatch.setattr(profile, "sync_reference", fake_sync)
@@ -715,7 +716,12 @@ def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatc
         calls.append("roster")
         return "roster: 1 members, saved"
 
+    async def fake_live(store_, client, now, live_only=False):
+        calls.append(("live", live_only))
+        return {47: "saved"}
+
     monkeypatch.setattr(union, "fetch_guild_members", fake_roster)
+    monkeypatch.setattr(union, "fetch_union", fake_live)
     calls = []
     monkeypatch.setattr(
         edelweiss,
@@ -727,9 +733,57 @@ def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatc
 
     monkeypatch.setattr(edelweiss, "load_config", lambda st: ("https://e", "t"))
     _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
-    assert calls == ["roster", ("https://e", "t")]
-    assert lines[-3:] == [
+    assert calls == [("live", True), "roster", ("https://e", "t")]
+    assert lines[-4:] == [
         "CostumeDatabase +0",
+        "union: 47 saved",
         "roster: 1 members, saved",
+        "edelweiss: up to date",
+    ]
+
+
+def _edelweiss_on(monkeypatch, fake_live):
+    from shiniri_cli import edelweiss, union
+
+    async def fake_roster(store_, client, now):
+        return "roster: 1 members, unchanged"
+
+    monkeypatch.setattr(union, "fetch_guild_members", fake_roster)
+    monkeypatch.setattr(union, "fetch_union", fake_live)
+    monkeypatch.setattr(edelweiss, "load_config", lambda st: ("https://e", "t"))
+    monkeypatch.setattr(edelweiss, "push", lambda *a: "edelweiss: up to date")
+
+
+def test_live_season_fetched_even_when_profile_row_already_written(store, monkeypatch):
+    async def written(store_, now, client, openid, write, clears=None):
+        return "game day 2026-11-20: already written"  # clears (and sync_union) never run
+
+    async def no_live(store_, client, now, live_only=False):
+        assert live_only
+        return {}
+
+    _edelweiss_on(monkeypatch, no_live)
+    text, lines, apis = _check_with_gacha(
+        store, monkeypatch, lambda api: "n", lambda *a: "r", check_once=written
+    )
+    assert text.endswith("already written") and "union" not in apis
+    assert lines[-3:] == [
+        "union: no live season",
+        "roster: 1 members, unchanged",
+        "edelweiss: up to date",
+    ]
+
+
+def test_live_season_failure_is_a_line_and_push_still_runs(store, monkeypatch):
+    from shiniri_cli.fetch import AuthError
+
+    async def rejected(store_, client, now, live_only=False):
+        raise AuthError("cookie expired")
+
+    _edelweiss_on(monkeypatch, rejected)
+    _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
+    assert lines[-3:] == [
+        "union: AuthError: cookie expired",
+        "roster: 1 members, unchanged",
         "edelweiss: up to date",
     ]

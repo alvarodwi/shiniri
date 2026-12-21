@@ -15,7 +15,8 @@ edits rows (see `../../CLAUDE.md`).
 - `watch` in `cli/src/shiniri_cli/profile.py`. Loop, `log` and `stopped` line. Takes `sleep`, `clock`
   and `once` for tests.
 - `_check`, one pass: `refresh_reference`, then the Sheets and Blablalink clients, then `check_once`,
-  then the gacha-sheet steps, then the Edelweiss push, then the content PR.
+  then the gacha-sheet steps, then the Edelweiss step (live season fetch, union roster, push), then
+  the content PR.
 - `check_once`: the daily guard, fetch, `build_row`, write, then the clears hook.
 - Daily row: `build_row`, `PROFILE_HEADERS`, `PROFILE_TAB`, `FORM` (all `profile.py`).
 - Day and time: `game_day`, `is_last_check`, `next_check`, `wib_timestamp`, `WIB`, `RESET`.
@@ -47,8 +48,15 @@ edits rows (see `../../CLAUDE.md`).
   so the first run is the backfill and a failure retries next check. It stops at the first non-204 or
   network error and never raises. One log line: `edelweiss: pushed 2 (1000046, raid_list)`,
   `edelweiss: up to date`, `edelweiss: 401 on 1000046`, or both joined by ` · `. Errors log only their
-  type name, so the token never reaches the log. Edelweiss's live season updates only when `sync_union`
-  refreshes its file, once per game day.
+  type name, so the token never reaches the log.
+- Live season fetch (`fetch_union(..., live_only=True)`), first in the Edelweiss step and only when its
+  config is on: every check, whether or not the profile row is written or dailies are done, so
+  Edelweiss gets fresh bosses and hits hourly. It overwrites the running season's
+  `union/{seasonId}.json` (see `cli-shell.md`); ended seasons are skipped, and `sync_union` with its
+  daily gate is unchanged (the sheet still takes locked seasons only). One log line:
+  `union: 47 saved`, `union: 47 failed: <msg>`, `union: no live season`, or
+  `union: <ErrorType>: <message>` for a rejected cookie, transport error, refusal or disk error. A
+  failure never stops the roster fetch or the push.
 - Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves
@@ -59,15 +67,20 @@ edits rows (see `../../CLAUDE.md`).
   call or a rejected cookie keeps the file and logs `roster: <reason>` (`no members`, the API `msg`,
   `cookie rejected`, `no union season stored`, or a transport error's name); otherwise
   `roster: N members, saved|unchanged`. Only a disk error raises; `_check` logs it as one line. The
-  `guild_id` follows the newest season file, so after a union switch it lags until `sync_union`
-  stores a season of the new union.
+  `guild_id` follows the newest season file, so after a union switch it lags until the live fetch or
+  `sync_union` stores a season of the new union.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
   at the 21:59, 22:59 and 23:59 WIB ticks only (`should_remind`). `watch` also starts a daemon thread
-  long-polling for `/union` from the allowed chat id only; it fetches the live season (live endpoints, see `cli-shell.md`) and sends
-  `render` (one offline HTML file) as a document. Commands queued while `watch` was down are skipped at
-  startup. A failed `/union` replies with the error and logs it; nothing is raised.
+  long-polling for `/union` from the allowed chat id only; it fetches the live season (live endpoints, see `cli-shell.md`), then,
+  when Edelweiss is configured, runs `edelweiss.push` on its own `httpx.Client()` (even with no live
+  season, so reference-file changes go out), and sends `render` (one offline HTML file) as a document,
+  or `no union raid running right now`, followed by the push line (`edelweiss: ...`; a bad
+  `edelweiss.json` is `edelweiss: <ErrorType>`). The push shares `state.json` `edelweiss` hashes with
+  the hourly push; Edelweiss's ingest is idempotent, so the two landing close together is harmless.
+  Commands queued while `watch` was down are skipped at startup. A failed live fetch replies with the
+  error and logs it, with no push; nothing is raised.
 
 ## Invariants and rules
 
