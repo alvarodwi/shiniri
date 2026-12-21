@@ -205,3 +205,22 @@ def test_union_command_without_config_is_unchanged(store, monkeypatch):
         raise AssertionError("no push without config")
 
     assert _union_command(store, monkeypatch, put) == ["no union raid running right now"]
+
+
+def test_bot_errors_never_carry_the_token():
+    import pytest
+
+    def handler(req):
+        if req.url.path.endswith("/sendMessage"):
+            return httpx.Response(429)
+        raise httpx.ConnectError(f"failed for {req.url}")
+
+    bot = Bot("123:SECRET", 1, httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(telegram.TelegramError) as status:
+        bot.send_message("hi")
+    with pytest.raises(telegram.TelegramError) as transport:
+        bot.get_updates(0)
+    assert str(status.value) == "sendMessage: HTTP 429"
+    assert str(transport.value) == "getUpdates: ConnectError"
+    for e in (status.value, transport.value):  # nor in a printed traceback's chain
+        assert e.__cause__ is None and e.__suppress_context__

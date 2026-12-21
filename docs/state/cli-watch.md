@@ -54,7 +54,8 @@ edits rows (see `../../CLAUDE.md`).
   Edelweiss gets fresh bosses and hits hourly. It overwrites the running season's
   `union/{seasonId}.json` (see `cli-shell.md`); ended seasons are skipped, and `sync_union` with its
   daily gate is unchanged (the sheet still takes locked seasons only). One log line:
-  `union: 47 saved`, `union: 47 failed: <msg>`, `union: no live season`, or
+  `union: 47 saved`, `union: 47 failed: <msg>` (including `fewer hits than stored`),
+  `union: no live season`, or
   `union: <ErrorType>: <message>` for a rejected cookie, transport error, refusal or disk error. A
   failure never stops the roster fetch or the push.
 - Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
@@ -70,7 +71,10 @@ edits rows (see `../../CLAUDE.md`).
   `guild_id` follows the newest season file, so after a union switch it lags until the live fetch or
   `sync_union` stores a season of the new union.
 - Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
-  `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. `remind`
+  `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. A failed Bot
+  API call raises `TelegramError` (`sendMessage: HTTP 429`, `getUpdates: ConnectError`), never the
+  httpx error, whose text quotes the URL and so the bot token; every log line and `/union failed:`
+  reply carries only that text. `remind`
   runs each check and sends "Anomaly not logged" when the `Anomaly` tab has no row for the game day,
   at the 21:59, 22:59 and 23:59 WIB ticks only (`should_remind`). `watch` also starts a daemon thread
   long-polling for `/union` from the allowed chat id only; it fetches the live season (live endpoints, see `cli-shell.md`), then,

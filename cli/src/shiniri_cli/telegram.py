@@ -30,14 +30,24 @@ def load_config(store: Store) -> tuple[str, int] | None:
     return (token, int(chat)) if token and chat else None
 
 
+class TelegramError(Exception):
+    """A failed Bot API call. Its text never holds the URL, which carries the bot token."""
+
+
 class Bot:
     def __init__(self, token: str, chat_id: int, http: httpx.Client | None = None):
         self.token, self.chat_id = token, chat_id
         self.http = http or httpx.Client(timeout=40)
 
     def _call(self, method: str, **kw) -> dict:
-        r = self.http.post(API.format(token=self.token, method=method), **kw)
-        r.raise_for_status()
+        # httpx errors quote the URL; every caller logs or sends the error text
+        try:
+            r = self.http.post(API.format(token=self.token, method=method), **kw)
+            r.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            raise TelegramError(f"{method}: HTTP {e.response.status_code}") from None
+        except httpx.HTTPError as e:
+            raise TelegramError(f"{method}: {type(e).__name__}") from None
         return r.json()
 
     def send_message(self, text: str) -> None:

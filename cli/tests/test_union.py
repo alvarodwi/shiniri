@@ -103,8 +103,7 @@ def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id
             data = {"level_info": [], "manager_info": {"id": live_id}}
             return httpx.Response(200, json={"code": 0, "data": data})
         if name == "GetUnionRaidData":  # no manager_info here, only the level answer carries it
-            data = {"participate_data": []}
-            return httpx.Response(200, json={"code": 0, "data": data})
+            return httpx.Response(200, json=raid({**body, "season_id": live_id}))
         if name == "GetMyGuildInfo":
             return httpx.Response(200, json=guild)
         if name == "GetGuildMembers":
@@ -220,7 +219,7 @@ def test_live_only(union_store):
         "GetGuildMembers",
     ]
     assert {"guild_id": "1", "nikke_area_id": 85, "intl_open_id": "oid"} in seen
-    assert union_store.load_raw("union/1000046")["raid"]["participate_data"] == []
+    assert len(union_store.load_raw("union/1000046")["raid"]["participate_data"]) == 11
     assert _run(union_store, _client([]), 1000, live_only=True) == {}
 
 
@@ -244,6 +243,13 @@ def test_fewer_hits_never_replace(union_store):
     assert (
         _run(union_store, empty, 1000)[46] == "failed: fewer hits than stored (11 → 0)"
     )
+    assert len(union_store.load_raw("union/1000046")["raid"]["participate_data"]) == 11
+
+
+def test_live_fewer_hits_never_replace(union_store):
+    empty = _client([], raid=lambda b: {"code": 0, "data": {"participate_data": []}})
+    out = _run(union_store, empty, 350, live_only=True)
+    assert out == {46: "failed: fewer hits than stored (11 → 0)"}
     assert len(union_store.load_raw("union/1000046")["raid"]["participate_data"]) == 11
 
 

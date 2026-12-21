@@ -201,7 +201,8 @@ async def fetch_guild_members(
 
 async def _fetch_live(store, client, card, season, stored, now) -> str:
     """The running season comes from the live endpoints, which take no season id and always answer
-    for the current one. Always overwritten: no locking and no fewer-hits guard."""
+    for the current one. Overwritten each fetch, never locked, but never with fewer hits: one short
+    answer around reset must not wipe the hits Edelweiss already has."""
     sid = str(season["id"])
     openid = client.cookies.get("game_openid")
     if not openid:
@@ -218,6 +219,10 @@ async def _fetch_live(store, client, card, season, stored, now) -> str:
     live_id = str((level["data"].get("manager_info") or {}).get("id"))
     if live_id != sid:  # raid_list lagging the game: never file one season under another's name
         return f"failed: live season mismatch ({live_id} ≠ {sid})"
+    old_hits = len(((stored or {}).get("raid") or {}).get("participate_data") or [])
+    new_hits = len(raid["data"].get("participate_data") or [])
+    if new_hits < old_hits:
+        return f"failed: fewer hits than stored ({old_hits} → {new_hits})"
     members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")
     fresh = {
         "guild": card,
