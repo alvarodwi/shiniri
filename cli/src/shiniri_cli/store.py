@@ -5,6 +5,7 @@ import io
 import json
 import os
 import re
+import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -28,9 +29,13 @@ def format_dupes(grade: int, core: int) -> str:
     return "MLB" if core == 0 else f"C{core}"
 
 
+# `watch`'s check and the `/union` poller thread both write state.json and season files
+_STATE_LOCK = threading.Lock()
+
+
 def atomic_write(path: Path, text: str, encoding: str = "utf-8") -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(f"{path.name}.{threading.get_ident()}.tmp")  # one per thread
     tmp.write_text(text, encoding=encoding, newline="")
     os.replace(tmp, path)
 
@@ -249,9 +254,10 @@ class Store:
         return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     def mark(self, event: str, value: Any = None) -> None:
-        state = self.state()
-        state[event] = value or datetime.now().strftime("%Y-%m-%d %H:%M")
-        atomic_write(self.root / "data" / "state.json", json.dumps(state))
+        with _STATE_LOCK:  # read-modify-write: another thread's key must not be lost
+            state = self.state()
+            state[event] = value or datetime.now().strftime("%Y-%m-%d %H:%M")
+            atomic_write(self.root / "data" / "state.json", json.dumps(state))
 
     def export_path(self, scope: str, name: str) -> Path:
         return self.exports_dir / scope / f"{name}.csv"

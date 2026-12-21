@@ -418,12 +418,26 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("CostumeDatabase: no gacha_spreadsheet_id")
         try:
             if cfg := edelweiss.load_config(store):  # off and silent without config
-                from .union import fetch_guild_members
+                from .union import fetch_guild_members, fetch_union
+
+                async def live_season() -> str:
+                    async with make_client(cookies) as client:
+                        got = await fetch_union(
+                            store, client, now.timestamp(), live_only=True
+                        )
+                    return "union: " + (
+                        " · ".join(f"{n} {s}" for n, s in got.items()) or "no live season"
+                    )
 
                 async def roster_file() -> str:
                     async with make_client(cookies) as client:
                         return await fetch_guild_members(store, client, now.timestamp())
 
+                # every check, not only the daily sheet step: Edelweiss wants fresh bosses and hits
+                try:
+                    log(asyncio.run(live_season()))
+                except Exception as e:  # cookie, transport, refusal or disk  # noqa: BLE001
+                    log(f"union: {type(e).__name__}: {e}")
                 try:  # only Edelweiss reads it, so it is fetched only when the push is on
                     log(asyncio.run(roster_file()))
                 except Exception as e:  # client setup or a disk error  # noqa: BLE001

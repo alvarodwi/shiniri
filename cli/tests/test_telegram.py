@@ -89,7 +89,7 @@ def test_poll_replies_when_no_live_season():
         def send_message(self, text):
             sent.append(text)
 
-    telegram.poll(B("t", 1, httpx.Client()), lambda: None, stop)
+    telegram.poll(B("t", 1, httpx.Client()), lambda: (None, None), stop)
     assert sent == ["no union raid running right now"]
 
 
@@ -117,3 +117,110 @@ def test_poll_skips_backlog_and_reports_failure():
     telegram.poll(B("t", 1, httpx.Client()), boom, stop)
     assert calls == [-1, 8]
     assert sent == ["/union failed: in maintenance"]
+
+
+def _union_command(store, monkeypatch, put):
+    """`/union` through start_poller's callback and the real poll loop, with a stub bot and the
+    Edelweiss push on `put`. Returns the replies."""
+    import threading
+    import time
+
+    from shiniri_cli import fetch, union
+
+    real_client, real_poll = httpx.Client, telegram.poll
+    monkeypatch.setattr(
+        httpx, "Client", lambda **kw: real_client(transport=httpx.MockTransport(put))
+    )
+    monkeypatch.setattr(fetch, "load_cookie", lambda s: {"game_openid": "me"})
+
+    async def no_live(store_, client, now, live_only=False):
+        assert live_only
+        return {}
+
+    monkeypatch.setattr(union, "fetch_union", no_live)
+    callbacks, sent, stop = [], [], threading.Event()
+    monkeypatch.setattr(telegram, "poll", lambda bot, cb, stop_: callbacks.append(cb))
+
+    class B(Bot):
+        def get_updates(self, offset, timeout=25):
+            if offset == -1:
+                return []
+            stop.set()
+            return [{"update_id": 1, "message": {"chat": {"id": 1}, "text": "/union"}}]
+
+        def send_message(self, text):
+            sent.append(text)
+
+    bot = B("t", 1, real_client())
+    telegram.start_poller(store, bot, lambda line: None)
+    while not callbacks:  # start_poller hands the callback to poll on its own thread
+        time.sleep(0.01)
+    real_poll(bot, callbacks[0], stop)
+    return sent
+
+
+def _configure_edelweiss(store, monkeypatch, cfg='{"url": "https://e", "token": "sekret"}'):
+    monkeypatch.delenv("EDELWEISS_URL", raising=False)
+    monkeypatch.delenv("EDELWEISS_INGEST_TOKEN", raising=False)
+    store.config_dir.mkdir(parents=True, exist_ok=True)
+    (store.config_dir / "edelweiss.json").write_text(cfg, encoding="utf-8")
+
+
+def test_union_command_pushes_after_the_digest(store, monkeypatch):
+    seen = []
+
+    def put(req):
+        seen.append((req.url.path, req.headers["authorization"]))
+        return httpx.Response(204)
+
+    _configure_edelweiss(store, monkeypatch)
+    sent = _union_command(store, monkeypatch, put)
+    assert seen and all(auth == "Bearer sekret" for _, auth in seen)
+    assert sent[0] == "no union raid running right now"
+    assert sent[1].startswith("edelweiss: pushed ") and len(sent) == 2
+    assert not any("sekret" in m for m in sent)
+
+
+def test_union_command_failed_push_still_sends_the_digest(store, monkeypatch):
+    def down(req):
+        raise httpx.ConnectError("refused")
+
+    _configure_edelweiss(store, monkeypatch)
+    sent = _union_command(store, monkeypatch, down)
+    assert sent[0] == "no union raid running right now"
+    assert sent[1].startswith("edelweiss: ConnectError on ") and "sekret" not in sent[1]
+
+
+def test_union_command_bad_config_is_a_line(store, monkeypatch):
+    _configure_edelweiss(store, monkeypatch, cfg="{not json")
+    sent = _union_command(store, monkeypatch, lambda req: httpx.Response(204))
+    assert sent == ["no union raid running right now", "edelweiss: JSONDecodeError"]
+
+
+def test_union_command_without_config_is_unchanged(store, monkeypatch):
+    monkeypatch.delenv("EDELWEISS_URL", raising=False)
+    monkeypatch.delenv("EDELWEISS_INGEST_TOKEN", raising=False)
+
+    def put(req):
+        raise AssertionError("no push without config")
+
+    assert _union_command(store, monkeypatch, put) == ["no union raid running right now"]
+
+
+def test_bot_errors_never_carry_the_token():
+    import pytest
+
+    def handler(req):
+        if req.url.path.endswith("/sendMessage"):
+            return httpx.Response(429)
+        raise httpx.ConnectError(f"failed for {req.url}")
+
+    bot = Bot("123:SECRET", 1, httpx.Client(transport=httpx.MockTransport(handler)))
+    with pytest.raises(telegram.TelegramError) as status:
+        bot.send_message("hi")
+    with pytest.raises(telegram.TelegramError) as transport:
+        bot.get_updates(0)
+    assert str(status.value) == "sendMessage: HTTP 429"
+    assert str(transport.value) == "getUpdates: ConnectError"
+    for e in (status.value, transport.value):  # nor in a printed traceback's chain
+        assert e.__cause__ is None and e.__suppress_context__

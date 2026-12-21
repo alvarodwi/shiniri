@@ -30,14 +30,24 @@ def load_config(store: Store) -> tuple[str, int] | None:
     return (token, int(chat)) if token and chat else None
 
 
+class TelegramError(Exception):
+    """A failed Bot API call. Its text never holds the URL, which carries the bot token."""
+
+
 class Bot:
     def __init__(self, token: str, chat_id: int, http: httpx.Client | None = None):
         self.token, self.chat_id = token, chat_id
         self.http = http or httpx.Client(timeout=40)
 
     def _call(self, method: str, **kw) -> dict:
-        r = self.http.post(API.format(token=self.token, method=method), **kw)
-        r.raise_for_status()
+        # httpx errors quote the URL; every caller logs or sends the error text
+        try:
+            r = self.http.post(API.format(token=self.token, method=method), **kw)
+            r.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            raise TelegramError(f"{method}: HTTP {e.response.status_code}") from None
+        except httpx.HTTPError as e:
+            raise TelegramError(f"{method}: {type(e).__name__}") from None
         return r.json()
 
     def send_message(self, text: str) -> None:
@@ -74,9 +84,12 @@ def anomaly_logged(sheets, day: str) -> bool:
 
 
 def poll(
-    bot: Bot, on_union: Callable[[], tuple[str, bytes] | None], stop: threading.Event
+    bot: Bot,
+    on_union: Callable[[], tuple[tuple[str, bytes] | None, str | None]],
+    stop: threading.Event,
 ) -> None:
-    """Long-poll loop for `/union`. Never raises; sleeps on errors so a dead bot costs nothing."""
+    """Long-poll loop for `/union`. `on_union` gives the digest and an optional line sent after it.
+    Never raises; sleeps on errors so a dead bot costs nothing."""
     offset = 0
     while not stop.is_set():
         try:
@@ -88,10 +101,13 @@ def poll(
                 offset = updates[-1]["update_id"] + 1
             if "/union" in bot.commands(updates):
                 try:
-                    if doc := on_union():
+                    doc, note = on_union()
+                    if doc:
                         bot.send_document(*doc)
                     else:
                         bot.send_message("no union raid running right now")
+                    if note:
+                        bot.send_message(note)
                 except Exception as e:  # tell the owner, not only the log
                     bot.send_message(f"/union failed: {e}")
                     raise
@@ -103,20 +119,32 @@ def poll(
 def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threading.Event:
     import time
 
+    from . import edelweiss
     from .fetch import load_cookie, make_client
     from .union import build_union, fetch_union
     from .union_digest import render
 
-    def union() -> tuple[str, bytes] | None:
+    def push() -> str | None:
+        try:
+            if not (cfg := edelweiss.load_config(store)):
+                return None
+            # its own client: the token goes to Edelweiss only, no cookies ride along
+            with httpx.Client() as http:
+                return edelweiss.push(store, http, *cfg)
+        except Exception as e:  # a bad edelweiss.json; push itself never raises  # noqa: BLE001
+            return f"edelweiss: {type(e).__name__}"
+
+    def union() -> tuple[tuple[str, bytes] | None, str | None]:
         async def run():
             async with make_client(load_cookie(store)) as client:
                 await fetch_union(store, client, time.time(), live_only=True)
 
         asyncio.run(run())
+        note = push()  # even with no live season, so reference-file changes go out
         u = build_union(store, None, time.time())
         if u.live is None:
-            return None
-        return f"union-s{u.live}.html", render(u, u.live).encode()
+            return None, note
+        return (f"union-s{u.live}.html", render(u, u.live).encode()), note
 
     stop = threading.Event()
     threading.Thread(target=poll, args=(bot, union, stop), daemon=True).start()
