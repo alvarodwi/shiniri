@@ -25,6 +25,9 @@ WIB = timezone(timedelta(hours=7))  # fixed offset, no DST; never the machine's 
 RESET = timedelta(hours=3)  # the game day starts at 03:00 WIB
 PROFILE_TAB = "Profile"
 FORM = "cli-profile"
+OUTPOST_ALERT = 0.8  # storage fullness that starts the hourly Telegram message
+OUTPOST_KEY = "outpost"  # state.json: the last reading, {"at": unix seconds, "fullness": 0..1}
+MAX_READING_GAP = 2 * 3600  # an older reading may have a claim in between, so it gives no rate
 
 CORPS = {1: "elysion", 2: "missilis", 3: "tetra", 4: "pilgrim", 7: "abnormal"}
 CURRENCIES = {
@@ -208,6 +211,57 @@ def _save_guard(store: Store, guard: dict) -> None:
     atomic_write(_guard_path(store), json.dumps(guard, ensure_ascii=False, indent=1))
 
 
+def _tell_cookie(store: Store, day: str, guard: dict, e: AuthError) -> None:
+    """One message per game day: the guard resets with the day; a failed send is retried next hour."""
+    if guard.get("cookie_told"):
+        return
+    text = (
+        f"Cookie rejected ({e}). Refresh cookie.txt, outpost alerts are down until then."
+        if guard["written"]
+        else f"Cookie rejected ({e}). Refresh cookie.txt before 02:59 WIB or the {day} Profile row is lost."
+    )
+    if telegram.notify(store, text):
+        guard["cookie_told"] = True
+        _save_guard(store, guard)
+
+
+def outpost_message(fullness: float, at: float, last: dict | None) -> str | None:
+    """The alert at `at` (unix seconds), None below the threshold. The time left comes from the rise since
+    the `last` reading, and is left out when that gives no usable rate."""
+    if fullness < OUTPOST_ALERT:
+        return None
+    if fullness >= 1:
+        return "Outpost is full. Claim it."
+    left = ""
+    if last:
+        gap, rise = at - last["at"], fullness - last["fullness"]
+        if 0 < gap <= MAX_READING_GAP and rise > 0:
+            hours, minutes = divmod(round((1 - fullness) * gap / rise / 60), 60)
+            left = f", about {hours}h {minutes}m left"
+    return f"Outpost {int(fullness * 100)}% full{left}. Claim it."
+
+
+async def check_outpost(
+    store: Store, now: datetime, client: httpx.AsyncClient, openid: str
+) -> str:
+    """One hourly outpost check, its own fetch because `check_once` stops once the day is written.
+    Messages every check from the threshold until claimed. Returns the log line."""
+    try:
+        fullness = (await fetch_daily(client, openid))["outpost_battle_storage_fullness"]
+    except AuthError as e:
+        day = game_day(now)
+        _tell_cookie(store, day, load_guard(store, day), e)
+        return f"outpost: cookie rejected: {e}"
+    except ProfileError as e:
+        return f"outpost: {e}"
+    at = now.timestamp()
+    line = f"outpost: {int(fullness * 100)}%"
+    if text := outpost_message(fullness, at, store.state().get(OUTPOST_KEY)):
+        line += " · reminded" if telegram.notify(store, text) else " · send failed"
+    store.mark(OUTPOST_KEY, {"at": at, "fullness": fullness})
+    return line
+
+
 async def check_once(
     store: Store,
     now: datetime,
@@ -256,13 +310,7 @@ async def check_once(
             msg += " (stage_list missing)"
         return msg + await _run_clears(clears)
     except AuthError as e:
-        # once per game day: the guard resets with the day; a failed send is retried next hour
-        if not guard.get("cookie_told") and telegram.notify(
-            store,
-            f"Cookie rejected ({e}). Refresh cookie.txt before 02:59 WIB or the {day} Profile row is lost.",
-        ):
-            guard["cookie_told"] = True
-            _save_guard(store, guard)
+        _tell_cookie(store, day, guard, e)
         return f"game day {day}: cookie rejected: {e}"
     except (ProfileError, SheetsError) as e:
         return f"game day {day}: {e}"
@@ -303,9 +351,23 @@ async def refresh_reference(store: Store, now: datetime | None = None) -> str:
 
 
 def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
+    # before everything: it needs no reference file or sheet, and `now` is still the fetch time
+    try:
+        if telegram.load_config(store):  # off and silent without config
+
+            async def outpost() -> str:
+                cookies = load_cookie(store)
+                async with make_client(cookies) as client:
+                    return await check_outpost(
+                        store, now, client, cookies["game_openid"]
+                    )
+
+            log(asyncio.run(outpost()))
+    except Exception as e:  # config, an unexpected answer or a disk error  # noqa: BLE001
+        log(f"outpost: {type(e).__name__}: {e}")
     log(
         asyncio.run(refresh_reference(store, now))
-    )  # first: profile, clears and union all read these files
+    )  # before the rest: profile, clears and union all read these files
     # Every file is re-read each check, so a cookie ambil refreshed or a fixed config is picked up.
     from . import costume_sheet, equip_sheet, nikke_sheet, roster_sheet
     from .clear_sheet import sync_clears  # clear_sheet imports WIB from here

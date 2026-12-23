@@ -114,8 +114,8 @@ Optional, each off until its config file exists:
   request with `gh`. It never touches `develop` or `main`. Needs `cwebp` and `gh` on the server.
 - **Telegram** (`config/telegram.json`, `{"bot_token": "...", "chat_id": "..."}`, or the
   `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` variables): the content PR link, an "Anomaly not logged"
-  reminder at 21:59, 22:59 and 23:59 WIB, and a `/union` command that sends the live season as an HTML
-  file.
+  reminder at 21:59, 22:59 and 23:59 WIB, an hourly message at any hour while outpost storage is 80%
+  full or more, and a `/union` command that sends the live season as an HTML file.
 
 One-time setup:
 
