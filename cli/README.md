@@ -87,6 +87,8 @@ leave. Back it up.
 ## Watch
 
 `uv run shiniri-cli watch` keeps running. It checks once when it starts, then at every :59 WIB.
+With Edelweiss configured, it also pushes the live union raid every 10 minutes on the hard mode day, and at
+03:09 on every day of a live season.
 Each check refreshes the reference files, then writes what is new:
 
 - **`Profile`**: one row of daily profile data (47 cells: level, power, currencies, progress,

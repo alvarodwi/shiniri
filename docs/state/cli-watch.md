@@ -3,7 +3,9 @@
 ## Purpose
 
 `shiniri-cli watch` is the unattended loop on the owner's homeserver. It checks at once, then at
-every :59 WIB, and logs one result per check. It refreshes reference files, writes the daily
+every :59 WIB, and logs one result per check. With Edelweiss configured, a light
+raid sync runs between checks: every 10 minutes on a live season's hard mode day, once at 03:09 on its
+other days. A check refreshes reference files, writes the daily
 `Profile` row, and appends clears, union seasons and gacha-sheet databases. It never creates tabs or
 edits rows (see `../../CLAUDE.md`).
 
@@ -19,7 +21,7 @@ edits rows (see `../../CLAUDE.md`).
   the content PR.
 - `check_once`: the daily guard, fetch, `build_row`, write, then the clears hook.
 - Daily row: `build_row`, `PROFILE_HEADERS`, `PROFILE_TAB`, `FORM` (all `profile.py`).
-- Day and time: `game_day`, `is_last_check`, `next_check`, `wib_timestamp`, `WIB`, `RESET`.
+- Day and time: `game_day`, `is_last_check`, `next_tick`, `wib_timestamp`, `WIB`, `RESET`.
 - Sheet steps (each returns a log line):
   - `sync_clears` in `clear_sheet.py`: `Campaign` and `Tower`.
   - `sync_union` in `union_sheet.py`: `UnionRaid`, `UnionRoster` and `UnionSeason`.
@@ -59,13 +61,30 @@ edits rows (see `../../CLAUDE.md`).
   type name, so the token never reaches the log.
 - Live season fetch (`fetch_union(..., live_only=True)`), first in the Edelweiss step and only when its
   config is on: every check, whether or not the profile row is written or dailies are done, so
-  Edelweiss gets fresh bosses and hits hourly. It overwrites the running season's
+  Edelweiss gets fresh bosses and hits at least hourly. It overwrites the running season's
   `union/{seasonId}.json` (see `cli-shell.md`); ended seasons are skipped, and `sync_union` with its
   daily gate is unchanged (the sheet still takes locked seasons only). One log line:
   `union: 47 saved`, `union: 47 failed: <msg>` (including `fewer hits than stored`),
   `union: no live season`, or
   `union: <ErrorType>: <message>` for a rejected cookie, transport error, refusal or disk error. A
   failure never stops the roster fetch or the push.
+- Raid sync (`_raid_sync`, `raid_sync_due` in `profile.py`), at :09, :19, :29, :39 and :49 WIB, only when
+  the Edelweiss config is on: `fetch_union(..., live_only=True)`, then `edelweiss.push` on its own
+  `httpx.Client()`. Nothing else from `_check` runs: no sheet, reference refresh, roster, outpost or
+  reminder. `next_tick` gives the next :x9; at :59 `watch` runs `_check` instead. The stored files decide
+  whether a tick syncs, so a skipped tick makes no request and logs nothing:
+  - no live season in `raid_list`: never;
+  - 03:09, every day of a live season: always. It sees hard mode start and the last hits of the day before;
+  - any other tick while the stored season's `fetched_ts` is before today's 03:00 reset (or no file is
+    stored): the 03:09 sync failed, so it is retried until a fetch is saved;
+  - otherwise only on the hard mode day, that is while the stored season's `level_info` has
+    difficulty 2 and its hard mode hits, if any, are all from the current game day (a hit's `day` is
+    0-based from the season start). The difficulty stays 2 after that day, so the hits end it.
+
+  One log line: `raid sync: union: 47 saved · edelweiss: pushed 1 (1000047)`, or
+  `raid sync: <ErrorType>: <message>` when the fetch raises or a stored or config file is unreadable (no push then). The next tick tries again.
+  A sync is about 4 blablalink calls, so the hard mode day makes about 576 for the raid instead of 96.
+  No rate limit is documented; if blablalink starts refusing, go back to hourly first.
 - Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves
@@ -90,7 +109,7 @@ edits rows (see `../../CLAUDE.md`).
   season, so reference-file changes go out), and sends `render` (one offline HTML file) as a document,
   or `no union raid running right now`, followed by the push line (`edelweiss: ...`; a bad
   `edelweiss.json` is `edelweiss: <ErrorType>`). The push shares `state.json` `edelweiss` hashes with
-  the hourly push; Edelweiss's ingest is idempotent, so the two landing close together is harmless.
+  the hourly push and the raid sync; Edelweiss's ingest is idempotent, so two landing close together is harmless.
   Commands queued while `watch` was down are skipped at startup. A failed live fetch replies with the
   error and logs it, with no push; nothing is raised.
 
@@ -161,7 +180,8 @@ edits rows (see `../../CLAUDE.md`).
 - The `Profile` row keeps 47 cells even when an id is missing (the cell is `""`). Ids the game adds
   later are ignored. The timestamp cell is written with a leading `'` to stay text.
 - `watch` runs every step with blocking `asyncio.run` calls, one after another. A slow step delays
-  the rest of the check, but the next check still lands on :59.
+  the rest of the check, but the next check still lands on :59. A check that runs past a raid sync tick
+  skips it: the next tick is worked out from the time after the check.
 - Holds differ by tab. `Campaign` and `Tower` hold the whole tab when any new row has an unknown
   NIKKE or an empty `stageName`, to keep clear order. `UnionRaid` and `UnionRoster` hold per season.
   `Profile` is never held. Held rows are written on a later check once the names resolve
