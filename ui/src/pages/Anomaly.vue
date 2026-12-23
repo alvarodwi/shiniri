@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+import DayTotal from '@/components/anomaly/DayTotal.vue'
+import ModuleRock from '@/components/anomaly/ModuleRock.vue'
 import RunCard from '@/components/anomaly/RunCard.vue'
-import { bossArt, rockArt } from '@/components/gear/art'
+import { bossArt } from '@/components/gear/art'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { ANOMALY_TAB } from '@/config/sheets'
+import { isRunComplete, toRow } from '@/services/anomaly/anomalyRows'
 import { readScreenshot } from '@/services/anomaly/readScreenshot'
 import { TEMPLATES } from '@/services/anomaly/readTemplates'
 import { useAnomalyStore } from '@/stores/anomalyStore'
@@ -28,15 +31,9 @@ watch(
   (d) => d && store.readDay().catch((e) => (store.error = (e as Error).message)),
 )
 
-// What the day yielded: gear pieces (column F is set only for gear drops) and modules.
-// A Kraken-only day has no gear, so it leads with modules alone.
-const haul = computed(() => {
-  const rows = store.loggedRows
-  const gears = rows.filter((r) => r[5]).length
-  const modules = rows.reduce((n, r) => n + (Number(r[4]) || 0), 0)
-  const mods = `${modules} ${modules === 1 ? 'module' : 'modules'}`
-  return gears ? `${gears} ${gears === 1 ? 'gear' : 'gears'} · ${mods}` : mods
-})
+// The rows a save would write, so the preview totals exactly what lands in the sheet.
+const draftRows = computed(() => store.activeRuns.map((run) => toRow(store.date, run)))
+const gearToPick = computed(() => store.activeRuns.filter((r) => !isRunComplete(r)).length)
 
 const savedLabel = (s: { updatedRange: string; count: number }) =>
   s.updatedRange.startsWith("'Gear'")
@@ -146,66 +143,43 @@ watch(
       <button type="button" class="btn-tape focus self-start" @click="nextDay">
         <span class="tape-emoji rotate-8" aria-hidden="true">📅</span>Log the next day
       </button>
-      <p class="ink text-sm font-semibold tabular-nums">{{ haul }}</p>
-      <ol class="flex flex-col gap-5">
-        <StickyNote
-          v-for="(row, i) in store.loggedRows"
-          :key="i"
-          :index="i + 1"
-          tag="li"
-          class="flex items-center gap-3 py-4"
-        >
-          <img
-            v-if="BOSSES.includes(row[1] as Boss)"
-            :src="bossArt(row[1] as Boss)"
-            alt=""
-            class="sticker size-16 shrink-0 object-contain"
-            :style="stickerStyle(i)"
-          />
-          <span v-else class="size-16 shrink-0" />
-          <span class="flex min-w-0 flex-1 flex-col gap-1">
-            <span class="flex items-baseline gap-2">
-              <span class="font-display text-xl tabular-nums">#{{ i + 1 }}</span>
+      <DayTotal :rows="store.loggedRows" :index="1" />
+      <!-- One row per logged run, laid out like the rounds on the game's Total Reward screen. -->
+      <StickyNote :index="2" tag="ol" class="flex flex-col gap-6 py-6">
+        <li v-for="(row, i) in store.loggedRows" :key="i" class="flex items-center gap-3">
+          <span class="flex w-8 shrink-0 flex-col items-center leading-none">
+            <span class="font-display text-3xl leading-none font-semibold tabular-nums">{{
+              i + 1
+            }}</span>
+            <span class="pt-1 text-xs">Run</span>
+          </span>
+          <span class="rule-ink flex min-h-16 min-w-0 flex-1 items-center gap-2.5 border-l pl-3">
+            <ModuleRock :count="Number(row[4]) || 0" :index="i + 3" class="size-12" />
+            <span v-if="row[5]" class="w-16 shrink-0">
+              <GearPreview
+                :manufacturer="row[6] as Manufacturer"
+                :class-type="row[5] as ClassType"
+                :slot-type="row[7] as Slot"
+              />
+            </span>
+            <span class="ml-1.5 flex min-w-0 flex-1 flex-col text-sm leading-snug">
               <span class="font-semibold break-words">{{ row[1] }}</span>
+              <span class="tabular-nums">Stage {{ row[2] }}</span>
+              <span v-if="row[3] !== 'TRUE'">No drop</span>
+              <span v-if="row[8]" class="break-words italic">{{ row[8] }}</span>
             </span>
-            <span class="text-sm tabular-nums">Stage {{ row[2] }}</span>
-            <span
-              class="rule-ink w-fit rounded-[3px] border px-2 py-0.5 text-xs font-semibold"
-              :class="row[3] === 'TRUE' && 'tap-pick'"
-            >
-              {{ row[3] === 'TRUE' ? 'Dropped' : 'No drop' }}
-            </span>
-            <span v-if="row[8]" class="text-sm italic">{{ row[8] }}</span>
-          </span>
-          <span v-if="row[5]" class="w-20 shrink-0">
-            <GearPreview
-              :manufacturer="row[6] as Manufacturer"
-              :class-type="row[5] as ClassType"
-              :slot-type="row[7] as Slot"
-            />
-          </span>
-          <!-- Rock sticker with the module count as a badge; dimmed at zero. -->
-          <span
-            class="relative size-12 shrink-0"
-            :class="row[4] === '0' && 'opacity-40'"
-            :title="`${row[4]} modules`"
-          >
+            <!-- Beside a gear tile a phone has no room for both the art and "Container" on one line. -->
             <img
-              :src="rockArt"
+              v-if="BOSSES.includes(row[1] as Boss)"
+              :src="bossArt(row[1] as Boss)"
               alt=""
-              class="sticker size-full object-contain"
-              :style="stickerStyle(i + 3)"
+              class="sticker size-9 shrink-0 object-contain"
+              :class="row[5] && 'max-sm:hidden'"
+              :style="stickerStyle(i)"
             />
-            <span
-              v-if="row[4] !== '0'"
-              aria-hidden="true"
-              class="tap-pick absolute -right-1 -bottom-1 min-w-5 rounded-[3px] border px-1 text-center text-xs font-semibold tabular-nums"
-              >×{{ row[4] }}</span
-            >
-            <span class="sr-only">{{ row[4] }} modules</span>
           </span>
-        </StickyNote>
-      </ol>
+        </li>
+      </StickyNote>
       <!-- Editing the sheet on a phone is painful, so the link shows on larger screens only. -->
       <a
         :href="sheetUrl"
@@ -225,6 +199,12 @@ watch(
         :touched="store.touched[i] ?? false"
         @defaults="store.setBossOrStage(i, $event)"
         @update="store.setRun(i, $event)"
+      />
+      <DayTotal
+        v-if="store.runs.length"
+        :rows="draftRows"
+        :index="store.dailyLimit + 1"
+        :missing="gearToPick"
       />
     </div>
 

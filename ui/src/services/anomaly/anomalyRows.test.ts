@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   anomalyGearRow,
   applyToRun,
+  dayTotal,
   rowNumbersForDate,
   isRunComplete,
   lastRunDefaults,
@@ -36,6 +37,23 @@ const indi: AnomalyRun = {
   gear: { classType: 'Supporter', manufacturer: 'Pilgrim' },
   note: '',
 }
+
+describe('dayTotal', () => {
+  const torso = { classType: 'Supporter', manufacturer: 'Pilgrim', slot: 'Torso' }
+  const rows = [kraken, indi, ultraFail, indi].map((r) => toRow('d', r))
+
+  it('sums modules, stacks identical gear and skips runs that dropped none', () => {
+    expect(dayTotal(rows)).toEqual({ modules: 4, gear: [{ ...torso, count: 2 }] })
+  })
+
+  it('gives the same total for rows read back as text', () => {
+    expect(dayTotal(rows.map((r) => r.map(String)))).toEqual(dayTotal(rows))
+  })
+
+  it('leaves out gear still to be picked', () => {
+    expect(dayTotal([toRow('d', { ...indi, gear: null })])).toEqual({ modules: 1, gear: [] })
+  })
+})
 
 describe('toRow', () => {
   it('maps a kraken run to columns A-I', () => {
