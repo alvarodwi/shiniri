@@ -14,7 +14,7 @@ edits rows (see `../../CLAUDE.md`).
   `profile.watch(Store(root))`. Any other argument opens the interactive shell (`main`).
 - `watch` in `cli/src/shiniri_cli/profile.py`. Loop, `log` and `stopped` line. Takes `sleep`, `clock`
   and `once` for tests.
-- `_check`, one pass: `refresh_reference`, then the Sheets and Blablalink clients, then `check_once`,
+- `_check`, one pass: `check_outpost`, `refresh_reference`, then the Sheets and Blablalink clients, then `check_once`,
   then the gacha-sheet steps, then the Edelweiss step (live season fetch, union roster, push), then
   the content PR.
 - `check_once`: the daily guard, fetch, `build_row`, write, then the clears hook.
@@ -36,6 +36,14 @@ edits rows (see `../../CLAUDE.md`).
   hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
   `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
   `ui/public/**`, push, then `gh pr create` (or the open PR's URL) via `gh` on the server; Telegram sends the PR URL, or the compare link when `gh` is missing or fails. A PR opens only for a new NIKKE banner in the published `banners.json` (`fresh`, keyed on `resourceId`) whose `NikkeDatabase` row exists (`missing_rows`, by `resourceId`; the gacha sheet is passed in by `_check`, none skips the check). Costumes of every type never open a PR and are never published to the site's `banners.json` (`publish_banners` keeps `nikke` entries only): they only nudge roledata (`stale_ids`), and their art rides the next PR. A row still missing is `NotReady`: nothing pushed, the day not done, not a try, one log line each check; after 24h (`state.json` `content_wait`, `content_wait_told`) one Telegram message names what is missing. Then the art is fetched in two calls of `assets.main_async` (needs `cwebp`): `si` + `mi` + `full`, whose failure blocks the PR, then `boss` (new boss images and `bosses.json`, from a community site), whose failure only logs `content: boss art failed` and the PR goes on (`test_failed_boss_art_only_logs_and_the_pr_goes_on`). News alone or no change pushes nothing, marks the day done and logs `content: nothing new`; the data stays in `data/` and rides the next PR. Art failed or was skipped: a failed try (retry an hour later, the last try notifies). Fresh while a `chore/content-*` PR is still open (`open_content_pr`, `gh pr list`; skipped when `gh` fails): nothing pushed, day marked done, one Telegram message per PR URL (`state.json` `content_blocked`). A failure is one log line; never touches `develop`/`main`.
+- Outpost alert (`check_outpost`, `outpost_message` in `profile.py`), first step of every check, day and
+  night, and only when Telegram is configured. It makes its own `GetUserDailyContentsProgress` call,
+  because `check_once` stops fetching once the day is written. From `outpost_battle_storage_fullness`
+  0.8 (`OUTPOST_ALERT`) it sends one message every check until claimed: `Outpost 83% full, about 2h 20m
+  left. Claim it.`, or `Outpost is full. Claim it.` at 1. The time left is measured from the rise since
+  the last reading (`state.json` `outpost`, `{at, fullness}`), never from an assumed fill time; it is
+  left out when there is no reading within 2 hours or fullness has not risen. One log line: `outpost: 83%`, with
+  ` · reminded` or ` · send failed`, or `outpost: <reason>`. A failure never stops the check.
 - Edelweiss push (`edelweiss.py`, after the gacha-sheet steps, every check, not tied to the daily row):
   config from `EDELWEISS_URL` / `EDELWEISS_INGEST_TOKEN` or `config/edelweiss.json` (`url`, `token`);
   without it `push` is never called and nothing is logged. `push` sends the raw files unchanged, in
@@ -88,7 +96,7 @@ edits rows (see `../../CLAUDE.md`).
 
 ## Invariants and rules
 
-- One check order, every hour: `refresh_reference`; `check_once` (daily row, then clears and union
+- One check order, every hour: `check_outpost` (needs no reference file); `refresh_reference`; `check_once` (daily row, then clears and union
   only after the day is written); then `NikkeDatabase`, `RosterLog`, `CostumeDatabase`. Profile,
   clears and union all read the reference files, so refresh comes first. `test_profile.py`
   (`test_check_joins_clears_and_union`, `test_check_logs_roster_after_nikke_database`).
@@ -106,7 +114,7 @@ edits rows (see `../../CLAUDE.md`).
 - `write` goes through `write_row` with `unless_last_a=day`, so a day the sheet already has is
   marked written and not duplicated. `test_duplicate_marks_written`. A write failure leaves the guard
   unset, so the next hour retries. `test_write_failure_is_logged_and_retried_next_hour`.
-- A rejected cookie (`AuthError` in `check_once`) sends one Telegram message per game day (`telegram.notify`; `cookie_told` in `data/daily.json`, which resets with the day). A failed or unconfigured send is not recorded, so the next hour retries. `test_rejected_cookie_notifies_once_per_day`.
+- A rejected cookie (`AuthError` in `check_once` or `check_outpost`, both through `_tell_cookie`) sends one Telegram message per game day (`telegram.notify`; `cookie_told` in `data/daily.json`, which resets with the day). A failed or unconfigured send is not recorded, so the next hour retries. Once the day is written the text says outpost alerts are down instead of the row being lost. `test_rejected_cookie_notifies_once_per_day`, `test_outpost_shares_the_daily_cookie_notice`.
 - Clears and union errors are a log suffix and never undo the profile row (`_run_clears`).
   `test_clears_error_keeps_profile_result`.
 - Held rows: `Campaign`, `Tower` and `UnionRaid` hold new rows with an unknown NIKKE or stage
@@ -126,11 +134,11 @@ edits rows (see `../../CLAUDE.md`).
 
 ## Owns
 
-- `cli/data/` (gitignored): `daily.json` (guard), `state.json` (last sync marks, content PR state, `edelweiss` push hashes), `watch.pid`,
+- `cli/data/` (gitignored): `daily.json` (guard), `state.json` (last sync marks, content PR state, `edelweiss` push hashes, last `outpost` reading), `watch.pid`,
   `logs/watch-<stamp>.log` (newest 5 kept, `watch.log` links the latest), `raw/json/` reference and
   clear files, `union/` seasons and `guild_members.json` (union roster, for Edelweiss).
 - `cli/config/` (gitignored): `cookie.txt`, `sheets.json` (`spreadsheet_id`, optional
-  `gacha_spreadsheet_id`), `service-account.json`. Optional `content.json` (`deploy_key`, `repo`; turns the content PR on; `gh` on the server opens the PR), optional `edelweiss.json` (`url`, `token`; turns the Edelweiss push on, read each check), optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder. Tracked: `config/sources.json` (reference file
+  `gacha_spreadsheet_id`), `service-account.json`. Optional `content.json` (`deploy_key`, `repo`; turns the content PR on; `gh` on the server opens the PR), optional `edelweiss.json` (`url`, `token`; turns the Edelweiss push on, read each check), optional `telegram.json` (`bot_token`, `chat_id`), read once at `watch` start for the poller and each check for the reminder and the outpost alert. Tracked: `config/sources.json` (reference file
   paths on the CDN).
 - Deployment: the homeserver sparse-clones `cli/` and tracks `develop` (see `cli/CLAUDE.md`).
 

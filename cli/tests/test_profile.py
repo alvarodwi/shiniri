@@ -1,7 +1,7 @@
 import asyncio
 import copy
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -348,6 +348,107 @@ def test_rejected_cookie_retries_notify_when_send_fails(store, monkeypatch):
         )
         asyncio.run(check_once(store, NOON, c, "42", make_write([])))
     assert len(sent) == 2
+
+
+@pytest.mark.parametrize(
+    "fullness, last, text",
+    [
+        (0.79, None, None),
+        (0.8, None, "Outpost 80% full. Claim it."),
+        # 5% in an hour: the last 20% takes four
+        (0.8, (3600, 0.75), "Outpost 80% full, about 4h 0m left. Claim it."),
+        (0.875, (1800, 0.8125), "Outpost 87% full, about 1h 0m left. Claim it."),
+        (0.8, (3600, 0.8), "Outpost 80% full. Claim it."),  # no rise
+        (0.8, (3600, 0.9), "Outpost 80% full. Claim it."),  # claimed since
+        (0.8, (8000, 0.1), "Outpost 80% full. Claim it."),  # reading too old
+        (1, (3600, 0.95), "Outpost is full. Claim it."),
+    ],
+)
+def test_outpost_message(fullness, last, text):
+    at = 1_000_000.0
+    prev = last and {"at": at - last[0], "fullness": last[1]}
+    assert profile.outpost_message(fullness, at, prev) == text
+
+
+def outpost_client(fullness):
+    return client_for(
+        {
+            "GetUserDailyContentsProgress": {
+                "code": 0,
+                "data": {
+                    "daily_progress": [{"outpost_battle_storage_fullness": fullness}]
+                },
+            }
+        }
+    )
+
+
+def test_outpost_reminds_every_hour_until_claimed(store, monkeypatch):
+    sent = []
+    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    lines = [
+        asyncio.run(
+            profile.check_outpost(
+                store, NOON + timedelta(hours=h), outpost_client(f), "42"
+            )
+        )
+        for h, f in enumerate([0.75, 0.8125, 0.875, 0.01])
+    ]
+    assert sent == [
+        "Outpost 81% full, about 3h 0m left. Claim it.",
+        "Outpost 87% full, about 2h 0m left. Claim it.",
+    ]
+    assert lines == [
+        "outpost: 75%",
+        "outpost: 81% · reminded",
+        "outpost: 87% · reminded",
+        "outpost: 1%",
+    ]
+
+
+def test_outpost_failure_is_a_line_and_keeps_the_last_reading(store):
+    store.mark("outpost", {"at": 1.0, "fullness": 0.5})
+    c = client_for({"GetUserDailyContentsProgress": {"code": 5, "msg": "busy"}})
+    assert asyncio.run(profile.check_outpost(store, NOON, c, "42")) == (
+        "outpost: GetUserDailyContentsProgress: busy"
+    )
+    assert store.state()["outpost"] == {"at": 1.0, "fullness": 0.5}
+
+
+@pytest.mark.parametrize(
+    "written, text", [(True, "outpost alerts are down"), (False, "Profile row is lost")]
+)
+def test_outpost_shares_the_daily_cookie_notice(store, monkeypatch, written, text):
+    sent = []
+    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    if written:
+        run_check(store, NOON, 100, make_write([]))
+    body = {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+    for _ in range(2):
+        asyncio.run(profile.check_outpost(store, NOON, client_for(body), "42"))
+    asyncio.run(check_once(store, NOON, client_for(body), "42", make_write([])))
+    assert len(sent) == 1 and text in sent[0]
+
+
+def test_check_runs_outpost_first_and_survives_its_failure(store, monkeypatch):
+    async def ok(store_, now, client, openid):
+        return f"outpost: {openid}"
+
+    async def boom(*a):
+        raise KeyError("outpost_battle_storage_fullness")
+
+    monkeypatch.setattr(profile.telegram, "remind", lambda *a: "")
+    run = lambda: _check_with_gacha(  # noqa: E731
+        store, monkeypatch, lambda api: "n", lambda *a: "r"
+    )[1]
+    monkeypatch.setattr(profile, "check_outpost", ok)
+    monkeypatch.setattr(profile.telegram, "load_config", lambda st: None)
+    assert not any(line.startswith("outpost") for line in run())
+    monkeypatch.setattr(profile.telegram, "load_config", lambda st: ("t", 1))
+    assert run()[0] == "outpost: me"
+    monkeypatch.setattr(profile, "check_outpost", boom)
+    lines = run()
+    assert lines[0].startswith("outpost: KeyError") and len(lines) > 1
 
 
 def test_clears_run_after_write(store):
