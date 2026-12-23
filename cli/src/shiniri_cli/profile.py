@@ -134,10 +134,37 @@ def is_last_check(now: datetime) -> bool:
     return now.astimezone(WIB).strftime("%H:%M") == "02:59"
 
 
-def next_check(now: datetime) -> datetime:
-    """The next :59:00 WIB strictly after `now`."""
-    at = now.astimezone(WIB).replace(minute=59, second=0, microsecond=0)
-    return at if at > now else at + timedelta(hours=1)
+def next_tick(now: datetime) -> datetime:
+    """The next :09, :19, ... :59 WIB strictly after `now`. :59 is the hourly check, the rest raid syncs."""
+    at = now.astimezone(WIB)
+    at = at.replace(minute=at.minute // 10 * 10 + 9, second=0, microsecond=0)
+    return at if at > now else at + timedelta(minutes=10)
+
+
+def raid_sync_due(store: Store, tick: datetime) -> bool:
+    """Whether a tick between two checks fetches the live raid. Reads stored files only."""
+    now = tick.timestamp()
+    season = next(
+        (
+            s
+            for s in store.load_raw("raid_list", [])
+            if s.get("start_ts", 0) <= now <= s.get("end_ts", 0)
+        ),
+        None,
+    )
+    if not season:
+        return False
+    # just after the reset, every day: sees hard mode start and the last hits of the day before
+    if tick.astimezone(WIB).strftime("%H:%M") == "03:09":
+        return True
+    stored = store.load_raw(f"union/{season['id']}") or {}
+    info = ((stored.get("level") or {}).get("level_info") or [{}])[0]
+    if info.get("difficulty") != 2:
+        return False
+    # the difficulty stays 2 after the hard mode day, so the hits tell the day (0-based from the start)
+    today = int(now - season["start_ts"]) // 86400
+    hits = (stored.get("raid") or {}).get("participate_data") or []
+    return all(h.get("day") == today for h in hits if h.get("difficulty") == 2)
 
 
 def wib_timestamp(now: datetime) -> str:
@@ -350,6 +377,32 @@ async def refresh_reference(store: Store, now: datetime | None = None) -> str:
     return f"{line} · {roledata_line}"
 
 
+async def _live_season(store: Store, cookies: dict, now: datetime) -> str:
+    """Fetch the running union season; the `union:` log line. Raises on a cookie, transport or disk error."""
+    from .union import fetch_union
+
+    async with make_client(cookies) as client:
+        got = await fetch_union(store, client, now.timestamp(), live_only=True)
+    return "union: " + (
+        " · ".join(f"{n} {s}" for n, s in got.items()) or "no live season"
+    )
+
+
+def _raid_sync(store: Store, now: datetime, log: Callable[[str], None]) -> None:
+    """The light step between two checks: live season, then the Edelweiss push. One log line, or none
+    when nothing is due. Never raises: the next tick tries again."""
+    try:
+        if not raid_sync_due(store, now) or not (cfg := edelweiss.load_config(store)):
+            return
+        line = asyncio.run(_live_season(store, load_cookie(store), now))
+        # its own client: the token goes to Edelweiss only, no cookies ride along
+        with httpx.Client() as http:
+            line += f" · {edelweiss.push(store, http, *cfg)}"
+    except Exception as e:  # cookie, transport, refusal, a bad file  # noqa: BLE001
+        line = f"{type(e).__name__}: {e}"
+    log(f"raid sync: {line}")
+
+
 def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
     # before everything: it needs no reference file or sheet, and `now` is still the fetch time
     try:
@@ -480,16 +533,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("CostumeDatabase: no gacha_spreadsheet_id")
         try:
             if cfg := edelweiss.load_config(store):  # off and silent without config
-                from .union import fetch_guild_members, fetch_union
-
-                async def live_season() -> str:
-                    async with make_client(cookies) as client:
-                        got = await fetch_union(
-                            store, client, now.timestamp(), live_only=True
-                        )
-                    return "union: " + (
-                        " · ".join(f"{n} {s}" for n, s in got.items()) or "no live season"
-                    )
+                from .union import fetch_guild_members
 
                 async def roster_file() -> str:
                     async with make_client(cookies) as client:
@@ -497,7 +541,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
 
                 # every check, not only the daily sheet step: Edelweiss wants fresh bosses and hits
                 try:
-                    log(asyncio.run(live_season()))
+                    log(asyncio.run(_live_season(store, cookies, now)))
                 except Exception as e:  # cookie, transport, refusal or disk  # noqa: BLE001
                     log(f"union: {type(e).__name__}: {e}")
                 try:  # only Edelweiss reads it, so it is fetched only when the push is on
@@ -523,7 +567,8 @@ def watch(
     clock=lambda: datetime.now(WIB),
     once: bool = False,
 ) -> None:
-    """`shiniri-cli watch`: check now, then at every :59 WIB, forever. A failed check is logged, never fatal.
+    """`shiniri-cli watch`: check now, then at every :59 WIB, forever, with a raid sync at the ticks between.
+    A failed check or sync is logged, never fatal.
     Stopped on Ctrl+C or SIGTERM: logs `stopped` and returns."""
 
     def log(msg: str) -> None:
@@ -532,15 +577,20 @@ def watch(
     if cfg := telegram.load_config(store):
         telegram.start_poller(store, telegram.Bot(*cfg), log)
     try:
+        tick = None  # startup: a full check
         while True:
-            try:
-                msg = _check(store, clock(), log)
-            # missing config, bad key file, anything: log it and try next hour
-            except Exception as e:  # noqa: BLE001
-                msg = f"check failed: {type(e).__name__}: {e}"
-            log(msg)
+            if tick is None or tick.minute == 59:
+                try:
+                    msg = _check(store, clock(), log)
+                # missing config, bad key file, anything: log it and try next hour
+                except Exception as e:  # noqa: BLE001
+                    msg = f"check failed: {type(e).__name__}: {e}"
+                log(msg)
+            else:
+                _raid_sync(store, tick, log)
             if once:
                 return
-            sleep(max(0.0, (next_check(clock()) - clock()).total_seconds()))
+            tick = next_tick(clock())
+            sleep(max(0.0, (tick - clock()).total_seconds()))
     except KeyboardInterrupt:
         log("stopped")

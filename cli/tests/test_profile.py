@@ -20,7 +20,8 @@ from shiniri_cli.profile import (
     game_day,
     is_last_check,
     load_guard,
-    next_check,
+    next_tick,
+    raid_sync_due,
     stage_names,
     wib_timestamp,
 )
@@ -40,15 +41,80 @@ def test_game_day_rolls_at_3am_wib():
     )  # 03:00 WIB
 
 
-def test_last_check_and_next_check():
+def test_last_check():
     assert is_last_check(datetime(2026, 11, 20, 19, 59, 30, tzinfo=UTC))
     assert not is_last_check(datetime(2026, 11, 20, 20, 59, tzinfo=UTC))
-    assert next_check(datetime(2026, 11, 20, 19, 59, 40, tzinfo=UTC)) == datetime(
-        2026, 11, 21, 3, 59, tzinfo=WIB
-    )
-    assert next_check(datetime(2026, 11, 20, 19, 10, tzinfo=UTC)) == datetime(
-        2026, 11, 21, 2, 59, tzinfo=WIB
-    )
+
+
+@pytest.mark.parametrize(
+    ("now", "want"),
+    [
+        # 19:59 UTC on the 20th is 02:59 WIB on the 21st
+        (datetime(2026, 11, 20, 19, 59, 40, tzinfo=UTC), (21, 3, 9)),
+        (datetime(2026, 11, 20, 19, 59, tzinfo=UTC), (21, 3, 9)),  # strictly after
+        (datetime(2026, 11, 20, 12, 49, 5, tzinfo=WIB), (20, 12, 59)),
+        (datetime(2026, 11, 20, 12, 10, tzinfo=WIB), (20, 12, 19)),
+        (datetime(2026, 11, 20, 12, 59, 30, tzinfo=WIB), (20, 13, 9)),
+        (datetime(2026, 11, 20, 23, 59, 30, tzinfo=WIB), (21, 0, 9)),
+        # a check that ran past :09 skips it
+        (datetime(2026, 11, 20, 13, 11, tzinfo=WIB), (20, 13, 19)),
+    ],
+)
+def test_next_tick(now, want):
+    day, hour, minute = want
+    assert next_tick(now) == datetime(2026, 11, day, hour, minute, tzinfo=WIB)
+
+
+START = datetime(2026, 12, 4, 3, tzinfo=WIB)  # season 47
+
+
+def _season(store, difficulty=None, hits=()):
+    """Season 47 running from START for 6 days; `hits` are (difficulty, 0-based day)."""
+    start = int(START.timestamp())
+    season = {"id": 1000047, "start_ts": start, "end_ts": start + 6 * 86400 - 1}
+    store.save_raw("raid_list", [season])
+    if difficulty:
+        store.save_raw(
+            "union/1000047",
+            {
+                "level": {"level_info": [{"difficulty": difficulty, "level": 1}]},
+                "raid": {
+                    "participate_data": [{"difficulty": d, "day": n} for d, n in hits]
+                },
+            },
+        )
+
+
+def _at(day, hour, minute):
+    return datetime(2026, 12, day, hour, minute, tzinfo=WIB)
+
+
+NORMAL, HARD = (1, 0), (2, 1)
+
+
+@pytest.mark.parametrize(
+    ("difficulty", "hits", "at", "want"),
+    [
+        (2, [HARD], _at(3, 3, 9), False),  # not started
+        (2, [HARD], _at(10, 3, 9), False),  # ended
+        (None, [], _at(4, 3, 9), True),  # started, nothing stored yet
+        (None, [], _at(4, 3, 19), False),
+        (1, [NORMAL], _at(5, 3, 9), True),
+        (1, [NORMAL], _at(5, 3, 19), False),
+        (2, [NORMAL], _at(5, 3, 19), True),  # hard mode day, no hard hits yet
+        (2, [NORMAL, HARD], _at(5, 21, 49), True),
+        (2, [NORMAL, HARD], _at(6, 2, 49), True),  # still the same game day
+        (2, [NORMAL, HARD], _at(6, 3, 9), True),  # the day after
+        (2, [NORMAL, HARD], _at(6, 3, 19), False),
+    ],
+)
+def test_raid_sync_due(store, difficulty, hits, at, want):
+    _season(store, difficulty, hits)
+    assert raid_sync_due(store, at) is want
+
+
+def test_raid_sync_not_due_without_a_raid_list(store):
+    assert raid_sync_due(store, _at(5, 3, 9)) is False
 
 
 def test_wib_timestamp():
@@ -888,3 +954,170 @@ def test_live_season_failure_is_a_line_and_push_still_runs(store, monkeypatch):
         "roster: 1 members, unchanged",
         "edelweiss: up to date",
     ]
+
+
+def _watch(store, monkeypatch, start, stop, check=None):
+    """Run `watch` on a fake clock from `start` until it would sleep past `stop`; the times _check ran."""
+    from shiniri_cli import telegram
+
+    now, checks = [start], []
+
+    def sleep(seconds):
+        now[0] += timedelta(seconds=seconds)
+        if now[0] > stop:
+            raise KeyboardInterrupt
+
+    def fake_check(store_, at, log):
+        checks.append(at.strftime("%H:%M"))
+        if check:
+            now[0] += check
+        return "checked"
+
+    monkeypatch.setattr(telegram, "load_config", lambda st: None)
+    monkeypatch.setattr(profile, "_check", fake_check)
+    profile.watch(store, sleep=sleep, clock=lambda: now[0])
+    return checks
+
+
+def _raid_on(store, monkeypatch, fetch):
+    """Edelweiss configured, `fetch_union` faked, the ingest answering 204; the requests it got."""
+    from shiniri_cli import union
+
+    for var in ("EDELWEISS_URL", "EDELWEISS_INGEST_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    store.config_dir.mkdir(exist_ok=True)
+    (store.config_dir / "cookie.txt").write_text(
+        "game_openid=me; game_token=x", encoding="utf-8"
+    )
+    (store.config_dir / "edelweiss.json").write_text(
+        json.dumps({"url": "https://e", "token": "s3cret"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(union, "fetch_union", fetch)
+    puts = []
+
+    def answer(request):
+        puts.append(request)
+        return httpx.Response(204)
+
+    real = httpx.Client
+    monkeypatch.setattr(
+        httpx, "Client", lambda: real(transport=httpx.MockTransport(answer))
+    )
+    return puts
+
+
+def test_watch_syncs_the_raid_between_hourly_checks(store, monkeypatch, capsys):
+    _season(store, 2, [NORMAL])
+    fetched = []
+
+    async def fetch(store_, client, now, live_only=False):
+        assert live_only
+        fetched.append(datetime.fromtimestamp(now, WIB).strftime("%H:%M"))
+        _season(store, 2, [NORMAL] + [HARD] * len(fetched))
+        return {47: "saved"}
+
+    async def no_reference(*a, **k):
+        raise AssertionError("a raid sync refreshes no reference file")
+
+    def no_sheets(*a, **k):
+        raise AssertionError("a raid sync touches no sheet")
+
+    puts = _raid_on(store, monkeypatch, fetch)
+    monkeypatch.setattr(profile, "sync_reference", no_reference)
+    monkeypatch.setattr(profile, "service_account_token", no_sheets)
+    monkeypatch.setattr(profile, "HttpSheets", no_sheets)
+
+    checks = _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 13, 9))
+    assert checks == ["12:00", "12:59"]
+    assert fetched == ["12:09", "12:19", "12:29", "12:39", "12:49", "13:09"]
+    seasons = [r for r in puts if r.url.path == "/api/ingest/seasons/1000047"]
+    assert len(seasons) == 6 and not any("cookie" in r.headers for r in puts)
+    out = capsys.readouterr().out
+    assert (
+        "2026-12-05 12:19:00 raid sync: union: 47 saved · edelweiss: pushed 1 (1000047)"
+        in out.splitlines()
+    )
+    assert "s3cret" not in out
+
+
+@pytest.mark.parametrize("difficulty", [None, 1])
+def test_watch_is_silent_between_checks_off_the_hard_mode_day(
+    store, monkeypatch, capsys, difficulty
+):
+    _season(store, difficulty)
+
+    async def fetch(*a, **k):
+        raise AssertionError("no request on a skipped tick")
+
+    _raid_on(store, monkeypatch, fetch)
+    assert _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 12, 59)) == [
+        "12:00",
+        "12:59",
+    ]
+    assert [l[20:] for l in capsys.readouterr().out.splitlines()] == [
+        "checked",
+        "checked",
+        "stopped",
+    ]
+
+
+def test_raid_sync_is_off_without_edelweiss(store, monkeypatch, capsys):
+    _season(store, 2, [HARD])
+
+    async def fetch(*a, **k):
+        raise AssertionError("Edelweiss is off")
+
+    _raid_on(store, monkeypatch, fetch)
+    (store.config_dir / "edelweiss.json").unlink()
+    _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 12, 9))
+    assert "raid sync" not in capsys.readouterr().out
+
+
+def test_failed_raid_sync_is_one_line_and_the_loop_goes_on(store, monkeypatch, capsys):
+    from shiniri_cli.union import UnionError
+
+    _season(store, 2, [HARD])
+    errors = [
+        AuthError("cookie expired"),
+        UnionError("can't reach blablalink (ConnectError)"),
+    ]
+
+    async def fetch(*a, **k):
+        if errors:
+            raise errors.pop(0)
+        return {47: "saved"}
+
+    _raid_on(store, monkeypatch, fetch)
+    _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 12, 29))
+    out = capsys.readouterr().out
+    lines = [l[11:] for l in out.splitlines() if "raid sync" in l]
+    assert lines[:2] == [
+        "12:09:00 raid sync: AuthError: cookie expired",
+        "12:19:00 raid sync: UnionError: can't reach blablalink (ConnectError)",
+    ]
+    assert len(lines) == 3 and "47 saved" in lines[2]
+    assert "s3cret" not in out
+
+
+def test_unreadable_season_file_does_not_stop_the_loop(store, monkeypatch, capsys):
+    _season(store, 2, [HARD])
+    (store.raw_dir / "union" / "1000047.json").write_text("{", encoding="utf-8")
+    assert _watch(store, monkeypatch, _at(5, 12, 49), _at(5, 12, 59)) == [
+        "12:49",
+        "12:59",
+    ]
+
+
+def test_a_check_that_runs_past_a_tick_skips_it(store, monkeypatch):
+    _season(store, 2, [HARD])
+    fetched = []
+
+    async def fetch(store_, client, now, live_only=False):
+        fetched.append(datetime.fromtimestamp(now, WIB).strftime("%H:%M"))
+        return {}
+
+    _raid_on(store, monkeypatch, fetch)
+    _watch(
+        store, monkeypatch, _at(5, 11, 59), _at(5, 12, 19), check=timedelta(minutes=12)
+    )
+    assert fetched == ["12:19"]
