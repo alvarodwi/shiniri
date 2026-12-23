@@ -21,6 +21,8 @@ Nothing else from `_check` runs in it: no sheets, reference files, gacha, costum
 - **On the hard mode day:** every tick runs. That is while the stored live season's `level_info` has difficulty 2 and its
   hard mode hits, if any, are from the current game day. Hard mode lasts one game day (day 2 in seasons 42 to 47), and
   the difficulty stays 2 after it. The stored file decides, so a skipped tick makes no request.
+- **After a failed 03:09 tick:** the next ticks try again until a fetch is saved, on any day of a live season (added in
+  review: otherwise a failed 03:09 hid the start of hard mode until 03:59).
 - **Otherwise** the tick does nothing and logs nothing.
 - Only when Edelweiss is configured, as with the hourly live fetch. The push uses its own `httpx.Client()`, so no cookies
   go to Edelweiss.

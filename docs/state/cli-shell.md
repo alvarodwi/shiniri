@@ -45,7 +45,7 @@ derived files under `cli/data/`, and the Union Raid fetch and query code that bo
   the `raid_list` id (else `failed: live season mismatch`, nothing stored). The stored file keeps the
   old shape; `banned_result` and `contents_open_result` are dropped. A live file is overwritten on every
   fetch, except when the answer has fewer hits than the stored file (`failed: fewer hits than stored`,
-  `_fetch_live`): the hourly fetch pushes straight to Edelweiss, so one short answer around reset
+  `_fetch_live`): the hourly check and the raid sync push straight to Edelweiss, so one short answer around reset
   must not wipe its hits. Ended seasons keep the old per-season endpoints. `/union`
   (Telegram) is live-only, so it only uses the new pair.
 - Shell union queries over the running season (its `sN`, no season arg, or any all-season query) reload

@@ -158,11 +158,14 @@ def raid_sync_due(store: Store, tick: datetime) -> bool:
     if tick.astimezone(WIB).strftime("%H:%M") == "03:09":
         return True
     stored = store.load_raw(f"union/{season['id']}") or {}
+    today = int(now - season["start_ts"]) // 86400  # 0-based; a season starts at the 03:00 reset
+    # nothing stored since the reset: the 03:09 sync failed, so this tick tries again
+    if stored.get("fetched_ts", 0) < season["start_ts"] + today * 86400:
+        return True
     info = ((stored.get("level") or {}).get("level_info") or [{}])[0]
     if info.get("difficulty") != 2:
         return False
-    # the difficulty stays 2 after the hard mode day, so the hits tell the day (0-based from the start)
-    today = int(now - season["start_ts"]) // 86400
+    # the difficulty stays 2 after the hard mode day, so the hits tell the day
     hits = (stored.get("raid") or {}).get("participate_data") or []
     return all(h.get("day") == today for h in hits if h.get("difficulty") == 2)
 
@@ -392,7 +395,7 @@ def _raid_sync(store: Store, now: datetime, log: Callable[[str], None]) -> None:
     """The light step between two checks: live season, then the Edelweiss push. One log line, or none
     when nothing is due. Never raises: the next tick tries again."""
     try:
-        if not raid_sync_due(store, now) or not (cfg := edelweiss.load_config(store)):
+        if not (cfg := edelweiss.load_config(store)) or not raid_sync_due(store, now):
             return
         line = asyncio.run(_live_season(store, load_cookie(store), now))
         # its own client: the token goes to Edelweiss only, no cookies ride along

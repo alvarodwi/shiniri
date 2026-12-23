@@ -68,8 +68,9 @@ def test_next_tick(now, want):
 START = datetime(2026, 12, 4, 3, tzinfo=WIB)  # season 47
 
 
-def _season(store, difficulty=None, hits=()):
-    """Season 47 running from START for 6 days; `hits` are (difficulty, 0-based day)."""
+def _season(store, difficulty=None, hits=(), fetched=START + timedelta(days=9)):
+    """Season 47 running from START for 6 days; `hits` are (difficulty, 0-based day).
+    `fetched` defaults to late enough to count as fetched since any reset."""
     start = int(START.timestamp())
     season = {"id": 1000047, "start_ts": start, "end_ts": start + 6 * 86400 - 1}
     store.save_raw("raid_list", [season])
@@ -77,6 +78,7 @@ def _season(store, difficulty=None, hits=()):
         store.save_raw(
             "union/1000047",
             {
+                "fetched_ts": int(fetched.timestamp()),
                 "level": {"level_info": [{"difficulty": difficulty, "level": 1}]},
                 "raid": {
                     "participate_data": [{"difficulty": d, "day": n} for d, n in hits]
@@ -98,7 +100,7 @@ NORMAL, HARD = (1, 0), (2, 1)
         (2, [HARD], _at(3, 3, 9), False),  # not started
         (2, [HARD], _at(10, 3, 9), False),  # ended
         (None, [], _at(4, 3, 9), True),  # started, nothing stored yet
-        (None, [], _at(4, 3, 19), False),
+        (None, [], _at(4, 3, 19), True),  # the 03:09 sync failed
         (1, [NORMAL], _at(5, 3, 9), True),
         (1, [NORMAL], _at(5, 3, 19), False),
         (2, [NORMAL], _at(5, 3, 19), True),  # hard mode day, no hard hits yet
@@ -1040,11 +1042,10 @@ def test_watch_syncs_the_raid_between_hourly_checks(store, monkeypatch, capsys):
     assert "s3cret" not in out
 
 
-@pytest.mark.parametrize("difficulty", [None, 1])
 def test_watch_is_silent_between_checks_off_the_hard_mode_day(
-    store, monkeypatch, capsys, difficulty
+    store, monkeypatch, capsys
 ):
-    _season(store, difficulty)
+    _season(store, 1)
 
     async def fetch(*a, **k):
         raise AssertionError("no request on a skipped tick")
@@ -1068,6 +1069,14 @@ def test_raid_sync_is_off_without_edelweiss(store, monkeypatch, capsys):
         raise AssertionError("Edelweiss is off")
 
     _raid_on(store, monkeypatch, fetch)
+    (store.config_dir / "edelweiss.json").unlink()
+    _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 12, 9))
+    assert "raid sync" not in capsys.readouterr().out
+
+
+def test_unreadable_raid_files_are_silent_without_edelweiss(store, monkeypatch, capsys):
+    (store.raw_dir / "raid_list.json").write_text("{", encoding="utf-8")
+    _raid_on(store, monkeypatch, None)
     (store.config_dir / "edelweiss.json").unlink()
     _watch(store, monkeypatch, _at(5, 12, 0), _at(5, 12, 9))
     assert "raid sync" not in capsys.readouterr().out
@@ -1097,6 +1106,25 @@ def test_failed_raid_sync_is_one_line_and_the_loop_goes_on(store, monkeypatch, c
     ]
     assert len(lines) == 3 and "47 saved" in lines[2]
     assert "s3cret" not in out
+
+
+def test_failed_0309_sync_is_retried_until_one_lands(store, monkeypatch):
+    _season(store, 1, [NORMAL], fetched=_at(5, 2, 59))
+    fetched = []
+
+    async def fetch(store_, client, now, live_only=False):
+        at = datetime.fromtimestamp(now, WIB)
+        fetched.append(at.strftime("%H:%M"))
+        if len(fetched) == 1:
+            raise AuthError("cookie expired")
+        if len(fetched) == 2:
+            return {47: "failed: no data"}  # blablalink answered, nothing stored
+        _season(store, 1, [NORMAL], fetched=at)
+        return {47: "saved"}
+
+    _raid_on(store, monkeypatch, fetch)
+    _watch(store, monkeypatch, _at(5, 2, 59), _at(5, 3, 49))
+    assert fetched == ["03:09", "03:19", "03:29"]
 
 
 def test_unreadable_season_file_does_not_stop_the_loop(store, monkeypatch, capsys):
