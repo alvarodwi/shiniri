@@ -9,7 +9,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
 ## Public surface
 
 - `pages/Anomaly.vue`, `stores/anomalyStore.ts`, `components/anomaly/` (`RunCard`, `ModuleTaps`,
-  `GearGrid`), the shared `components/ScreenshotDialog.vue`, `services/anomaly/anomalyRows.ts` (row logic) and
+  `GearGrid`, `DayTotal`, `ModuleRock`), the shared `components/ScreenshotDialog.vue`, `services/anomaly/anomalyRows.ts` (row logic) and
   `services/anomaly/readScreenshot.ts` (screenshot reader). Tabs: `ANOMALY_TAB`, `GEAR_TAB`.
 
 ## Invariants and rules
@@ -44,13 +44,17 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
   completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
   the date as "10 Dec 2026" (`prettyDate`).
-- Locked view (`pages/Anomaly.vue`): a summary line (the haul) and one bordered row per
-  logged run, never merged (ADR 0022): boss art (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the
-  bestiary image of its Anomaly property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats
-  option art), stage, a drop badge, the note, a `GearPreview` tile only when the row has a
-  class (Kraken and no-drop rows have none), and the module count as a badge on the rock icon,
-  always last so it stays at the right edge.
-  "Log the next day" (steps `store.date` by one) sits above the rows; below them, the desktop-only sheet link.
+- Total reward (`components/anomaly/DayTotal.vue`): modules, then gear with identical pieces stacked as ×N,
+  in the order of the game's Total Reward screen. It adds up Anomaly sheet rows (`dayTotal` in `anomalyRows.ts`).
+  The form shows it after the last run, fed the `toRow` output a save would write, with a dashed
+  "N to pick" slot while runs still miss gear. The locked view shows it above the runs, fed `loggedRows`.
+- Locked view (`pages/Anomaly.vue`): the Total reward note, then one note laid out like the game's rounds, one
+  row per logged run, never merged (ADR 0022): the run number, a vertical rule, the module rock with its count
+  (`ModuleRock`, faded art at zero), a `GearPreview` tile only when the row has a class (Kraken and no-drop
+  rows have none), then boss, stage, "No drop" when it failed and the note, and boss art at the right edge (from `sm` up only when the row has gear)
+  (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the bestiary image of its Anomaly
+  property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats option art).
+  "Log the next day" (steps `store.date` by one) sits above the total; below the runs, the desktop-only sheet link.
   The "Saved ..." note reads "N runs" or "N gear pieces"; the sheet range shows on `sm` and up only (ADR 0020).
 
 ## Gotchas

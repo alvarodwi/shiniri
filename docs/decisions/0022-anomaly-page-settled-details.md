@@ -5,7 +5,8 @@ Repeated critique rounds on the Anomaly page kept proposing the same changes. Th
 user and logs a day by hand, one run at a time.
 
 ## Decision
-- The locked day shows one card per logged row, numbered #1 to #N. Merging identical runs made 5 logged
+- The locked day shows one row per logged run, numbered 1 to N, on a single note (amended 2026-12-23: these
+  were separate cards; the owner asked for the layout of the game's Total Reward screen, total on top). Merging identical runs made 5 logged
   runs read as 3 cards and looked like missing entries.
 - Double day stays a toggle. Runs 6 to 10 as optional extras would make a normal day look like it holds
   double-day entries. Turning it off keeps the hidden runs' edits in the store.

@@ -1,6 +1,7 @@
 import { BOSSES, DROP_TYPE } from '@/types/anomaly'
 import type { AnomalyRun, Boss, RunDefaults } from '@/types/anomaly'
 import { ANOMALY_SOURCE } from '@/types/gear'
+import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import type { Cell } from '@/types/sheet'
 
 const FALLBACK: RunDefaults = { boss: 'Kraken', stage: 9 }
@@ -25,6 +26,28 @@ export function toRow(date: string, run: AnomalyRun): Cell[] {
     DROP_TYPE[run.boss],
     asText(run.note.trim()),
   ]
+}
+
+export type GearStack = {
+  classType: ClassType
+  manufacturer: Manufacturer
+  slot: Slot
+  count: number
+}
+
+// What Anomaly rows (columns A-I, drafted or read back) add up to; identical pieces stack.
+export function dayTotal(rows: Cell[][]): { modules: number; gear: GearStack[] } {
+  const stacks = new Map<string, GearStack>()
+  let modules = 0
+  for (const [, , , , mods, classType, manufacturer, slot] of rows) {
+    modules += Number(mods) || 0
+    if (!classType) continue
+    const key = [manufacturer, classType, slot].join(' ')
+    const stack = stacks.get(key)
+    if (stack) stack.count++
+    else stacks.set(key, { classType, manufacturer, slot, count: 1 } as GearStack)
+  }
+  return { modules, gear: [...stacks.values()] }
 }
 
 // The Gear row for a run's gear drop, or null when the run has no gear.
