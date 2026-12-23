@@ -1,6 +1,6 @@
 # Sync the live raid every 10 minutes on the hard mode day
 
-Status: ready-for-agent
+Status: done
 
 ## Problem
 

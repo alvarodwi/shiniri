@@ -4,7 +4,7 @@
 
 The interactive `shiniri-cli` shell on the owner's machine, the `Store` that keeps raw JSON and
 derived files under `cli/data/`, and the Union Raid fetch and query code that both the shell and
-`watch` use (`cli-watch.md` covers the sheet writes). Paths are under `cli/src/shiniri_cli/`.
+`watch` use (`cli-watch-sheets.md` covers the sheet writes). Paths are under `cli/src/shiniri_cli/`.
 
 ## Public surface
 

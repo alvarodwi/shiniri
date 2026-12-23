@@ -1,0 +1,56 @@
+# CLI watch: sheet steps
+
+## Purpose
+
+The tabs `watch` writes besides `Profile`: what each step appends, holds back and dedupes on. The loop, the
+check order and the `Profile` row are in `cli-watch.md`; the writer is in `sheet-writer.md`.
+
+## Public surface
+
+- Sheet steps (each returns a log line):
+  - `sync_clears` in `clear_sheet.py`: `Campaign` and `Tower`.
+  - `sync_union` in `union_sheet.py`: `UnionRaid`, `UnionRoster` and `UnionSeason`.
+  - `sync_nikke_database` in `nikke_sheet.py`: `NikkeDatabase`.
+  - `sync_roster_log` in `roster_sheet.py`: `RosterLog`.
+  - `sync_equip_log` in `equip_sheet.py`: `EquipLog`, right after `RosterLog`.
+  - `sync_costume_database` in `costume_sheet.py`: `CostumeDatabase`, with `releaseDate` from the news
+    archive (`news.py`, see `cli-shell.md`).
+
+## Invariants and rules
+
+- Held rows: `Campaign`, `Tower` and `UnionRaid` hold new rows with an unknown NIKKE or stage
+  rather than write a fallback name. The log shows `+N (held M)`.
+- `RosterLog` appends only when a NIKKE's copy count differs from its last logged row.
+- `EquipLog` (journal sheet, next to `Gear`; names are read from the gacha `NikkeDatabase`) appends a raw row (`headTier, headCorp, armTier, armCorp, torsoTier, torsoCorp, legTier, legCorp`) when a NIKKE's equipped set differs from its last row. It reuses `GetUserCharacters` for the list of every owned NIKKE, lv 1 included and sends one `GetUserCharacterDetails` call for all of them (172 codes work in one call, no batching). The sheet formulas resolve manufacturers; `corp` is a raw number (`ADR 0011`).
+  `CostumeDatabase` writes nothing when the roster call fails, because `owned` can never be
+  corrected afterwards.
+- The news archive is updated only when there is a costume to append (an empty archive means the full
+  download, a few minutes). If that fails, or any article fails, the rows are still written with a blank
+  `releaseDate` and the log says `no release dates: ...`. `test_costume_sheet.py`.
+
+## Gotchas
+
+- Holds differ by tab. `Campaign` and `Tower` hold the whole tab when any new row has an unknown
+  NIKKE or an empty `stageName`, to keep clear order. `UnionRaid` and `UnionRoster` hold per season.
+  `Profile` is never held. Held rows are written on a later check once the names resolve
+  (`clear_sheet.py`, `union_sheet.py`).
+- `Campaign` and `Tower` write `date` as a WIB timestamp text (`'YYYY-MM-DD HH:MM:SS`, `clear_sheet.py`),
+  not the in-game day. This is intended and an exception to `decisions/0004-sheet-names-one-cutover.md`.
+- A union season is written once, after `locked()` (its end plus an hour). A season missing from
+  `raid_list` has no end time and is never written. `UnionRoster` `source` is `api` when the season file
+  has `members`, else `hits` with blank level and synchro level.
+- `UnionSeason` has one row per season (`season_rows`). `startDate` and `endDate` are game days.
+  `bossesDown` and `hpLeft` cover the bosses of the level reached; on hard level 4 (one endless boss)
+  they are blank and `damageDealt` is filled. Unusable level data leaves the progress cells blank.
+  A season held from `UnionRaid` still gets its row.
+- `NikkeDatabase` is written on every check, not tied to the daily row, so a restarted `watch` fills it
+  at once. Rows go in `order`; a missing or non-integer `order` sorts last; the first of a repeated
+  `name_code` wins; skipped entries are logged as `entry <index>`.
+- `limited` is written `TRUE` for `ABNORMAL`, else `FALSE`. The owner flips seasonal limited NIKKEs by hand.
+- `overspec` is `TRUE` when the NIKKE's roledata has `corporation_sub_type` `OVERSPEC`. A new NIKKE
+  with no stored roledata is held (`held <names>: no roledata`) and a later check appends it.
+- `RosterLog` names come from the sheet's `NikkeDatabase`, because the owner renames collab names there.
+  An empty `characters` list is a failure, not "owns nothing". Do not pull gacha between the first check
+  of a game day and the day's end, or `DupeTracker` shows a missed log.
+- The first run on an empty sheet backfills thousands of clears (about 3,700 Campaign and 5,800 Tower) in
+  one request. Later clears that arrive late land at the bottom; rows are never reordered.

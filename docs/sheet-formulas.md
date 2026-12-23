@@ -292,7 +292,7 @@ Live on the real sheet and its copy since 2026-12-02. Baseline filled with `asOf
 totals 128 and no row is negative, so the logs never contradict "nothing lost except `Furnace`
 sacrifices". Before the fix below, the Abnormal rows were negative (-30 in all): `EquipLog` skipped
 level-1 NIKKEs (such as 2B), so their worn pieces never reached `EquipState`. `watch` now logs them
-(`docs/state/cli-watch.md`).
+(`docs/state/cli-watch-sheets.md`).
 
 Earlier check, on the formula before the baseline and before that fix (2026-12-02): 172 NIKKEs in
 `EquipState` (28 `low`, 19 `none` pieces), haul total 905, equipped total 641, and

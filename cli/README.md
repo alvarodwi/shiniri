@@ -103,7 +103,7 @@ Each check refreshes the reference files, then writes what is new:
 Every write also appends an `AuditLog` row in the same request, the same way the
 [shiniri web app](../ui/) does. A failed check is logged and retried the next hour, and a check never
 stops the loop. What each step holds back, skips or dedupes is in
-[`../docs/state/cli-watch.md`](../docs/state/cli-watch.md).
+[`../docs/state/cli-watch-sheets.md`](../docs/state/cli-watch-sheets.md).
 
 The cookie is read again on every check. `ambil` is a separate tool outside this repo that keeps
 `config/cookie.txt` fresh when it runs on the same machine (set its `cookieExportPath` to that file).

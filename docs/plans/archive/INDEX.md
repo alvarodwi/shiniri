@@ -94,3 +94,5 @@
 | 2026-12-08-gacha-recap.md | ui-gacha-recap | implemented |  |
 | 2026-12-15-gacha-recap-wording.md | ui-gacha-recap | implemented |  |
 | 2026-12-16-tab-reader.md | sheet-writer | implemented |  |
+| 2026-12-21-live-union-push.md | cli-edelweiss | implemented |  |
+| 2026-12-24-hard-mode-sync | cli-edelweiss | implemented |  |
