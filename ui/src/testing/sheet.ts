@@ -98,6 +98,18 @@ export const costumes = (...given: Partial<CostumeCells>[]): Tab =>
     })),
   )
 
+/** Answers a read or a write as a sheet that can't be reached does. */
+export const away = () => Promise.reject(new Error('Google is away.'))
+
+/** The sheet, but with every read of one tab answered by this. */
+export const failing = (api: SheetsApi, tabName: string, answer = away): SheetsApi => ({
+  ...api,
+  getValues: (id, range, render) =>
+    range.includes(tabName) ? answer() : api.getValues(id, range, render),
+  batchGetValues: (id, ranges, render) =>
+    ranges.some((r) => r.includes(tabName)) ? answer() : api.batchGetValues!(id, ranges, render),
+})
+
 beforeEach(async () => {
   fillSheet()
   await readCache.clear()

@@ -8,7 +8,6 @@ import {
   SPREADSHEETS,
 } from '@/config/sheets'
 import { router } from '@/router'
-import type { SheetsApi } from '@/services/google/sheetsApi'
 import { caseShot } from '@/services/outpost/readCases.fixture'
 import { useSheetsApi } from '@/stores/authStore'
 import {
@@ -25,7 +24,7 @@ import {
 } from '@/testing/app'
 import type { App } from '@/testing/app'
 import { choose, picture } from '@/testing/images'
-import { fillSheet, logged, rows } from '@/testing/sheet'
+import { away, failing, fillSheet, logged, rows } from '@/testing/sheet'
 import type { Cell } from '@/types/sheet'
 
 const TODAY = '2026-12-20'
@@ -90,15 +89,6 @@ function type(
   return into.trigger('input')
 }
 const note = (app: App, name: string) => app.get(`section[aria-label="${name}"]`)
-const away = () => Promise.reject(new Error('Google is away.'))
-/** The sheet, but with every read of one tab answered by this. */
-const failing = (api: SheetsApi, tabName: string, answer = away): SheetsApi => ({
-  ...api,
-  getValues: (id, range, render) =>
-    range.includes(tabName) ? answer() : api.getValues(id, range, render),
-  batchGetValues: (id, ranges, render) =>
-    ranges.some((r) => r.includes(tabName)) ? answer() : api.batchGetValues!(id, ranges, render),
-})
 
 describe('boxes', () => {
   it('adds up what is counted, and the funds when asked', async () => {
