@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-import { OVERCORE_TAB, MOLD_TAB } from '@/config/sheets'
+import { MOLD_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
   MOLD_FAMILIES,
@@ -15,12 +15,10 @@ import {
   towerShardsOf,
 } from '@/services/molds/moldRows'
 import type { TowerShardKey } from '@/services/molds/moldRows'
-import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
-import { checkOvercores } from '@/services/overcore/overcore'
 import { readTabs } from '@/services/sheets/tabReader'
-import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
+import { loadForm, saveForm } from '@/stores/pullForm'
 import type { MoldsEntry, MoldType } from '@/types/molds'
 import { isEntryDirty } from '@/utils/dirty'
 import { gameDay } from '@/utils/gameDay'
@@ -94,13 +92,8 @@ export const useMoldsStore = defineStore('molds', {
     discard() {
       this.entry = newEntry()
     },
-    // Runs on every visit to the page, so it must not undo a save in flight or a typed entry.
     async load(api: SheetsApi = sheetsApi): Promise<boolean> {
-      if (this.status === 'saving') return false
-      this.status = 'loading'
-      this.error = null
-      try {
-        this.nikkes = await readNikkes(api)
+      return loadForm(this, api, async () => {
         // The preview is a nicety: a failed read hides it and never blocks Save.
         const [mold, profile] = await Promise.allSettled(SHARD_READS.map((r) => readTabs(api, [r])))
         this.shards = mold.status === 'fulfilled' ? hqShardsOf(mold.value.Mold) : null
@@ -108,14 +101,7 @@ export const useMoldsStore = defineStore('molds', {
           mold.status === 'fulfilled' && profile.status === 'fulfilled'
             ? towerShardsOf(mold.value.Mold, profile.value.Profile)
             : null
-        this.status = 'idle'
-        return true
-      } catch (e) {
-        this.nikkes = []
-        this.status = 'error'
-        this.error = (e as Error).message
-        return false
-      }
+      })
     },
 
     setMoldType(t: MoldType) {
@@ -125,39 +111,14 @@ export const useMoldsStore = defineStore('molds', {
     },
 
     async save(api: SheetsApi = sheetsApi) {
-      const row = this.row
-      if (!this.canSave || !row) return
-      this.status = 'saving'
-      this.error = null
-      this.lastSaved = null
-      this.remark = null
-      try {
-        const entry = this.entry
-        const oc = await checkOvercores(api, {
-          from: 'Mold',
-          detail: entry.moldType,
-          date: entry.date,
-          names: entry.names,
-          nikkes: this.nikkes,
-        })
-        const { updatedRanges } = await writeTabsAtEnd(
-          api,
-          [
-            { tab: MOLD_TAB, rows: [row] },
-            ...(oc.rows.length ? [{ tab: OVERCORE_TAB, rows: oc.rows }] : []),
-          ],
-          'Mold',
-        )
-        this.remark = oc.remark
-        // Clear the form before reloading, so a failed reload can't leave the row to be saved twice.
-        this.entry = newEntry()
-        this.lastSaved = updatedRanges[0]
-        this.status = 'idle' // the write is done; let load run
-        if (await this.load(api)) this.status = 'saved'
-      } catch (e) {
-        this.status = 'error'
-        this.error = (e as Error).message
-      }
+      await saveForm(this, api, {
+        tab: MOLD_TAB,
+        from: 'Mold',
+        detail: this.entry.moldType,
+        date: this.entry.date,
+        names: this.entry.names,
+        rows: this.row && [this.row],
+      })
     },
   },
 })

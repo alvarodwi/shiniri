@@ -45,6 +45,9 @@ Shared pieces:
   enabled and solid with `aria-busy`, and ignores clicks. The `hint` prop is a link above the full-width
   button that emits `hint` (Gear and Anomaly jump to the missing piece; ADR 0021); `aria-describedby`
   points at it.
+- The six pull forms (Event, Ordinary, Social, Mold, Exchange, Extra) share `loadForm` and `saveForm` in
+  `stores/pullForm.ts`: the status and error handling, the Overcore check, the write, and the clear and reload. A
+  store passes its own reads, tab and rows. `saveForm` clears through the store's `discard`.
 - `save` returns early unless `canSave`. A save is one `writeTabsAtEnd` call, so a form's data tab
   and its `Overcore` or `Gear` rows land together or not at all.
 - The form is cleared before the post-save reload, so a failed reload cannot leave the entry to be

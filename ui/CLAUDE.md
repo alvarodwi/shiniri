@@ -26,7 +26,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   `components/`.
 - `components/<feature>/`: what one feature owns; other features may import it. The top level is only for components no
   single feature owns.
-- `stores/`: Pinia stores, one file each, flat.
+- `stores/`: Pinia stores, one file each, flat, plus `pullForm.ts`, the load and save the pull forms share.
 - `services/<feature>/`: domain logic, the Sheets clients and mock mode. Outside tests, it never imports from
   `components/`, `pages/` or `stores/`.
 - `utils/`: generic helpers and the `use*` functions no feature owns. It never imports from `components/` or `pages/`.
@@ -40,7 +40,7 @@ Add a `TabSpec` in `src/config/sheets.ts` (exact headers), pure row logic in
 `src/services/<form>/`, a store in `src/stores/`, a page in `src/pages/`, components in
 `src/components/<form>/`, and a route. A pull form
 (a gacha tab) has no route of its own: add it to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
-`src/pages/PullsPage.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
+`src/pages/PullsPage.vue`, and give its store `isDirty` and `discard`, with `loadForm` and `saveForm` from `src/stores/pullForm.ts` for its load and save. The Level form is a tab on
 Outpost (`components/level/LevelForm.vue`), with no page or route of its own. `services/google` and `services/sheets` should not need
 changes.
 
