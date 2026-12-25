@@ -144,8 +144,10 @@ const state = computed(() => {
         <span class="min-w-0 flex-1 font-semibold">{{ gearLine }}</span>
         <span class="field-label">Edit</span>
       </button>
+      <!-- Keyed, so half a pick does not outlive its boss either. -->
       <GearGrid
         v-else
+        :key="run.boss"
         :model-value="run.gear"
         :piece="DROP_TYPE[run.boss] as Slot"
         @update:model-value="emit('update', { gear: $event })"

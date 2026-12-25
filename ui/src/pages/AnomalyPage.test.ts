@@ -215,6 +215,26 @@ describe('a day filled by hand', () => {
     await vi.waitFor(() => button(run(app, 1), 'Edit gear: Tetra Supporter Helmet'))
   })
 
+  it('asks for the gear again when the boss changes, but not when the stage does', async () => {
+    seed(ULTRA)
+    const app = await open()
+    await gear(app, 1, 'Helmet', 'Tetra', 'Defender')
+    await tap(run(app, 1), 'Stage', '8')
+    await tap(run(app, 1), 'Boss', 'Ultra')
+    expect(total(app)).toEqual(['0 modules', 'Tetra Defender Helmet, 1', '4 to pick'])
+
+    await tap(run(app, 1), 'Boss', 'Harvester')
+    expect(total(app)).toEqual(['0 modules', '5 to pick'])
+    expect(text(app)).toContain('Pick the gear for run 1 ›')
+    // Half a pick goes too: one tap must not make a piece out of the last boss's manufacturer.
+    await tap(run(app, 1), 'Boots manufacturer', 'Tetra')
+    await tap(run(app, 1), 'Boss', 'Indivilia')
+    await tap(run(app, 1), 'Torso class', 'Attacker')
+    expect(total(app)).toEqual(['0 modules', '5 to pick'])
+    await tap(run(app, 1), 'Torso manufacturer', 'Pilgrim')
+    expect(total(app)).toEqual(['0 modules', 'Pilgrim Attacker Torso, 1', '4 to pick'])
+  })
+
   it('gives the last pick a beat before it folds', async () => {
     reduceMotion(false)
     seed(ULTRA)

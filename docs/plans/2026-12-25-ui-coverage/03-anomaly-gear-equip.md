@@ -54,9 +54,10 @@ Tests for the Anomaly page with its screenshot reader, the Gear page and the Equ
   - To test a beat itself, call `reduceMotion(false)`, and fake `setTimeout` only once the page is loaded.
   - A dialog's text is in the page while it is closed. Check `element.open`, not the words.
   - `get` returns no full `DOMWrapper`: type a helper's argument as `Pick<DOMWrapper<Element>, 'get'>`.
-- Uncovered on purpose: `GearGrid` clearing its picks when its gear goes, since the page unmounts it first. A picture dragged
+- Not tested on purpose: a picture dragged
   over the dialog, a worn piece that was never logged and an untouched run differ only in style.
 - Two bugs fixed: a cleared date on Anomaly ("for Invalid Date", and "Log the next day" threw), and a furnace item that could not
-  be finished once sacrifice 2 was opened again before the result was picked. Four entries added to `bugs.md`, all on
-  Anomaly. The last one needs the owner's decision.
+  be finished once sacrifice 2 was opened again before the result was picked. Three entries added to `bugs.md`, all on
+  Anomaly.
+- Owner's decision, 2026-12-25: changing a run's boss clears its picked gear. Fixed here too, so it is not in `bugs.md`.
 - The review broke 42 lines by hand, and two reviewers read the diff. What they found is covered or in `bugs.md`.

@@ -75,15 +75,18 @@ export const newRun = (d: RunDefaults): AnomalyRun => ({
   note: '',
 })
 
+// Another boss drops another piece, so a change of boss clears the picked gear.
 export function applyToRun(
   runs: AnomalyRun[],
   touched: boolean[],
   index: number,
   patch: Partial<RunDefaults>,
 ): AnomalyRun[] {
-  return runs.map((run, i) =>
-    i === index || (i > index && !touched[i]) ? { ...run, ...patch } : run,
-  )
+  return runs.map((run, i) => {
+    if (i !== index && (i < index || touched[i])) return run
+    const next = { ...run, ...patch }
+    return next.boss === run.boss ? next : { ...next, gear: null }
+  })
 }
 
 export const SHEETS_EPOCH = Date.UTC(1899, 11, 30)

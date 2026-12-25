@@ -19,6 +19,8 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
     full daily limit (5, or 10 on a double day).
 - Gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
   9 always drops). `toRow` blanks gear otherwise.
+- Changing a run's boss clears its picked gear, half a pick included, since another boss drops another piece
+  (`applyToRun`, and `RunCard` keys `GearGrid` by boss). A stage or drop change keeps it.
 - Double day is a toggle, not optional runs (ADR 0022). Turning it off only hides runs 6 to
   10 (`activeRuns` slices); their edits stay in the store and return when it is turned back on. The
   locked view's "Open the sheet" link shows from `sm` up only. Changing the date only re-reads the day (`readDay`); the drafted runs stay in the store.
