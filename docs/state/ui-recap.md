@@ -2,13 +2,13 @@
 
 ## Purpose
 
-`/stats/recap`, Journal tab (`pages/RecapJournal.vue`): a read-only page showing what the account gained
+`/stats/recap`, Journal tab (`pages/RecapJournalPage.vue`): a read-only page showing what the account gained
 over the last 7 and 30 days, from the daily `Profile` snapshots the CLI writes. Nothing is written. Paths
 are under `ui/src/`.
 
 ## Public surface
 
-- Page: `pages/Recap.vue` wraps the Journal and Gacha tabs (`ChapterTabs`) and owns the span: one `period`
+- Page: `pages/RecapPage.vue` wraps the Journal and Gacha tabs (`ChapterTabs`) and owns the span: one `period`
   ref passed down as `v-model:period`, so Week or Month stays picked across both tabs. Each tab shows its
   own Week | Month `TapGroup`, which picks the column the one `StickyNote` shows. Route in
   `router/index.ts`.
@@ -50,8 +50,8 @@ are under `ui/src/`.
   subgrids, so the figure column is shared and labels keep one left edge; no ruled lines. The change is
   2.25rem (1.25rem when the numeral is longer than 7 characters), the unit sits small beside it.
 - Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `components/gear/art.ts`) overhangs the note
-  edge by 14px: colour art 3.5rem with a keyline, inked glyphs (`Glyph`, tower rows) 2.5rem. A row with art
-  pads its label so it wraps before the sticker. `Recap.vue` clips `overflow-x` so tilted art never makes
+  edge by 14px: colour art 3.5rem with a keyline, inked glyphs (`GearGlyph`, tower rows) 2.5rem. A row with art
+  pads its label so it wraps before the sticker. `RecapPage.vue` clips `overflow-x` so tilted art never makes
   the page pan. Section titles have no icon. DESIGN.md, The Ledger Rule.
 
 ## Gotchas

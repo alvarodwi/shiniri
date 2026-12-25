@@ -22,9 +22,10 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
 
 Add a `TabSpec` in `src/config/sheets.ts` (exact headers), pure row logic in
 `src/services/<form>/`, a store in `src/stores/`, a page in `src/pages/`, components in
-`src/components/<form>/`, and a route. A pull form (a gacha tab) has no route of its own: add it
-to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
-`src/pages/Pulls.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
+`src/components/<form>/`, and a route. Every component in `src/pages/` ends in `Page`, tabs included
+(`SoloRaidPage.vue`); a part that pages embed goes in `src/components/`. A pull form
+(a gacha tab) has no route of its own: add it to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
+`src/pages/PullsPage.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
 Outpost (`components/level/LevelForm.vue`), with no page or route of its own. `services/google` and `services/sheets` should not need
 changes.
 

@@ -1,4 +1,4 @@
-# Gacha Recap (Gacha tab of `/stats/recap`, `pages/RecapGacha.vue`)
+# Gacha Recap (Gacha tab of `/stats/recap`, `pages/RecapGachaPage.vue`)
 
 ## Purpose
 
@@ -10,9 +10,9 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 
 ## Public surface
 
-- Page: `pages/RecapGacha.vue`, the Gacha tab of `pages/Recap.vue` (nav in `router/nav.ts`,
+- Page: `pages/RecapGachaPage.vue`, the Gacha tab of `pages/RecapPage.vue` (nav in `router/nav.ts`,
   `nav.test.ts`, route in `router/index.ts`). Under the note: a "Nikke obtained" strip (portraits as `photo-sticker` prints, tilted
-  by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournal.vue`'s on purpose.
+  by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournalPage.vue`'s on purpose.
 - Logic: `services/recap/gachaRecap.ts#gachaRecap(cols, costumes)` returns `{ asOf, columns: [Week, Month] }`
   or `null` (fewer than two snapshots). Each column is a `RecapColumn` (without `floors`) plus `pulls` (the headline), `nikkes` and `costumes`.
   `GACHA_RECAP_READS` lists the tabs read. Tests: `services/recap/gachaRecap.test.ts`.
@@ -43,7 +43,7 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 - Spending dates are plain calendar dates (`cellToIsoDate`), not game days. A "Total, n purchases" row, then per-type
   rows only when there are two or more types. A `Costume`, `Costume Gacha` (a one-off purchase despite
   the name), `Event Pass` or `Mission Pass` purchase in the span gains its costume.
-- Row art: `ROW_ART` in `RecapGacha.vue` by label, drawn by the shared `RecapLine`: currency icons for gems, vouchers and mileage and their spent rows (advanced vouchers have their own), `moldArt` for mold rows. HQ shards use `perfect_hq_mold`; tower shards follow the normal or Perfect corp mold. SSR rows, copies rows and section titles have none.
+- Row art: `ROW_ART` in `RecapGachaPage.vue` by label, drawn by the shared `RecapLine`: currency icons for gems, vouchers and mileage and their spent rows (advanced vouchers have their own), `moldArt` for mold rows. HQ shards use `perfect_hq_mold`; tower shards follow the normal or Perfect corp mold. SSR rows, copies rows and section titles have none.
 - Costume art: `matchCostume` takes the owned `CostumeDatabase` costume of that Nikke (matched by name)
   released nearest on or before the purchase, `priceUsd` breaking a tie. No match gives a text row, no guess.
   If it mismatches, add a `costumeId` cell to `Spending` (not built).

@@ -2,14 +2,14 @@
 import { ref } from 'vue'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
-import RecapGacha from '@/pages/RecapGacha.vue'
-import RecapJournal from '@/pages/RecapJournal.vue'
+import RecapGachaPage from '@/pages/RecapGachaPage.vue'
+import RecapJournalPage from '@/pages/RecapJournalPage.vue'
 
 const OPTIONS = [
   { value: 'journal', label: 'Journal' },
   { value: 'gacha', label: 'Gacha' },
 ]
-const pages = { journal: RecapJournal, gacha: RecapGacha }
+const pages = { journal: RecapJournalPage, gacha: RecapGachaPage }
 const current = ref<keyof typeof pages>('journal')
 // One span for both tabs: Month on Journal stays Month on Gacha.
 const period = ref('Week')

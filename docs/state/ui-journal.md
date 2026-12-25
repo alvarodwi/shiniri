@@ -28,7 +28,7 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   its left edge, and with `count` an ink stack chip
   (Equip). It carries the piece's name as screen-reader text; the name line beside it is
   `aria-hidden`.
-- Gear source row (`pages/Gear.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
+- Gear source row (`pages/GearPage.vue`): the buttons drop the shared "Manufacturer" prefix (Arms,
   Selection Box, Arms Furnace) under a "Source" label; the row still writes the full
   `GEAR_SOURCES` string. The Day note is compact so card #1 is in reach on
   a phone: the Date field on its own full row (no item count; the cards and the Save label carry it), then Source and its hint. "Add another"
@@ -41,7 +41,7 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   beside its label; the save hint appears when a card is incomplete or the date is missing ("Finish item 1 ›" for one
   card) and sits above the full-width Save button (ADR 0021). A new furnace card starts with the last card's target.
   At 10 items "Add another" is replaced by a one-line note.
-- Gear cards (`pages/Gear.vue`, `GearCard.vue`): only the card being worked on is open. A finished
+- Gear cards (`pages/GearPage.vue`, `GearCard.vue`): only the card being worked on is open. A finished
   card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with the same ✕ Remove beside it from item 2; finishing a card opens
   the first incomplete one, after a 900ms beat (none under reduced motion) so the last pick is
   seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it. Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the

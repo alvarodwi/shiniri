@@ -11,7 +11,7 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 - `stores/statsStore.ts`: `useStatsStore`, the card (`show`, `open`, `retry`, `setFilter`, `roll`,
   `reset`). `stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
   The picker imports the card store, never the other way round.
-- `pages/Facts.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
+- `pages/FactsPage.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
   `DateRangeInput.vue` or `SearchList.vue` inside; both sheets sit in `SheetShell.vue`, the NIKKE picker's
   look. The pick sheet's categories are pastel notes with their emoji. The NIKKE filter opens `NikkeSheet` (single mode) narrowed to the fact's names, falling back to
@@ -62,5 +62,5 @@ card starts folded. Above it, "tied with N more"
   current choice (`dateFields`), To never past today; `Use these dates` needs both, with From no later than To
   or today. A custom value's
   chip text comes from `chipText`.
-- `Facts.vue` calls `reset()` (card back to `idle`) and `picker.reset()` on unmount, so nothing carries
+- `FactsPage.vue` calls `reset()` (card back to `idle`) and `picker.reset()` on unmount, so nothing carries
   between visits; the next visit rolls a fresh fact.

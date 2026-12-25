@@ -8,7 +8,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
 
 ## Public surface
 
-- `pages/Anomaly.vue`, `stores/anomalyStore.ts`, `components/anomaly/` (`RunCard`, `ModuleTaps`,
+- `pages/AnomalyPage.vue`, `stores/anomalyStore.ts`, `components/anomaly/` (`RunCard`, `ModuleTaps`,
   `GearGrid`, `DayTotal`, `ModuleRock`), the shared `components/ScreenshotDialog.vue`, `services/anomaly/anomalyRows.ts` (row logic) and
   `services/anomaly/readScreenshot.ts` (screenshot reader). Tabs: `ANOMALY_TAB`, `GEAR_TAB`.
 
@@ -39,7 +39,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   `doubleDay` and every run's `modules`, without marking runs touched. Any unclear match fills nothing
   and the dialog keeps the reason. Tests: `readScreenshot.test.ts` on the fixtures in
   `services/anomaly/fixtures/`, `anomalyStore.test.ts`.
-- Save bar (`pages/Anomaly.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
+- Save bar (`pages/AnomalyPage.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
   (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
   and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
   completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
@@ -48,7 +48,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   in the order of the game's Total Reward screen. It adds up Anomaly sheet rows (`dayTotal` in `anomalyRows.ts`).
   The form shows it after the last run, fed the `toRow` output a save would write, with a dashed
   "N to pick" slot while runs still miss gear. The locked view shows it above the runs, fed `loggedRows`.
-- Locked view (`pages/Anomaly.vue`): the Total reward note, then one note laid out like the game's rounds, one
+- Locked view (`pages/AnomalyPage.vue`): the Total reward note, then one note laid out like the game's rounds, one
   row per logged run, never merged (ADR 0022): the run number, a vertical rule, the module rock with its count
   (`ModuleRock`, faded art at zero), a `GearPreview` tile only when the row has a class (Kraken and no-drop
   rows have none), then boss, stage, "No drop" when it failed and the note, and boss art at the right edge (from `sm` up only when the row has gear)

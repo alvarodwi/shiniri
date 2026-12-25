@@ -2,8 +2,8 @@
 import { computed, onMounted } from 'vue'
 
 import { classArt, corpArt } from '@/components/gear/art'
+import GearGlyph from '@/components/gear/GearGlyph.vue'
 import GearPreview from '@/components/gear/GearPreview.vue'
-import Glyph from '@/components/gear/Glyph.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { isPlaced } from '@/services/equip/equipCompare'
 import type { EquipRow } from '@/services/equip/equipCompare'
@@ -69,7 +69,7 @@ const overCells = (m: string) =>
           <summary
             class="eq-sum focus flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-0.5"
           >
-            <Glyph :src="corpArt(m)" :index="i" />
+            <GearGlyph :src="corpArt(m)" :index="i" />
             <span class="font-semibold">{{ m }}</span>
             <span v-if="makerOver(m)" class="eq-over italic">unlogged</span>
             <span class="ml-auto tabular-nums"
@@ -99,7 +99,7 @@ const overCells = (m: string) =>
             <tbody>
               <tr v-for="(c, ci) in CLASS_TYPES" :key="c">
                 <th scope="row" class="py-1.5 text-left">
-                  <Glyph :src="classArt(c)" :title="c" :index="ci + i + 1" />
+                  <GearGlyph :src="classArt(c)" :title="c" :index="ci + i + 1" />
                   <span class="sr-only">{{ c }}</span>
                 </th>
                 <td

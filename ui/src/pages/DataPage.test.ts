@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 
-import Data from './Data.vue'
+import DataPage from './DataPage.vue'
 
 import { cachedSheetsApi, readCache, useSheetsApi } from '@/stores/authStore'
 
@@ -9,7 +9,7 @@ const flushPromises = async () => {
   for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r))
   await nextTick()
 }
-function mount(c: typeof Data) {
+function mount(c: typeof DataPage) {
   const el = document.createElement('div')
   createApp(c).mount(el)
   return {
@@ -31,7 +31,7 @@ describe('Data page', () => {
   })
 
   it('shows the empty state', async () => {
-    const w = mount(Data)
+    const w = mount(DataPage)
     await flushPromises()
     expect(w.text()).toContain('Nothing cached')
   })
@@ -39,7 +39,7 @@ describe('Data page', () => {
   it('lists tabs, refreshes one, then all', async () => {
     await cachedSheetsApi.getValues('s', "'Profile'!A:A")
     await cachedSheetsApi.getValues('s', "'AllPulls'!A:A")
-    const w = mount(Data)
+    const w = mount(DataPage)
     await flushPromises()
     expect(w.text()).toContain('Profile')
     expect(w.text()).toContain('6 h')

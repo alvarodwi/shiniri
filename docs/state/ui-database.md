@@ -7,7 +7,7 @@ Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is writte
 
 ## Public surface
 
-- Page: `pages/Database.vue`. Stores: `stores/nikkeStore.ts` (`readNikkes`, `error` and `status`, no cache) and
+- Page: `pages/DatabasePage.vue`. Stores: `stores/nikkeStore.ts` (`readNikkes`, `error` and `status`, no cache) and
   `costumeStore` (the skins). Route in `router/index.ts`, entry in `router/nav.ts` (`nav.test.ts`).
 - Filters: `components/nikke/NikkeFilters.vue`, shared with the picker (`NikkeSheet.vue`); `extra` adds Rarity and the
   Limited / Overspec toggles, which only this page uses. Logic is `filterNikkes`, `facetCounts`, `FILTER_KEYS` in

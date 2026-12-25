@@ -35,7 +35,7 @@ A calendar of every pull (or mold) day (GitHub style) and a weekday summary, to 
   Report's period) and `filter` (default `'all'`;
   the page resets it when the view changes). It uses
   always All time (no period picker: a year left too many weekdays under the minimum; the year stepper only picks which grid shows) and reruns if the view or filter changes mid-read.
-- `pages/GachaHeatmap.vue`: the view toggle, the filter toggle (Source or Mold type), a
+- `pages/GachaHeatmapPage.vue`: the view toggle, the filter toggle (Source or Mold type), a
   `SeasonStepper` (label Year) that steps one year's `StickyNote` at a time, newest first (the grid
   only; a year change clears the picked day; with one year it is a plain running head), and the
   weekday note, which still counts every year.

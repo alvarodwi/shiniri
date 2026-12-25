@@ -12,7 +12,7 @@ rejected: `docs/decisions/0018-disposable-client-read-cache.md`.
 - The app's instances live in `ui/src/stores/authStore.ts`: `readCache` and `cachedSheetsApi`
   (`readCache.api`). Read-only stores and pages default to `cachedSheetsApi`; forms and writers keep `sheetsApi`.
 - TTL by tab: `ttlOf` in `ui/src/config/readTtl.ts` (6 h reference and daily tabs, 1 h pull tabs, unknown tabs 1 h).
-- `/info/data`: `ui/src/pages/Data.vue`, one row per cached tab with tier, age, expiry and Refresh; Refresh all.
+- `/info/data`: `ui/src/pages/DataPage.vue`, one row per cached tab with tier, age, expiry and Refresh; Refresh all.
 - `App.vue` shows "from cache, N h old" while `staleReadAt` is set, and clears it on navigation.
 
 ## Invariants & rules
