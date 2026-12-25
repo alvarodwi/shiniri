@@ -128,7 +128,7 @@ function view(n: Nikke) {
 
 // 1-based place of the open Nikke in the filtered order, for the "3 of 41" line.
 const pos = computed(() =>
-  picked.value ? results.value.findIndex((n) => n.resourceId === picked.value!.resourceId) + 1 : 0,
+  picked.value ? results.value.findIndex((n) => n.nameCode === picked.value!.nameCode) + 1 : 0,
 )
 function step(by: number) {
   const next = results.value[pos.value - 1 + by]
