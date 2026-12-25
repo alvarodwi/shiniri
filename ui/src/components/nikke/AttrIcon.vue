@@ -16,7 +16,9 @@ watch(
   () => props.src,
   async (src) => {
     glyph.value = null
-    glyph.value = await measureIcon(src)
+    const measured = await measureIcon(src)
+    // The icon may have changed while this one loaded.
+    if (src === props.src) glyph.value = measured
   },
   { immediate: true },
 )
