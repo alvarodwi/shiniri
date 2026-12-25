@@ -44,7 +44,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
   and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
   completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
-  the date as "10 Dec 2026" (`prettyDate`).
+  the date as "10 Dec 2026" (`forDate`); with the date cleared it names no date, asks for one, and the locked view has no "Log the next day".
 - Total reward (`components/anomaly/DayTotal.vue`): modules, then gear with identical pieces stacked as ×N,
   in the order of the game's Total Reward screen. It adds up Anomaly sheet rows (`dayTotal` in `anomalyRows.ts`).
   The form shows it after the last run, fed the `toRow` output a save would write, with a dashed

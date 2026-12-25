@@ -268,6 +268,29 @@ describe('a day filled by hand', () => {
   })
 })
 
+describe('a cleared date', () => {
+  it('asks for a date, and saves nothing without one', async () => {
+    // A row without a date is not a logged day.
+    seed({ ...KRAKEN, date: '' }, KRAKEN)
+    const app = await open()
+    await field(app, 'Date').setValue('')
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(canSave(app)).toBe(false)
+    expect(text(app.get('.savebar'))).toBe('Pick a date to save.Save 5 runs')
+    await field(app, 'Date').setValue(TODAY)
+    expect(canSave(app)).toBe(true)
+    expect(text(app.get('.savebar'))).toBe('Save 5 runs for 20 Dec 2026')
+  })
+
+  it('offers no next day', async () => {
+    seed({ ...KRAKEN, date: TODAY })
+    const app = await open()
+    button(app, 'Log the next day')
+    await field(app, 'Date').setValue('')
+    expect(text(app)).not.toContain('Log the next day')
+  })
+})
+
 describe('a logged day', () => {
   it('shows its runs, and leads on to the next day', async () => {
     seed(

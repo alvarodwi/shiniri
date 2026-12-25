@@ -47,12 +47,14 @@ const nextDay = () => {
   store.date = d.toISOString().slice(0, 10)
 }
 
-const prettyDate = computed(() =>
-  new Date(`${store.date}T00:00:00`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }),
+const forDate = computed(() =>
+  store.date
+    ? ` for ${new Date(`${store.date}T00:00:00`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })}`
+    : '',
 )
 
 // 'nearest' scrolls only when the target is off screen; the cards' scroll-mb keeps it clear of the save bar.
@@ -140,7 +142,8 @@ watch(
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
     <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
-      <button type="button" class="btn-tape focus self-start" @click="nextDay">
+      <!-- A cleared date has no next day. -->
+      <button v-if="store.date" type="button" class="btn-tape focus self-start" @click="nextDay">
         <span class="tape-emoji rotate-8" aria-hidden="true">📅</span>Log the next day
       </button>
       <DayTotal :rows="store.loggedRows" :index="1" />
@@ -223,9 +226,10 @@ watch(
     <div v-if="!store.locked && store.runs.length" class="savebar">
       <SaveButton
         :store="store"
+        :reason="store.date ? '' : 'Pick a date to save.'"
         :hint="store.missingGear ? `Pick the gear for run ${store.missingGear} ›` : ''"
         @hint="goToRun(store.missingGear)"
-        >{{ `Save ${store.dailyLimit} runs for ${prettyDate}` }}</SaveButton
+        >{{ `Save ${store.dailyLimit} runs${forDate}` }}</SaveButton
       >
     </div>
   </main>
