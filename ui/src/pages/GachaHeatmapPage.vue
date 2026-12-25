@@ -48,7 +48,7 @@ const signed = (diff: number | null) =>
 const signedCount = (n: number) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`
 const heading = (d: Day) => {
   const [y, m, day] = d.day.split('-').map(Number)
-  return `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTHS[m! - 1]} ${y}`
+  return `${WEEKDAYS[weekdayOf(d.day)]} ${day} ${MONTHS[m - 1]} ${y}`
 }
 // A Molds day with no opens has no `expected` of its own: it expected nothing.
 const expectedOf = (d: Day) => (store.view === 'molds' ? (d.expected ?? 0) : undefined)
@@ -76,8 +76,8 @@ const verdict = (d: Day) => {
   if (d.expected !== undefined && d.pulls)
     return `${signedCount(d.ssr - d.expected)} SSR against the odds`
   if (store.view === 'molds') return ''
-  const overall = heatmap.value?.overall.rate
-  return d.pulls && overall != null
+  const overall = heatmap.value?.overall.rate ?? null
+  return d.pulls && overall !== null
     ? `${signed(d.ssr / d.pulls - overall)} against the overall rate`
     : ''
 }
@@ -87,7 +87,7 @@ const chosen = ref<number>()
 const year = computed(() =>
   chosen.value !== undefined && years.value.includes(chosen.value)
     ? chosen.value
-    : years.value[years.value.length - 1]!,
+    : years.value[years.value.length - 1],
 )
 const grid = computed(() => heatmap.value?.grids.find((g) => Number(g.year) === year.value))
 const pickYear = (y: number) => {
@@ -115,7 +115,7 @@ const move = (e: KeyboardEvent) => {
   const from = (e.target as HTMLElement).dataset.day
   if (!(e.key in STEP) || !from) return
   e.preventDefault()
-  const to = addDays(from, STEP[e.key]!)
+  const to = addDays(from, STEP[e.key])
   const el = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-day="${to}"]`)
   if (el) {
     focusDay.value = to
@@ -165,11 +165,11 @@ const full = computed(
 )
 const most = computed(() => {
   const w = heatmap.value?.weekdays ?? []
-  const i = w.reduce((t, x, j) => (x.pulls > w[t]!.pulls ? j : t), 0)
+  const i = w.reduce((t, x, j) => (x.pulls > w[t].pulls ? j : t), 0)
   const need = LIMITS[store.view].minWeekday
-  return w[i]!.pulls >= need
+  return w[i].pulls >= need
     ? `Only ${WEEKDAYS[i]} has ${need} ${noun.value} so far`
-    : `Most so far: ${WEEKDAYS[i]}, ${w[i]!.pulls} of ${need} ${noun.value}`
+    : `Most so far: ${WEEKDAYS[i]}, ${w[i].pulls} of ${need} ${noun.value}`
 })
 </script>
 

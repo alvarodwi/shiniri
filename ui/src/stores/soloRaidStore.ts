@@ -31,14 +31,23 @@ const newEntry = (season: number | null, rankMode: RankMode = 'percent'): RaidEn
 const isLogged = (colA: string[], season: number) =>
   colA.slice(1).some((v) => v.trim() === String(season))
 
+type State = {
+  entry: RaidEntry
+  bosses: string[]
+  records: SoloRecord[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+}
+
 export const useSoloRaidStore = defineStore('soloRaid', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(null),
-    bosses: [] as string[],
-    records: [] as SoloRecord[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
+    bosses: [],
+    records: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
   }),
 
   getters: {

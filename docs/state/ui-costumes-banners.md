@@ -7,10 +7,10 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
 
 ## Public surface
 
-| Page | Store | Reads |
-| --- | --- | --- |
-| Costumes (`pages/Costumes.vue`) | `costumeStore` | the costume database tab (`services/costume/costumeDatabase.ts`) |
-| Banners (`pages/Banners.vue`, `/gacha/banners`) | `bannersStore` | `banners.json` only |
+| Page                                                | Store          | Reads                                                            |
+| --------------------------------------------------- | -------------- | ---------------------------------------------------------------- |
+| Costumes (`pages/CostumesPage.vue`)                 | `costumeStore` | the costume database tab (`services/costume/costumeDatabase.ts`) |
+| Banners (`pages/BannersPage.vue`, `/gacha/banners`) | `bannersStore` | `banners.json` only                                              |
 
 ## Invariants and rules
 
@@ -35,7 +35,7 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   fallback text, corner sticker slot), `components/PrintViewer.vue` (the dialog shell: backdrop, lift-in, tap
   beside `.viewer-keep` content closes, `step` events from arrows and swipe) and `utils/paged.ts` (`usePaged`:
   the 24-at-a-time loading).
-- Banners (`pages/Banners.vue`, `/gacha/banners`): the `comingUp` list of `nikke` entries
+- Banners (`pages/BannersPage.vue`, `/gacha/banners`): the `comingUp` list of `nikke` entries
   (`services/banner/banners.ts`: banners whose `end` is not before today's game day, running first,
   then by start), set as a Paperback playbill: a Refresh tape by the title, then "Now showing" (live)
   and "Coming soon" (announced). Each banner is a contents line: a `.photo-sticker` print

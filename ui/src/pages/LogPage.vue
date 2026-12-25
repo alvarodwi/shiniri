@@ -46,7 +46,7 @@ const sentinel = ref<HTMLElement | null>(null)
 
 function select(name: string) {
   store.active = name
-  store.open(name)
+  void store.open(name)
 }
 
 // A failed first read has nothing loaded yet, so Retry opens instead of paging.
@@ -55,13 +55,13 @@ const retry = () =>
 
 function refresh() {
   store.reset()
-  store.open(activeName.value)
+  void store.open(activeName.value)
 }
 
 // A sentinel that is still near after a chunk lands loads the next chunk too. A failed chunk waits
 // for Retry instead.
 const check = useNearBottom(sentinel, () => {
-  if (!active.value.busy && !active.value.error) store.more(activeName.value)
+  if (!active.value.busy && !active.value.error) void store.more(activeName.value)
 })
 watch([() => active.value.busy, () => active.value.error], () => nextTick(check))
 

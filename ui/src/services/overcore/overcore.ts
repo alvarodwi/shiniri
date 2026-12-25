@@ -63,7 +63,7 @@ export function copyStarts(
     baseline,
     start(name) {
       const last = lastCopy.get(name)
-      if (last != null) return last
+      if (last !== null && last !== undefined) return last
       const base = dated.find((r) => r.date === baseline && r.name === name)
       return base && Number.isFinite(base.copies) ? base.copies : 0
     },

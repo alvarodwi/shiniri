@@ -1,2 +1,18 @@
 [tools]
 node = "26.13.1"
+
+[env]
+_.file = ".env"
+
+[tasks.sonar]
+description = "Scan develop into SonarQube, ui then cli (needs SONAR_HOST_URL and SONAR_TOKEN in .env)"
+# The Community Build keeps one branch per project, so another branch's scan would replace develop's.
+run = '''
+set -e
+[ "$(git branch --show-current)" = develop ] || { echo "Run this on develop." >&2; exit 1; }
+[ -n "$SONAR_HOST_URL" ] && [ -n "$SONAR_TOKEN" ] || { echo "Set SONAR_HOST_URL and SONAR_TOKEN in .env first." >&2; exit 1; }
+# New code is what changed since the last version. The CLI's own never changes, so it sends the UI's too.
+version="$(node -p "require('./ui/package.json').version")"
+(cd ui && yarn install --immutable && yarn test --coverage && yarn dlx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
+(cd cli && uv run pytest --cov=. --cov-report=xml && yarn dlx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
+'''

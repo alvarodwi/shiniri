@@ -2,7 +2,7 @@
 // numbers count from the top-left slot), read by eye: its Resource Cases in grid order
 // (they start at slot 1, after the Challenger box) and the counts of some other items by slot.
 // The cut script learns from it and the tests pin it.
-import type { Resource } from '../src/services/outpost/outpost.ts'
+import type { Resource } from '@/services/outpost/outpost'
 
 export type CaseShot = { cases: [number, Resource, number][]; others: Record<number, number> }
 

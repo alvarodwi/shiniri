@@ -125,7 +125,8 @@ def test_union_parse():
 def test_live_season_queries_skip_the_export_cache(union_store):
     seasons = union_store.load_raw("raid_list")
     union_store.save_raw(
-        "raid_list", [{**x, "end_ts": 2**40} if x["id"] == 1000046 else x for x in seasons]
+        "raid_list",
+        [{**x, "end_ts": 2**40} if x["id"] == 1000046 else x for x in seasons],
     )
     app, out = make_app(union_store)
     app.execute("union missed")

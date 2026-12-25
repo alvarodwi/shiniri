@@ -26,7 +26,7 @@ import { NOTE_COLORS, noteTilt } from '@/utils/sticker'
 // Not cachedSheetsApi (ADR 0018): the same read sets the season Solo's next save writes, so it stays live.
 const store = useSoloRaidStore()
 onMounted(() => {
-  if (!store.records.length && store.status === 'idle') store.load()
+  if (!store.records.length && store.status === 'idle') void store.load()
 })
 
 const emit = defineEmits<{ open: [season: number] }>()

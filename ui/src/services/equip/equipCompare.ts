@@ -2,6 +2,7 @@ import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readTabs, rowsOf, type Table } from '@/services/sheets/tabReader'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
+import type { ReadCell } from '@/types/sheet'
 
 // Read-only view of the EquipCompare tab; a sheet formula builds it (docs/sheet-formulas.md).
 
@@ -16,7 +17,7 @@ export type EquipRow = {
 
 // A formula cell can be blank or an error; both count as 0. Rows with nothing logged or worn are dropped.
 export function toEquipRows(t: Table | undefined): EquipRow[] {
-  const n = (v: unknown) => Number(v) || 0
+  const n = (v: ReadCell) => Number(v) || 0
   return rowsOf(t)
     .map((r) => ({
       manufacturer: r.text('manufacturer'),

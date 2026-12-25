@@ -8,7 +8,9 @@ import { cachedSheetsApi } from '@/stores/authStore'
 import { useStatsStore } from '@/stores/statsStore'
 
 export type RecapState =
-  { status: 'loading' } | { status: 'ready'; recap: Recap } | { status: 'error'; error: string }
+  | { status: 'loading' }
+  | { status: 'ready'; recap: Recap }
+  | { status: 'error'; error: string }
 
 // The Recap page. Reads through the Facts loader (shared cache), computed fresh on every visit.
 export const useRecapStore = defineStore('recap', () => {

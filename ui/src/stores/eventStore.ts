@@ -32,24 +32,39 @@ const newEntry = (): EventEntry => ({
 
 const typeFor = (nikkes: Nikke[], name: string) => bannerTypeOf(nikkes.find((n) => n.name === name))
 
+type State = {
+  entry: EventEntry
+  nikkes: Nikke[]
+  banners: Banner[]
+  // Show the whole pool, not only the rate-ups live on the date.
+  showAll: boolean
+  // The rate-up filled in by the date, not by hand. It never counts as unsaved input.
+  autoName: string
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+  // The gold mileage balance before this entry; null when unknown.
+  mileage: Mileage | null
+  // The gem and advanced voucher balances before this entry; null when unknown.
+  gems: Mileage | null
+  tix: Mileage | null
+}
+
 export const useEventStore = defineStore('event', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    banners: [] as Banner[],
-    // Show the whole pool, not only the rate-ups live on the date.
+    nikkes: [],
+    banners: [],
     showAll: false,
-    // The rate-up filled in by the date, not by hand. It never counts as unsaved input.
     autoName: '',
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
-    // The gold mileage balance before this entry; null when unknown.
-    mileage: null as Mileage | null,
-    // The gem and advanced voucher balances before this entry; null when unknown.
-    gems: null as Mileage | null,
-    tix: null as Mileage | null,
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
+    mileage: null,
+    gems: null,
+    tix: null,
   }),
 
   getters: {

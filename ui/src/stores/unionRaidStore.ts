@@ -7,14 +7,22 @@ import { readUnionRaid } from '@/services/unionRaid/unionView'
 import type { SeasonRow, UnionHit } from '@/services/unionRaid/unionView'
 import { cachedSheetsApi } from '@/stores/authStore'
 
+type State = {
+  hits: UnionHit[]
+  seasons: SeasonRow[]
+  nikkes: Nikke[]
+  status: 'idle' | 'loading' | 'ready' | 'error'
+  error: string | null
+}
+
 // One read per session (the cli writes a season once, after it locks); a failed read can be retried.
 export const useUnionRaidStore = defineStore('unionRaid', {
-  state: () => ({
-    hits: [] as UnionHit[],
-    seasons: [] as SeasonRow[],
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading' | 'ready' | 'error',
-    error: null as string | null,
+  state: (): State => ({
+    hits: [],
+    seasons: [],
+    nikkes: [],
+    status: 'idle',
+    error: null,
   }),
   actions: {
     async load(api: SheetsApi = cachedSheetsApi) {

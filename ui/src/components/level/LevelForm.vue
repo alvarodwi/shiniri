@@ -149,8 +149,7 @@ function pick(v: string) {
     >
       <p class="pt-1">
         Saved {{ rows(store.lastSaved.count)
-        }}<span class="hidden sm:inline"> to {{ store.lastSaved.updatedRange }}</span
-        >.
+        }}<span class="hidden sm:inline"> to {{ store.lastSaved.updatedRange }}</span>.
       </p>
     </StickyNote>
 

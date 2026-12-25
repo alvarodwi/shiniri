@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { FACTS } from './facts'
 
 import { FURNACE_TAB } from '@/config/sheets'
+import type { ReadCell } from '@/types/sheet'
 
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Rows follow the tab's headers; only the columns the fact declares are given, as the loader would.
-const run = (id: string, rows: unknown[][], values: Record<string, string>) => {
+const run = (id: string, rows: ReadCell[][], values: Record<string, string>) => {
   const { columns } = fact(id).reads[0]
   const cols = Object.fromEntries(
     columns.map((name) => [name, rows.map((r) => r[FURNACE_TAB.headers.indexOf(name)])]),
@@ -64,7 +65,7 @@ const target = (t: string) => ({ ...any, target: t })
 const none = { range: 'in 2022' }
 
 // [id, values, rows, expected]
-const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
+const CASES: [string, Record<string, string>, ReadCell[][], string | null][] = [
   ['sacrificed', kind, ROWS, '6'],
   ['sacrificed', { ...kind, manufacturer: 'Tetra' }, ROWS, '3'],
   ['sacrificed', { ...kind, class: 'Defender', slot: 'Torso' }, ROWS, '2'],

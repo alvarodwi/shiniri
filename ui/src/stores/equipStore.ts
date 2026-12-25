@@ -5,11 +5,18 @@ import type { EquipRow } from '@/services/equip/equipCompare'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { cachedSheetsApi } from '@/stores/authStore'
 
+type State = {
+  rows: EquipRow[]
+  status: 'idle' | 'loading'
+  error: string | null
+  loaded: boolean
+}
+
 export const useEquipStore = defineStore('equip', {
-  state: () => ({
-    rows: [] as EquipRow[],
-    status: 'idle' as 'idle' | 'loading',
-    error: null as string | null,
+  state: (): State => ({
+    rows: [],
+    status: 'idle',
+    error: null,
     loaded: false,
   }),
 

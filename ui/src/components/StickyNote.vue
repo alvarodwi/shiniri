@@ -19,7 +19,7 @@ const COLOR: Record<NoteColor, string> = {
   blue: 'note-blue',
   apricot: 'note-apricot',
 }
-const color = computed(() => COLOR[props.color ?? NOTE_COLORS[props.index % NOTE_COLORS.length]!])
+const color = computed(() => COLOR[props.color ?? NOTE_COLORS[props.index % NOTE_COLORS.length]])
 const tilt = computed(() => (props.remark ? noteTilt(props.index) * 4 : noteTilt(props.index)))
 </script>
 

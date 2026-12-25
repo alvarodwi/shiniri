@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === `spending-${id}`)!
 // Spending: [date, packageName, type, priceIdr, priceUsd, platform]
 const run = (
   id: string,
-  rows: unknown[][],
+  rows: ReadCell[][],
   values: Record<string, string> = {},
   today = '2026-11-28',
 ) =>

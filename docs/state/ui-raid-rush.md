@@ -7,9 +7,9 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
 
 ## Public surface
 
-- Page: `ui/src/pages/RaidRush.vue`, the Rush tab rendered by `ui/src/pages/Raid.vue` (`?view=rush`
-  opens it, see `ui-navigation.md`). It emits `open(season)`, and `Raid.vue` answers by switching to Solo
-  with that season picked (`SoloRaid.vue` `focus` prop, a new object each time so re-opening the
+- Page: `ui/src/pages/RaidRushPage.vue`, the Rush tab rendered by `ui/src/pages/RaidPage.vue` (`?view=rush`
+  opens it, see `ui-navigation.md`). It emits `open(season)`, and `RaidPage.vue` answers by switching to Solo
+  with that season picked (`SoloRaidPage.vue` `focus` prop, a new object each time so re-opening the
   same season still steps).
 - Logic: `ui/src/services/soloRaid/rush.ts`, tested in `rush.test.ts`:
   - `rushYears`: seasons by year, from `RUSH_FIRST_YEAR`, oldest first.

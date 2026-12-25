@@ -98,7 +98,7 @@ function measure(e: Event, key: string) {
     let right = -1
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        if (px[(y * size + x) * 4 + 3]! > 20) {
+        if (px[(y * size + x) * 4 + 3] > 20) {
           bottom = y
           left = Math.min(left, x)
           right = Math.max(right, x)
@@ -145,8 +145,8 @@ function skinLine(s: { label: string; owned: boolean; price: number | null }) {
 }
 
 onMounted(() => {
-  nikkes.load()
-  costumes.load() // a failure only leaves the base skins
+  void nikkes.load()
+  void costumes.load() // a failure only leaves the base skins
 })
 </script>
 

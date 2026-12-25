@@ -1,9 +1,11 @@
 # 0006 CLI sheet sync: diff on column A, write after the day, hold unknown names
 
 ## Context
+
 `watch` copies clears, union seasons and NIKKE data into the sheet, which the owner edits by hand.
 
 ## Decision
+
 - Each tab appends what column A lacks. Nothing is rewritten, so the owner's filters and notes stay.
 - Reference files refresh at the start of every check, because profile, clears and union all read them.
 - Clears and union run only after the day's `Profile` row is written, so a slow step cannot cross the
@@ -15,6 +17,7 @@
 - `watch` stops at once on SIGTERM and does not finish the running check.
 
 ## Rejected
+
 - Rewriting a tab, or a one-off backfill command plus append (a lost write is never recovered).
 - Writing union hits live every hour (no stable row key), a summary row per season, a tab or a spreadsheet
   per season.

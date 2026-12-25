@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { FACTS, fillQuestion } from './facts'
 import type { Values } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const TODAY = '2026-11-28'
 const fact = (id: string) => FACTS.find((f) => f.id === `acquisition-${id}`)!
 
@@ -22,8 +24,8 @@ const NUMBERS = ['', '', '', ...SLOTS.map((_, i) => i + 1)]
 // Ten copies like the first, then core 7.
 const maxed = (first: string, last: string) => [first, ...Array(9).fill(first), last]
 
-const run = (id: string, rows: unknown[][], values: Values = {}, db: unknown[][] = []) => {
-  const all: Record<string, Record<string, unknown[]>> = {
+const run = (id: string, rows: ReadCell[][], values: Values = {}, db: ReadCell[][] = []) => {
+  const all: Record<string, Record<string, ReadCell[]>> = {
     AcquisitionLog: Object.fromEntries(
       HEADERS.map((h, i) => [h, [NUMBERS, ...rows].map((r) => r[i])]),
     ),

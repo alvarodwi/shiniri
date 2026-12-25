@@ -47,7 +47,7 @@ export const moldArt = (type: string) => {
   const kind = type.replace(' Perfect', '').replace(' Mold', '').toLowerCase()
   return img(`items/molds/${type.includes('Perfect') ? 'perfect_' : ''}${kind}_mold`)
 }
-// Row art in the recap ledgers: `white` art is inked by Glyph, colour art gets a keyline.
+// Row art in the recap ledgers: `white` art is inked by GearGlyph, colour art gets a keyline.
 export type Art = { src: string; white: boolean }
 export const white = (src: string): Art => ({ src, white: true })
 export const color = (src: string): Art => ({ src, white: false })

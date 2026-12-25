@@ -5,10 +5,11 @@ import { buildHeatmap, cellTone, weekdayOf } from './heatmap'
 import { table } from '@/services/sheets/testTables'
 import type { Columns } from '@/services/stats/facts'
 import { ANY_PERIOD } from '@/services/stats/ranges'
+import type { ReadCell } from '@/types/sheet'
 
 const TODAY = '2026-12-08'
 const tab = (rows: Rows) => table('date pulls totalSsr', rows)
-type Rows = [unknown, unknown, unknown][]
+type Rows = [ReadCell, ReadCell, ReadCell][]
 const cols = (social: Rows = [], event: Rows = [], ordinary: Rows = []): Columns => ({
   Social: tab(social),
   Event: tab(event),
@@ -60,22 +61,22 @@ describe('buildHeatmap', () => {
     )
     expect(h.weekdays.reduce((n, w) => n + w.pulls, 0)).toBe(h.overall.pulls)
     expect(h.weekdays.reduce((n, w) => n + w.ssr, 0)).toBe(h.overall.ssr)
-    expect(h.weekdays[3]!.pulls).toBe(10)
-    expect(h.weekdays[3]!.diff).toBeCloseTo(0.1 - 4 / 35)
+    expect(h.weekdays[3].pulls).toBe(10)
+    expect(h.weekdays[3].diff).toBeCloseTo(0.1 - 4 / 35)
   })
 
   it('lays out Monday-first weeks with blank leading and trailing cells', () => {
     const [g] = buildHeatmap(cols([['2026-12-03', 10, 1]]), ANY_PERIOD, '2026-12-31').grids
-    expect(g!.year).toBe('2026')
+    expect(g.year).toBe('2026')
     // 1 Jan 2026 is a Thursday: three blanks, then Jan 1.
-    expect(g!.weeks[0]!.slice(0, 4).map((c) => c?.day ?? null)).toEqual([
+    expect(g.weeks[0].slice(0, 4).map((c) => c?.day ?? null)).toEqual([
       null,
       null,
       null,
       '2026-01-01',
     ])
     // 31 Dec 2026 is a Thursday: three blanks after it.
-    const last = g!.weeks.at(-1)!
+    const last = g.weeks.at(-1)!
     expect(last.map((c) => c?.day ?? null)).toEqual([
       '2026-12-28',
       '2026-12-29',
@@ -85,21 +86,21 @@ describe('buildHeatmap', () => {
       null,
       null,
     ])
-    expect(g!.weeks.flat().filter(Boolean)).toHaveLength(365)
-    expect(g!.months[0]).toEqual({ label: 'Jan', week: 0 })
-    expect(g!.months[11]!.week).toBe(48)
+    expect(g.weeks.flat().filter(Boolean)).toHaveLength(365)
+    expect(g.months[0]).toEqual({ label: 'Jan', week: 0 })
+    expect(g.months[11].week).toBe(48)
   })
 
   it('leaves the days after today blank', () => {
     const [g] = build(cols([['2026-12-03', 10, 1]])).grids
-    const days = g!.weeks.flat().filter(Boolean)
+    const days = g.weeks.flat().filter(Boolean)
     expect(days.at(-1)!.day).toBe(TODAY)
     expect(days).toHaveLength(342)
   })
 
   it('has 366 days in a leap year', () => {
     const [g] = build(cols([['2024-03-01', 10, 1]])).grids
-    expect(g!.weeks.flat().filter(Boolean)).toHaveLength(366)
+    expect(g.weeks.flat().filter(Boolean)).toHaveLength(366)
   })
 
   it('stacks years newest first under All time and keeps one under a year', () => {
@@ -192,7 +193,7 @@ describe('cellTone', () => {
 })
 
 describe('molds view', () => {
-  const molds = (rows: [unknown, unknown, unknown, unknown][]): Columns => ({
+  const molds = (rows: [ReadCell, ReadCell, ReadCell, ReadCell][]): Columns => ({
     Mold: {
       date: rows.map((r) => r[0]),
       moldType: rows.map((r) => r[1]),
@@ -212,7 +213,7 @@ describe('molds view', () => {
     )
     expect(h.days).toHaveLength(1)
     expect(h.days[0]).toMatchObject({ day: '2026-12-03', pulls: 30, ssr: 13 })
-    expect(h.days[0]!.expected).toBeCloseTo(2.1 + 6.1 + 5)
+    expect(h.days[0].expected).toBeCloseTo(2.1 + 6.1 + 5)
     expect(h.overall.expected).toBeCloseTo(13.2)
   })
 
@@ -254,7 +255,7 @@ describe('molds view', () => {
     )
     // Thu and Wed are on Purple (6.3 expected), Fri on HQ (18.3 expected): Fri trails.
     expect(h.best).toEqual([2, 3])
-    expect(h.weekdays[4]!.diff).toBeCloseTo((20 - 18.3) / 30)
+    expect(h.weekdays[4].diff).toBeCloseTo((20 - 18.3) / 30)
   })
 
   it('names no weekday when every full one trails the odds', () => {

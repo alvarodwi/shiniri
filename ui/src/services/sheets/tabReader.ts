@@ -1,13 +1,14 @@
 import type { TabSpec } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { columnLetter } from '@/services/sheets/tabWriter'
-import { cellGameDay } from '@/services/stats/rules'
+import { blank, cellGameDay } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 // Every UI read of a logged tab goes through here: columns by header name, unformatted, padded.
 // See docs/decisions/0025. Writes keep their own reads and the exact header check (tabWriter).
 
 // One tab's cells below the header, by header name. Every column has the same length.
-export type Table = Record<string, unknown[]>
+export type Table = Record<string, ReadCell[]>
 // Tables by tab name.
 export type Columns = Record<string, Table>
 // `optional` columns read as blank when the tab has no such header; any other missing one throws.
@@ -17,7 +18,7 @@ export type TabRead = {
   optional?: string[]
 }
 // Fetches ranges of one spreadsheet, unformatted, in request order.
-export type ReadRanges = (api: SheetsApi, id: string, ranges: string[]) => Promise<unknown[][][]>
+export type ReadRanges = (api: SheetsApi, id: string, ranges: string[]) => Promise<ReadCell[][][]>
 
 const quoteTab = (tab: string) => `'${tab.replace(/'/g, "''")}'`
 
@@ -29,7 +30,7 @@ export const readRanges: ReadRanges = (api, id, ranges) =>
 // An in-memory copy over readRanges, for callers that always read through the cache (Stats): one
 // read per range for the copy's lifetime. A failed read is evicted so a retry refetches.
 export function memoRanges(): ReadRanges {
-  const cache = new Map<string, Promise<unknown[][]>>()
+  const cache = new Map<string, Promise<ReadCell[][]>>()
   return (api, id, ranges) => {
     const missing = [...new Set(ranges)].filter((r) => !cache.has(`${id}!${r}`))
     if (missing.length) {
@@ -98,17 +99,17 @@ export async function readTabs(
 // --- Row view ----------------------------------------------------------------------------------
 
 // A cell as trimmed text; blank reads as ''.
-export const text = (cell: unknown) => String(cell ?? '').trim()
+export const text = (cell: ReadCell) => String(cell ?? '').trim()
 // A cell as a number; blank or not a number reads as null.
-export const num = (cell: unknown) =>
-  cell === '' || cell == null || Number.isNaN(Number(cell)) ? null : Number(cell)
+export const num = (cell: ReadCell) =>
+  blank(cell) || Number.isNaN(Number(cell)) ? null : Number(cell)
 
 // One row of a table. `i` indexes the table's columns (sheet row i + 2); `day` is the game day of
 // the `date` column, or null. A column the read did not ask for reads as blank.
 export type Row = {
   i: number
   day: string | null
-  cell: (column: string) => unknown
+  cell: (column: string) => ReadCell
   text: (column: string) => string
   num: (column: string) => number | null
 }
@@ -137,7 +138,7 @@ export const datedRows = (table: Table | undefined): DatedRow[] =>
     .sort((a, b) => a.day.localeCompare(b.day) || a.i - b.i)
 
 // The newest non-blank cell of `column`: rows are appended, so the last in sheet order.
-export const latest = (rows: Row[], column: string): unknown =>
+export const latest = (rows: Row[], column: string): ReadCell =>
   rows
     .filter((r) => r.text(column) !== '')
     .at(-1)

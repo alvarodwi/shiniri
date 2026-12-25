@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 
 import { moldArt } from '@/components/gear/art'
+import ModesStale from '@/components/modes/ModesStale.vue'
 import StickyNote from '@/components/StickyNote.vue'
-import ModesStale from '@/pages/ModesStale.vue'
 import type { Modes } from '@/services/modes/modes'
 import { FLOOR_CAP } from '@/services/tower/rotation'
 import { stickerStyle } from '@/utils/sticker'

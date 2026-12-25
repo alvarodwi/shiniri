@@ -12,6 +12,7 @@ import {
   reply,
   topWithCount,
 } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 const { tab } = ANOMALY_TAB
 const ANY_BOSS = 'any boss'
@@ -86,14 +87,14 @@ const byDay = (list: Run[]) =>
   )
 const firstDay = (list: Run[]) => {
   const [day, dayRuns] = byDay(list)[0] ?? []
-  return day ? reply(formatDate(day), [dayRuns![0].line]) : reply(null)
+  return day ? reply(formatDate(day), [dayRuns[0].line]) : reply(null)
 }
 const dayLines = (days: (readonly [string, Run[]])[]) =>
   days
     .map(([day, dayRuns]) => entry(formatDate(day), formatPlural(dayRuns.length, 'run')))
     .reverse()
 
-export const distinct = (cells: unknown[]) =>
+export const distinct = (cells: ReadCell[]) =>
   [...new Set(cells.map((c) => String(c ?? '')))].filter(Boolean)
 const bosses = (cols: Columns) => distinct(cols[tab].boss)
 const fromData = (id: string, label: string, options: (cols: Columns) => string[]): Filter => ({

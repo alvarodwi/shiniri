@@ -4,9 +4,10 @@ import { bossRows, memberRows, toHits, toSeasons } from './unionView'
 
 import { UNION_RAID_TAB, UNION_SEASON_TAB } from '@/config/sheets'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
-const raid = (rows: unknown[][]) => table(UNION_RAID_TAB.headers.join(' '), rows)
-const season = (rows: unknown[][]) => table(UNION_SEASON_TAB.headers.join(' '), rows)
+const raid = (rows: ReadCell[][]) => table(UNION_RAID_TAB.headers.join(' '), rows)
+const season = (rows: ReadCell[][]) => table(UNION_SEASON_TAB.headers.join(' '), rows)
 
 // season day mode level step boss bossElement memberId nickname damage finalHit slot1..5
 const row = (

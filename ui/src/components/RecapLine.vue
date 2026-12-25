@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Art } from '@/components/gear/art'
-import Glyph from '@/components/gear/Glyph.vue'
+import GearGlyph from '@/components/gear/GearGlyph.vue'
 import type { RecapRow } from '@/services/recap/recap'
 
 // A ledger line: the change is the loudest thing on it; the game art is a big sticker stuck over the note's edge.
@@ -18,7 +18,7 @@ defineProps<{ row: RecapRow; art?: Art; index: number }>()
       <span v-if="row.value !== null" class="ink-soft text-sm">now {{ row.value }}</span>
     </span>
     <span v-if="art" class="art" :class="{ glyph: art.white }">
-      <Glyph v-if="art.white" :src="art.src" :index="index" />
+      <GearGlyph v-if="art.white" :src="art.src" :index="index" />
       <img v-else :src="art.src" alt="" class="color-art" />
     </span>
   </li>

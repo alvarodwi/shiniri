@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Mold: [date, moldType, pulls, totalSsr, ssrDetails]; NikkeDatabase: [nikke, rarity, limited]
 const run = (
   id: string,
-  rows: unknown[][],
+  rows: ReadCell[][],
   values: Record<string, string> = {},
   db = DB,
   today = '2026-11-28',
@@ -32,7 +34,7 @@ const run = (
 const compute = (...args: Parameters<typeof run>) => run(...args).answer
 const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
-const DB: unknown[][] = [
+const DB: ReadCell[][] = [
   ['Alice', 'SSR', false],
   ['Noah', 'SSR', 'FALSE'],
   ['Rapi', 'SR', false],
@@ -74,7 +76,7 @@ const lose = { ...any, result: 'lose' }
 const none = 'in 2022'
 
 // [id, values, rows, expected]
-const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
+const CASES: [string, Record<string, string>, ReadCell[][], string | null][] = [
   ['opened', all, ROWS, '23'],
   ['opened', plain, ROWS, '22'],
   ['opened', { ...any, mold: 'Perfect' }, ROWS, '1'],

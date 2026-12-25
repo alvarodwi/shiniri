@@ -26,8 +26,12 @@ RESET = timedelta(hours=3)  # the game day starts at 03:00 WIB
 PROFILE_TAB = "Profile"
 FORM = "cli-profile"
 OUTPOST_ALERT = 0.8  # storage fullness that starts the hourly Telegram message
-OUTPOST_KEY = "outpost"  # state.json: the last reading, {"at": unix seconds, "fullness": 0..1}
-MAX_READING_GAP = 2 * 3600  # an older reading may have a claim in between, so it gives no rate
+OUTPOST_KEY = (
+    "outpost"  # state.json: the last reading, {"at": unix seconds, "fullness": 0..1}
+)
+MAX_READING_GAP = (
+    2 * 3600
+)  # an older reading may have a claim in between, so it gives no rate
 
 CORPS = {1: "elysion", 2: "missilis", 3: "tetra", 4: "pilgrim", 7: "abnormal"}
 CURRENCIES = {
@@ -158,7 +162,9 @@ def raid_sync_due(store: Store, tick: datetime) -> bool:
     if tick.astimezone(WIB).strftime("%H:%M") == "03:09":
         return True
     stored = store.load_raw(f"union/{season['id']}") or {}
-    today = int(now - season["start_ts"]) // 86400  # 0-based; a season starts at the 03:00 reset
+    today = (
+        int(now - season["start_ts"]) // 86400
+    )  # 0-based; a season starts at the 03:00 reset
     # nothing stored since the reset: the 03:09 sync failed, so this tick tries again
     if stored.get("fetched_ts", 0) < season["start_ts"] + today * 86400:
         return True
@@ -277,7 +283,9 @@ async def check_outpost(
     """One hourly outpost check, its own fetch because `check_once` stops once the day is written.
     Messages every check from the threshold until claimed. Returns the log line."""
     try:
-        fullness = (await fetch_daily(client, openid))["outpost_battle_storage_fullness"]
+        fullness = (await fetch_daily(client, openid))[
+            "outpost_battle_storage_fullness"
+        ]
     except AuthError as e:
         day = game_day(now)
         _tell_cookie(store, day, load_guard(store, day), e)

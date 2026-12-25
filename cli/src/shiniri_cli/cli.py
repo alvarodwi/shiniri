@@ -353,7 +353,9 @@ class App:
         return uq.resolve_member(self.union, name)
 
     def union_search(self, cmd: Command) -> None:
-        if self.union.live:  # watch refreshes the running season's file while the shell is open
+        if (
+            self.union.live
+        ):  # watch refreshes the running season's file while the shell is open
             self._load_union()
         u, a, name = self.union, cmd.args, cmd.name
         n = None

@@ -89,8 +89,8 @@ It starts wrangler on :8788 and Vite together; Vite proxies `/api` to it and the
 Run from `ui/`:
 
 ```sh
-yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test
+yarn format && yarn check && yarn build
 ```
 
-Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `check`,
-`lint`, `typecheck` and `test` when a commit touches `ui/`. The release steps are in `CLAUDE.md`.
+Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `yarn check`
+when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. The release steps are in `CLAUDE.md`.

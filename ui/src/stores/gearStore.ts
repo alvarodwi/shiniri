@@ -18,15 +18,25 @@ function describe(c: GearCard, source: string, tab: number) {
   return piece({ ...c, manufacturer: source === 'furnace' ? c.target : c.manufacturer })
 }
 
+type State = {
+  date: string
+  source: GearSource
+  count: number
+  cards: GearCard[]
+  status: 'idle' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: { updatedRange: string; count: number; lines: string[] }[]
+}
+
 export const useGearStore = defineStore('gear', {
-  state: () => ({
+  state: (): State => ({
     date: gameDay(),
-    source: 'arms' as GearSource,
+    source: 'arms',
     count: 1,
-    cards: [newCard()] as GearCard[],
-    status: 'idle' as 'idle' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: [] as { updatedRange: string; count: number; lines: string[] }[],
+    cards: [newCard()],
+    status: 'idle',
+    error: null,
+    lastSaved: [],
   }),
 
   getters: {

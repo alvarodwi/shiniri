@@ -3,12 +3,12 @@ import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
-import EventPage from '@/pages/Event.vue'
-import ExchangePage from '@/pages/Exchange.vue'
-import MoldsPage from '@/pages/Molds.vue'
-import OrdinaryPage from '@/pages/Ordinary.vue'
-import OtherPage from '@/pages/Other.vue'
-import Social from '@/pages/Social.vue'
+import EventPage from '@/pages/EventPage.vue'
+import ExchangePage from '@/pages/ExchangePage.vue'
+import MoldsPage from '@/pages/MoldsPage.vue'
+import OrdinaryPage from '@/pages/OrdinaryPage.vue'
+import OtherPage from '@/pages/OtherPage.vue'
+import SocialPage from '@/pages/SocialPage.vue'
 import { PULL_FORMS, parseForm, readLastForm, rememberForm } from '@/services/gacha/pullForms'
 import type { PullFormKey } from '@/services/gacha/pullForms'
 import { useEventStore } from '@/stores/eventStore'
@@ -19,7 +19,7 @@ import { useOtherStore } from '@/stores/otherStore'
 import { useSocialStore } from '@/stores/socialStore'
 
 const pages = {
-  social: Social,
+  social: SocialPage,
   event: EventPage,
   ordinary: OrdinaryPage,
   mold: MoldsPage,

@@ -100,7 +100,8 @@ const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length)
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span v-if="!quiet" class="sr-only">{{ total }} </span>{{
+            <span v-if="!quiet" class="sr-only">{{ total }} </span
+            >{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
                 : `${Math.abs(total) === 1 ? 'floor' : 'floors'}, `

@@ -7,3 +7,11 @@
 ui/blabla.yml
 # Impeccable surface briefs (local design notes)
 .impeccable/surfaces/
+# Sonar: the server's address and token stay out of this public repo
+.env
+.sonar-config.json
+.scannerwork/
+# Coverage reports
+/ui/coverage/
+/cli/.coverage
+/cli/coverage.xml

@@ -51,7 +51,7 @@ const monthOptions = computed(() =>
 
 // A tap on the chosen value clears it. A year or kind that drops the chosen month/year clears it too.
 const toggle = (r: { value: string }) => (v: string) => (r.value = r.value === v ? '' : v)
-const pickKind = toggle(kind as { value: string })
+const pickKind = toggle(kind)
 const pickYear = toggle(year)
 const pickMonth = toggle(month)
 watch([kind, year], () => {
@@ -141,7 +141,7 @@ watch(noteId, (id, prev) => {
 watch([noteId, () => entries.value.length], loadNote)
 onMounted(async () => {
   await loadIndex()
-  loadNote()
+  void loadNote()
 })
 </script>
 

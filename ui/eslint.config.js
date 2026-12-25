@@ -1,60 +1,72 @@
-import js from '@eslint/js'
-import vueTsConfig from '@vue/eslint-config-typescript'
-import prettier from 'eslint-config-prettier'
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
+import { globalIgnores } from 'eslint/config'
+import skipFormatting from 'eslint-config-prettier/flat'
 import importX from 'eslint-plugin-import-x'
-import unusedImports from 'eslint-plugin-unused-imports'
 import pluginVue from 'eslint-plugin-vue'
-import globals from 'globals'
-import tseslint from 'typescript-eslint'
 
-export default [
-  {
-    ignores: ['dist', 'node_modules', 'coverage', '.wrangler'],
-  },
+const parentImport = { group: ['../*'], message: 'Import from @/ instead.' }
 
-  {
-    languageOptions: {
-      globals: globals.browser,
-    },
-  },
+export default defineConfigWithVueTs(
+  { files: ['**/*.{ts,vue}'] },
+  globalIgnores(['public/**', 'dist', 'node_modules', 'coverage', '.wrangler']),
 
-  js.configs.recommended,
-
-  ...tseslint.configs.recommended,
-
-  ...pluginVue.configs['flat/recommended'],
-
-  ...vueTsConfig(),
+  ...pluginVue.configs['flat/recommended-error'],
+  vueTsConfigs.recommendedTypeChecked,
+  skipFormatting,
 
   {
-    plugins: {
-      'import-x': importX,
-      'unused-imports': unusedImports,
-    },
-
+    plugins: { 'import-x': importX },
     rules: {
-      // imports
-      'unused-imports/no-unused-imports': 'warn',
-
       'import-x/order': [
-        'warn',
+        'error',
         {
           groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index']],
           'newlines-between': 'always',
-          alphabetize: {
-            order: 'asc',
-            caseInsensitive: true,
-          },
+          alphabetize: { order: 'asc', caseInsensitive: true },
         },
       ],
-
-      // Vue
-      'vue/multi-word-component-names': 'off',
-
-      // TS
-      '@typescript-eslint/no-explicit-any': 'off',
+      eqeqeq: 'error',
+      'no-console': ['error', { allow: ['error'] }],
+      // A failed navigation or tick has nothing to handle. Any other promise is awaited, caught or marked void.
+      '@typescript-eslint/no-floating-promises': [
+        'error',
+        {
+          allowForKnownSafeCalls: [
+            { from: 'package', name: ['push', 'replace'], package: 'vue-router' },
+            { from: 'package', name: 'nextTick', package: '@vue/runtime-core' },
+          ],
+        },
+      ],
+      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: false }],
+      // `const { form: _, ...query }` drops a key.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+      // ESLint sees a component imported from a .vue file as any. vue-tsc knows its type.
+      '@typescript-eslint/no-redundant-type-constituents': 'off',
     },
   },
-
-  prettier,
-]
+  {
+    files: ['**/*.test.ts'],
+    rules: { '@typescript-eslint/require-await': 'off' },
+  },
+  {
+    files: ['src/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [parentImport] }] },
+  },
+  {
+    files: ['src/utils/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            parentImport,
+            {
+              group: ['@/components/*', '@/layouts/*', '@/pages/*'],
+              message: 'utils/ holds logic only, see CLAUDE.md.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+)

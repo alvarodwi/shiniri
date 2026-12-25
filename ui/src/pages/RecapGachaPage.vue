@@ -100,7 +100,8 @@ const broken = ref(new Set<string>())
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span v-if="!quiet" class="sr-only">{{ total }} </span>{{
+            <span v-if="!quiet" class="sr-only">{{ total }} </span
+            >{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
                 : `${total === 1 ? 'pull' : 'pulls'}, `

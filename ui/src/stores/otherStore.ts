@@ -28,19 +28,31 @@ const newEntry = (): OtherEntry => ({
   notes: '',
 })
 
+type State = {
+  entry: OtherEntry
+  nikkes: Nikke[]
+  banners: Banner[]
+  // Free Pulls, as on Event: show every rate-up, not only the ones live on the date.
+  showAll: boolean
+  // The rate-up filled in by the date, not by hand. It never counts as unsaved input.
+  autoName: string
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+}
+
 export const useOtherStore = defineStore('other', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    banners: [] as Banner[],
-    // Free Pulls, as on Event: show every rate-up, not only the ones live on the date.
+    nikkes: [],
+    banners: [],
     showAll: false,
-    // The rate-up filled in by the date, not by hand. It never counts as unsaved input.
     autoName: '',
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
   }),
 
   getters: {

@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { FACTS, fillQuestion } from './facts'
 import type { Values } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const TODAY = '2026-12-10'
 const fact = (id: string) => FACTS.find((f) => f.id === `dupes-${id}`)!
 
-type Tabs = { tracker?: unknown[][]; pulls?: unknown[][]; roster?: unknown[][] }
+type Tabs = { tracker?: ReadCell[][]; pulls?: ReadCell[][]; roster?: ReadCell[][] }
 const HEADERS = {
   DupeTracker: 'nikke copies expected unused',
   AllPulls: 'date nikke copy',

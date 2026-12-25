@@ -13,6 +13,7 @@ import {
   reply,
   streak,
 } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 const { tab } = SPECIAL_TAB
 const ANY_BOSS = 'any boss'
@@ -248,8 +249,8 @@ export const SPECIAL_FACTS: Fact[] = [
       return reply(
         formatCount(anomaly.length + total(special, 'runs')),
         newestFirst([
-          ...anomaly.map((r): [unknown, string] => [r.date, entry(cellDate(r.date), 'Anomaly')]),
-          ...special.map((r): [unknown, string] => [
+          ...anomaly.map((r): [ReadCell, string] => [r.date, entry(cellDate(r.date), 'Anomaly')]),
+          ...special.map((r): [ReadCell, string] => [
             r.date,
             entry(cellDate(r.date), 'Special', runsText(r.runs)),
           ]),
@@ -271,11 +272,11 @@ export const SPECIAL_FACTS: Fact[] = [
       return reply(
         formatCount(sumModules(anomaly) + total(special, 'drops')),
         newestFirst([
-          ...anomaly.map((r): [unknown, string] => [
+          ...anomaly.map((r): [ReadCell, string] => [
             r.date,
             entry(cellDate(r.date), 'Anomaly', modules(r.modules)),
           ]),
-          ...special.map((r): [unknown, string] => [
+          ...special.map((r): [ReadCell, string] => [
             r.date,
             entry(cellDate(r.date), 'Special', modules(r.drops)),
           ]),

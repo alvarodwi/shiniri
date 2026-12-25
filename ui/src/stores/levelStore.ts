@@ -33,17 +33,29 @@ const dateProblem = (date: string, lastDate: string | null): string | null =>
       ? `Date is before the last logged level (${prettyDate(lastDate)}).`
       : null
 
+type State = {
+  date: string
+  last: number | null
+  lastDate: string | null
+  history: LevelPoint[]
+  target: number | null
+  note: string
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: { updatedRange: string; count: number } | null
+}
+
 export const useLevelStore = defineStore('level', {
-  state: () => ({
+  state: (): State => ({
     date: gameDay(),
-    last: null as number | null,
-    lastDate: null as string | null,
-    history: [] as LevelPoint[],
-    target: null as number | null,
+    last: null,
+    lastDate: null,
+    history: [],
+    target: null,
     note: '',
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as { updatedRange: string; count: number } | null,
+    status: 'idle',
+    error: null,
+    lastSaved: null,
   }),
 
   getters: {

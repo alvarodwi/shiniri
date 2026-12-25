@@ -23,7 +23,7 @@ const store = useGearStore()
 // The card being worked on stays open; finished ones fold to a line so the next one is in reach.
 const open = ref(0)
 const openIdx = computed(() => Math.min(open.value, store.count - 1))
-const done = (i: number) => isCardComplete(store.cards[i]!, store.source)
+const done = (i: number) => isCardComplete(store.cards[i], store.source)
 const blank = (i: number) => JSON.stringify(store.cards[i]) === JSON.stringify(newCard())
 
 // Moving on by hand lands the card at the top; moving on by itself ('nearest') only scrolls if the
@@ -40,7 +40,7 @@ async function reveal(i: number, block: ScrollLogicalPosition = 'start') {
 function advance(i: number) {
   if (!store.firstIncomplete) return
   const next = store.firstIncomplete - 1
-  if (calm()) reveal(next, 'nearest')
+  if (calm()) void reveal(next, 'nearest')
   else setTimeout(() => open.value === i && reveal(next, 'nearest'), FOLD_DELAY_MS)
 }
 
@@ -64,12 +64,12 @@ const undo = ref<{ msg: string; run: () => void } | null>(null)
 function add() {
   undo.value = null
   store.setCount(store.count + 1)
-  reveal(store.count - 1)
+  void reveal(store.count - 1)
 }
 
 // Card 1 is never removed, only cleared, so a wrong first pick can start over.
 function remove(i: number) {
-  const card = store.cards[i]!
+  const card = store.cards[i]
   if (i === 0) {
     undo.value = {
       msg: 'Cleared #1.',
@@ -78,14 +78,14 @@ function remove(i: number) {
       },
     }
     store.cards[0] = newCard()
-    reveal(0)
+    void reveal(0)
     return
   }
   undo.value = {
     msg: `Removed #${i + 1}.`,
     run: () => {
       store.restoreCard(i, card)
-      reveal(i)
+      void reveal(i)
     },
   }
   store.removeCard(i)

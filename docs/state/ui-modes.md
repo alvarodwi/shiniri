@@ -1,7 +1,7 @@
 # Modes page (`/journal/modes`)
 
 Read-only. Shows the latest campaign stages and tower floors from `Profile`, and a simulation of how
-long a manufacturer tower takes to give N shards. It writes nothing. Code: `ui/src/pages/Modes.vue` (shell with `ChapterTabs`: Progress and Tower Sim, one sheet read shared), `ModesProgress.vue`, `ModesSim.vue`, `ModesStale.vue` (the stale line with a Refresh),
+long a manufacturer tower takes to give N shards. It writes nothing. Code: `ui/src/pages/ModesPage.vue` (shell with `ChapterTabs`: Progress and Tower Sim, one sheet read shared), `ModesProgressPage.vue`, `ModesSimPage.vue`, `components/modes/ModesStale.vue` (the stale line with a Refresh),
 `ui/src/services/modes/modes.ts` (reads), `ui/src/services/modes/simulate.ts` (the simulation),
 `ui/src/services/tower/rotation.ts` (open weekdays, `DAILY_LIMIT`, `FLOOR_CAP`).
 
@@ -24,4 +24,4 @@ that row is older than today the days between are unknown, so the start is today
 **Floor cap.** `FLOOR_CAP` is a constant bumped by hand: 1550 for manufacturer towers, 1650 for Tribe,
 as of the 2026-10-29 patch. The game raises both by 100 about every three months.
 
-**Shell.** `Modes.vue` reads once and keeps both tabs alive (`KeepAlive`), so the mold pick survives a tab switch. A failed read shows the message with "Try again"; "Refresh" next to the stale line drops the `Mold` and `Profile` cache entries and reads again. A hidden "Modes" h2 heads the page.
+**Shell.** `ModesPage.vue` reads once and keeps both tabs alive (`KeepAlive`), so the mold pick survives a tab switch. A failed read shows the message with "Try again"; "Refresh" next to the stale line drops the `Mold` and `Profile` cache entries and reads again. A hidden "Modes" h2 heads the page.

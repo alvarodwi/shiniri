@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { FACTS, fillQuestion } from './facts'
 import type { Columns, Values } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const TODAY = '2026-11-28'
 const fact = (id: string) => FACTS.find((f) => f.id === `roster-${id}`)!
 
@@ -20,7 +22,7 @@ const HEADERS: Record<string, string[]> = {
     'limited',
   ],
 }
-type Tabs = Partial<Record<string, unknown[][]>>
+type Tabs = Partial<Record<string, ReadCell[][]>>
 
 const columns = (id: string, tabs: Tabs): Columns =>
   Object.fromEntries(
@@ -29,7 +31,7 @@ const columns = (id: string, tabs: Tabs): Columns =>
       Object.fromEntries(
         columns.map((name) => [
           name,
-          (tabs[tab.tab] ?? []).map((r) => r[HEADERS[tab.tab]!.indexOf(name)] ?? ''),
+          (tabs[tab.tab] ?? []).map((r) => r[HEADERS[tab.tab].indexOf(name)] ?? ''),
         ]),
       ),
     ]),
@@ -39,7 +41,7 @@ const run = (id: string, tabs: Tabs, values: Values = {}) =>
 const compute = (...args: Parameters<typeof run>) => run(...args).answer
 const breakdown = (...args: Parameters<typeof run>) => run(...args).breakdown
 
-const db = (code: number, name: string, maker: string, element: string, extra: unknown[] = []) => [
+const db = (code: number, name: string, maker: string, element: string, extra: ReadCell[] = []) => [
   code,
   name,
   extra[0] ?? 'SSR',
@@ -105,7 +107,7 @@ describe('roster facts', () => {
   })
 
   it('breaks a tie by the earliest date of the current copies, then name', () => {
-    const tied = (RosterLog: unknown[][]) =>
+    const tied = (RosterLog: ReadCell[][]) =>
       compute('next-in-line', { NikkeDatabase, RosterLog }, any)
     expect(tied([row(BASE, 1, 9), row(BASE, 4, 10), row(LATER, 1, 10)])).toBe('Ade, 1 copy away')
     // A repeated row doesn't restart the wait.

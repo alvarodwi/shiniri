@@ -52,7 +52,7 @@ describe('mintToken', () => {
     })
     const fetcher = vi.fn(async (_u: unknown, init?: RequestInit) => {
       const assertion = (init!.body as URLSearchParams).get('assertion')!
-      const claims = JSON.parse(Buffer.from(assertion.split('.')[1]!, 'base64url').toString())
+      const claims = JSON.parse(Buffer.from(assertion.split('.')[1], 'base64url').toString())
       expect(claims.iss).toBe('sa@x.iam')
       expect(claims.scope).toContain('spreadsheets')
       return Response.json({ access_token: 'tok', expires_in: 3599 })

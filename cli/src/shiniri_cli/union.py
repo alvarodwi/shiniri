@@ -217,13 +217,17 @@ async def _fetch_live(store, client, card, season, stored, now) -> str:
     if not (_ok(level) and _ok(raid)):
         return f"failed: {raid.get('msg') or level.get('msg') or 'no data'}"
     live_id = str((level["data"].get("manager_info") or {}).get("id"))
-    if live_id != sid:  # raid_list lagging the game: never file one season under another's name
+    if (
+        live_id != sid
+    ):  # raid_list lagging the game: never file one season under another's name
         return f"failed: live season mismatch ({live_id} ≠ {sid})"
     old_hits = len(((stored or {}).get("raid") or {}).get("participate_data") or [])
     new_hits = len(raid["data"].get("participate_data") or [])
     if new_hits < old_hits:
         return f"failed: fewer hits than stored ({old_hits} → {new_hits})"
-    members = await _members(client, str(card["guild_id"])) or (stored or {}).get("members")
+    members = await _members(client, str(card["guild_id"])) or (stored or {}).get(
+        "members"
+    )
     fresh = {
         "guild": card,
         "level": level["data"],

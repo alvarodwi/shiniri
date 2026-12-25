@@ -9,6 +9,7 @@ import {
 } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import {
+  blank,
   addDays,
   best,
   cellGameDay,
@@ -18,6 +19,7 @@ import {
   reply,
   streak,
 } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 const { tab } = PROFILE_TAB
 
@@ -48,7 +50,7 @@ const snapshots = (cols: Columns) =>
 const series = (cols: Columns, what: string) =>
   snapshots(cols).flatMap(({ i, day }) => {
     const cells = WHAT[what].map((name) => cols[tab][name][i])
-    return cells.some((c) => c === '' || c == null)
+    return cells.some((c) => blank(c))
       ? []
       : [{ day, value: cells.reduce<number>((sum, c) => sum + Number(c), 0) }]
   })
@@ -77,7 +79,7 @@ function rate(list: Point[]): number | null {
 
 // Server time is UTC+9, two hours ahead of takenAt's WIB. Times are ordered from the 05:00 reset.
 const RESET = 5 * 60
-function sinceReset(takenAt: unknown): number | null {
+function sinceReset(takenAt: ReadCell): number | null {
   let wib: number
   if (typeof takenAt === 'number') wib = Math.floor((takenAt % 1) * 1440 + 1e-6)
   else {

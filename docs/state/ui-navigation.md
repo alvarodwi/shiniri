@@ -13,11 +13,11 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 - Routes: `ui/src/router/index.ts`. Real routes are `/journal/*` (`/journal/raid`; `/journal/solo-raid` redirects to `/journal/raid?view=solo`; `/journal/level` and `/level` redirect to `/journal/outpost?tab=level`, the Level form being an Outpost tab), `/gacha/*`, `/stats/recap` (Journal and Gacha tabs: `ui-recap.md`, `ui-gacha-recap.md`), `/info/news`, `/info/log`, `/info/database` (`ui-database.md`), `/info/data` (`ui-read-cache.md`), `/stats/random`, `/stats/heatmap` (`ui-gacha-heatmap.md`; static paths outrank `/stats/:group` whatever the list order, tested in `nav.test.ts`), `/stats`, `/stats/:group`. `/journal/recap` and `/gacha/recap` redirect to `/stats/recap`, `/stats/gacha-heatmap` to `/stats/heatmap`, `/facts` and the retired `/stats/pinned` to `/stats/random`. Hash history.
 - Old paths: `ui/src/router/redirects.ts`; any unknown path (`NOT_FOUND`) redirects to the default page. Each old form path goes to `/gacha/pulls?form=<key>`.
   `/special` goes to `/journal/anomaly` (`redirects.test.ts`): the Special page was dropped for good.
-- Pulls page: `ui/src/pages/Pulls.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
+- Pulls page: `ui/src/pages/PullsPage.vue`, the Gacha running head and `ChapterTabs` over `PULL_FORMS`
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
-- Raid page: `ui/src/pages/Raid.vue`, the Journal running head and Solo | Rush | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
+- Raid page: `ui/src/pages/RaidPage.vue`, the Journal running head and Solo | Rush | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
-  calls `discard()`. No tab has an h2 title, and each tab page's root is a `div` inside Raid's one `<main>`. Rush is `RaidRush.vue` (`ui-raid-rush.md`); a Rush season line switches to Solo with that season picked. Union is `UnionRaid.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  calls `discard()`. No tab has an h2 title, and each tab page's root is a `div` inside Raid's one `<main>`. Rush is `RaidRushPage.vue` (`ui-raid-rush.md`); a Rush season line switches to Solo with that season picked. Union is `UnionRaidPage.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
@@ -29,11 +29,11 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   `shiniri.unionMode` and `shiniri.unionView`. The ledger stays on the paper with no ruled lines:
   hits as tally marks, each boss's `RaidBoss` art (rules in `ui-journal.md`), the
   weakness as its element icon. An opened row lists each hit with a pastel Day label, the damage, the squad and a
-  💀 sticker on a final hit. Page styles are scoped in `UnionRaid.vue`; DESIGN.md has the patterns.
-- Facts page: `/stats/random`, `ui/src/pages/Facts.vue`. Its facts, loading, cache and range presets are in
+  💀 sticker on a final hit. Page styles are scoped in `UnionRaidPage.vue`; DESIGN.md has the patterns.
+- Facts page: `/stats/random`, `ui/src/pages/FactsPage.vue`. Its facts, loading, cache and range presets are in
   `ui-stats.md`; the card, its stores and sheets in `ui-stats-card.md`.
 - Stats report: `/stats` (overview) and `/stats/:group` (one section each). See `ui-report.md`.
-- News page: `ui/src/pages/News.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
+- News page: `ui/src/pages/NewsPage.vue` over `ui/public/news/` (see `cli-tools.md`, publish_news). It fetches
   `index.json` once, filters by kind, year and month with `services/news/news.ts` (`news.test.ts`), and
   fetches a note's `.md` only when `?note=<id>` is set. The text is rendered with `marked` and sanitised with
   `DOMPurify`, both imported on demand. Months with no note are disabled; picking a kind or year that drops the
@@ -48,7 +48,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   whole sorted list (not the filter), an "All news" tape, and `BackToTop`. Opening a note scrolls to the top;
   closing it restores the list's scroll position. A failed load shows "Couldn't read the note. Try again." with
   the reason in pencil and a tape; a stale chunk (the page outlived a deploy) offers "Reload" instead.
-- Log page (`/info/log`): `ui/src/pages/Log.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
+- Log page (`/info/log`): `ui/src/pages/LogPage.vue` over `useLogStore` (`ui/src/stores/logStore.ts`): `ChapterTabs`
   per spreadsheet, newest first, infinite scroll. Saves group under a running head per day, each a
   contents line (form, leaders, time) with rows and ranges pencilled under it. The open sheet and each
   sheet's form filter live in `useLogStore` (`active`, `picked`), so they survive leaving the page for the
@@ -92,12 +92,12 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 ## Gotchas
 
-- The six form pages have a `<div>` root. `Pulls.vue` owns the page's `<main>`.
+- The six form pages have a `<div>` root. `PullsPage.vue` owns the page's `<main>`.
 - `KeepAlive` means a form's `onMounted` load runs once per visit to Pulls, not per switch. Leaving
   Pulls and returning reloads.
-- `Log.vue` loads the next chunk through `useNearBottom` (`utils/nearBottom.ts`, shared with Database and Costumes), re-checking after each chunk, and does not load while a section
+- `LogPage.vue` loads the next chunk through `useNearBottom` (`utils/nearBottom.ts`, shared with Database and Costumes), re-checking after each chunk, and does not load while a section
   has an error. Retry is the way out.
-- Adding a pull form needs a `PULL_FORMS` entry, the `pages` and `stores` maps in `Pulls.vue`, and
+- Adding a pull form needs a `PULL_FORMS` entry, the `pages` and `stores` maps in `PullsPage.vue`, and
   `isDirty` and `discard` on its store.
 - From 768px the app column (`.book` in `App.vue`) sits 40px below the top of the window, on the
   `--desk` colour. Its `::before` and `::after` draw the corner tape and `.book-ribbon` the ribbon
@@ -105,7 +105,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 ## Known gaps
 
-- `Pulls.vue`, `Log.vue`, `News.vue` and `App.vue` have no component tests (no test-utils in the repo). The
+- `PullsPage.vue`, `LogPage.vue`, `NewsPage.vue` and `App.vue` have no component tests (no test-utils in the repo). The
   tab dot, the sub-row at phone width and the scroll observer were not checked in a browser.
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by
   nickname (`ME`), not `memberId`. Own parser in `unionView.ts`, apart from `unionRaidFacts.ts`.

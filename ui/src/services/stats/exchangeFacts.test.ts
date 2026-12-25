@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === `exchange-${id}`)!
 // Exchange: [date, nikke, source]
-const run = (id: string, rows: unknown[][], source?: string) =>
+const run = (id: string, rows: ReadCell[][], source?: string) =>
   fact(id).compute(
     {
       Exchange: {

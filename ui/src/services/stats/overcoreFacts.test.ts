@@ -8,7 +8,7 @@ import { OVERCORE_LINES } from '@/config/overcoreLines'
 const TODAY = '2026-11-28'
 const fact = (id: string) => FACTS.find((f) => f.id === `overcore-${id}`)!
 const line = (level: keyof typeof OVERCORE_LINES, who: string) =>
-  OVERCORE_LINES[level][0]!.replace('{who}', who)
+  OVERCORE_LINES[level][0].replace('{who}', who)
 
 const HEADERS: Record<string, string[]> = {
   Overcore: ['date', 'source', 'nikke', 'notes'],
@@ -25,7 +25,7 @@ const columns = (id: string, tabs: Tabs): Columns =>
       Object.fromEntries(
         columns.map((name) => [
           name,
-          (tabs[tab.tab] ?? []).map((r) => r[HEADERS[tab.tab]!.indexOf(name)] ?? ''),
+          (tabs[tab.tab] ?? []).map((r) => r[HEADERS[tab.tab].indexOf(name)] ?? ''),
         ]),
       ),
     ]),
@@ -204,7 +204,7 @@ describe('overcore record facts', () => {
   })
 
   it('diary offers only NIKKE with a note', () => {
-    const options = fact('diary').filters![0]!.options as (c: Columns) => string[]
+    const options = fact('diary').filters![0].options as (c: Columns) => string[]
     const rows = [over('2024-05-01', 'Event', 'A'), over('2024-05-02', 'Event', 'B', 'x')]
     expect(options(columns('diary', { Overcore: rows }))).toEqual(['B'])
   })

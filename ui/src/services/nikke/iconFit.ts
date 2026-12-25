@@ -44,7 +44,7 @@ export function measureIcon(src: string): Promise<Glyph | null> {
           let y1 = 0
           for (let y = 0; y < h; y++) {
             for (let x = 0; x < w; x++) {
-              if (px[(y * w + x) * 4 + 3]! > 20) {
+              if (px[(y * w + x) * 4 + 3] > 20) {
                 x0 = Math.min(x0, x)
                 x1 = Math.max(x1, x + 1)
                 y0 = Math.min(y0, y)

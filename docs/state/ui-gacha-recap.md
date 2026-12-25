@@ -1,4 +1,4 @@
-# Gacha Recap (Gacha tab of `/stats/recap`, `pages/RecapGacha.vue`)
+# Gacha Recap (Gacha tab of `/stats/recap`, `pages/RecapGachaPage.vue`)
 
 ## Purpose
 
@@ -9,17 +9,18 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 `EVENT_SECTIONS`) say "None". Nothing is written. Paths are under `ui/src/`.
 
 ## Public surface
-- Page: `pages/RecapGacha.vue`, the Gacha tab of `pages/Recap.vue` (nav in `router/nav.ts`,
+
+- Page: `pages/RecapGachaPage.vue`, the Gacha tab of `pages/RecapPage.vue` (nav in `router/nav.ts`,
   `nav.test.ts`, route in `router/index.ts`). Under the note: a "Nikke obtained" strip (portraits as `photo-sticker` prints, tilted
-  by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournal.vue`'s on purpose.
+  by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournalPage.vue`'s on purpose.
 - Logic: `services/recap/gachaRecap.ts#gachaRecap(cols, costumes)` returns `{ asOf, columns: [Week, Month] }`
   or `null` (fewer than two snapshots). Each column is a `RecapColumn` (without `floors`) plus `pulls` (the headline), `nikkes` and `costumes`.
   `GACHA_RECAP_READS` lists the tabs read. Tests: `services/recap/gachaRecap.test.ts`.
 - Store: `stores/gachaRecapStore.ts`. Core tabs go through `useStatsStore().load` (`readTabs`) and the shared stats cache.
   `readCostumes` and `readNikkes` (icons) are read directly and are optional: a failure sets `artMissing`
   and only drops the art. A core failure shows the error and a Retry tape.
-- Shared with the Journal recap: `services/recap/period.ts` (`snapshots`, `period`, `blank`) and the
-  row view in `services/sheets/tabReader.ts` (`datedRows`, `num`). Shard balances come from
+- Shared with the Journal recap: `services/recap/period.ts` (`snapshots`, `period`) and the
+  row view in `services/sheets/tabReader.ts` (`datedRows`, `num`, `text`). Shard balances come from
   `hqShardsOf` / `towerShardsOf` (`services/molds/moldRows.ts`) over the Mold and Profile tables, `RecapRow`/`RecapSection` types from `recap.ts`.
 
 ## Invariants and rules
@@ -42,7 +43,7 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 - Spending dates are plain calendar dates (`cellToIsoDate`), not game days. A "Total, n purchases" row, then per-type
   rows only when there are two or more types. A `Costume`, `Costume Gacha` (a one-off purchase despite
   the name), `Event Pass` or `Mission Pass` purchase in the span gains its costume.
-- Row art: `ROW_ART` in `RecapGacha.vue` by label, drawn by the shared `RecapLine`: currency icons for gems, vouchers and mileage and their spent rows (advanced vouchers have their own), `moldArt` for mold rows. HQ shards use `perfect_hq_mold`; tower shards follow the normal or Perfect corp mold. SSR rows, copies rows and section titles have none.
+- Row art: `ROW_ART` in `RecapGachaPage.vue` by label, drawn by the shared `RecapLine`: currency icons for gems, vouchers and mileage and their spent rows (advanced vouchers have their own), `moldArt` for mold rows. HQ shards use `perfect_hq_mold`; tower shards follow the normal or Perfect corp mold. SSR rows, copies rows and section titles have none.
 - Costume art: `matchCostume` takes the owned `CostumeDatabase` costume of that Nikke (matched by name)
   released nearest on or before the purchase, `priceUsd` breaking a tie. No match gives a text row, no guess.
   If it mismatches, add a `costumeId` cell to `Spending` (not built).

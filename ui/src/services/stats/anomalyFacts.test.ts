@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 type Row = [
-  date: unknown,
+  date: ReadCell,
   boss: string,
   stage?: number,
   dropped?: boolean,

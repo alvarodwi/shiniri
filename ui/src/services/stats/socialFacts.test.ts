@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Social: [date, pulls, totalSsr, ssrDetails]; NikkeDatabase: [nikke, rarity, limited, overspec]
-const run = (id: string, rows: unknown[][], range = 'any period', db: unknown[][] = []) =>
+const run = (id: string, rows: ReadCell[][], range = 'any period', db: ReadCell[][] = []) =>
   fact(id).compute(
     {
       Social: {
@@ -40,7 +42,7 @@ const TIED = [
 const DRY = [['2026-01-01', 10, 0, '']]
 
 // [id, range, rows, expected]
-const CASES: [string, string, unknown[][], string | null][] = [
+const CASES: [string, string, ReadCell[][], string | null][] = [
   ['pulls', 'any period', ROWS, '1,250'],
   ['pulls', 'in 2025', ROWS, '110'],
   ['pulls', 'in 2022', ROWS, '0'],

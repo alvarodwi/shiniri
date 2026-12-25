@@ -159,7 +159,9 @@ def _union_command(store, monkeypatch, put):
     return sent
 
 
-def _configure_edelweiss(store, monkeypatch, cfg='{"url": "https://e", "token": "sekret"}'):
+def _configure_edelweiss(
+    store, monkeypatch, cfg='{"url": "https://e", "token": "sekret"}'
+):
     monkeypatch.delenv("EDELWEISS_URL", raising=False)
     monkeypatch.delenv("EDELWEISS_INGEST_TOKEN", raising=False)
     store.config_dir.mkdir(parents=True, exist_ok=True)
@@ -204,7 +206,9 @@ def test_union_command_without_config_is_unchanged(store, monkeypatch):
     def put(req):
         raise AssertionError("no push without config")
 
-    assert _union_command(store, monkeypatch, put) == ["no union raid running right now"]
+    assert _union_command(store, monkeypatch, put) == [
+        "no union raid running right now"
+    ]
 
 
 def test_bot_errors_never_carry_the_token():

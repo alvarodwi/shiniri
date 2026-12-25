@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { GACHA_RECAP_READS, gachaRecap, matchCostume, nikkeOfPackage } from './gachaRecap'
 
 import type { Costume } from '@/services/costume/costumeDatabase'
+import type { ReadCell } from '@/types/sheet'
 
-type Cells = Record<string, unknown>
+type Cells = Record<string, ReadCell>
 const by = (rows: Cells[], names: string[]) =>
   Object.fromEntries(names.map((n) => [n, rows.map((r) => r[n] ?? '')]))
 const tabs = (data: Record<string, Cells[]>) =>

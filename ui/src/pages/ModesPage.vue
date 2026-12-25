@@ -3,8 +3,8 @@ import { onMounted, ref } from 'vue'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
 import { MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
-import ModesProgress from '@/pages/ModesProgress.vue'
-import ModesSim from '@/pages/ModesSim.vue'
+import ModesProgressPage from '@/pages/ModesProgressPage.vue'
+import ModesSimPage from '@/pages/ModesSimPage.vue'
 import { readModes, type Modes } from '@/services/modes/modes'
 import { cachedSheetsApi, readCache } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
@@ -70,13 +70,13 @@ onMounted(load)
     >
       <!-- Kept alive, so the mold count and the filled tracks survive a tab switch. -->
       <KeepAlive>
-        <ModesProgress
+        <ModesProgressPage
           v-if="current === 'progress'"
           :modes="modes"
           :reading="reading"
           @refresh="refresh"
         />
-        <ModesSim v-else :modes="modes" :reading="reading" @refresh="refresh" />
+        <ModesSimPage v-else :modes="modes" :reading="reading" @refresh="refresh" />
       </KeepAlive>
     </div>
   </main>

@@ -6,8 +6,9 @@ import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
-const t = (rows: unknown[][]) => table(EQUIP_COMPARE_TAB.headers.join(' '), rows)
+const t = (rows: ReadCell[][]) => table(EQUIP_COMPARE_TAB.headers.join(' '), rows)
 
 describe('toEquipRows', () => {
   it('reads numbers, treats blanks and errors as 0, drops empty triples', () => {

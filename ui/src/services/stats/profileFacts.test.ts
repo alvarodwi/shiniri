@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
-type Row = Record<string, unknown>
+type Row = Record<string, ReadCell>
 const run = (id: string, rows: Row[], values: Record<string, string>) =>
   fact(id).compute(
     {

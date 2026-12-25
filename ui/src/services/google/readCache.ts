@@ -23,11 +23,11 @@ export interface CacheStore {
 export function memoryStore(): CacheStore {
   const m = new Map<string, CacheEntry>()
   return {
-    get: async (k) => m.get(k),
-    set: async (e) => void m.set(e.key, e),
-    delete: async (k) => void m.delete(k),
-    list: async () => [...m.values()],
-    clear: async () => m.clear(),
+    get: (k) => Promise.resolve(m.get(k)),
+    set: (e) => Promise.resolve(void m.set(e.key, e)),
+    delete: (k) => Promise.resolve(void m.delete(k)),
+    list: () => Promise.resolve([...m.values()]),
+    clear: () => Promise.resolve(m.clear()),
   }
 }
 
@@ -38,14 +38,15 @@ export function idbStore(name = 'shiniri-read-cache'): CacheStore {
       const req = indexedDB.open(name, 1)
       req.onupgradeneeded = () => req.result.createObjectStore('reads', { keyPath: 'key' })
       req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
+      req.onerror = () => reject(req.error ?? new Error('Could not open the read cache'))
     }))
   const run = async <T>(mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRequest<T>) => {
     const tx = (await open()).transaction('reads', mode)
     const req = op(tx.objectStore('reads'))
     return new Promise<T>((resolve, reject) => {
       tx.oncomplete = () => resolve(req.result)
-      tx.onerror = tx.onabort = () => reject(tx.error)
+      tx.onerror = tx.onabort = () =>
+        reject(tx.error ?? new Error('Read cache transaction aborted'))
     })
   }
   return {

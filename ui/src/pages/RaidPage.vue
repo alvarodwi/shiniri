@@ -3,9 +3,9 @@ import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
-import RaidRush from '@/pages/RaidRush.vue'
-import SoloRaid from '@/pages/SoloRaid.vue'
-import UnionRaid from '@/pages/UnionRaid.vue'
+import RaidRushPage from '@/pages/RaidRushPage.vue'
+import SoloRaidPage from '@/pages/SoloRaidPage.vue'
+import UnionRaidPage from '@/pages/UnionRaidPage.vue'
 import { allowSwitch } from '@/services/gacha/pullForms'
 import { RAID_VIEWS, parseView, readLastView, rememberView } from '@/services/unionRaid/raidView'
 import type { RaidViewKey } from '@/services/unionRaid/raidView'
@@ -57,9 +57,9 @@ function openSeason(season: number) {
     </header>
     <div :id="`raid-panel-${current}`" role="tabpanel" :aria-labelledby="`raid-tab-${current}`">
       <KeepAlive>
-        <SoloRaid v-if="current === 'solo'" :focus="focus" />
-        <RaidRush v-else-if="current === 'rush'" @open="openSeason" />
-        <UnionRaid v-else />
+        <SoloRaidPage v-if="current === 'solo'" :focus="focus" />
+        <RaidRushPage v-else-if="current === 'rush'" @open="openSeason" />
+        <UnionRaidPage v-else />
       </KeepAlive>
     </div>
   </main>

@@ -22,9 +22,10 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
 
 Add a `TabSpec` in `src/config/sheets.ts` (exact headers), pure row logic in
 `src/services/<form>/`, a store in `src/stores/`, a page in `src/pages/`, components in
-`src/components/<form>/`, and a route. A pull form (a gacha tab) has no route of its own: add it
-to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
-`src/pages/Pulls.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
+`src/components/<form>/`, and a route. Every component in `src/pages/` ends in `Page`, tabs included
+(`SoloRaidPage.vue`); a part that pages embed goes in `src/components/`. A pull form
+(a gacha tab) has no route of its own: add it to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
+`src/pages/PullsPage.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
 Outpost (`components/level/LevelForm.vue`), with no page or route of its own. `services/google` and `services/sheets` should not need
 changes.
 
@@ -43,11 +44,12 @@ dashboard), label every input, and hide sheet links on small screens.
 
 ## Checks
 
-- `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`, run from `ui/`.
-  `yarn check` is Prettier only; `yarn typecheck` is the fast type check (`vue-tsc -b`, the first half of `build`).
+- `yarn format && yarn check && yarn build`, run from `ui/`.
+  `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
+- Import rules, enforced by ESLint: import from `@/`, never `../`, and `src/utils/` holds logic only, so it
+  imports nothing from `components/`, `layouts/` or `pages/`. Fix a finding in the code; don't disable or relax a rule.
 - Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
-- A pre-commit hook (`.githooks/pre-commit`) runs `check`, `lint` (warnings fail), `typecheck` and `test`
-  when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
+- A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in
   are verified by hand against a sheet copy.
 - Pre-merge check for the owner: log a few runs against the sheet copy and confirm the rows land

@@ -1,6 +1,7 @@
 # 0010 No LLM summaries of patch notes
 
 ## Context
+
 `cli/tools/summarize.py` ran one `claude -p` call per patch note and wrote a Markdown summary (new NIKKEs,
 costumes, events, raids, shop, gameplay changes) to `cli/data/summaries/`. The owner read them to fill
 `releaseDate` and `source` in `NikkeDatabase` and `CostumeDatabase`, and they were the only source of past
@@ -12,6 +13,7 @@ The game's own calendar (`GetCalendarDetail`, see `docs/cdn-map.md`) lists runni
 costume reruns with unix times and resource ids, so no text has to be read.
 
 ## Decision
+
 - `summarize.py`, `summary_prompt.md` and `test_summarize.py` are removed. `data/summaries/` is no longer
   produced or read; the owner's existing files there are left alone.
 - Banners come from the calendar (`banners` in the shell, `docs/state/cli-shell.md`). The old banners were
@@ -21,6 +23,7 @@ costume reruns with unix times and resource ids, so no text has to be read.
   note itself in `data/parsed/news/` (`docs/new-patch.md`).
 
 ## Consequences
+
 - The calendar never lists past banners, so `banners` must run at least every two weeks. A skipped run loses
   a banner for good; only a patch note read by hand can recover it.
 - Banners before the backfill's reach, and banners the summaries missed (reruns, a banner that a summary
@@ -31,6 +34,7 @@ costume reruns with unix times and resource ids, so no text has to be read.
 - Summaries can be brought back from git history if a need returns; nothing else depends on them.
 
 ## Rejected
+
 - Keep the summaries beside the calendar. Two sources for one fact, one of them unreliable, and a paid
   Claude call per patch for text nobody now needs.
 - Backfill reruns by re-prompting. The old notes are not worth another pass over 94 notes.

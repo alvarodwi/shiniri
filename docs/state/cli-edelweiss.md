@@ -19,7 +19,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   "union/1000046.json": ...}`, keyed by path under `data/raw/json/`). A hash is saved after each `204`,
   so the first run is the backfill and a failure retries next check. It stops at the first non-204 or
   network error and never raises. One log line: `edelweiss: pushed 2 (1000046, raid_list)`,
-  `edelweiss: up to date`, `edelweiss: 401 on 1000046`, or both joined by ` · `. Errors log only their
+  `edelweiss: up to date`, `edelweiss: 401 on 1000046`, or both joined by a spaced `·`. Errors log only their
   type name, so the token never reaches the log.
 - Live season fetch (`fetch_union(..., live_only=True)`), first in the Edelweiss step and only when its
   config is on: every check, whether or not the profile row is written or dailies are done, so
@@ -47,6 +47,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   `raid sync: <ErrorType>: <message>` when the fetch raises or a stored or config file is unreadable (no push then). The next tick tries again.
   A sync is about 4 blablalink calls, so the hard mode day makes about 576 for the raid instead of 96.
   No rate limit is documented; if blablalink starts refusing, go back to hourly first.
+
 - Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves

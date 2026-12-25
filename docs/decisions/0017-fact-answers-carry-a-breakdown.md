@@ -1,10 +1,12 @@
 # 0017 Every fact answer carries a breakdown; ties name the earliest and disclose the rest
 
 ## Context
+
 A fact gave one line and no way to see which rows made it. Ties went silently to the earliest row
 (`firstMax`), so a tied superlative looked like a clear winner.
 
 ## Decision
+
 - `compute` returns `{ answer, breakdown: { tied, rows } }` for every fact, not only some. `answer`
   is the same string as before.
 - Ties still go to the earliest item. `allMax` in `rules.ts` returns every top item; the superlative
@@ -15,6 +17,7 @@ A fact gave one line and no way to see which rows made it. Ties went silently to
   Stats report to rank and sum (ADR 0013). The Facts card ignores it.
 
 ## Rejected
+
 - Optional breakdowns, added over time: the card would explain some answers and not others.
 - Naming every tied item in the answer, or switching ties to the latest: long answers, and every
   existing tie test changes meaning.

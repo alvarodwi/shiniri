@@ -59,9 +59,9 @@ describe('readBanners', () => {
     expect(await readBanners(answer({ ok: false }))).toEqual([])
     expect(await readBanners(answer({ ok: true, json: async () => ({}) }))).toEqual([])
     expect(
-      await readBanners((async () => {
+      await readBanners(async () => {
         throw new Error('offline')
-      }) as typeof fetch),
+      }),
     ).toEqual([])
   })
 })

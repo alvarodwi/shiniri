@@ -2,7 +2,7 @@
 
 Calculators for the passive-resource boxes (1H, 2H, 4H, 8H, 12H, 24H), the investment funds
 (CG supply boxes and growth sets) and for synchro level-ups, plus the Level form. The calculators
-write nothing to the sheet; the Level form writes `LevelLog` (`ui-journal.md`). Code: `ui/src/pages/Outpost.vue`,
+write nothing to the sheet; the Level form writes `LevelLog` (`ui-journal.md`). Code: `ui/src/pages/OutpostPage.vue`,
 `ui/src/components/outpost/` (`LevelUpSim.vue`, `CountInput.vue`, `CurrencyAmount.vue`,
 `EachHint.vue`), `ui/src/services/outpost/outpost.ts`, `ui/src/components/level/LevelForm.vue`. The
 Level-up sim tab and its Pace note: `ui-level-up-sim.md`.
@@ -10,7 +10,7 @@ Level-up sim tab and its Pace note: `ui-level-up-sim.md`.
 In-page tabs, **Resource gen**, **Level-up sim** and **Level**, in that order, opening on Resource gen; all
 kept mounted (`v-show`) so typed values survive a switch. `?tab=<gen|sim|level>` opens one tab once and is
 then dropped from the URL (like Raid's `?view=`); clicking a tab writes nothing to the URL. `/journal/level` and
-`/level` redirect to `?tab=level`. `Outpost.vue` owns the outpost level, the box counts, the sheet reads and
+`/level` redirect to `?tab=level`. `OutpostPage.vue` owns the outpost level, the box counts, the sheet reads and
 the `levelStore` load (the form and the sim's Pace note share it); the sim only reads the counts, so boxes
 set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, so the
 Level tab still logs.
@@ -60,7 +60,7 @@ are `sticker-sm`.
   those hours; each row shows what one set gives per resource, led by the currency icon. Their worth is
   `fundsTotal`; `total` does not include it. Both counts live in the same `shiniri.outpost.boxes` key, and saves from
   before them read as none (`cleanCounts`).
-- The Total is a sticky strip at the bottom of Resource gen (`savebar`, so the answer stays in view while counts are typed): headed Total and set like a ledger sum: each resource named small with its currency icon, its figure bold below (fluid, so nine digits fit a 320px phone), a double ink rule under the row; then a `TapGroup` `box` toggle, + Boxes or + Funds, and Clear counts. The toggle is the same `mode` as the sim's Resources to use, owned by `Outpost.vue` (`outpost.ts#MODES`, `readMode`, key `shiniri.outpost.useBoxes`): picking one moves the other, and + Boxes on the sim's In hand turns it to + Boxes. Clear counts zeroes every count and turns into Undo clear until the next edit.
+- The Total is a sticky strip at the bottom of Resource gen (`savebar`, so the answer stays in view while counts are typed): headed Total and set like a ledger sum: each resource named small with its currency icon, its figure bold below (fluid, so nine digits fit a 320px phone), a double ink rule under the row; then a `TapGroup` `box` toggle, + Boxes or + Funds, and Clear counts. The toggle is the same `mode` as the sim's Resources to use, owned by `OutpostPage.vue` (`outpost.ts#MODES`, `readMode`, key `shiniri.outpost.useBoxes`): picking one moves the other, and + Boxes on the sim's In hand turns it to + Boxes. Clear counts zeroes every count and turns into Undo clear until the next edit.
 - Every hint under a count (boxes, Challenger, CG supply) is `EachHint.vue`: the currency
   icon of what one box pays out, then the number, no word. The icon and number are
   `CurrencyAmount.vue`, which the growth-set rows reuse (with the currency name as the icon's alt
@@ -105,7 +105,7 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
   columns. Nothing enforces it.
 - Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key and
-  `Outpost.vue#growthWorth`. The pages and components are checked by hand in mock mode.
+  `OutpostPage.vue#growthWorth`. The pages and components are checked by hand in mock mode.
 - The box images (`ui/public/img/items/cases/`: `challenger_box`, `cg_supply_box`, `growth_set_box`)
   have no entry in `docs/cdn-map.md`, and `cg_supply_box.webp` is currently a byte copy of
   `challenger_box.webp`.

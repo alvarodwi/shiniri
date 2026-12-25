@@ -15,14 +15,23 @@ import { gameDay } from '@/utils/gameDay'
 
 const newEntry = (): SocialEntry => ({ date: gameDay(), times: '', names: [], notes: '' })
 
+type State = {
+  entry: SocialEntry
+  nikkes: Nikke[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+}
+
 export const useSocialStore = defineStore('social', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
+    nikkes: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
   }),
 
   getters: {

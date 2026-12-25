@@ -1,6 +1,7 @@
 import type { Columns, Filter } from '@/services/stats/facts'
 import { formatDate } from '@/services/stats/format'
 import { cellGameDay } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 // Range presets resolve against the game day (`today`, YYYY-MM-DD from gameDay): weeks start on
 // Monday, months are calendar months. cellGameDay places a cell.
@@ -52,7 +53,7 @@ export function dateFields(range: string | undefined, today: string): [string, s
 }
 
 // Predicate over a raw date cell. Blank cells are never in range, "any period" included.
-export function inRange(range: string, today: string): (cell: unknown) => boolean {
+export function inRange(range: string, today: string): (cell: ReadCell) => boolean {
   const [from, to] = bounds(range, today)
   return (cell) => {
     const day = cellGameDay(cell)
@@ -73,7 +74,7 @@ export const chipText = (range: string) => (isCustomRange(range) ? rangeText(ran
 
 // The Date range filter. `dates` picks the fact's date cells, which give the years; `quick: false`
 // hides the presets (finished history).
-export const dateRange = (dates: (cols: Columns) => unknown[], { quick = true } = {}): Filter => ({
+export const dateRange = (dates: (cols: Columns) => ReadCell[], { quick = true } = {}): Filter => ({
   id: 'range',
   label: 'Date range',
   kind: 'dateRange',

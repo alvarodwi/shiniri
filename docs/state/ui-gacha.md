@@ -34,10 +34,10 @@ apricot note, eased into view after a beat when it is off screen.
 
 ## Public surface
 
-| Form | Tab(s) written |
-| --- | --- |
+| Form                                            | Tab(s) written                                                                   |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | Event, Ordinary, Molds, Social, Other, Exchange | `Event`, `Ordinary`, `Mold`, `Social`, `Extra`, `Exchange`, each plus `Overcore` |
-| Spending (`spendingStore`) | `Spending` |
+| Spending (`spendingStore`)                      | `Spending`                                                                       |
 
 - Overcore: `checkOvercores` in `services/overcore/overcore.ts`, used by the six pull stores. Lines:
   `config/overcoreLines.ts`.

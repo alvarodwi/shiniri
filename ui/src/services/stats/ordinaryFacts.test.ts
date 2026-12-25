@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // Ordinary: [date, gems, tickets, pulls, totalSsr, ssrDetails];
 // NikkeDatabase: [nikke, rarity, limited, overspec]
 const run = (
   id: string,
-  rows: unknown[][],
+  rows: ReadCell[][],
   values: Record<string, string> = {},
   db = DB,
   today = '2026-11-28',
@@ -35,7 +37,7 @@ const run = (
 const compute = (...args: Parameters<typeof run>) => run(...args).answer
 const rows = (...args: Parameters<typeof run>) => run(...args).breakdown.rows
 
-const DB: unknown[][] = [
+const DB: ReadCell[][] = [
   ['Alice', 'SSR', false, true],
   ['Noah', 'SSR', 'FALSE', 'TRUE '],
   ['Frima', 'SSR', '', ''],
@@ -66,7 +68,7 @@ const gems = { ...any, currency: 'gems' }
 const none = { range: 'in 2022' }
 
 // [id, values, rows, expected]
-const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
+const CASES: [string, Record<string, string>, ReadCell[][], string | null][] = [
   ['pulls', gems, ROWS, '3,450'],
   ['pulls', { ...any, currency: 'tickets' }, ROWS, '64'],
   ['pulls', { ...any, currency: 'pulls' }, ROWS, '76'],

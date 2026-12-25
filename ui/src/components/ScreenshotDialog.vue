@@ -39,7 +39,7 @@ async function take(file: File | null | undefined) {
     const result = props.reader(ctx.getImageData(0, 0, canvas.width, canvas.height))
     if (typeof result === 'string') error.value = result
     else {
-      emit('read', result as T)
+      emit('read', result)
       viewer.value?.close()
     }
   } catch {
@@ -52,7 +52,7 @@ async function take(file: File | null | undefined) {
 // Clearing the input lets the same file be picked again after a failed read.
 function pick(e: Event) {
   const input = e.target as HTMLInputElement
-  take(input.files?.[0])
+  void take(input.files?.[0])
   input.value = ''
 }
 

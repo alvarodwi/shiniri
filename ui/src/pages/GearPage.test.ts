@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp, nextTick } from 'vue'
 
-import Gear from './Gear.vue'
+import GearPage from './GearPage.vue'
 
 import { useGearStore } from '@/stores/gearStore'
 
@@ -18,7 +18,7 @@ describe('Gear page', () => {
     const store = useGearStore()
     store.setCount(2)
     const el = document.createElement('div')
-    createApp(Gear).use(pinia).mount(el)
+    createApp(GearPage).use(pinia).mount(el)
     const first = () => el.querySelector('#gear-card-0')!
     expect(first().textContent).not.toContain('Pick the')
 

@@ -1,16 +1,16 @@
 import { datedRows } from '@/services/sheets/tabReader'
 import { formatDate } from '@/services/stats/format'
 import { addDays } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 // Span logic shared by the Journal recap and the Gacha recap: Profile snapshots, the baseline and
 // the span text. Both columns anchor on the latest snapshot, never on today.
 
-export type Snapshot = Record<string, unknown> & { day: string }
+export type Snapshot = Record<string, ReadCell> & { day: string }
 
-export const blank = (cell: unknown) => cell === '' || cell === null || cell === undefined
 // The latest snapshot of each game day, oldest first, carrying only `columns`.
 export function snapshots(
-  cols: Record<string, unknown[]> | undefined,
+  cols: Record<string, ReadCell[]> | undefined,
   columns: string[],
 ): Snapshot[] {
   const byDay = new Map<string, Snapshot>()

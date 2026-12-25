@@ -2,9 +2,9 @@
 import { computed, ref } from 'vue'
 
 import { moldArt } from '@/components/gear/art'
+import ModesStale from '@/components/modes/ModesStale.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import ModesStale from '@/pages/ModesStale.vue'
 import type { Modes } from '@/services/modes/modes'
 import { moldCeiling, SHARDS_PER_MOLD, simulate, type Sim } from '@/services/modes/simulate'
 import { formatCount, formatDate } from '@/services/stats/format'

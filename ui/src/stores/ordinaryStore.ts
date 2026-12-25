@@ -24,19 +24,31 @@ const newEntry = (): OrdinaryEntry => ({
   notes: '',
 })
 
+type State = {
+  entry: OrdinaryEntry
+  nikkes: Nikke[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+  // The silver mileage balance before this entry; null when unknown.
+  mileage: Mileage | null
+  // The gem and recruit voucher balances before this entry; null when unknown.
+  gems: Mileage | null
+  tix: Mileage | null
+}
+
 export const useOrdinaryStore = defineStore('ordinary', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
-    // The silver mileage balance before this entry; null when unknown.
-    mileage: null as Mileage | null,
-    // The gem and recruit voucher balances before this entry; null when unknown.
-    gems: null as Mileage | null,
-    tix: null as Mileage | null,
+    nikkes: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
+    mileage: null,
+    gems: null,
+    tix: null,
   }),
 
   getters: {

@@ -21,9 +21,10 @@ import {
 import { period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
-import { datedRows, num } from '@/services/sheets/tabReader'
+import { datedRows, num, text } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatMoney, formatSigned, formatSignedShort } from '@/services/stats/format'
+import type { ReadCell } from '@/types/sheet'
 
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
 export const shardLabel = (type: string) =>
@@ -75,8 +76,7 @@ export type GachaRecap = { asOf: string; columns: GachaColumn[] } | null
 
 // Each of these purchases gains its costume ("Costume Gacha" is a one-off buy despite the name).
 const GAINED_TYPES = ['Costume', 'Costume Gacha', 'Event Pass', 'Mission Pass']
-type Cols = Record<string, unknown[]> | undefined
-const text = (c: unknown) => String(c ?? '').trim()
+type Cols = Record<string, ReadCell[]> | undefined
 const sumOf = (cols: Cols, key: string, rows: { i: number }[]) =>
   rows.reduce((n, r) => n + (num(cols?.[key]?.[r.i]) ?? 0), 0)
 
