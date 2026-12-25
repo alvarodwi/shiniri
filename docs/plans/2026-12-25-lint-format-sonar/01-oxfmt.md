@@ -34,7 +34,7 @@ Spec: `../2026-12-25-lint-format-sonar.md`
 
 ## Acceptance
 
-- [ ] `yarn check`, `yarn lint`, `yarn typecheck`, `yarn build` and `yarn test` pass from `ui/`.
-- [ ] `docs/plans/archive/` and `ui/public/` are untouched.
-- [ ] `git grep -i prettier` finds only `eslint-config-prettier`, the archive, this plan, `ui/yarn.lock`
+- [x] `yarn check`, `yarn lint`, `yarn typecheck`, `yarn build` and `yarn test` pass from `ui/`.
+- [x] `docs/plans/archive/` and `ui/public/` are untouched.
+- [x] `git grep -i prettier` finds only `eslint-config-prettier`, the archive, this plan, `ui/yarn.lock`
       and `ui/public/`.

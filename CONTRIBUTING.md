@@ -18,6 +18,8 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
 
 - Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then checks commits
   that touch `ui/`.
+- Once per clone: `git config blame.ignoreRevsFile .git-blame-ignore-revs`, so `git blame` skips the
+  formatting commits.
 - Web app, from `ui/`: `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`. For
   changes that write to the sheet, also log a few runs against a **copy** of the journal and
   confirm the rows land directly below the existing data, with nothing else changed.
