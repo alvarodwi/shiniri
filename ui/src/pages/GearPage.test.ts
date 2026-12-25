@@ -1,36 +1,21 @@
-import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createApp, nextTick } from 'vue'
-
-import GearPage from './GearPage.vue'
+import { expect, it, vi } from 'vitest'
 
 import { useGearStore } from '@/stores/gearStore'
+import { group, openApp, text } from '@/testing/app'
 
-describe('Gear page', () => {
-  beforeEach(() => {
-    HTMLElement.prototype.scrollIntoView = () => {}
-    window.matchMedia = (() => ({ matches: true })) as unknown as typeof window.matchMedia
-  })
+it('folds a finished card, opens the next one and counts progress', async () => {
+  const app = await openApp('/journal/gear')
+  useGearStore().setCount(2)
+  await app.vm.$nextTick()
+  const first = () => app.get('#gear-card-0')
+  const edit = () => first().find('[aria-label^="Edit Item 1"]')
+  expect(text(first())).not.toContain('Pick the')
 
-  it('folds a finished card, opens the next one and counts progress', async () => {
-    const pinia = createPinia()
-    setActivePinia(pinia)
-    const store = useGearStore()
-    store.setCount(2)
-    const el = document.createElement('div')
-    createApp(GearPage).use(pinia).mount(el)
-    const first = () => el.querySelector('#gear-card-0')!
-    expect(first().textContent).not.toContain('Pick the')
+  for (const part of ['slot', 'manufacturer', 'class'])
+    await group(app, `Item 1 Gear ${part}`).get('button').trigger('click')
+  await vi.waitFor(() => expect(edit().exists()).toBe(true))
+  expect(text(app)).toContain('Finish item 2 ›')
 
-    for (const label of ['Item 1 Gear slot', 'Item 1 Gear manufacturer', 'Item 1 Gear class']) {
-      el.querySelector<HTMLElement>(`[aria-label="${label}"] button`)!.click()
-      await nextTick()
-    }
-    expect(first().querySelector('[aria-label^="Edit Item 1"]')).not.toBeNull()
-    expect(el.textContent).toContain('Finish item 2 ›')
-
-    first().querySelector<HTMLElement>('[aria-label^="Edit Item 1"]')!.click()
-    await nextTick()
-    expect(first().querySelector('[aria-label^="Edit Item 1"]')).toBeNull()
-  })
+  await edit().trigger('click')
+  expect(edit().exists()).toBe(false)
 })
