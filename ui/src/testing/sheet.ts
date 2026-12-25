@@ -80,14 +80,18 @@ type CostumeCells = {
   costumeId: number
   nikke: string
   costumeName: string
+  grade: string
+  source: string
+  image: string
   owned: boolean
   releaseDate: string
+  priceUsd: number | string
 }
 
-/** Rows of CostumeDatabase, all owned unless they say otherwise. */
+/** Rows of CostumeDatabase with the owner's price column, all owned unless they say otherwise. */
 export const costumes = (...given: Partial<CostumeCells>[]): Tab =>
   rows(
-    COSTUME_DATABASE_TAB,
+    { ...COSTUME_DATABASE_TAB, headers: [...COSTUME_DATABASE_TAB.headers, 'priceUsd'] },
     ...given.map((cells, i) => ({
       costumeId: i + 1,
       nikke: 'Rapi',
