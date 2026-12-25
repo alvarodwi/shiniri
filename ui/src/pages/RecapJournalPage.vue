@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted } from 'vue'
 
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -7,6 +7,7 @@ import TapGroup from '@/components/TapGroup.vue'
 import { color, corpArt, currencyArt, recycleArt, rockArt, white } from '@/services/art/art'
 import type { Art } from '@/services/art/art'
 import { useRecapStore } from '@/stores/recapStore'
+import { useCountUp } from '@/utils/useCountUp'
 
 const store = useRecapStore()
 onMounted(() => store.load())
@@ -54,23 +55,7 @@ for (const r of RECYCLE_ROWS) ROW_ART[r] = color(recycleArt(r))
 
 // The headline is floors climbed across all five towers.
 const total = computed(() => column.value?.floors ?? 0)
-// The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
-const shown = ref(0)
-watch(
-  total,
-  (to) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !to)
-      return void (shown.value = to)
-    const t0 = performance.now()
-    const tick = (t: number) => {
-      const k = Math.min((t - t0) / 700, 1)
-      shown.value = Math.round(to * (1 - (1 - k) ** 4))
-      if (k < 1) requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-  },
-  { immediate: true },
-)
+const shown = useCountUp(total)
 
 const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length) ?? false)
 </script>

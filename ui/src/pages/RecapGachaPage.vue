@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -11,6 +11,7 @@ import { openedLabel, shardLabel } from '@/services/recap/gachaRecap'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'
 import { MOLD_TYPES } from '@/types/molds'
 import { stickerStyle } from '@/utils/sticker'
+import { useCountUp } from '@/utils/useCountUp'
 
 const store = useGachaRecapStore()
 onMounted(() => store.load())
@@ -53,23 +54,7 @@ for (const t of MOLD_TYPES) {
 
 // The headline is the span's recruit pulls.
 const total = computed(() => column.value?.pulls ?? 0)
-// The headline figure counts up from 0 when a note is pressed on; reduced motion shows it at once.
-const shown = ref(0)
-watch(
-  total,
-  (to) => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !to)
-      return void (shown.value = to)
-    const t0 = performance.now()
-    const tick = (t: number) => {
-      const k = Math.min((t - t0) / 700, 1)
-      shown.value = Math.round(to * (1 - (1 - k) ** 4))
-      if (k < 1) requestAnimationFrame(tick)
-    }
-    requestAnimationFrame(tick)
-  },
-  { immediate: true },
-)
+const shown = useCountUp(total)
 
 const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length) ?? false)
 // Images whose file is missing fall back to the text line.
