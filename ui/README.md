@@ -93,4 +93,4 @@ yarn format && yarn check && yarn build
 ```
 
 Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `yarn check`
-when a commit touches `ui/`. The release steps are in `CLAUDE.md`.
+when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. The release steps are in `CLAUDE.md`.

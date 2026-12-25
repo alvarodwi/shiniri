@@ -16,8 +16,8 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
 
 ## Checks
 
-- Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then runs the checks
-  below for each part a commit touches, `ui/` and `cli/`.
+- Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then runs
+  `yarn check` when a commit touches `ui/`, and Ruff (check only) and pytest when it touches `cli/`.
 - Once per clone: `git config blame.ignoreRevsFile .git-blame-ignore-revs`, so `git blame` skips the
   formatting commits.
 - Web app, from `ui/`: `yarn format && yarn check && yarn build`. `yarn check` runs the format check, ESLint, the
