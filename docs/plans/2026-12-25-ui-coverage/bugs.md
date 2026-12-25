@@ -132,3 +132,50 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What should: a label that asks for the synchro level.
 - Steps: open the Level tab on a sheet with no levels.
 - Where: the `v-else` label for `level-target` in `ui/src/components/level/LevelForm.vue`. `OutpostPage.test.ts` finds the field by it.
+
+## A failed save on Solo Raid reads as a failed read on Rush
+
+- What happens: after a refused or failed save, Rush says "Couldn't read the sheet again, so this is the last read.", though no
+  read failed. Back on Solo, the form is empty but still shows the error and "Try again: Save season".
+- What should: Rush speaks only of reads, and discarding the entry discards its error.
+- Steps: fill in Solo, cut the connection, Save, switch to Rush and choose OK.
+- Where: `ui/src/pages/RaidRushPage.vue` takes any `error` status as a failed read, and `discard` in
+  `ui/src/stores/soloRaidStore.ts` keeps `error` and `status`. `discard` also runs when nothing was typed, so it can't just clear
+  them: the error of a failed read has to stay.
+
+## Solo Raid cannot read the sheet again once it has seasons
+
+- What happens: opened after Rush, with a read that fails, Solo shows the form with the error and a disabled "Try again: Save
+  season". It has no way to read again; Rush does. Likewise, a season logged on another device is refused with "Season 37 is
+  already logged.", and the form stays on 37 with an enabled button that is refused every time. Only leaving Raid, or a
+  reload of the page, moves it on. Nothing wrong is saved.
+- What should: a way to read the sheet again in both cases, keeping what was typed.
+- Steps: open Rush, cut the connection, open Solo. Or fill in Solo on two devices and save on both.
+- Where: `unread` in `ui/src/pages/SoloRaidPage.vue` needs a season of null, `save` in `ui/src/stores/soloRaidStore.ts` doesn't load after a
+  refusal, and `<KeepAlive>` in `ui/src/pages/RaidPage.vue` runs `onMounted` once per visit. Like the pull forms above.
+
+## An old Solo Raid bookmark does nothing while Raid is open
+
+- What happens: with Raid open on Union, `/#/solo-raid` in the same browser tab changes the address to `/journal/raid?view=solo` and
+  nothing else. The query stays.
+- What should: Solo opens and the address is clean, as from any other page. A changed Solo form still asks.
+- Steps: open Raid on Union, type `/#/solo-raid` in the address bar.
+- Where: `ui/src/pages/RaidPage.vue` reads `route.query.view` once, in its setup. `ui/src/pages/OutpostPage.vue` does the same with `tab` (seen
+  in its code, not tried).
+
+## Solo Raid shows a save button without a form
+
+- What happens: when the only season in the sheet isn't a number, the page says so and hides the form, but still shows "Fill
+  in the rest of the form to save." and Save season.
+- What should: no save bar without a form.
+- Steps: a `SoloRaid` tab with one row, its season "next".
+- Where: the `v-if` of the save bar in `ui/src/pages/SoloRaidPage.vue`.
+
+## The Raid Rush total can count a weakness it doesn't list
+
+- What happens: a weakness typed by hand that isn't one of the five, such as "Ice", counts in the total, but the lines under it leave it
+  out, so they don't add up.
+- What should: the total and its lines agree.
+- Steps: a 2026 season with the weakness "Ice", open Rush. Seen in the code, not tried.
+- Where: `rushTotal` in `ui/src/services/soloRaid/rush.ts` keeps any weakness, `rushLines` in `ui/src/pages/RaidRushPage.vue` only
+  `WEAKNESSES`.

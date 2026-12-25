@@ -23,8 +23,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
   `ME` nickname from `unionRaidFacts.ts`. Hits made only: no live season, no missed hits.
   Paperback: the season stepper (`SeasonStepper`, shared with Solo) and its dates and summary (level, bosses down, HP left) on the paper;
-  a pink "your raid" note first (rank among hitters, damage, share with one decimal under 10%, and the union's total for the mode: Hard
-  uses the season's `damageDealt` when the sheet has it, else the hits' sum, the in-game ranking figure; it stays when the owner did not hit);
+  a pink "your raid" note first (rank among hitters, damage, share with one decimal under 10%, and the union's total for the mode:
+  the sum of every member's hits, never the season's `damageDealt`, which counts only hard level 4; it stays when the owner did not hit);
   then Mode and Group by (`TapGroup` `box`, one labelled row each) on a yellow note, both remembered in
   `shiniri.unionMode` and `shiniri.unionView`. The ledger stays on the paper with no ruled lines:
   hits as tally marks, each boss's `RaidBoss` art (rules in `ui-journal.md`), the
