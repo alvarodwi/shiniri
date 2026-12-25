@@ -31,6 +31,18 @@ export default defineConfig(({ command, mode }) => {
       environment: 'happy-dom',
       // tests must not depend on .env.local
       env: { VITE_JOURNAL_SHEET_ID: 'test-journal', VITE_GACHA_SHEET_ID: 'test-gacha' },
+      coverage: {
+        include: ['src/**/*.{ts,vue}'],
+        // Tests and their helpers. main.ts only starts the app. Sonar excludes the same files.
+        exclude: [
+          '**/*.test.ts',
+          '**/*.fixture.ts',
+          '**/testTables.ts',
+          '**/overcoreTestData.ts',
+          'src/main.ts',
+        ],
+        reporter: ['text-summary', 'lcovonly'],
+      },
     },
   }
 })
