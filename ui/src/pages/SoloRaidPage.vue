@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { elementArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import RaidBoss from '@/components/RaidBoss.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -10,6 +9,7 @@ import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import { SOLO_RAID_MAX_PLACE } from '@/config/limits'
 import { SOLO_RAID_TAB } from '@/config/sheets'
+import { elementArt } from '@/services/art/art'
 import { propertyOf } from '@/services/bosses/bosses'
 import { damageDelta, parseDamage, showRank } from '@/services/soloRaid/soloRaidRows'
 import { formatCount, formatMonth } from '@/services/stats/format'

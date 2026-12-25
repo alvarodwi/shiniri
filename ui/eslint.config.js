@@ -69,4 +69,23 @@ export default defineConfigWithVueTs(
       ],
     },
   },
+  {
+    files: ['src/services/**'],
+    // mockFlow.test.ts drives the stores on purpose.
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            parentImport,
+            {
+              group: ['@/components/*', '@/layouts/*', '@/pages/*', '@/stores/*'],
+              message: 'services/ holds domain logic only, see CLAUDE.md.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 )

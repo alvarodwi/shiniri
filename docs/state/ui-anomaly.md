@@ -52,7 +52,7 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   row per logged run, never merged (ADR 0022): the run number, a vertical rule, the module rock with its count
   (`ModuleRock`, faded art at zero), a `GearPreview` tile only when the row has a class (Kraken and no-drop
   rows have none), then boss, stage, "No drop" when it failed and the note, and boss art at the right edge (from `sm` up only when the row has gear)
-  (`bossArt` in `components/gear/art.ts`: each Anomaly boss maps straight to the bestiary image of its Anomaly
+  (`bossArt` in `services/art/art.ts`: each Anomaly boss maps straight to the bestiary image of its Anomaly
   property, `img/boss/<rid>.webp`; also used by `RunCard` and the Stats option art).
   "Log the next day" (steps `store.date` by one) sits above the total; below the runs, the desktop-only sheet link.
   The "Saved ..." note reads "N runs" or "N gear pieces"; the sheet range shows on `sm` and up only (ADR 0020).

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
-import { elementArt } from '@/components/gear/art'
 import RaidBoss from '@/components/RaidBoss.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import RushChart from '@/components/soloRaid/RushChart.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import { elementArt } from '@/services/art/art'
 import { propertyOf } from '@/services/bosses/bosses'
 import {
   bestSeason,

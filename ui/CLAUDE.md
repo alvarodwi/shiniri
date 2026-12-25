@@ -18,12 +18,27 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   ADR 0018). Read-only pages take `cachedSheetsApi`; anything that decides a write takes `sheetsApi`.
 - In development, `.env.local` points at a copy of the journal, never the real sheet.
 
+## Structure
+
+`src/` is grouped by type first, then by feature:
+
+- `pages/`: every component here ends in `Page`, tabs included (`SoloRaidPage.vue`). A part that pages embed goes in
+  `components/`.
+- `components/<feature>/`: what one feature owns; other features may import it. The top level is only for components no
+  single feature owns.
+- `stores/`: Pinia stores, one file each, flat.
+- `services/<feature>/`: domain logic, the Sheets clients and mock mode. Outside tests, it never imports from
+  `components/`, `pages/` or `stores/`.
+- `utils/`: generic helpers and the `use*` functions no feature owns. It never imports from `components/` or `pages/`.
+- `config/`: `TabSpec`s, limits and other constants. `types/`: types and option lists that several layers share.
+
+ESLint enforces both import rules, and `@/` instead of `../`. Fix a finding in the code; don't disable or relax a rule.
+
 ## Adding a form
 
 Add a `TabSpec` in `src/config/sheets.ts` (exact headers), pure row logic in
 `src/services/<form>/`, a store in `src/stores/`, a page in `src/pages/`, components in
-`src/components/<form>/`, and a route. Every component in `src/pages/` ends in `Page`, tabs included
-(`SoloRaidPage.vue`); a part that pages embed goes in `src/components/`. A pull form
+`src/components/<form>/`, and a route. A pull form
 (a gacha tab) has no route of its own: add it to `PULL_FORMS` in `src/services/gacha/pullForms.ts` and to the `pages` and `stores` maps in
 `src/pages/PullsPage.vue`, and give its store `isDirty` and `discard`. The Level form is a tab on
 Outpost (`components/level/LevelForm.vue`), with no page or route of its own. `services/google` and `services/sheets` should not need
@@ -46,8 +61,6 @@ dashboard), label every input, and hide sheet links on small screens.
 
 - `yarn format && yarn check && yarn build`, run from `ui/`.
   `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
-- Import rules, enforced by ESLint: import from `@/`, never `../`, and `src/utils/` holds logic only, so it
-  imports nothing from `components/`, `layouts/` or `pages/`. Fix a finding in the code; don't disable or relax a rule.
 - Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
 - A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in

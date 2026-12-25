@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { moldArt } from '@/components/gear/art'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
@@ -9,6 +8,7 @@ import SaveButton from '@/components/SaveButton.vue'
 import SideEffectPreview from '@/components/SideEffectPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { moldArt } from '@/services/art/art'
 import {
   MOLD_FAMILIES,
   SHARDS_PER_PERFECT,

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { classArt, corpArt, gearArt } from './art'
-
+import { classArt, corpArt, gearArt } from '@/services/art/art'
 import { SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 import { stickerStyle } from '@/utils/sticker'

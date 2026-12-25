@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { rockArt } from '@/components/gear/art'
+import { rockArt } from '@/services/art/art'
 import { stickerStyle } from '@/utils/sticker'
 
 defineProps<{ count: number; index?: number }>()

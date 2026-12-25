@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { color, corpArt, currencyArt, recycleArt, rockArt, white } from '@/components/gear/art'
-import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { color, corpArt, currencyArt, recycleArt, rockArt, white } from '@/services/art/art'
+import type { Art } from '@/services/art/art'
 import { useRecapStore } from '@/stores/recapStore'
 
 const store = useRecapStore()

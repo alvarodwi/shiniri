@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
-import { classArt, corpArt } from '@/components/gear/art'
 import GearGlyph from '@/components/gear/GearGlyph.vue'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import { classArt, corpArt } from '@/services/art/art'
 import { isPlaced } from '@/services/equip/equipCompare'
 import type { EquipRow } from '@/services/equip/equipCompare'
 import { useEquipStore } from '@/stores/equipStore'

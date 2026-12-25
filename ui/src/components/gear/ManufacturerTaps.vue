@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { corpArt } from './art'
-
 import TapGroup from '@/components/TapGroup.vue'
+import { corpArt } from '@/services/art/art'
 import { MANUFACTURERS } from '@/types/gear'
 import type { Manufacturer } from '@/types/gear'
 

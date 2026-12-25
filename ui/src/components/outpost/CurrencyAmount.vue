@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { currencyArt } from '@/components/gear/art'
+import { currencyArt } from '@/services/art/art'
 import { CURRENCY, type Resource } from '@/services/outpost/outpost'
 
 // A figure led by the currency icon of its resource. The icon stays with its number when a line
