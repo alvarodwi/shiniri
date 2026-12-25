@@ -12,7 +12,7 @@ from pathlib import Path
 
 import httpx
 
-from shiniri_cli.sheets import (
+from shiniri_cli.sheets.writer import (
     HttpSheets,
     SheetsError,
     column_letter,

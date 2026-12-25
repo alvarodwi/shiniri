@@ -1,10 +1,10 @@
-"""Dev-only: cache Nikke, costume and boss images as webp in ui/public/img/ for committing. See shiniri_cli/assets.py."""
+"""Dev-only: cache Nikke, costume and boss images as webp in ui/public/img/ for committing. See shiniri_cli/content/assets.py."""
 
 import argparse
 import asyncio
 import sys
 
-from shiniri_cli.assets import KINDS, main_async
+from shiniri_cli.content.assets import KINDS, main_async
 
 
 def parse(argv: list[str]) -> list[str]:

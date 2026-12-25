@@ -13,9 +13,9 @@ from pathlib import Path
 
 import httpx
 
-from shiniri_cli import banners
-from shiniri_cli.assets import reason
-from shiniri_cli.fetch import CDN_HEADERS, cdn_url
+from shiniri_cli.blablalink.fetch import CDN_HEADERS, cdn_url
+from shiniri_cli.content import banners
+from shiniri_cli.content.assets import reason
 from shiniri_cli.store import atomic_write
 
 CHECKS_AT_ONCE = 8

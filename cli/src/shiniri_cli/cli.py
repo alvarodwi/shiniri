@@ -16,14 +16,20 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from . import banners, news
-from . import union_queries as uq
-from .fetch import AuthError, load_cookie, make_client, save_cookie, sync_reference
+from .blablalink.fetch import (
+    AuthError,
+    load_cookie,
+    make_client,
+    save_cookie,
+    sync_reference,
+)
+from .blablalink.roledata import fetch_roledata, needs_full_refresh
+from .content import banners, news
 from .gametime import WIB, game_day
-from .roledata import fetch_roledata, needs_full_refresh
 from .store import Result, Store, export_name, scopes_to_wipe
-from .union import CODES, UnionError, build_union, fetch_union, write_union_parsed
-from .union_queries import QueryError
+from .union import queries as uq
+from .union.data import CODES, UnionError, build_union, fetch_union, write_union_parsed
+from .union.queries import QueryError
 
 COMMANDS: dict[str, tuple[str, str, list[str]]] = {
     "union": (
@@ -589,7 +595,7 @@ def run() -> None:
     if sys.argv[1:] == ["watch"]:
         import signal
 
-        from . import profile
+        from .watch import profile
 
         signal.signal(
             signal.SIGTERM, _interrupt

@@ -244,7 +244,7 @@ def union_store(store):
 
 @pytest.fixture
 def union(union_store):
-    from shiniri_cli.union import build_union
+    from shiniri_cli.union.data import build_union
 
     return build_union(union_store, me="a", now=1000)
 

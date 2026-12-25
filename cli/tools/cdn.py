@@ -5,7 +5,7 @@ uv run python tools/cdn.py <path> [<path> ...]
 
 import sys
 
-from shiniri_cli.fetch import cdn_url
+from shiniri_cli.blablalink.fetch import cdn_url
 
 
 def main(argv: list[str]) -> int:
