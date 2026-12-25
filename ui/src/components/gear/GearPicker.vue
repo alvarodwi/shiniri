@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { classArt, corpArt } from './art'
 import GearPreview from './GearPreview.vue'
 
 import TapGroup from '@/components/TapGroup.vue'
+import { classArt, corpArt } from '@/services/art/art'
 import { CLASS_TYPES, MANUFACTURERS, SLOTS } from '@/types/gear'
 import type { ClassType, Manufacturer, Slot } from '@/types/gear'
 

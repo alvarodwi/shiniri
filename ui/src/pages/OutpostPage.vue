@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
-import { caseArt, challengerArt, growthArt, supplyArt } from '@/components/gear/art'
 import LevelForm from '@/components/level/LevelForm.vue'
 import CountInput from '@/components/outpost/CountInput.vue'
 import CurrencyAmount from '@/components/outpost/CurrencyAmount.vue'
@@ -12,6 +11,7 @@ import LevelUpSim from '@/components/outpost/LevelUpSim.vue'
 import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { caseArt, challengerArt, growthArt, supplyArt } from '@/services/art/art'
 import { CASE_TEMPLATES } from '@/services/outpost/caseTemplates'
 import {
   CHALLENGER,

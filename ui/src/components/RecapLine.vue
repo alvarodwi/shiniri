@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { Art } from '@/components/gear/art'
 import GearGlyph from '@/components/gear/GearGlyph.vue'
+import type { Art } from '@/services/art/art'
 import type { RecapRow } from '@/services/recap/recap'
 
 // A ledger line: the change is the loudest thing on it; the game art is a big sticker stuck over the note's edge.

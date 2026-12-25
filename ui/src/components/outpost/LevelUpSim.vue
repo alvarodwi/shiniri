@@ -3,10 +3,10 @@ import { useDocumentVisibility } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
-import { caseArt } from '@/components/gear/art'
 import CountInput from '@/components/outpost/CountInput.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { caseArt } from '@/services/art/art'
 import { isDay, nextMilestone, simGoal, simPace } from '@/services/outpost/levelUpSim'
 import {
   CURRENCY,

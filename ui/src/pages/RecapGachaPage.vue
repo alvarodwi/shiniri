@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { color, currencyArt, moldArt } from '@/components/gear/art'
-import type { Art } from '@/components/gear/art'
 import RecapLine from '@/components/RecapLine.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
+import { color, currencyArt, moldArt } from '@/services/art/art'
+import type { Art } from '@/services/art/art'
 import { costumeImage } from '@/services/costume/costumeDatabase'
 import { openedLabel, shardLabel } from '@/services/recap/gachaRecap'
 import { useGachaRecapStore } from '@/stores/gachaRecapStore'

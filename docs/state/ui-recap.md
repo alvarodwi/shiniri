@@ -49,7 +49,7 @@ are under `ui/src/`.
 - Rows are the shared `RecapLine` (also the Gacha recap). Each section's list is a grid whose rows are
   subgrids, so the figure column is shared and labels keep one left edge; no ruled lines. The change is
   2.25rem (1.25rem when the numeral is longer than 7 characters), the unit sits small beside it.
-- Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `components/gear/art.ts`) overhangs the note
+- Game art (`ROW_ART` by row label; `Art`, `white`, `color` in `services/art/art.ts`) overhangs the note
   edge by 14px: colour art 3.5rem with a keyline, inked glyphs (`GearGlyph`, tower rows) 2.5rem. A row with art
   pads its label so it wraps before the sticker. `RecapPage.vue` clips `overflow-x` so tilted art never makes
   the page pan. Section titles have no icon. DESIGN.md, The Ledger Rule.

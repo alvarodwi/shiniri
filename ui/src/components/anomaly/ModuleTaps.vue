@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { rockArt } from '@/components/gear/art'
 import TapGroup from '@/components/TapGroup.vue'
+import { rockArt } from '@/services/art/art'
 import type { ModuleCount } from '@/types/anomaly'
 import { stickerStyle } from '@/utils/sticker'
 

@@ -1,4 +1,4 @@
-import { classArt, corpArt, elementArt, bossArt } from '@/components/gear/art'
+import { classArt, corpArt, elementArt, bossArt } from '@/services/art/art'
 import { attrIcon } from '@/services/nikke/nikkeDatabase'
 import { BOSSES } from '@/types/anomaly'
 import { CLASS_TYPES, MANUFACTURERS } from '@/types/gear'

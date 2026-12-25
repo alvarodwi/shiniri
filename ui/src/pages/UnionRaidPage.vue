@@ -2,12 +2,12 @@
 import { useStorage } from '@vueuse/core'
 import { computed, onMounted, ref } from 'vue'
 
-import { elementArt } from '@/components/gear/art'
 import RaidBoss from '@/components/RaidBoss.vue'
 import SeasonStepper from '@/components/SeasonStepper.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import SquadIcons from '@/components/union/SquadIcons.vue'
+import { elementArt } from '@/services/art/art'
 import { formatLarge } from '@/services/stats/format'
 import { ME } from '@/services/stats/unionRaidFacts'
 import { bossRows, memberRows } from '@/services/unionRaid/unionView'

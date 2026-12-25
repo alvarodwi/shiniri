@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { ridArt } from '@/components/gear/art'
+import { ridArt } from '@/services/art/art'
 import { findRid } from '@/services/bosses/bosses'
 import type { Property } from '@/services/bosses/bosses'
 import { useBossesStore } from '@/stores/bossesStore'
