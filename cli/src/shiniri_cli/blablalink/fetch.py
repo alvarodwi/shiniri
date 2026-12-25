@@ -220,9 +220,9 @@ def cdn_url(path: str) -> str:
         r = (_djb2(path, p) % p + p) % p
         segs.append(f"{chr(97 + r // 26 % 26)}{chr(97 + r % 26)}-{r % 99:02d}")
     ext = name.partition(".")[2]
-    return CDN_HOST + "/".join(
-        segs + [f"{hashlib.md5(path.encode()).hexdigest()}.{ext}"]
-    )
+    # the CDN's own naming scheme, not a security hash
+    digest = hashlib.md5(path.encode(), usedforsecurity=False).hexdigest()
+    return CDN_HOST + "/".join([*segs, f"{digest}.{ext}"])
 
 
 async def sync_reference(
