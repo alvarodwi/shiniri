@@ -17,3 +17,22 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What should: a hidden "Raid" heading, as Modes has.
 - Steps: open Raid and list the headings with a screen reader.
 - Where: the template of `ui/src/pages/RaidPage.vue`.
+
+## A save on one pull form leaves the other forms' previews stale
+
+- What happens: after a save on Event, an Ordinary or Exchange tab opened earlier still counts the gems and mileage from
+  before it (seen: 6,000 gems instead of 3,000). The stage preview on Exchange is read at the same moment, so it can be stale too.
+  Only the previews are wrong: a save reads the copies again.
+- What should: the previews count every save made in the app.
+- Steps: open Ordinary, switch to Event, save 10 pulls paid in gems, switch back to Ordinary.
+- Where: the forms load in `onMounted`, which `<KeepAlive>` in `ui/src/pages/PullsPage.vue` runs once per visit to Pulls.
+  `docs/state/ui-navigation.md` records that as a gotcha. Loading in `onActivated` would fix it, at the cost of more reads.
+
+## A pull form whose first read failed cannot try again
+
+- What happens: the button reads "Try again: Save session" but is disabled, since there are no Nikkes to save with. Switching
+  tabs doesn't read again either. Only leaving Pulls, or a reload of the page, does.
+- What should: a way to read the sheet again, as Costumes and Log have, and no "Try again" on a button that can't.
+- Steps: open Pulls while the sheet can't be read, then restore the connection.
+- Where: `failed` in `ui/src/components/SaveButton.vue` doesn't tell a failed load from a failed save, and
+  `loadForm` in `ui/src/stores/pullForm.ts` sets the same status for both. The same `onMounted` as above.

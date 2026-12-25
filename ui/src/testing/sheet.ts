@@ -1,6 +1,6 @@
 import { beforeEach } from 'vitest'
 
-import { COSTUME_DATABASE_TAB, SPREADSHEETS } from '@/config/sheets'
+import { COSTUME_DATABASE_TAB, NIKKE_DATABASE_TAB, SPREADSHEETS } from '@/config/sheets'
 import type { TabSpec } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
@@ -29,6 +29,52 @@ function row(spec: TabSpec, cells: Record<string, Cell>): Cell[] {
   return spec.headers.map((name) => cells[name] ?? '')
 }
 
+/** Rows of any tab, by column name. With no rows, the tab has only its headers. */
+export const rows = (spec: TabSpec, ...given: Record<string, Cell>[]): Tab => [
+  spec,
+  given.map((cells) => row(spec, cells)),
+]
+
+/** What a tab holds below its headers. The sheet leaves out blank cells at the end of a row. */
+export async function logged(api: SheetsApi, spec: TabSpec): Promise<string[][]> {
+  const all = await api.getValues(spec.spreadsheetId, `'${spec.tab}'!A:Z`)
+  return all.slice(1)
+}
+
+type NikkeCells = {
+  nikke: string
+  rarity: string
+  manufacturer: string
+  class: string
+  burst: string
+  element: string
+  weapon: string
+  resourceId: string
+  releaseDate: string
+  limited: boolean
+  overspec: boolean
+}
+
+/** Rows of NikkeDatabase: plain Elysion SSRs unless they say otherwise. */
+export const nikkes = (...given: (Partial<NikkeCells> & { nikke: string })[]): Tab =>
+  rows(
+    NIKKE_DATABASE_TAB,
+    ...given.map((cells, i) => ({
+      nameCode: 5001 + i,
+      rarity: 'SSR',
+      manufacturer: 'ELYSION',
+      class: 'Attacker',
+      burst: 'Step3',
+      element: 'Fire',
+      weapon: 'AR',
+      resourceId: String(10 + i),
+      releaseDate: '2022-11-04',
+      limited: false,
+      overspec: false,
+      ...cells,
+    })),
+  )
+
 type CostumeCells = {
   costumeId: number
   nikke: string
@@ -38,19 +84,18 @@ type CostumeCells = {
 }
 
 /** Rows of CostumeDatabase, all owned unless they say otherwise. */
-export const costumes = (...given: Partial<CostumeCells>[]): Tab => [
-  COSTUME_DATABASE_TAB,
-  given.map((cells, i) =>
-    row(COSTUME_DATABASE_TAB, {
+export const costumes = (...given: Partial<CostumeCells>[]): Tab =>
+  rows(
+    COSTUME_DATABASE_TAB,
+    ...given.map((cells, i) => ({
       costumeId: i + 1,
       nikke: 'Rapi',
       costumeName: `Costume ${i + 1}`,
       owned: true,
       releaseDate: '2026-01-01',
       ...cells,
-    }),
-  ),
-]
+    })),
+  )
 
 beforeEach(async () => {
   fillSheet()
