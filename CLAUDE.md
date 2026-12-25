@@ -60,7 +60,9 @@ Releases are web-only; see `ui/CLAUDE.md`. The CLI ships by the homeserver pulli
 
 ## Formatting
 
-Prettier runs from `ui/` and covers only `ui/`. Root docs and Markdown aren't formatted.
+Oxfmt, configured in `ui/.oxfmtrc.json`. `yarn format` from `ui/` formats `ui/`, the root Markdown
+files, `mise.toml`, `docs/` (without `docs/plans/archive/`), and the CLI's `README.md`, `CLAUDE.md` and
+`pyproject.toml`. `yarn check` checks the same files, so run `yarn format` after editing docs too.
 
 ## Agent skills
 

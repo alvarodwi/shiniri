@@ -1,6 +1,6 @@
 import js from '@eslint/js'
 import vueTsConfig from '@vue/eslint-config-typescript'
-import prettier from 'eslint-config-prettier'
+import skipFormatting from 'eslint-config-prettier'
 import importX from 'eslint-plugin-import-x'
 import unusedImports from 'eslint-plugin-unused-imports'
 import pluginVue from 'eslint-plugin-vue'
@@ -56,5 +56,5 @@ export default [
     },
   },
 
-  prettier,
+  skipFormatting,
 ]
