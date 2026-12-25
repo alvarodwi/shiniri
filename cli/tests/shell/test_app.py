@@ -1,23 +1,14 @@
-import pytest
 from rich.console import Console
 
 from shiniri_cli.blablalink.fetch import save_cookie
-from shiniri_cli.cli import COMMANDS, UNION_COMMANDS, App, parse_command
+from shiniri_cli.shell.app import App
+from shiniri_cli.shell.commands import COMMANDS, UNION_COMMANDS, parse_command
 from shiniri_cli.store import Store
-from shiniri_cli.union.queries import QueryError
 
 
 def make_app(store):
     out = Console(record=True, width=200)
     return App(store, out), out
-
-
-def test_parse_command():
-    c = parse_command("!mi s44", UNION_COMMANDS)
-    assert (c.name, c.args, c.force) == ("missed", ["s44"], True)
-    assert parse_command("sync").name == "sync" and parse_command("u").name == "union"
-    with pytest.raises(QueryError, match="unknown command"):
-        parse_command("cl")
 
 
 def test_bad_args_keep_running(store):
@@ -42,17 +33,13 @@ def test_quit(store):
 def test_utf8_stream_survives_cp1252():
     import io
 
-    from shiniri_cli.cli import utf8
+    from shiniri_cli.shell.app import utf8
 
     raw = io.BytesIO()
     stream = utf8(io.TextIOWrapper(raw, encoding="cp1252"))
     stream.write("→ · Anis: Star")
     stream.flush()
     assert raw.getvalue().decode("utf-8") == "→ · Anis: Star"
-
-
-def test_cookie_never_taken_inline():
-    assert parse_command("cookie game_token=t; game_openid=o").args == []
 
 
 def test_unexpected_errors_keep_shell(union_store):
@@ -109,17 +96,6 @@ def test_union_one_shot_and_help(union_store):
     app.execute("help union")
     text = out.export_text()
     assert all(name in text for name in UNION_COMMANDS)
-
-
-def test_union_parse():
-    assert parse_command("s45 x", UNION_COMMANDS).name == "season"
-    assert parse_command("s45", UNION_COMMANDS).args == ["s45"]
-    assert parse_command("mi s44", UNION_COMMANDS).args == ["s44"]
-    assert parse_command("growth alpha + bravo two", UNION_COMMANDS).args == [
-        "alpha",
-        "bravo two",
-    ]
-    assert parse_command("member bravo two", UNION_COMMANDS).args == ["bravo two"]
 
 
 def test_live_season_queries_skip_the_export_cache(union_store):
@@ -181,8 +157,8 @@ def test_sync_command_fetches_roledata(store, monkeypatch):
         store_.mark("roledata")
         return "roledata new 3"
 
-    monkeypatch.setattr("shiniri_cli.cli.sync_reference", fake_sync)
-    monkeypatch.setattr("shiniri_cli.cli.fetch_roledata", fake_roledata)
+    monkeypatch.setattr("shiniri_cli.shell.app.sync_reference", fake_sync)
+    monkeypatch.setattr("shiniri_cli.shell.app.fetch_roledata", fake_roledata)
     app, out = make_app(store)
     app.execute(
         "sync"
@@ -202,7 +178,7 @@ def test_live_wipes_union_exports(union_store, monkeypatch):
     async def fake(*a, **k):
         return {46: "saved"}
 
-    monkeypatch.setattr("shiniri_cli.cli.fetch_union", fake)
+    monkeypatch.setattr("shiniri_cli.shell.app.fetch_union", fake)
     app.execute("union live")
     assert not path.exists()
 
@@ -314,64 +290,8 @@ def test_bare_bang_is_blank(store):
     assert "unknown command" not in out.export_text()
 
 
-def test_run_dispatches_watch(monkeypatch):
-    import sys
-
-    from shiniri_cli import cli
-
-    called = []
-    monkeypatch.setattr(sys, "argv", ["shiniri-cli", "watch"])
-    monkeypatch.setattr(
-        "shiniri_cli.watch.profile.watch", lambda store, **kw: called.append(store)
-    )
-    monkeypatch.setattr("shiniri_cli.cli.main", lambda root: called.append("shell"))
-    handlers = {}
-    monkeypatch.setattr("signal.signal", lambda sig, h: handlers.__setitem__(sig, h))
-    cli.run()
-    assert len(called) == 1 and called[0] != "shell"
-    import signal
-
-    with pytest.raises(
-        KeyboardInterrupt
-    ):  # SIGTERM takes the same clean exit as Ctrl+C
-        handlers[signal.SIGTERM](signal.SIGTERM, None)
-
-
-def test_watch_logs_missing_config_and_keeps_going(store, capsys):
-    from datetime import datetime
-
-    from shiniri_cli.gametime import WIB
-    from shiniri_cli.watch.profile import watch
-
-    watch(store, once=True, clock=lambda: datetime(2026, 11, 20, 12, tzinfo=WIB))
-    first, *rest = capsys.readouterr().out.splitlines()
-    assert first.startswith(
-        "2026-11-20 12:00:00 sync: FileNotFoundError"
-    )  # no config/sources.json
-    assert rest[-1].startswith("2026-11-20 12:00:00 ") and "cookie.txt" in rest[-1]
-
-
-def test_watch_stops_cleanly_on_interrupt(store, capsys, monkeypatch):
-    from datetime import datetime
-
-    from shiniri_cli.gametime import WIB
-    from shiniri_cli.watch import profile
-
-    clock = lambda: datetime(2026, 11, 20, 12, tzinfo=WIB)
-
-    def stop(_):
-        raise KeyboardInterrupt
-
-    profile.watch(store, sleep=stop, clock=clock)  # interrupted while sleeping
-    monkeypatch.setattr(profile, "_check", lambda s, now, log: stop(0))
-    profile.watch(store, clock=clock)  # interrupted mid-check
-    lines = capsys.readouterr().out.splitlines()
-    assert lines[-1] == "2026-11-20 12:00:00 stopped"
-    assert lines.count("2026-11-20 12:00:00 stopped") == 2
-
-
 def test_fetch_status_colours():
-    from shiniri_cli.cli import fetch_colour
+    from shiniri_cli.shell.app import fetch_colour
 
     assert fetch_colour("saved") == "green"
     assert (
