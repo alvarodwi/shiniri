@@ -69,3 +69,46 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What should: a way to read the sheet again, not to save.
 - Steps: save a day that ends on Kraken, with the connection cut right after the write.
 - Where: `save` in `ui/src/stores/anomalyStore.ts` leaves the status of the failed `load`. Like the pull forms above.
+
+## The Level tab says "Nothing logged yet." when the log could not be read
+
+- What happens: after a failed read of `LevelLog`, the form says "Nothing logged yet.", asks for a first level by hand and offers "Try
+  again: Save level", which is disabled until a level is typed. Nothing wrong can be saved: a save reads the log again. When a
+  save lands and the read after it fails, the same button is enabled for the level just saved, and pressing it is refused.
+- What should: say that the log could not be read, with a way to read it again. The calculators on Outpost have no way to
+  read again either.
+- Steps: open `/journal/outpost?tab=level` while the sheet can't be read.
+- Where: `load` in `ui/src/stores/levelStore.ts` leaves `last` empty, and `ui/src/components/level/LevelForm.vue` reads that as an empty
+  log. `ui/src/pages/OutpostPage.vue` reads only in `onMounted`. Like the pull forms above.
+
+## The Level tab cannot save after a level that is not a multiple of 5
+
+- What happens: with 102 as the last row of `LevelLog`, the choices +5 to +20 mean 107 to 122. None is a milestone, so Save stays
+  disabled with "Pick how many levels you gained.", whatever is picked. Only a row typed into the sheet by hand can cause this.
+- What should: the choices lead to the next milestones, 105 to 120, which `levelSteps` can already log.
+- Steps: end `LevelLog` on 102, open the Level tab, pick +10.
+- Where: `jumps` in `ui/src/components/level/LevelForm.vue` and `load` in `ui/src/stores/levelStore.ts` add to the last level as it is.
+
+## The Tower Sim counts from yesterday when the page stays open past the reset
+
+- What happens: Refresh reads the new floors, but the days still count from the day the tab was first opened, so the first
+  date can be yesterday, called "today".
+- What should: count from the current game day, as the Pace note on Outpost does.
+- Steps: open the Tower Sim, wait past the reset, press Refresh.
+- Where: `today` in `ui/src/pages/ModesSimPage.vue` is set once, and `<KeepAlive>` in `ui/src/pages/ModesPage.vue` keeps it.
+
+## One manufacturer tower without a floor takes the answer from all four in the Tower Sim
+
+- What happens: when one tower column of `Profile` has no floor up to 2 December 2026, every tower reads "No data", beside its
+  floor.
+- What should: only that tower has no data, as `docs/state/ui-modes.md` says.
+- Steps: clear one tower column of `Profile` in the sheet copy, open the Tower Sim.
+- Where: `towerShardsOf` in `ui/src/services/molds/moldRows.ts` returns null for all molds at the first one it can't count. The Mold form
+  uses it too.
+
+## A tower a few floors short reads 100% on Modes
+
+- What happens: at floor 1545 of 1550 the row says "5 to go" and "100%".
+- What should: 100% only when the tower is cleared.
+- Steps: open Modes with a tower at 1543 to 1549.
+- Where: `Math.round` on the share in `ui/src/pages/ModesProgressPage.vue`.

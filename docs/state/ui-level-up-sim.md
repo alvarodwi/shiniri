@@ -83,5 +83,5 @@ through `simPace`; milestones are `levelStore.history`, so a save on the Level t
   in the Goal note but gives the Pace note no date, since the date counts from the milestone
   (ADR 0024). Pinned by `levelUpSim.test.ts` as it stands, not a decision.
 - The mock's last milestone is older than today, so the mock shows "N behind pace"; the other
-  verdicts are in `levelUpSim.test.ts`. The loading and error states and the component are checked
-  by hand in mock mode.
+  verdicts are in `levelUpSim.test.ts`. The component is tested in `LevelUpSim.test.ts`, its loading and
+  error states in `OutpostPage.test.ts`.
