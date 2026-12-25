@@ -22,7 +22,7 @@ export type Costume = {
 function toUsd(cell: ReadCell): number | null {
   const t = String(cell ?? '').trim()
   if (/^free$/i.test(t)) return 0
-  const n = t === '' ? NaN : Number(t)
+  const n = t === '' ? Number.NaN : Number(t)
   return Number.isFinite(n) && n >= 0 ? n : null
 }
 

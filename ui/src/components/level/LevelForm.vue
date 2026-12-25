@@ -83,9 +83,8 @@ function pick(v: string) {
       />
 
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
-        <label :for="store.last === null ? 'level-target' : undefined" class="field-label pt-1"
-          >Levels gained</label
-        >
+        <span v-if="jumps.length" class="field-label pt-1">Levels gained</span>
+        <label v-else for="level-target" class="field-label pt-1">Levels gained</label>
         <TapGroup
           v-if="jumps.length"
           :options="jumps"

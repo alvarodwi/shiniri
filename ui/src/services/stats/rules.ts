@@ -43,7 +43,7 @@ export const newestFirst = (pairs: [date: ReadCell, line: string][]) =>
 
 // Every item with the highest score, in the order given. Negate for lowest.
 export function allMax<T>(items: T[], score: (item: T) => number): T[] {
-  let top = NaN
+  let top = Number.NaN
   let out: T[] = []
   for (const item of items) {
     const s = score(item)
@@ -99,7 +99,7 @@ export function cellTime(cell: ReadCell): number {
     String(cell ?? '')
       .trim()
       .match(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}(?::\d{2})?)$/) ?? []
-  return day ? Date.parse(`${day}T${time}+07:00`) : NaN // a hand-typed "25:00" is NaN too
+  return day ? Date.parse(`${day}T${time}+07:00`) : Number.NaN // a hand-typed "25:00" is NaN too
 }
 
 // The game day of a raw date cell. A plain date (text or serial) already is one; a WIB timestamp is
@@ -148,7 +148,7 @@ export const longestGap = (days: string[], today: string) =>
 // "6 days, from 3 Oct 2023": the longest run of consecutive calendar dates that match.
 export function streak<T extends { day: string }>(list: T[], match: (d: T) => boolean): Answer {
   const streaks: { from: string; length: number }[] = []
-  let next = NaN // the date that would extend the current streak
+  let next = Number.NaN // the date that would extend the current streak
   for (const d of list) {
     if (!match(d)) continue
     const at = Date.parse(d.day)

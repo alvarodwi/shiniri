@@ -40,7 +40,7 @@ export const filterNews = (entries: readonly NewsEntry[], f: NewsFilter): NewsEn
 // Years (newest first) of the entries of this kind; months (01-12, oldest first) of the year.
 export const yearsOf = (entries: readonly NewsEntry[], kind: NewsKind | ''): string[] =>
   [...new Set(filterNews(entries, { kind, year: '', month: '' }).map((e) => e.date.slice(0, 4)))]
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .reverse()
 
 export const monthsOf = (
@@ -48,7 +48,9 @@ export const monthsOf = (
   kind: NewsKind | '',
   year: string,
 ): string[] =>
-  [...new Set(filterNews(entries, { kind, year, month: '' }).map((e) => e.date.slice(5, 7)))].sort()
+  [...new Set(filterNews(entries, { kind, year, month: '' }).map((e) => e.date.slice(5, 7)))].sort(
+    (a, b) => a.localeCompare(b),
+  )
 
 // The game's site spaces some notes with &nbsp; (unbreakable lines) and pads them with blank lines, writes fine print as "\* " lines, and
 // marks sections as plain "1. Name" / "1.1 Name" lines (patch notes) or a bold line (developer

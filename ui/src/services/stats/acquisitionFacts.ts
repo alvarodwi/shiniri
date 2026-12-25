@@ -250,7 +250,9 @@ export const ACQUISITION_FACTS: Fact[] = [
     compute: (c) => {
       const list = roster(c)
       // Logging starts at the earliest copy on the tab; older releases may have arrived unlogged.
-      const start = SLOTS.flatMap((s) => column(c, s).map((x) => x.day)).sort()[0]
+      const start = SLOTS.flatMap((s) => column(c, s).map((x) => x.day)).sort((a, b) =>
+        a.localeCompare(b),
+      )[0]
       return longestDays(
         list.flatMap((r) => {
           const first = r.at('firstCopy')

@@ -167,7 +167,7 @@ export const COSTUME_FACTS: Fact[] = [
               const day = cellGameDay(d)
               return day && day <= today ? day.slice(0, 4) : []
             }) ?? [],
-          ).sort()
+          ).sort((a, b) => a.localeCompare(b))
         },
       },
       grade,
@@ -193,7 +193,9 @@ export const COSTUME_FACTS: Fact[] = [
     question: 'What was the longest gap between two costume releases?',
     reads: reads('releaseDate'),
     compute: (c, _v, today) => {
-      const days = [...new Set(released(c, today).map((x) => x.date!))].sort()
+      const days = [...new Set(released(c, today).map((x) => x.date!))].sort((a, b) =>
+        a.localeCompare(b),
+      )
       if (days.length < 2) return reply(null)
       return best(
         gapsBetween(days, days[days.length - 1]).slice(0, -1), // the last runs to itself

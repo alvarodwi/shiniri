@@ -212,7 +212,9 @@ export function buildHeatmap(
   const lucky = top !== undefined && eligible.length >= 2 && weekdays[top].diff! > 1e-9
   const best = lucky ? eligible.filter((i) => beats(i, top) === 0) : null
 
-  const years = [...new Set(days.map((d) => d.day.slice(0, 4)))].sort().reverse()
+  const years = [...new Set(days.map((d) => d.day.slice(0, 4)))]
+    .sort((a, b) => a.localeCompare(b))
+    .reverse()
   return { days, overall, weekdays, best, grids: years.map((y) => gridOf(y, byDay, today)) }
 }
 
