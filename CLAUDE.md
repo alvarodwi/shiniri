@@ -64,6 +64,8 @@ Oxfmt, configured in `ui/.oxfmtrc.json`. `yarn format` from `ui/` formats `ui/`,
 files, `mise.toml`, `docs/` (without `docs/plans/archive/`), and the CLI's `README.md`, `CLAUDE.md` and
 `pyproject.toml`. `yarn check` checks the same files (then lints, typechecks and tests `ui/`), so run `yarn format` after editing docs too.
 
+The CLI's Python is formatted and linted by Ruff, configured in `cli/pyproject.toml` (`cli/CLAUDE.md`, Checks).
+
 ## Agent skills
 
 ### Issue tracker

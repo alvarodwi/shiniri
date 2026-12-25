@@ -18,6 +18,8 @@ There is no `requirements.txt`, so don't use `pip` or a hand-made venv.
 uv sync                 # installs Python 3.14 and the locked dependencies into .venv
 uv run shiniri-cli      # starts the shell
 uv run shiniri-cli watch  # runs watch in the foreground (the homeserver uses start.sh, below)
+uv run ruff format      # formats the code
+uv run ruff check       # lints it
 uv run pytest           # runs the tests
 ```
 

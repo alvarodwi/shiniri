@@ -26,7 +26,7 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
   confirm the rows land directly below the existing data, with nothing else changed.
 - Docs: `yarn format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
   Formatting, and `yarn check` checks them. Run it after a docs-only change, since the hook skips commits that don't touch `ui/`.
-- CLI, from `cli/`: `uv run pytest`.
+- CLI, from `cli/`: `uv run ruff format && uv run ruff check && uv run pytest`.
 
 ## Release (web app only)
 

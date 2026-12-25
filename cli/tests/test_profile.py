@@ -506,7 +506,7 @@ def test_check_runs_outpost_first_and_survives_its_failure(store, monkeypatch):
         raise KeyError("outpost_battle_storage_fullness")
 
     monkeypatch.setattr(profile.telegram, "remind", lambda *a: "")
-    run = lambda: _check_with_gacha(  # noqa: E731
+    run = lambda: _check_with_gacha(
         store, monkeypatch, lambda api: "n", lambda *a: "r"
     )[1]
     monkeypatch.setattr(profile, "check_outpost", ok)
