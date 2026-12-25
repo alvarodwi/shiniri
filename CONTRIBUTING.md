@@ -12,7 +12,7 @@ This repo holds two parts: `ui/` (web app) and `cli/` (CLI). Branch and commit r
 
 ## Commits
 
-Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
+Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, `style:` (formatter output only).
 
 ## Checks
 
