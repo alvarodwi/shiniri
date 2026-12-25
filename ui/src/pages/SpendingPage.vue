@@ -66,7 +66,7 @@ watch(
 </script>
 
 <template>
-  <div class="flex w-full max-w-xl flex-col px-4 pb-32">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <h2 class="page-title pt-2 text-center">Spending</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -220,7 +220,7 @@ watch(
     <div class="savebar">
       <SaveButton :store="store" :reason="reason">Save spending</SaveButton>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
