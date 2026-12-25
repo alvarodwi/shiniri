@@ -112,7 +112,9 @@ def main(argv: list[str] | None = None) -> int:
         gacha = args[0] if args else ids["gacha_spreadsheet_id"]
         journal = None if args else ids["spreadsheet_id"]
     except OSError, ValueError, KeyError:
-        print("no gacha_spreadsheet_id or spreadsheet_id in config/sheets.json; pass a spreadsheet id")
+        print(
+            "no gacha_spreadsheet_id or spreadsheet_id in config/sheets.json; pass a spreadsheet id"
+        )
         return 1
     with httpx.Client() as http:
         token = service_account_token(CONFIG / "service-account.json")

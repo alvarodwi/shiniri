@@ -398,7 +398,9 @@ def test_rejected_cookie_is_logged(store):
 
 def test_rejected_cookie_notifies_once_per_day(store, monkeypatch):
     sent = []
-    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) or True
+    )
     for _ in range(3):
         c = client_for(
             {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
@@ -409,7 +411,9 @@ def test_rejected_cookie_notifies_once_per_day(store, monkeypatch):
 
 def test_rejected_cookie_retries_notify_when_send_fails(store, monkeypatch):
     sent = []
-    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) and False)
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) and False
+    )
     for _ in range(2):
         c = client_for(
             {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
@@ -453,7 +457,9 @@ def outpost_client(fullness):
 
 def test_outpost_reminds_every_hour_until_claimed(store, monkeypatch):
     sent = []
-    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) or True
+    )
     lines = [
         asyncio.run(
             profile.check_outpost(
@@ -488,7 +494,9 @@ def test_outpost_failure_is_a_line_and_keeps_the_last_reading(store):
 )
 def test_outpost_shares_the_daily_cookie_notice(store, monkeypatch, written, text):
     sent = []
-    monkeypatch.setattr(profile.telegram, "notify", lambda st, t: sent.append(t) or True)
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) or True
+    )
     if written:
         run_check(store, NOON, 100, make_write([]))
     body = {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
@@ -895,7 +903,9 @@ def test_edelweiss_push_runs_after_gacha_steps_when_configured(store, monkeypatc
     monkeypatch.setattr(
         edelweiss,
         "push",
-        lambda st, http, url, token: calls.append((url, token)) or "edelweiss: up to date",
+        lambda st, http, url, token: (
+            calls.append((url, token)) or "edelweiss: up to date"
+        ),
     )
     _, lines, _ = _check_with_gacha(store, monkeypatch, lambda api: "n", lambda *a: "r")
     assert calls == [] and not any(l.startswith("edelweiss") for l in lines)
@@ -925,7 +935,9 @@ def _edelweiss_on(monkeypatch, fake_live):
 
 def test_live_season_fetched_even_when_profile_row_already_written(store, monkeypatch):
     async def written(store_, now, client, openid, write, clears=None):
-        return "game day 2026-11-20: already written"  # clears (and sync_union) never run
+        return (
+            "game day 2026-11-20: already written"  # clears (and sync_union) never run
+        )
 
     async def no_live(store_, client, now, live_only=False):
         assert live_only

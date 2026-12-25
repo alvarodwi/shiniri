@@ -93,7 +93,9 @@ MEMBERS_OK = {
 }
 
 
-def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"):
+def _client(
+    seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id="1000046"
+):
     def handler(req):
         name = req.url.path.rsplit("/", 1)[-1]
         body = json.loads(req.content)
@@ -102,7 +104,9 @@ def _client(seen, raid=_stored_hits, guild=GUILD_OK, members=MEMBERS_OK, live_id
             seen.append(body)
             data = {"level_info": [], "manager_info": {"id": live_id}}
             return httpx.Response(200, json={"code": 0, "data": data})
-        if name == "GetUnionRaidData":  # no manager_info here, only the level answer carries it
+        if (
+            name == "GetUnionRaidData"
+        ):  # no manager_info here, only the level answer carries it
             return httpx.Response(200, json=raid({**body, "season_id": live_id}))
         if name == "GetMyGuildInfo":
             return httpx.Response(200, json=guild)
@@ -499,6 +503,7 @@ def test_transport_error_keeps_the_file(union_store, monkeypatch):
     from shiniri_cli.union import fetch_guild_members
 
     _roster(union_store, GUILD_MEMBERS, 5000)
+
     async def no_wait(s):
         return None
 
