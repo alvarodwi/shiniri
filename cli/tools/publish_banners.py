@@ -6,7 +6,7 @@ and `watch` never imports it."""
 
 from pathlib import Path
 
-from shiniri_cli.content import publish_banners as publish
+from shiniri_cli.content.publish import publish_banners as publish
 from shiniri_cli.store import Store
 
 ROOT = Path(__file__).resolve().parents[1]  # the cli/ folder

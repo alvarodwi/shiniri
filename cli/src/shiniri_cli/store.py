@@ -23,6 +23,14 @@ OLD_NAMES = {
 SCOPES = ("union",)
 
 
+@dataclass
+class Result:
+    scope: str
+    columns: list[str]
+    rows: list[list]
+    summary: str = ""
+
+
 def format_dupes(grade: int, core: int) -> str:
     if grade < 3:
         return f"LB{grade}"
@@ -268,8 +276,6 @@ class Store:
             atomic_write(path.with_suffix(".summary.txt"), result.summary)
 
     def read_export(self, path: Path):
-        from .union_queries import Result  # union_queries imports store
-
         if not path.exists():
             return None
         with open(path, encoding="utf-8-sig", newline="") as f:

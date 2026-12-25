@@ -19,4 +19,4 @@ the write itself is one batch. Failed saves are not logged.
   read can fail too.
 - Shifting or inserting data rows: the grid only ever grows by blank rows at the bottom.
 
-Code: `ui/src/services/sheets/tabWriter.ts`, `cli/src/shiniri_cli/sheets.py`.
+Code: `ui/src/services/sheets/tabWriter.ts`, `cli/src/shiniri_cli/sheets/writer.py`.

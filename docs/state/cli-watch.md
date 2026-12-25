@@ -12,27 +12,29 @@ It never creates tabs or edits rows (see `../../CLAUDE.md`).
 
 - Entry: `run` in `cli/src/shiniri_cli/cli.py` (script `shiniri-cli`, `cli/pyproject.toml`). The
   argument `watch` installs a SIGTERM handler that raises `KeyboardInterrupt`, then calls
-  `profile.watch(Store(root))`. Any other argument opens the interactive shell (`main`).
-- `watch` in `cli/src/shiniri_cli/profile.py`. Loop, `log` and `stopped` line. Takes `sleep`, `clock`
+  `loop.watch(Store(root))`. Any other argument opens the interactive shell (`main`).
+- `watch` in `cli/src/shiniri_cli/watch/loop.py`. Loop, `log` and `stopped` line. Takes `sleep`, `clock`
   and `once` for tests.
-- `_check`, one pass: `check_outpost`, `refresh_reference`, then the Sheets and Blablalink clients, then `check_once`,
+- `_check` (`watch/loop.py`), one pass, a function per group of steps (`_outpost_step`, `_daily_step`,
+  `_gacha_step`, `_edelweiss_step`): `check_outpost`, `refresh_reference`, then the Sheets and Blablalink clients, then `check_once`,
   then the gacha-sheet steps, then the Edelweiss step (live season fetch, union roster, push), then
   the content PR.
 - `check_once`: the daily guard, fetch, `build_row`, write, then the clears hook.
-- Daily row: `build_row`, `PROFILE_HEADERS`, `PROFILE_TAB`, `FORM` (all `profile.py`).
-- Day and time: `game_day`, `is_last_check`, `next_tick`, `wib_timestamp`, `WIB`, `RESET`.
+- Daily row: `build_row`, `PROFILE_HEADERS`, `PROFILE_TAB`, `FORM` (all `watch/profile.py`).
+- Day and time: `game_day`, `unix_game_day`, `wib_timestamp`, `WIB`, `RESET` (`gametime.py`), `is_last_check`
+  (`watch/profile.py`), `next_tick` (`watch/loop.py`).
 - Sheet steps: `sync_clears`, `sync_union`, `sync_nikke_database`, `sync_roster_log`, `sync_equip_log` and
   `sync_costume_database` (each returns a log line), see `cli-watch-sheets.md`.
 - Edelweiss step (live season, roster, push) and `_raid_sync`: see `cli-edelweiss.md`.
-- Reference files: `sync_reference` (`fetch.py`) and `fetch_roledata` (`roledata.py`), called by
+- Reference files: `sync_reference` (`blablalink/fetch.py`) and `fetch_roledata` (`blablalink/roledata.py`), called by
   `refresh_reference`.
 - Run scripts: `cli/start.sh` and `cli/stop.sh`.
-- Content PR (`content_pr.py`, last step of `_check`): runs only from 20:00 WIB to the end of the game day (`in_window`; the game's maintenance ends 19:00 UTC+9 and blablalink lags it), off without `config/content.json` (`deploy_key` path, optional
+- Content PR (`watch/content_pr.py`, last step of `_check`): runs only from 20:00 WIB to the end of the game day (`in_window`; the game's maintenance ends 19:00 UTC+9 and blablalink lags it), off without `config/content.json` (`deploy_key` path, optional
   `repo`). Once per game day (`state.json` `content` = day done, `content_try` = `day|n`, 2 tries, so one retry an
-  hour later): `banners.update` + `news.update`, then `publish_all` (`content.py`) into a git worktree
+  hour later): `banners.update` + `news.update`, then `publish_all` (`content/publish.py`) into a git worktree
   `data/content-worktree` on `chore/content-<day>` (from `origin/develop`, or the branch if it exists), commit only
   `ui/public/**`, push, then `gh pr create` (or the open PR's URL) via `gh` on the server; Telegram sends the PR URL, or the compare link when `gh` is missing or fails. A PR opens only for a new NIKKE banner in the published `banners.json` (`fresh`, keyed on `resourceId`) whose `NikkeDatabase` row exists (`missing_rows`, by `resourceId`; the gacha sheet is passed in by `_check`, none skips the check). Costumes of every type never open a PR and are never published to the site's `banners.json` (`publish_banners` keeps `nikke` entries only): they only nudge roledata (`stale_ids`), and their art rides the next PR. A row still missing is `NotReady`: nothing pushed, the day not done, not a try, one log line each check; after 24h (`state.json` `content_wait`, `content_wait_told`) one Telegram message names what is missing. Then the art is fetched in two calls of `assets.main_async` (needs `cwebp`): `si` + `mi` + `full`, whose failure blocks the PR, then `boss` (new boss images and `bosses.json`, from a community site), whose failure only logs `content: boss art failed` and the PR goes on (`test_failed_boss_art_only_logs_and_the_pr_goes_on`). News alone or no change pushes nothing, marks the day done and logs `content: nothing new`; the data stays in `data/` and rides the next PR. Art failed or was skipped: a failed try (retry an hour later, the last try notifies). Fresh while a `chore/content-*` PR is still open (`open_content_pr`, `gh pr list`; skipped when `gh` fails): nothing pushed, day marked done, one Telegram message per PR URL (`state.json` `content_blocked`). A failure is one log line; never touches `develop`/`main`.
-- Outpost alert (`check_outpost`, `outpost_message` in `profile.py`), first step of every check, day and
+- Outpost alert (`check_outpost`, `outpost_message` in `watch/outpost.py`), first step of every check, day and
   night, and only when Telegram is configured. It makes its own `GetUserDailyContentsProgress` call,
   because `check_once` stops fetching once the day is written. From `outpost_battle_storage_fullness`
   0.8 (`OUTPOST_ALERT`) it sends one message every check until claimed: `Outpost 83% full, about 2h 20m
@@ -40,7 +42,7 @@ It never creates tabs or edits rows (see `../../CLAUDE.md`).
   the last reading (`state.json` `outpost`, `{at, fullness}`), never from an assumed fill time; it is
   left out when there is no reading within 2 hours or fullness has not risen. One log line: `outpost: 83%`, with
   ` · reminded` or ` · send failed`, or `outpost: <reason>`. A failure never stops the check.
-- Telegram (`telegram.py`, `union_digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
+- Telegram (`watch/telegram.py`, `union/digest.py`): config from `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` or
   `config/telegram.json` (`bot_token`, `chat_id`); without it everything is off and silent. A failed Bot
   API call raises `TelegramError` (`sendMessage: HTTP 429`, `getUpdates: ConnectError`), never the
   httpx error, whose text quotes the URL and so the bot token; every log line and `/union failed:`
@@ -61,11 +63,11 @@ It never creates tabs or edits rows (see `../../CLAUDE.md`).
 - One check order, every hour: `check_outpost` (needs no reference file); `refresh_reference`; the `Anomaly`
   reminder; `check_once` (daily row, then clears and union only after the day is written); then
   `NikkeDatabase`, `RosterLog`, `EquipLog`, `CostumeDatabase`; then the Edelweiss step; then the content PR. Profile,
-  clears and union all read the reference files, so refresh comes first. `test_profile.py`
+  clears and union all read the reference files, so refresh comes first. `tests/watch/test_loop.py`
   (`test_check_joins_clears_and_union`, `test_check_logs_roster_after_nikke_database`).
 - A check never kills the loop. `watch` catches `Exception` per check and logs
   `check failed: <Type>: <msg>`. Each sheet step catches its own errors and returns a log line.
-  `test_cli.py` (`test_watch_logs_missing_config_and_keeps_going`).
+  `tests/watch/test_loop.py` (`test_watch_logs_missing_config_and_keeps_going`).
 - Ctrl+C and SIGTERM both log `stopped` and return. `test_watch_stops_cleanly_on_interrupt`.
 - The game day starts at 03:00 WIB. All times use the fixed `WIB` offset, never the machine zone.
   `test_game_day_rolls_at_3am_wib`.
@@ -83,7 +85,7 @@ It never creates tabs or edits rows (see `../../CLAUDE.md`).
 - Cookies never reach the CDN or the news host: `refresh_reference` uses its own `httpx.AsyncClient()`.
 - Config files are re-read every check (`cookie.txt`, `sheets.json`, `service-account.json`), so a
   fixed config or refreshed cookie needs no restart.
-- Every write goes through `write_row` / `write_rows` (`cli/src/shiniri_cli/sheets.py`, see
+- Every write goes through `write_row` / `write_rows` (`cli/src/shiniri_cli/sheets/writer.py`, see
   `sheet-writer.md`).
 
 ## Owns
@@ -124,6 +126,6 @@ It never creates tabs or edits rows (see `../../CLAUDE.md`).
 
 ## Known gaps
 
-- The `/union` HTML (`union_digest.py`) is built from stored-season query results and has no mode toggle or
+- The `/union` HTML (`union/digest.py`) is built from stored-season query results and has no mode toggle or
   snapshot time. It has not been checked against a live-season response; no live fixtures exist yet.
 - The `Anomaly` reminder assumes column A holds the WIB calendar date; it is not verified against the sheet.

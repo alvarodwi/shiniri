@@ -1,0 +1,317 @@
+import asyncio
+import json
+from datetime import UTC, datetime
+
+import httpx
+import pytest
+from conftest import PROFILE_FIXTURE
+from helpers import NOON, client_for, fake_clears, make_write, run_check
+
+from shiniri_cli.blablalink.fetch import AuthError
+from shiniri_cli.sheets.writer import SheetsError
+from shiniri_cli.watch import profile
+from shiniri_cli.watch.profile import (
+    PROFILE_HEADERS,
+    ProfileError,
+    build_row,
+    check_once,
+    fetch_daily,
+    fetch_profile,
+    is_last_check,
+    load_guard,
+    stage_names,
+)
+
+BASIC = PROFILE_FIXTURE["basic"]["data"]["basic_info"]
+OUTPOST = PROFILE_FIXTURE["outpost"]["data"]["outpost_info"]
+STAGES = {6050044: "50-36", 7050044: "50-36", 8050044: "50-36"}
+
+
+def test_last_check():
+    assert is_last_check(datetime(2026, 11, 20, 19, 59, 30, tzinfo=UTC))
+    assert not is_last_check(datetime(2026, 11, 20, 20, 59, tzinfo=UTC))
+
+
+def test_build_row_from_samples():
+    row = build_row(
+        BASIC,
+        OUTPOST,
+        day="2026-11-19",
+        taken_at="2026-11-19 14:08:32",
+        daily_done=False,
+        stages=STAGES,
+    )
+    assert len(PROFILE_HEADERS) == len(row) == 47
+    assert dict(zip(PROFILE_HEADERS, row)) == {
+        "date": "2026-11-19",
+        "takenAt": "'2026-11-19 14:08:32",
+        "dailyDone": False,
+        "level": 934,
+        "teamCombat": 3399441,
+        "nikkes": 200,
+        "costumes": 99,
+        "elysionNikkes": 49,
+        "missilisNikkes": 41,
+        "tetraNikkes": 56,
+        "pilgrimNikkes": 26,
+        "abnormalNikkes": 28,
+        "paidGems": 5565,
+        "freeGems": 17500,
+        "battleData": 443078442,
+        "credits": 49450668,
+        "coreDust": 76359,
+        "recruitVouchers": 59,
+        "advRecruitVouchers": 0,
+        "silverMileage": 630,
+        "goldMileage": 1810,
+        "easyCampaign": "50-36",
+        "normalCampaign": "50-36",
+        "hardCampaign": "50-36",
+        "tribeTower": 1650,
+        "elysionTower": 1036,
+        "missilisTower": 1036,
+        "tetraTower": 1036,
+        "pilgrimTower": 1036,
+        "overclockCurrent": 25,
+        "overclockLatest": 25,
+        "synchroLevel": 801,
+        "synchroSlots": 172,
+        "outpostLevel": 747,
+        "recyclePersonal": 380,
+        "recycleAttacker": 280,
+        "recycleDefender": 255,
+        "recycleSupporter": 255,
+        "recycleElysion": 250,
+        "recycleMissilis": 251,
+        "recycleTetra": 250,
+        "recyclePilgrim": 245,
+        "recycleAbnormal": 247,
+        "memoirs": 109,
+        "callLogs": 39,
+        "bgm": 952,
+        "data": 124,
+    }
+
+
+def test_missing_and_unknown_ids():
+    basic = {
+        **BASIC,
+        "currencies": [{"type": 99, "value": "1"}, {"type": 424242, "value": "9"}],
+        "progress_hard_campaign": 123,
+    }
+    row = dict(
+        zip(
+            PROFILE_HEADERS,
+            build_row(
+                basic,
+                {**OUTPOST, "memorial_counts": []},
+                day="d",
+                taken_at="t",
+                daily_done=True,
+                stages=STAGES,
+            ),
+        )
+    )
+    assert row["paidGems"] == "" and row["freeGems"] == 1
+    assert row["hardCampaign"] == 123  # not in stage_list: raw id
+    assert row["memoirs"] == "" and row["data"] == 0
+
+
+def test_stage_names_strip_suffix(store):
+    store.save_raw(
+        "stage_list",
+        [
+            {"id": 6050044, "name_localkey": {"name": "50-36 BOSS"}},
+            {"id": 7050044, "name_localkey": {"name": "50-36 HARD BOSS"}},
+            {"id": 6000001, "name_localkey": {"name": "0-1 STAGE"}},
+        ],
+    )
+    assert stage_names(store) == {6050044: "50-36", 7050044: "50-36", 6000001: "0-1"}
+
+
+def test_fetch_daily_and_profile_send_openid():
+    seen = []
+    c = client_for(
+        {
+            "GetUserDailyContentsProgress": PROFILE_FIXTURE["daily"],
+            "GetUserProfileBasicInfo": PROFILE_FIXTURE["basic"],
+            "GetUserProfileOutpostInfo": PROFILE_FIXTURE["outpost"],
+        },
+        seen,
+    )
+    assert asyncio.run(fetch_daily(c, "42"))["daily_mission_received_points"] == 30
+    basic, outpost = asyncio.run(fetch_profile(c, "42"))
+    assert basic["lv"] == 934 and outpost["synchro_level"] == 801
+    assert seen[0] == {"intl_open_id": "42", "nikke_area_id": 85}
+
+
+def test_auth_code_raises_auth_error():
+    c = client_for(
+        {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+    )
+    with pytest.raises(AuthError):
+        asyncio.run(fetch_daily(c, "42"))
+
+
+@pytest.mark.parametrize(
+    "body", [{"code": 0, "data": {"daily_progress": []}}, {"code": 5, "msg": "busy"}]
+)
+def test_bad_daily_raises_profile_error(body):
+    with pytest.raises(ProfileError):
+        asyncio.run(
+            fetch_daily(client_for({"GetUserDailyContentsProgress": body}), "42")
+        )
+
+
+def test_missing_outpost_raises_profile_error():
+    c = client_for(
+        {
+            "GetUserProfileBasicInfo": PROFILE_FIXTURE["basic"],
+            "GetUserProfileOutpostInfo": {"code": 0, "data": {}},
+        }
+    )
+    with pytest.raises(ProfileError):
+        asyncio.run(fetch_profile(c, "42"))
+
+
+LAST = datetime(
+    2026, 11, 20, 19, 59, tzinfo=UTC
+)  # 02:59 WIB, still game day 2026-11-20
+
+
+def guard(store):
+    return json.loads((store.root / "data" / "daily.json").read_text(encoding="utf-8"))
+
+
+def test_not_done_keeps_progress_and_writes_nothing(store):
+    writes = []
+    assert "not done (30/100)" in run_check(store, NOON, 30, make_write(writes))
+    assert writes == [] and guard(store)["written"] is False
+    assert guard(store)["progress"]["daily_mission_received_points"] == 30
+
+
+def test_done_writes_once(store):
+    writes = []
+    assert "wrote 'Profile'!A5:AU5" in run_check(store, NOON, 100, make_write(writes))
+    assert (
+        run_check(store, NOON, 100, make_write(writes))
+        == "game day 2026-11-20: already written"
+    )
+    assert len(writes) == 1 and writes[0][1] == "2026-11-20"
+    assert writes[0][0][PROFILE_HEADERS.index("dailyDone")] is True
+
+
+def test_last_check_writes_unfinished_day(store):
+    writes = []
+    run_check(store, LAST, 30, make_write(writes))
+    assert (
+        writes[0][0][PROFILE_HEADERS.index("dailyDone")] is False
+        and guard(store)["written"] is True
+    )
+
+
+def test_new_game_day_resets_guard(store):
+    writes = []
+    run_check(store, NOON, 100, make_write(writes))
+    run_check(
+        store, datetime(2026, 11, 20, 20, 0, tzinfo=UTC), 100, make_write(writes)
+    )  # 03:00 WIB
+    assert [d for _, d in writes] == ["2026-11-20", "2026-11-21"]
+
+
+def test_corrupt_guard_is_a_fresh_day(store):
+    (store.root / "data" / "daily.json").write_text("{nope", encoding="utf-8")
+    assert load_guard(store, "2026-11-20") == {"day": "2026-11-20", "written": False}
+
+
+def test_duplicate_marks_written(store):
+    run_check(store, NOON, 100, lambda row, day: None)
+    assert guard(store)["written"] is True
+
+
+@pytest.mark.parametrize(
+    "exc, text",
+    [
+        (SheetsError("Sheets API 403: nope"), "Sheets API 403"),
+        (httpx.ConnectError("down"), "ConnectError"),
+    ],
+)
+def test_write_failure_is_logged_and_retried_next_hour(store, exc, text):
+    def boom(row, day):
+        raise exc
+
+    assert text in run_check(store, NOON, 100, boom)
+    assert guard(store)["written"] is False
+
+
+def test_rejected_cookie_is_logged(store):
+    c = client_for(
+        {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+    )
+    assert "cookie rejected" in asyncio.run(
+        check_once(store, NOON, c, "42", make_write([]))
+    )
+
+
+def test_rejected_cookie_notifies_once_per_day(store, monkeypatch):
+    sent = []
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) or True
+    )
+    for _ in range(3):
+        c = client_for(
+            {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+        )
+        asyncio.run(check_once(store, NOON, c, "42", make_write([])))
+    assert len(sent) == 1 and "2026" in sent[0]
+
+
+def test_rejected_cookie_retries_notify_when_send_fails(store, monkeypatch):
+    sent = []
+    monkeypatch.setattr(
+        profile.telegram, "notify", lambda st, t: sent.append(t) and False
+    )
+    for _ in range(2):
+        c = client_for(
+            {"GetUserDailyContentsProgress": {"code": 300001, "msg": "game not login"}}
+        )
+        asyncio.run(check_once(store, NOON, c, "42", make_write([])))
+    assert len(sent) == 2
+
+
+def test_clears_run_after_write(store):
+    calls = []
+    text = run_check(store, NOON, 100, make_write([]), clears=fake_clears(calls))
+    assert text.endswith(
+        "wrote 'Profile'!A5:AU5 · Campaign +3 · Tower +0"
+    ) and calls == [1]
+
+
+def test_clears_run_when_day_already_in_sheet(store):
+    calls = []
+    text = run_check(store, NOON, 100, lambda row, day: None, clears=fake_clears(calls))
+    assert text.endswith("already in the sheet · Campaign +3 · Tower +0")
+
+
+def test_clears_not_run_when_not_done(store):
+    calls = []
+    run_check(store, NOON, 30, make_write([]), clears=fake_clears(calls))
+    assert calls == []
+
+
+def test_clears_error_keeps_profile_result(store):
+    async def boom():
+        raise RuntimeError("boom")
+
+    text = run_check(store, NOON, 100, make_write([]), clears=boom)
+    assert "wrote 'Profile'!A5:AU5" in text and text.endswith(
+        " · clears: RuntimeError: boom"
+    )
+    assert guard(store)["written"] is True
+
+
+def test_missing_stage_list_noted(store):
+    (store.raw_dir / "stage_list.json").unlink()
+    assert run_check(store, NOON, 100, make_write([])).endswith(
+        "wrote 'Profile'!A5:AU5 (stage_list missing)"
+    )

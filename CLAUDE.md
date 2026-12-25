@@ -22,7 +22,7 @@ them only for history.
 - The Google Sheet is the only source of truth for logged data. Never add a server-side copy of
   it.
 - Every write goes through one writer per part: `writeTabsAtEnd` in
-  `ui/src/services/sheets/tabWriter.ts` and `write_rows` in `cli/src/shiniri_cli/sheets.py`. They
+  `ui/src/services/sheets/tabWriter.ts` and `write_rows` in `cli/src/shiniri_cli/sheets/writer.py`. They
   are ports of each other. Each one:
   - checks headers,
   - finds the next empty row at call time,

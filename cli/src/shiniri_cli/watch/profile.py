@@ -1,0 +1,261 @@
+"""Daily profile row: the profile requests, the row for the Progression sheet, the once-a-day write."""
+
+import json
+from collections.abc import Awaitable, Callable
+from datetime import datetime
+
+import httpx
+
+from ..blablalink.fetch import AREA_ID, AuthError, api_call
+from ..gametime import WIB, game_day, wib_timestamp
+from ..sheets.writer import SheetsError
+from ..store import Store, atomic_write
+from . import telegram
+
+PROFILE_TAB = "Profile"
+FORM = "cli-profile"
+CORPS = {1: "elysion", 2: "missilis", 3: "tetra", 4: "pilgrim", 7: "abnormal"}
+CURRENCIES = {
+    98: "paidGems",
+    99: "freeGems",
+    1000: "battleData",
+    2000: "credits",
+    3000: "coreDust",
+    5100: "recruitVouchers",
+    5200: "advRecruitVouchers",
+    11000: "silverMileage",
+    12000: "goldMileage",
+}
+RECYCLE = {
+    1001: "recyclePersonal",
+    1101: "recycleAttacker",
+    1102: "recycleDefender",
+    1103: "recycleSupporter",
+    1201: "recycleElysion",
+    1202: "recycleMissilis",
+    1203: "recycleTetra",
+    1204: "recyclePilgrim",
+    1205: "recycleAbnormal",
+}
+BASIC_FIELDS = {
+    "level": "lv",
+    "teamCombat": "team_combat",
+    "nikkes": "character_count",
+    "costumes": "character_costume_count",
+}
+CAMPAIGNS = {
+    "easyCampaign": "progress_easy_campaign",
+    "normalCampaign": "progress_normal_campaign",
+    "hardCampaign": "progress_hard_campaign",
+}
+TOWERS = {
+    "tribeTower": "progress_tribe_tower",
+    **{
+        f"{c}Tower": f"progress_{c}_tower"
+        for c in ("elysion", "missilis", "tetra", "pilgrim")
+    },
+}
+OVERCLOCK = {
+    "overclockCurrent": "sim_room_overclock_current_sub_season_high_score",
+    "overclockLatest": "sim_room_overclock_latest_season_high_score",
+}
+OUTPOST_FIELDS = {
+    "synchroLevel": "synchro_level",
+    "synchroSlots": "synchro_nonempty_slot_count",
+    "outpostLevel": "outpost_battle_level",
+}
+PROFILE_HEADERS = (
+    "date",
+    "takenAt",
+    "dailyDone",
+    *BASIC_FIELDS,
+    *(f"{c}Nikkes" for c in CORPS.values()),
+    *CURRENCIES.values(),
+    *CAMPAIGNS,
+    *TOWERS,
+    *OVERCLOCK,
+    *OUTPOST_FIELDS,
+    *RECYCLE.values(),
+    "memoirs",
+    "callLogs",
+    "bgm",
+    "data",
+)
+
+
+class ProfileError(Exception):
+    pass
+
+
+async def _get(client: httpx.AsyncClient, openid: str, name: str, key: str):
+    """data[key] of one profile request; ProfileError when the answer isn't a usable one."""
+    resp = await api_call(
+        client, name, {"intl_open_id": openid, "nikke_area_id": AREA_ID}
+    )
+    value = (resp.get("data") or {}).get(key) if resp.get("code") == 0 else None
+    if not value:
+        raise ProfileError(f"{name}: {resp.get('msg') or 'no ' + key}")
+    return value
+
+
+async def fetch_daily(client: httpx.AsyncClient, openid: str) -> dict:
+    return (
+        await _get(client, openid, "GetUserDailyContentsProgress", "daily_progress")
+    )[0]
+
+
+async def fetch_profile(client: httpx.AsyncClient, openid: str) -> tuple[dict, dict]:
+    basic = await _get(client, openid, "GetUserProfileBasicInfo", "basic_info")
+    outpost = await _get(client, openid, "GetUserProfileOutpostInfo", "outpost_info")
+    return basic, outpost
+
+
+def is_last_check(now: datetime) -> bool:
+    return now.astimezone(WIB).strftime("%H:%M") == "02:59"
+
+
+def stage_names(store: Store) -> dict[int, str]:
+    """Stage id -> "50-36", the stage name without its " BOSS" / " HARD BOSS" / " STAGE" suffix."""
+    return {
+        s["id"]: s["name_localkey"]["name"].split(" ")[0]
+        for s in store.load_raw("stage_list", [])
+        if s.get("name_localkey", {}).get("name")
+    }
+
+
+def _by(items: list[dict], key: str, value: str) -> dict:
+    return {i.get(key): i.get(value) for i in items or []}
+
+
+def build_row(
+    basic: dict,
+    outpost: dict,
+    *,
+    day: str,
+    taken_at: str,
+    daily_done: bool,
+    stages: dict[int, str],
+) -> list:
+    # A missing id writes "" so the row keeps its 47 cells; ids the game adds later are ignored.
+    corps = _by(basic.get("corporation_character_counts"), "corporation_type", "count")
+    money = _by(basic.get("currencies"), "type", "value")
+    rooms = _by(outpost.get("recycle_room_researches"), "tid", "lv")
+    relics = _by(outpost.get("memorial_counts"), "category", "count")
+    return [
+        day,
+        f"'{taken_at}",
+        daily_done,
+        *(basic.get(k, "") for k in BASIC_FIELDS.values()),
+        *(corps.get(t, "") for t in CORPS),
+        *(int(money[t]) if t in money else "" for t in CURRENCIES),
+        *(stages.get(basic.get(k), basic.get(k, "")) for k in CAMPAIGNS.values()),
+        *(basic.get(k, "") for k in TOWERS.values()),
+        *(basic.get(k, "") for k in OVERCLOCK.values()),
+        *(outpost.get(k, "") for k in OUTPOST_FIELDS.values()),
+        *(rooms.get(t, "") for t in RECYCLE),
+        relics.get("HandWriting", ""),
+        relics.get("CallLog", ""),
+        outpost.get("jukebox_count", ""),
+        sum(n for c, n in relics.items() if c not in ("HandWriting", "CallLog")),
+    ]
+
+
+def _guard_path(store: Store):
+    return store.root / "data" / "daily.json"
+
+
+def load_guard(store: Store, day: str) -> dict:
+    """Today's {"day", "written", "progress"?}; anything missing, unreadable or from another day starts fresh."""
+    try:
+        g = json.loads(_guard_path(store).read_text(encoding="utf-8"))
+    except OSError, ValueError:
+        g = None
+    return (
+        g
+        if isinstance(g, dict) and g.get("day") == day
+        else {"day": day, "written": False}
+    )
+
+
+def _save_guard(store: Store, guard: dict) -> None:
+    atomic_write(_guard_path(store), json.dumps(guard, ensure_ascii=False, indent=1))
+
+
+def _tell_cookie(store: Store, day: str, guard: dict, e: AuthError) -> None:
+    """One message per game day: the guard resets with the day; a failed send is retried next hour."""
+    if guard.get("cookie_told"):
+        return
+    text = (
+        f"Cookie rejected ({e}). Refresh cookie.txt, outpost alerts are down until then."
+        if guard["written"]
+        else f"Cookie rejected ({e}). Refresh cookie.txt before 02:59 WIB or the {day} Profile row is lost."
+    )
+    if telegram.notify(store, text):
+        guard["cookie_told"] = True
+        _save_guard(store, guard)
+
+
+async def check_once(
+    store: Store,
+    now: datetime,
+    client: httpx.AsyncClient,
+    openid: str,
+    write: Callable[[list, str], str | None],
+    clears: Callable[[], Awaitable[str]] | None = None,
+) -> str:
+    """One hourly check. `write(row, day)` returns the range written, or None when the sheet already has
+    the day. `clears()` runs once the day is written and its text joins the log line. Returns the log
+    line; never raises for an expected failure, so the loop keeps going."""
+    day = game_day(now)
+    guard = load_guard(store, day)
+    if guard["written"]:
+        return f"game day {day}: already written"
+    try:
+        progress = await fetch_daily(client, openid)
+        guard["progress"] = progress
+        _save_guard(
+            store, guard
+        )  # before the profile fetch, so a later failure keeps it
+        points = progress.get("daily_mission_received_points", 0)
+        done = points >= 100
+        if not done and not is_last_check(now):
+            return f"game day {day}: not done ({points}/100)"
+        basic, outpost = await fetch_profile(client, openid)
+        stages = stage_names(store)
+        row = build_row(
+            basic,
+            outpost,
+            day=day,
+            taken_at=wib_timestamp(now),
+            daily_done=done,
+            stages=stages,
+        )
+        written = write(row, day)
+        guard["written"] = True
+        _save_guard(store, guard)
+        if written is None:
+            msg = f"game day {day}: already in the sheet"
+        else:
+            msg = f"game day {day}: wrote {written}" + (
+                "" if done else f" (daily not done, {points}/100)"
+            )
+        if not stages:
+            msg += " (stage_list missing)"
+        return msg + await _run_clears(clears)
+    except AuthError as e:
+        _tell_cookie(store, day, guard, e)
+        return f"game day {day}: cookie rejected: {e}"
+    except (ProfileError, SheetsError) as e:
+        return f"game day {day}: {e}"
+    except httpx.HTTPError as e:
+        return f"game day {day}: {type(e).__name__}"
+
+
+async def _run_clears(clears: Callable[[], Awaitable[str]] | None) -> str:
+    if clears is None:
+        return ""
+    try:
+        return " · " + await clears()
+    # the profile row is already safe; tomorrow's run picks up missed clears
+    except Exception as e:  # noqa: BLE001
+        return f" · clears: {type(e).__name__}: {e}"
