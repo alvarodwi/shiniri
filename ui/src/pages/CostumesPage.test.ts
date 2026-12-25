@@ -1,10 +1,10 @@
 import { expect, it, vi } from 'vitest'
 
 import { button, field, openApp, press, says, text } from '@/testing/app'
+import type { App } from '@/testing/app'
 import { scroll, stack } from '@/testing/browser'
 import { costumes, fillSheet } from '@/testing/sheet'
 
-type App = Awaited<ReturnType<typeof openApp>>
 const PRINT = 'main section li'
 const shown = (app: App) => app.findAll(PRINT).length
 const shows = (app: App, n: number) => vi.waitFor(() => expect(shown(app)).toBe(n))

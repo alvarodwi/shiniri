@@ -22,6 +22,8 @@ export async function openApp(path: string, { signedIn = true } = {}) {
   return mount(App, { attachTo: document.body, global: { plugins: [pinia, router] } })
 }
 
+export type App = Awaited<ReturnType<typeof openApp>>
+
 // What the modules and the browser keep. The router forgets where it was once its only app is unmounted.
 afterEach(() => {
   signOut()

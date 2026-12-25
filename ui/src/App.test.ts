@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SheetsApiError } from '@/services/google/sheetsApi'
 import { sheetsApi, useSheetsApi } from '@/stores/authStore'
 import { address, button, link, nav, openApp, press, says, text } from '@/testing/app'
+import type { App } from '@/testing/app'
 import { refuse } from '@/testing/server'
 import { costumes, fillSheet } from '@/testing/sheet'
 
@@ -13,8 +14,7 @@ beforeEach(() => void vi.setSystemTime('2026-01-10T12:00:00Z'))
 const HOUR = 60 * 60 * 1000
 
 /** The links a navigation bar marks as open. */
-const open = (app: Awaited<ReturnType<typeof openApp>>, bar: string) =>
-  nav(app, bar).findAll('[aria-current]').map(text)
+const open = (app: App, bar: string) => nav(app, bar).findAll('[aria-current]').map(text)
 
 describe('signing in', () => {
   it('opens the page that was asked for', async () => {

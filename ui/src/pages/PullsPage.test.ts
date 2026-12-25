@@ -7,6 +7,7 @@ import {
   EXCHANGE_TAB,
   EXTRA_TAB,
   MOLD_TAB,
+  NIKKE_DATABASE_TAB,
   ORDINARY_TAB,
   OVERCORE_TAB,
   PROFILE_TAB,
@@ -17,10 +18,9 @@ import {
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { useSheetsApi } from '@/stores/authStore'
 import { address, button, field, group, openApp, press, says, text } from '@/testing/app'
+import type { App } from '@/testing/app'
 import { serve } from '@/testing/server'
 import { fillSheet, logged, nikkes, rows } from '@/testing/sheet'
-
-type App = Awaited<ReturnType<typeof openApp>>
 
 const TODAY = '2026-12-20'
 const EARLIER = '2026-12-18'
@@ -33,9 +33,9 @@ const audit = (form: string, ranges: string, count: number) => [
 ]
 
 const UNITS = nikkes(
-  { nikke: 'Rapi' },
-  { nikke: 'Anis', manufacturer: 'TETRA' },
-  { nikke: 'Noah', manufacturer: 'PILGRIM', overspec: true },
+  { nameCode: 5001, nikke: 'Rapi' },
+  { nameCode: 5002, nikke: 'Anis', manufacturer: 'TETRA' },
+  { nameCode: 5003, nikke: 'Noah', manufacturer: 'PILGRIM', overspec: true },
   { nikke: 'Ludmilla', manufacturer: 'MISSILIS', limited: true, releaseDate: '2025-12-05' },
   { nikke: 'Mary', manufacturer: 'TETRA', limited: true, releaseDate: '2025-07-04' },
   { nikke: 'Asuka', manufacturer: 'ABNORMAL', limited: true, releaseDate: '2024-08-22' },
@@ -105,9 +105,9 @@ async function openForm(form: string, name: string) {
 }
 
 const note = (app: App, name: string) => app.get(`section[aria-label="${name}"]`)
-const sheet = () => new DOMWrapper(document.body).get('[role=dialog]')
+const dialog = () => new DOMWrapper(document.body).get('[role=dialog]')
 const offered = () =>
-  sheet()
+  dialog()
     .findAll('button[aria-pressed]')
     .map(text)
     .filter((name) => /^[A-Z][a-z]+$/.test(name))
@@ -118,9 +118,9 @@ const browse = (app: App, where: string, again = false) =>
 /** Picks Nikkes through the sheet. */
 async function pick(app: App, where: string, ...names: string[]) {
   await browse(app, where)
-  for (const name of names) await press(sheet(), name)
+  for (const name of names) await press(dialog(), name)
   // A single pick closes the sheet by itself.
-  if (document.querySelector('[role=dialog]')) await sheet().get('.btn-save').trigger('click')
+  if (document.querySelector('[role=dialog]')) await dialog().get('.btn-save').trigger('click')
 }
 const picked = (app: App, where: string) =>
   note(app, where).findAll('[aria-label="Picked Nikkes"] button').map(text)
@@ -128,6 +128,11 @@ const picked = (app: App, where: string) =>
 const saveButton = (app: App) => app.get<HTMLButtonElement>('.btn-save')
 const canSave = (app: App) => !saveButton(app).element.disabled
 const save = (app: App) => saveButton(app).trigger('click')
+/** Waits for the receipt note, and for the save bar to say it once the sheet is read again. */
+async function landed(app: App, receipt: string) {
+  await says(app, receipt)
+  await says(app, 'Saved ✓')
+}
 const effects = (app: App) => app.findAll('section[aria-live] li').map(text)
 /** What a row's bar says to a screen reader. */
 const bars = (app: App) =>
@@ -154,7 +159,7 @@ describe('Social', () => {
     await field(app, 'Notes').setValue('lucky')
     await save(app)
 
-    await says(app, "Saved to 'Social'!A2:E2.")
+    await landed(app, "Saved to 'Social'!A2:E2.")
     expect(text(app)).toContain('Rapi C8')
     expect(await logged(api, SOCIAL_TAB)).toEqual([[TODAY, '30', '2', 'Rapi, Anis', 'lucky']])
     expect(await logged(api, OVERCORE_TAB)).toEqual([[TODAY, 'Social', 'Rapi', 'Elysion']])
@@ -208,7 +213,7 @@ describe('Event', () => {
     await field(app, 'Notes').setValue('last day')
     await save(app)
 
-    await says(app, "Saved to 'Event'!A2:I2.")
+    await landed(app, "Saved to 'Event'!A2:I2.")
     expect(text(app)).toContain('Rapi C8')
     expect(await logged(api, EVENT_TAB)).toEqual([
       [TODAY, 'Ludmilla', 'Winter Limited', '3000', '2', '12', '2', 'Ludmilla, Rapi', 'last day'],
@@ -286,8 +291,9 @@ describe('Event', () => {
     expect(effects(app)).toEqual([])
     await field(app, 'Pulls').setValue('1')
     await save(app)
-    await says(app, "Saved to 'Event'!A2:I2.")
-    expect(await logged(api, EVENT_TAB)).toHaveLength(1)
+    await landed(app, "Saved to 'Event'!A2:I2.")
+    expect(await logged(api, EVENT_TAB)).toEqual([[TODAY, '', 'Regular', '300', '0', '1', '0']])
+    expect(await logged(api, AUDIT_TAB)).toEqual(audit('Event', "'Event'!A2:I2", 1))
   })
 
   it('takes digits only, and no more tix than pulls', async () => {
@@ -318,7 +324,7 @@ describe('Event', () => {
     expect(text(pool())).toBe('Live banner')
     await browse(app, 'Rate-up and spend')
     expect(offered()).toEqual(['Noah', 'Ludmilla'])
-    await press(sheet(), 'Close')
+    await press(dialog(), 'Close')
 
     await press(app, 'All Nikke')
     expect(text(pool())).toBe('All Nikke')
@@ -346,7 +352,7 @@ describe('Event', () => {
 
     await browse(app, 'SSR pulled')
     expect(offered()).toEqual(['Anis', 'Noah', 'Sin'])
-    await press(sheet(), 'Done (1)')
+    await press(dialog(), 'Done (1)')
 
     // By hand, for a banner the rules don't know.
     await field(app, 'Banner type').setValue('Winter Limited')
@@ -384,13 +390,13 @@ describe('Ordinary', () => {
     await field(app, 'Tix').setValue('10')
     await browse(app, 'SSR pulled')
     expect(offered()).toEqual(['Rapi', 'Anis', 'Noah', 'Sin'])
-    await press(sheet(), 'Done (0)')
+    await press(dialog(), 'Done (0)')
     await pick(app, 'SSR pulled', 'Rapi')
     await field(app, 'Date').setValue(EARLIER)
     await field(app, 'Notes').setValue('daily')
     await save(app)
 
-    await says(app, "Saved to 'Ordinary'!A2:G2.")
+    await landed(app, "Saved to 'Ordinary'!A2:G2.")
     expect(text(app)).toContain('Rapi C8')
     expect(await logged(api, ORDINARY_TAB)).toEqual([
       [EARLIER, '300', '10', '11', '1', 'Rapi', 'daily'],
@@ -400,6 +406,21 @@ describe('Ordinary', () => {
       audit('Ordinary', "'Ordinary'!A2:G2, 'Overcore'!A2:E2", 2),
     )
   })
+})
+
+it('names the Ordinary balances when they count from different days', async () => {
+  seed(
+    rows(
+      PROFILE_TAB,
+      { date: '2026-12-10', silverMileage: 20 },
+      { date: '2026-12-11', recruitVouchers: 1 },
+      { date: '2026-12-12', paidGems: 300 },
+    ),
+  )
+  const app = await openForm('ordinary', 'Ordinary')
+  expect(text(app)).toContain('Silver mileage: since Profile 2026-12-10')
+  expect(text(app)).toContain('Recruit vouchers: since Profile 2026-12-11')
+  expect(text(app)).toContain('Gems: since Profile 2026-12-12')
 })
 
 describe('Mold', () => {
@@ -419,14 +440,14 @@ describe('Mold', () => {
 
     await browse(app, 'SSR pulled')
     expect(offered()).toEqual(['Noah'])
-    await press(sheet(), 'Noah')
-    await press(sheet(), 'Done (1)')
+    await press(dialog(), 'Noah')
+    await press(dialog(), 'Done (1)')
     expect(text(app)).not.toContain('pick one per mold')
     await field(app, 'Date').setValue(EARLIER)
     await field(app, 'Notes').setValue('at last')
     await save(app)
 
-    await says(app, "Saved to 'Mold'!A2:F2.")
+    await landed(app, "Saved to 'Mold'!A2:F2.")
     expect(text(app)).toContain('Noah C8')
     expect(text(app)).toContain("And she's overspec.")
     expect(await logged(api, MOLD_TAB)).toEqual([
@@ -511,7 +532,7 @@ describe('Exchange', () => {
     await field(app, 'Notes').setValue('why')
     await save(app)
 
-    await says(app, "Saved to 'Exchange'!A2:D3.")
+    await landed(app, "Saved to 'Exchange'!A2:D3.")
     expect(text(app)).toContain('Rapi C8 and Rapi C9')
     expect(await logged(api, EXCHANGE_TAB)).toEqual([
       [EARLIER, 'Rapi', 'Gold Mileage'],
@@ -543,14 +564,23 @@ describe('Exchange', () => {
     expect(effects(app)).toEqual([])
     await browse(app, 'Target')
     expect(offered()).toEqual(['Sin'])
-    await press(sheet(), 'Sin')
+    await press(dialog(), 'Sin')
     expect(document.querySelector('[role=dialog]')).toBeNull()
     expect(canSave(app)).toBe(true)
+  })
+
+  it('says how many sparks the mileage still holds', async () => {
+    seed(rows(PROFILE_TAB, { date: '2026-12-19', goldMileage: 1000 }))
+    const app = await openForm('exchange', 'Exchange')
+    await field(app, 'Copies').setValue('2')
+    expect(effects(app)).toEqual(['Gold Mileage1,000to6003 sparks left'])
+    expect(text(app)).toContain('since Profile 2026-12-19')
   })
 
   it('needs 1 to 11 copies', async () => {
     seed()
     const app = await openForm('exchange', 'Exchange')
+    expect(text(app)).toContain('1 to 11 copies, one row each.')
     await pick(app, 'Target', 'Anis')
     expect(text(note(app, 'Target'))).toContain('Anis2★to3★')
     expect(text(app)).not.toContain('past C7')
@@ -571,17 +601,18 @@ describe('Extra', () => {
     const api = seed()
     const app = await openForm('extra', 'Extra')
     expect(field(app, 'Type').element.value).toBe('Welfare Unit')
+    expect(text(app)).toContain('1 to 11 copies, one row each.')
     await field(app, 'Copies').setValue('2')
     await browse(app, 'Pulled')
     expect(offered()).toEqual(['Rapi', 'Anis', 'Noah', 'Sin'])
-    await press(sheet(), 'Rapi')
+    await press(dialog(), 'Rapi')
     expect(canSave(app)).toBe(false)
     await field(app, 'Info').setValue('4th Anniv')
     expect(canSave(app)).toBe(true)
     await field(app, 'Notes').setValue('gift')
     await save(app)
 
-    await says(app, "Saved to 'Extra'!A2:I3.")
+    await landed(app, "Saved to 'Extra'!A2:I3.")
     expect(text(app)).toContain('Rapi C8 and Rapi C9')
     const row = [TODAY, 'Welfare Unit', '4th Anniv', '', '', '1', '1', 'Rapi']
     expect(await logged(api, EXTRA_TAB)).toEqual([row, [...row, 'gift']])
@@ -608,7 +639,7 @@ describe('Extra', () => {
     expect(picked(app, 'Pulled')).toEqual(['Ludmilla'])
     await save(app)
 
-    await says(app, "Saved to 'Extra'!A2:I2.")
+    await landed(app, "Saved to 'Extra'!A2:I2.")
     expect(await logged(api, EXTRA_TAB)).toEqual([
       [TODAY, 'Free Pulls', '', 'Ludmilla', '', '1', '1', 'Ludmilla'],
     ])
@@ -629,10 +660,10 @@ describe('Extra', () => {
     await browse(app, 'Details')
     // Free pulls never ride a collaboration.
     expect(offered()).toEqual(['Rapi', 'Anis', 'Noah', 'Ludmilla', 'Mary', 'Sin'])
-    await press(sheet(), 'Mary')
+    await press(dialog(), 'Mary')
     await browse(app, 'Pulled')
     expect(offered()).toEqual(['Rapi', 'Anis', 'Noah', 'Mary', 'Sin'])
-    await press(sheet(), 'Rapi')
+    await press(dialog(), 'Rapi')
     expect(canSave(app)).toBe(true)
 
     await field(app, 'Date').setValue(TODAY)
@@ -656,7 +687,7 @@ describe('Extra', () => {
     await field(app, 'Gems').setValue('2500')
     await save(app)
 
-    await says(app, "Saved to 'Extra'!A2:I2.")
+    await landed(app, "Saved to 'Extra'!A2:I2.")
     expect(await logged(api, EXTRA_TAB)).toEqual([
       [TODAY, 'Guaranteed SSR', 'Step Up 2026', '', '2500', '10', '2', 'Anis, Sin'],
     ])
@@ -700,6 +731,21 @@ describe('switching forms', () => {
     expect(tab(app)).toBe('Event')
   })
 
+  it.each([
+    ['Social', 'Pulls'],
+    ['Event', 'Notes'],
+    ['Ordinary', 'Pulls'],
+    ['Mold', 'Opens'],
+    ['Exchange', 'Notes'],
+    ['Extra', 'Info'],
+  ])('marks only %s for its own draft', async (form, label) => {
+    seed()
+    const app = await openForm(form.toLowerCase(), form)
+    await field(app, label).setValue('1')
+    const marked = app.findAll('[role=tab]').map(text)
+    expect(marked.filter((t) => t.includes('unsaved'))).toEqual([`${form} • (unsaved)`])
+  })
+
   it('opens the last form on the next visit', async () => {
     seed()
     const app = await openApp('/gacha/pulls')
@@ -736,7 +782,7 @@ describe('when the sheet fails', () => {
     expect(picked(app, 'SSR pulled')).toEqual(['Rapi'])
     expect(field(app, 'Notes').element.value).toBe('keep me')
   }
-  const alert = (app: App, words: string) =>
+  const fails = (app: App, words: string) =>
     vi.waitFor(() => expect(text(app.get('[role=alert]'))).toBe(words))
 
   it('says why a save failed, keeps the entry and saves it once on the next try', async () => {
@@ -749,7 +795,7 @@ describe('when the sheet fails', () => {
     useSheetsApi(down)
     await save(app)
     expect(text(saveButton(app))).toBe('Saving…')
-    await alert(app, 'Google said no.')
+    await fails(app, 'Google said no.')
     keeps(app)
     expect(text(app)).not.toContain('Saved')
     expect(text(app)).not.toContain('Rapi C8')
@@ -757,24 +803,50 @@ describe('when the sheet fails', () => {
 
     useSheetsApi(api)
     await press(app, 'Try again: Save session')
-    await says(app, "Saved to 'Social'!A2:E2.")
+    await landed(app, "Saved to 'Social'!A2:E2.")
     expect(app.find('[role=alert]').exists()).toBe(false)
     expect(await logged(api, SOCIAL_TAB)).toEqual([[TODAY, '20', '1', 'Rapi', 'keep me']])
+    expect(await logged(api, OVERCORE_TAB)).toEqual([[TODAY, 'Social', 'Rapi', 'Elysion']])
+    expect(await logged(api, AUDIT_TAB)).toEqual(
+      audit('Social', "'Social'!A2:E2, 'Overcore'!A2:E2", 2),
+    )
+  })
+
+  it('cannot save the same entry twice when the sheet fails right after a save', async () => {
+    const api = seed()
+    const app = await draft()
+    let down = false
+    useSheetsApi({
+      ...api,
+      batchUpdateValues: async (...args) => {
+        const done = await api.batchUpdateValues(...args)
+        down = true
+        return done
+      },
+      batchGetValues: (...args) =>
+        down ? Promise.reject(new Error('Google is away.')) : api.batchGetValues!(...args),
+    })
+    await save(app)
+    await fails(app, 'Google is away.')
+    expect(text(app)).toContain("Saved to 'Social'!A2:E2.")
+    expect(field(app, 'Pulls').element.value).toBe('')
+    expect(canSave(app)).toBe(false)
+    expect(await logged(api, SOCIAL_TAB)).toHaveLength(1)
   })
 
   it('writes nothing when the Overcore check cannot read a copy', async () => {
     const api = seed(rows(ALL_PULLS_TAB, { date: '2026-12-01', nikke: 'Rapi', copy: '#REF!' }))
     const app = await draft()
     await save(app)
-    await alert(app, 'AllPulls copy shows #REF! for Rapi')
+    await fails(app, 'AllPulls copy shows #REF! for Rapi')
     keeps(app)
-    expect(await logged(api, SOCIAL_TAB)).toEqual([])
+    for (const t of [SOCIAL_TAB, OVERCORE_TAB, AUDIT_TAB]) expect(await logged(api, t)).toEqual([])
   })
 
   it('says why the Nikkes could not be read', async () => {
-    seed([{ ...SOCIAL_TAB, tab: 'NikkeDatabase', headers: ['nothing'] }, []])
+    seed([{ ...NIKKE_DATABASE_TAB, headers: ['nothing'] }, []])
     const app = await openForm('social', 'Social')
-    await alert(app, 'Tab NikkeDatabase has no header "nameCode".')
+    await fails(app, 'Tab NikkeDatabase has no header "nameCode".')
     await field(app, 'Pulls').setValue('10')
     expect(canSave(app)).toBe(false)
   })

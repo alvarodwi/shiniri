@@ -106,6 +106,6 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Known gaps
 
 - `LogPage.vue` and `NewsPage.vue` have no component tests of their own yet; `routes.test.ts` only opens
-  them. The sub-row at phone width and the scroll observer were not checked in a browser.
+  them. The look of the tab dot, the sub-row at phone width and the scroll observer were not checked in a browser.
 - Union viewer: no live season (the sheet only gets locked seasons), no missed hits or never-hitters, owner matched by
   nickname (`ME`), not `memberId`. Own parser in `unionView.ts`, apart from `unionRaidFacts.ts`.

@@ -85,6 +85,6 @@ it('shows a letter in place of a portrait that is missing or unknown', async () 
 
   const pinned = open({ pinned: 'Anis' })
   await button(pinned, 'Add Anis').get('img').trigger('error')
-  expect(text(button(pinned, 'Add Anis'))).toContain('A')
+  expect(text(button(pinned, 'Add Anis'))).toMatch(/^A\W+Anis$/)
   expect(button(pinned, 'Add Anis').find('img').exists()).toBe(false)
 })

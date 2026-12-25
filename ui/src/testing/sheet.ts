@@ -42,6 +42,7 @@ export async function logged(api: SheetsApi, spec: TabSpec): Promise<string[][]>
 }
 
 type NikkeCells = {
+  nameCode: number
   nikke: string
   rarity: string
   manufacturer: string
