@@ -271,7 +271,13 @@ onMounted(() => {
               </span>
             </div>
             <ul class="icons relative flex justify-center gap-2">
-              <li v-for="k in ATTRS" :key="k" :title="attrLabel(k, picked[k])" class="icon-slot">
+              <li
+                v-for="k in ATTRS"
+                v-show="picked[k]"
+                :key="k"
+                :title="attrLabel(k, picked[k])"
+                class="icon-slot"
+              >
                 <AttrIcon
                   :src="attrIcon(k, picked[k])"
                   :alt="`${k}: ${picked[k]}`"
