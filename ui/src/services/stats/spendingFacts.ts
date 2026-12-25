@@ -59,7 +59,8 @@ const costumes = (cols: Columns, values: Values, today: string) =>
   select(cols, values, today).filter((p) => COSTUME_TYPES.includes(p.type))
 
 // The dated purchase days, oldest first.
-const days = (list: Purchase[]) => list.flatMap((p) => p.day || []).sort()
+const days = (list: Purchase[]) =>
+  list.flatMap((p) => p.day || []).sort((a, b) => a.localeCompare(b))
 
 const money = (list: Purchase[], per = 1) =>
   formatMoney(sum(list, (p) => p.idr) / per, sum(list, (p) => p.usd) / per)

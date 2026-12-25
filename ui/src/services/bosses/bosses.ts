@@ -34,7 +34,8 @@ export type BossLookup = Record<string, Record<string, string>>
 const plain = (name: string) =>
   name
     .trim()
-    .replace(/\s+[a-z](?:\.[a-z])+\.?$/i, '')
+    .replace(/\s[a-z](?:\.[a-z])+\.?$/i, '')
+    .trimEnd()
     .toLowerCase()
 
 // Exact name, then case-insensitive, trimmed and without a variant code. A known boss with no image

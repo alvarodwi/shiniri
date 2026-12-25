@@ -102,7 +102,7 @@ const add = (a: number | null, b: number | null) => (a === null || b === null ? 
 
 // The sheet's packageName minus its type suffix: "Anis Costume Gacha" and "Anis Event Pass (March)".
 export const nikkeOfPackage = (name: string) =>
-  name.replace(/(\s+(Costume Gacha|Costume|Event Pass|Mission Pass)\b.*|,\s*Costume)$/, '').trim()
+  name.replace(/(\s(Costume Gacha|Costume|Event Pass|Mission Pass)\b.*|,\s*Costume)$/, '').trim()
 
 // Owned costume of this Nikke whose release is nearest on or before the purchase; priceUsd breaks a tie.
 export function matchCostume(

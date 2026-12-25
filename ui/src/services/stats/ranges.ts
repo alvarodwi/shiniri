@@ -81,6 +81,10 @@ export const dateRange = (dates: (cols: Columns) => ReadCell[], { quick = true }
   say: rangeText,
   options: (cols) => {
     const years = new Set(dates(cols).flatMap((c) => cellGameDay(c)?.slice(0, 4) ?? []))
-    return [ANY_PERIOD, ...(quick ? RANGE_PRESETS : []), ...[...years].sort().map((y) => `in ${y}`)]
+    return [
+      ANY_PERIOD,
+      ...(quick ? RANGE_PRESETS : []),
+      ...[...years].sort((a, b) => a.localeCompare(b)).map((y) => `in ${y}`),
+    ]
   },
 })

@@ -143,14 +143,20 @@ function cleanSweeps(cols: Columns, values: Values, today: string) {
   const list = timed(all(cols))
   const starts = MAKERS.map((m) => list.find((c) => c.mode === m)?.day)
   if (starts.some((day) => !day)) return count(0)
-  const start = (starts as string[]).sort().at(-1)!
+  const start = (starts as string[]).sort((a, b) => a.localeCompare(b)).at(-1)!
   const towers = openDays(cols, { range: values.range }, today)
   const sundays = new Map<string, number>() // Sunday → towers cleared in full
   for (const d of towers.flat())
     if (d.day >= start && new Date(d.day).getUTCDay() === 0 && full(d))
       sundays.set(d.day, (sundays.get(d.day) ?? 0) + 1)
   const swept = [...sundays].filter(([, n]) => n === MAKERS.length).map(([day]) => day)
-  return count(swept.length, swept.sort().reverse().map(formatDate))
+  return count(
+    swept.length,
+    swept
+      .sort((a, b) => a.localeCompare(b))
+      .reverse()
+      .map(formatDate),
+  )
 }
 
 // Both tabs' clears in range.
@@ -659,7 +665,13 @@ const ENTRIES: Entry[] = [
       const days = (list: Clear[]) => new Set(list.filter((s) => s.boss).map((s) => s.day))
       const floors = days(sides.tower)
       const shared = [...days(sides.campaign)].filter((d) => floors.has(d))
-      return reply(formatCount(shared.length), shared.sort().reverse().map(formatDate))
+      return reply(
+        formatCount(shared.length),
+        shared
+          .sort((a, b) => a.localeCompare(b))
+          .reverse()
+          .map(formatDate),
+      )
     },
   },
 ]

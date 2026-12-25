@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 
-import { OVERCORE_TAB, EVENT_TAB } from '@/config/sheets'
+import { EVENT_TAB } from '@/config/sheets'
 import { liveOn, readBanners } from '@/services/banner/banners'
 import type { Banner } from '@/services/banner/banners'
 import { bannerTypeOf, canDrop } from '@/services/event/eventPool'
@@ -9,12 +9,10 @@ import { pulls } from '@/services/gacha/pulls'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readMileages } from '@/services/mileage/mileage'
 import type { Mileage } from '@/services/mileage/mileage'
-import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
-import { checkOvercores } from '@/services/overcore/overcore'
-import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
+import { loadForm, saveForm } from '@/stores/pullForm'
 import { RATE_UP_TYPES } from '@/types/event'
 import type { EventEntry } from '@/types/event'
 import { isEntryDirty } from '@/utils/dirty'
@@ -121,16 +119,11 @@ export const useEventStore = defineStore('event', {
       this.autoName = ''
       this.showAll = false
     },
-    // Runs on every visit to the page, so it must not undo a save in flight or a typed entry.
     async load(
       api: SheetsApi = sheetsApi,
       readBanner: () => Promise<Banner[]> = readBanners,
     ): Promise<boolean> {
-      if (this.status === 'saving') return false
-      this.status = 'loading'
-      this.error = null
-      try {
-        this.nikkes = await readNikkes(api)
+      return loadForm(this, api, async () => {
         // The preview is a nicety: a failed read hides it and never blocks Save.
         const read = await readMileages(api).catch(() => null)
         this.mileage = read?.gold ?? null
@@ -138,14 +131,7 @@ export const useEventStore = defineStore('event', {
         this.tix = read?.advVouchers ?? null
         this.banners = await readBanner() // never throws: no file is no lock
         this.autofill()
-        this.status = 'idle'
-        return true
-      } catch (e) {
-        this.nikkes = []
-        this.status = 'error'
-        this.error = (e as Error).message
-        return false
-      }
+      })
     },
 
     // Picks the banner can't give are removed, so a stale one can't reach the sheet. It goes by the
@@ -199,41 +185,13 @@ export const useEventStore = defineStore('event', {
     },
 
     async save(api: SheetsApi = sheetsApi) {
-      const row = this.row
-      if (!this.canSave || !row) return
-      this.status = 'saving'
-      this.error = null
-      this.lastSaved = null
-      this.remark = null
-      try {
-        const entry = this.entry
-        const oc = await checkOvercores(api, {
-          from: 'Event',
-          detail: '',
-          date: entry.date,
-          names: entry.names,
-          nikkes: this.nikkes,
-        })
-        const { updatedRanges } = await writeTabsAtEnd(
-          api,
-          [
-            { tab: EVENT_TAB, rows: [row] },
-            ...(oc.rows.length ? [{ tab: OVERCORE_TAB, rows: oc.rows }] : []),
-          ],
-          'Event',
-        )
-        this.remark = oc.remark
-        // Clear the form before reloading, so a failed reload can't leave the row to be saved twice.
-        this.entry = newEntry()
-        this.autoName = ''
-        this.showAll = false
-        this.lastSaved = updatedRanges[0]
-        this.status = 'idle' // the write is done; let load run
-        if (await this.load(api)) this.status = 'saved'
-      } catch (e) {
-        this.status = 'error'
-        this.error = (e as Error).message
-      }
+      await saveForm(this, api, {
+        tab: EVENT_TAB,
+        from: 'Event',
+        date: this.entry.date,
+        names: this.entry.names,
+        rows: this.row && [this.row],
+      })
     },
   },
 })

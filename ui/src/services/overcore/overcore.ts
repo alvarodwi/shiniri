@@ -48,7 +48,10 @@ export function copyStarts(
   }))
   // Matches the sheet formula, which needs both a date and a name.
   const dated = roster.filter((r) => r.date && r.name)
-  const baseline = dated.length ? dated.map((r) => r.date).reduce((a, b) => (b < a ? b : a)) : null
+  const baseline = dated.reduce<string | null>(
+    (a, r) => (a === null || r.date < a ? r.date : a),
+    null,
+  )
   const lastCopy = new Map<string, number | null>()
   for (const r of rowsOf(allPulls)) {
     const name = r.text('nikke')

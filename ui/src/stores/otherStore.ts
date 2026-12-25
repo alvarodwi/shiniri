@@ -1,16 +1,14 @@
 import { defineStore } from 'pinia'
 
-import { OVERCORE_TAB, EXTRA_TAB } from '@/config/sheets'
+import { EXTRA_TAB } from '@/config/sheets'
 import { liveOn, readBanners } from '@/services/banner/banners'
 import type { Banner } from '@/services/banner/banners'
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { isAbnormal, ssrPool } from '@/services/nikke/nikkePool'
 import { otherPool, toRows } from '@/services/other/otherRows'
-import { checkOvercores } from '@/services/overcore/overcore'
-import { writeTabsAtEnd } from '@/services/sheets/tabWriter'
 import { sheetsApi } from '@/stores/authStore'
+import { loadForm, saveForm } from '@/stores/pullForm'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 import type { OtherEntry } from '@/types/other'
 import { isEntryDirty } from '@/utils/dirty'
@@ -95,26 +93,14 @@ export const useOtherStore = defineStore('other', {
       this.autoName = ''
       this.showAll = false
     },
-    // Runs on every visit to the page, so it must not undo a save in flight or a typed entry.
     async load(
       api: SheetsApi = sheetsApi,
       readBanner: () => Promise<Banner[]> = readBanners,
     ): Promise<boolean> {
-      if (this.status === 'saving') return false
-      this.status = 'loading'
-      this.error = null
-      try {
-        this.nikkes = await readNikkes(api)
+      return loadForm(this, api, async () => {
         this.banners = await readBanner() // never throws: no file is no lock
         this.autofill()
-        this.status = 'idle'
-        return true
-      } catch (e) {
-        this.nikkes = []
-        this.status = 'error'
-        this.error = (e as Error).message
-        return false
-      }
+      })
     },
 
     // Clears what the new type doesn't use, so it can't reach the sheet.
@@ -167,42 +153,15 @@ export const useOtherStore = defineStore('other', {
     },
 
     async save(api: SheetsApi = sheetsApi) {
-      const rows = this.rows
-      if (!this.canSave || !rows) return
-      this.status = 'saving'
-      this.error = null
-      this.lastSaved = null
-      this.remark = null
-      try {
-        const entry = this.entry
-        const oc = await checkOvercores(api, {
-          from: 'Extra',
-          detail: '',
-          date: entry.date,
-          // Welfare rows repeat one name once per copy; only Guaranteed SSR lists several names in one row.
-          names: entry.sourceType === GUARANTEED ? entry.names : rows.map(() => entry.names[0]),
-          nikkes: this.nikkes,
-        })
-        const { updatedRanges } = await writeTabsAtEnd(
-          api,
-          [
-            { tab: EXTRA_TAB, rows },
-            ...(oc.rows.length ? [{ tab: OVERCORE_TAB, rows: oc.rows }] : []),
-          ],
-          'Extra',
-        )
-        this.remark = oc.remark
-        // Clear the form before reloading, so a failed reload can't leave the rows to be saved twice.
-        this.entry = newEntry()
-        this.autoName = ''
-        this.showAll = false
-        this.lastSaved = updatedRanges[0]
-        this.status = 'idle' // the write is done; let load run
-        if (await this.load(api)) this.status = 'saved'
-      } catch (e) {
-        this.status = 'error'
-        this.error = (e as Error).message
-      }
+      const { sourceType, names, date } = this.entry
+      await saveForm(this, api, {
+        tab: EXTRA_TAB,
+        from: 'Extra',
+        date,
+        // Welfare rows repeat one name once per copy; only Guaranteed SSR lists several names in one row.
+        names: sourceType === GUARANTEED ? names : (this.rows ?? []).map(() => names[0]),
+        rows: this.rows,
+      })
     },
   },
 })

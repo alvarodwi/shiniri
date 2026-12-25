@@ -32,7 +32,7 @@ const tabs = computed(() => store.sections.map((s) => ({ value: s.name, label: s
 // A hand-edited savedAt that isn't a date shows as written.
 function dayLabel(d: string) {
   const t = new Date(`${d}T00:00`)
-  return isNaN(t.getTime())
+  return Number.isNaN(t.getTime())
     ? d
     : t.toLocaleDateString('en-GB', {
         weekday: 'short',

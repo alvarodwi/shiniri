@@ -108,7 +108,9 @@ const seasonFilter = (tab: string): Filter => ({
   label: 'Season',
   options: (cols) => {
     const all = numbers(cols, tab)
-    const years = distinct(all.map((n) => startOf(cols, n)?.slice(0, 4))).sort()
+    const years = distinct(all.map((n) => startOf(cols, n)?.slice(0, 4))).sort((a, b) =>
+      a.localeCompare(b),
+    )
     return [
       ANY_SEASON,
       'the last 3 seasons',
