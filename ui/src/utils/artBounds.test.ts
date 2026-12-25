@@ -1,8 +1,10 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 
 import { artBounds } from './artBounds'
 
 import { cutOut, serveImage } from '@/testing/images'
+
+afterEach(() => void vi.restoreAllMocks())
 
 function image(src: string) {
   const img = document.createElement('img')

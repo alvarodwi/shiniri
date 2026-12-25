@@ -4,24 +4,9 @@ import { expect, it, vi } from 'vitest'
 import NikkeFilters from './NikkeFilters.vue'
 
 import { noFilters } from '@/services/nikke/nikkeDatabase'
-import type { Filters, Nikke } from '@/services/nikke/nikkeDatabase'
+import type { Filters } from '@/services/nikke/nikkeDatabase'
 import { button, group, press } from '@/testing/app'
-
-const nikke = (name: string, more: Partial<Nikke> = {}): Nikke => ({
-  nameCode: name,
-  name,
-  rarity: 'SSR',
-  manufacturer: 'ELYSION',
-  class: 'Attacker',
-  burst: 'Step3',
-  element: 'Fire',
-  weapon: 'AR',
-  resourceId: '10',
-  releaseDate: '2022-11-04',
-  limited: false,
-  overspec: false,
-  ...more,
-})
+import { nikke } from '@/testing/nikkes'
 
 /** The panel with a parent that keeps what it is told. */
 function show(props: Partial<InstanceType<typeof NikkeFilters>['$props']> = {}) {
@@ -59,6 +44,9 @@ it('opens and folds the panel, and brings the top of its list back into view', a
 it('adds up picks, takes one off again and clears them all', async () => {
   const panel = show()
   await press(panel, 'Filters')
+  expect(button(group(panel, 'Element'), 'Fire').get('img').attributes('src')).toContain(
+    '/icn_ele_fire.webp',
+  )
   await press(group(panel, 'Element'), 'Fire')
   await press(group(panel, 'Element'), 'Water')
   await press(group(panel, 'Burst'), 'III')

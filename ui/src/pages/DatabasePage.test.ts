@@ -94,7 +94,8 @@ describe('the list', () => {
     await shows(24)
     scroll(1500)
     await shows(48)
-    scroll(0)
+    await press(app, 'Top')
+    await vi.waitFor(() => expect(window.scrollY).toBe(0))
     await search(app).setValue('nikke')
     await shows(24)
     scroll(1500)
@@ -121,6 +122,8 @@ describe('reading the sheet', () => {
     fillSheet(nikkes())
     const app = await openApp('/info/database')
     expect(text(app)).toContain('Reading the Nikkes…')
+    expect(text(app.get('main [aria-live]'))).toBe('Reading the Nikkes')
+    expect(app.get('main').attributes('aria-busy')).toBe('true')
     await says(app, 'No Nikke in the list yet.')
     expect(text(app)).not.toContain('Reading the Nikkes')
   })
@@ -177,8 +180,23 @@ describe('a print', () => {
       'element: Water',
       'burst: Step3',
     ])
+    expect(
+      viewer(app)
+        .findAll('.icons li')
+        .map((i) => i.attributes('title')),
+    ).toEqual(['Elysion', 'Attacker', 'AR', 'Water', 'III'])
     // Without a costume there is nothing to pick.
     expect(viewer(app).findAll('.skins button')).toHaveLength(0)
+  })
+
+  it('leaves out an attribute that the sheet does not have', async () => {
+    fillSheet(nikkes({ nikke: 'Rapi', burst: '' }))
+    const app = await openApp('/info/database')
+    await says(app, '1 of 1')
+    await openPrint(app, 'Rapi')
+    const icon = (key: string) => viewer(app).get(`.icons img[alt^="${key}"]`)
+    expect(icon('weapon').isVisible()).toBe(true)
+    expect(icon('burst').isVisible()).toBe(false)
   })
 
   it('changes the costume, and says what one costs that is not owned', async () => {

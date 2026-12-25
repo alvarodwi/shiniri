@@ -179,3 +179,60 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - Steps: a 2026 season with the weakness "Ice", open Rush. Seen in the code, not tried.
 - Where: `rushTotal` in `ui/src/services/soloRaid/rush.ts` keeps any weakness, `rushLines` in `ui/src/pages/RaidRushPage.vue` only
   `WEAKNESSES`.
+
+## The arrow keys stop working in the print viewer
+
+- What happens: on Costumes, after a tap turns the card, the arrow keys do nothing. On Costumes and the Database, the same happens after
+  the ‹ or › tape reaches either end. Escape and the tapes still work.
+- What should: the arrow keys step for as long as the viewer is open.
+- Steps: open a costume, tap the card, press the right arrow. Or open the second Nikke in the Database, press ‹, then the
+  right arrow. Both seen in Chrome.
+- Where: the focused element turns `inert` or `disabled`, so the focus falls to the page, and the keys no longer reach the `<dialog>`
+  that listens in `ui/src/components/PrintViewer.vue`. happy-dom can't show it: the tests send the keys to the dialog itself.
+
+## Escape may stop closing the Nikke sheet after a pick is taken off
+
+- What happens: "Remove Rapi" and "Clear all" go away or are disabled when pressed, so the focus can leave the sheet, and Escape with it.
+  Seen in the code. A try in Chrome was inconclusive.
+- What should: Escape closes the sheet for as long as it is open.
+- Steps: open the sheet of a form that takes several Nikkes, pick one, take it off again, press Escape.
+- Where: `@keydown.esc` on the panel in `ui/src/components/nikke/NikkeSheet.vue`, which has no focus trap (its comment says so).
+
+## A swipe over the costume strip may change the Nikke
+
+- What happens: in the Database viewer, scrolling a long strip of costumes sideways also counts as a swipe, which steps to the next
+  Nikke. Seen in the code, not tried on a phone.
+- What should: a swipe on the strip only scrolls it.
+- Steps: on a phone, open a Nikke with more costumes than fit, and swipe the strip.
+- Where: `swipeEnd` in `ui/src/components/PrintViewer.vue` takes any touch in the dialog.
+
+## Banners says nothing is running while it doesn't know
+
+- What happens: while `banners.json` loads, and when it can't be read, the page says "nothing running right now" and "to be
+  announced". A Refresh that fails also takes away the banners on show.
+- What should: say that it is reading, or that the read failed, and keep what was read. `docs/state/ui-costumes-banners.md` records
+  the two empty parts for a missing file as intended, so this needs the owner's decision.
+- Steps: open Banners, cut the connection, press Refresh.
+- Where: `readBanners` in `ui/src/services/banner/banners.ts` gives an empty list for any failure.
+
+## Banners counts from yesterday when the page stays open past the reset
+
+- What happens: Refresh reads the file again, but the days left still count from the day the page was opened.
+- What should: count from the current game day.
+- Steps: open Banners, wait past the reset, press Refresh.
+- Where: `today` in `ui/src/pages/BannersPage.vue` is set once. Like the Tower Sim above.
+
+## A failed read of the Database cannot be tried again
+
+- What happens: the page shows only the error. Leaving it and coming back, or a reload, reads again.
+- What should: a "Try again", as Costumes has.
+- Steps: open the Database while the sheet can't be read.
+- Where: the `role="alert"` line in `ui/src/pages/DatabasePage.vue`.
+
+## A release date that isn't a date reads "Invalid Date"
+
+- What happens: a costume with the release date "TBA" gets the month head "Invalid Date" and "Released Invalid Date" on its back. A
+  Nikke does the same in the Database viewer. Seen in the code, not tried.
+- What should: count as undated.
+- Steps: type "TBA" as a release date in the sheet copy.
+- Where: `cellToIsoDate` in `ui/src/services/anomaly/anomalyRows.ts` passes on any text, and the pages format it.

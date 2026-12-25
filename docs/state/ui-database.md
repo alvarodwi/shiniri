@@ -19,7 +19,7 @@ Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is writte
 ## Invariants and rules
 
 - List: newest `releaseDate` first, undated last, stable. 24 cards at a time through `useNearBottom` (`utils/nearBottom.ts`, a scroll listener; IntersectionObserver never fired on Firefox mobile), `BackToTop`,
-  `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows the name in a dashed slot. The five attribute icons sit under the name.
+  `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows the name in a dashed slot. The five attribute icons sit under the name; a blank attribute shows no icon, here or in the viewer.
 - Viewer: a `PrintViewer` (native `<dialog>`: focus trap, Esc, inert page; shared with Costumes, see
   `ui-costumes-banners.md`, as are `PrintTile` for the grid prints and `usePaged` for the batches). Large art `full/c{rid}_{skin}.webp`, a strip of skins
   (base always owned, unowned dimmed with grade and `priceUsd`), the five attribute icons as stickers under the figure's

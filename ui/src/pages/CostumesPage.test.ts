@@ -58,6 +58,15 @@ it('goes back to the top of a long list, and into the search on a pointer device
   expect(() => button(app, 'Top')).toThrow()
 })
 
+it('leaves the search alone on a touch screen, where it would raise the keyboard', async () => {
+  const app = await openAlbum()
+  scroll(700)
+  await app.vm.$nextTick()
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: false } as MediaQueryList)
+  await press(app, 'Top')
+  expect(document.activeElement).not.toBe(field(app, 'Search').element)
+})
+
 const RED = 'character/mi/mi_c010_01_s.webp'
 const SEA = 'character/mi/mi_c011_02_s.webp'
 /** Three owned costumes over two months and one without a date, and one that is not owned. */
@@ -91,14 +100,19 @@ const viewer = (app: App) => app.get('dialog')
 /** The two faces of the print; the one turned away can't be reached. */
 const front = (app: App) => viewer(app).get('.front')
 const back = (app: App) => viewer(app).get('.back')
-const turned = (app: App) =>
-  front(app).attributes('inert') !== undefined && back(app).attributes('inert') === undefined
+function turned(app: App) {
+  const [art, details] = [front(app), back(app)].map((f) => f.attributes('inert') === undefined)
+  expect(art, 'One face in reach at a time').toBe(!details)
+  return details
+}
 
 describe('the album', () => {
   it('groups the owned costumes by month, newest first, with the total spent', async () => {
     const app = await openShelf()
     expect(months(app)).toEqual(['December 2026 · 1', 'November 2026 · 2', 'Undated · 1'])
     expect(names(month(app, 'November 2026'))).toEqual(['Neon, Star', 'Rapi, Red\u00a0Dress'])
+    expect(text(app)).toContain('4 owned · $29.98 spent')
+    await field(app, 'Search').setValue('  ')
     expect(text(app)).toContain('4 owned · $29.98 spent')
     expect(text(app)).not.toContain('Not mine')
     expect(text(app)).toContain('End of the album')
@@ -109,6 +123,15 @@ describe('the album', () => {
     expect(text(button(app, 'Anis, Sea'))).toContain('Free')
     expect(text(button(app, 'Neon, Star'))).toContain('$9.99')
     expect(text(button(app, 'Rapi, Classic'))).toBe('ClassicRapiClassic')
+  })
+
+  it('puts the newest release first, however low it is in the sheet', async () => {
+    stack(PRINT, 100)
+    const old = Array.from({ length: 30 }, () => ({ nikke: 'Anis' }))
+    // Read from the bottom up, so the first row would come last.
+    const app = await openShelf(costumes({ nikke: 'Rapi', releaseDate: '2026-12-01' }, ...old))
+    await shows(app, 24)
+    expect(months(app)).toEqual(['December 2026 · 1', 'January 2026 · 30'])
   })
 
   it('counts a whole month before all of it is shown', async () => {
@@ -155,6 +178,8 @@ describe('reading the sheet', () => {
     useSheetsApi(failing(api, 'CostumeDatabase'))
     const app = await openApp('/gacha/costumes')
     expect(text(app)).toContain('Reading the costumes…')
+    expect(text(app.get('main [aria-live]'))).toBe('Reading the costumes')
+    expect(app.get('main').attributes('aria-busy')).toBe('true')
     await vi.waitFor(() => app.get('[role=alert]'))
     expect(text(app.get('[role=alert]'))).toContain("Couldn't read the costumes.")
     expect(text(app.get('[role=alert]'))).toContain('Google is away.')
@@ -207,6 +232,7 @@ describe('a print', () => {
     const app = await openShelf()
     await press(app, 'Rapi, Classic')
     expect(text(back(app))).toBe('RapiClassicArt')
+    expect(back(app).find('.grade-stamp').exists()).toBe(false)
   })
 
   it('names a costume without a name as the album does', async () => {
@@ -263,6 +289,13 @@ describe('a print', () => {
     await viewer(app).trigger('keydown', { key: 'ArrowLeft' })
     await viewer(app).trigger('keydown', { key: 'ArrowLeft' })
     expect(front(app).get('img').attributes('src')).toContain('/full/c011_02.webp')
+    expect(back(app).get('img').attributes('src')).toContain('/mi/mi_c011_02_s.webp')
+  })
+
+  it('shows the small art of a costume whose file has another name', async () => {
+    const app = await openShelf(costumes({ image: 'character/mi/special.webp' }))
+    await press(app, 'Rapi, Costume 1')
+    expect(front(app).get('img').attributes('src')).toContain('/mi/special.webp')
   })
 
   it('shows the name for art that is missing from the album or the sheet', async () => {
@@ -299,5 +332,11 @@ describe('a print', () => {
     await img.trigger('load')
     expect(style.height).toBe('260%')
     expect(style.top).toBe('-61%')
+    expect(style.left).toContain('113.75%')
+
+    // The next art starts where it is, until it loads too.
+    await viewer(app).trigger('keydown', { key: 'ArrowLeft' })
+    await viewer(app).trigger('keydown', { key: 'ArrowLeft' })
+    expect(front(app).get<HTMLImageElement>('img').element.style.height).toBe('100%')
   })
 })

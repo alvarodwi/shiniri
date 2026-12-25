@@ -1,26 +1,17 @@
 import { mount } from '@vue/test-utils'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 
 import NikkeSheet from './NikkeSheet.vue'
 
-import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { button, group, press, text } from '@/testing/app'
+import { scroll } from '@/testing/browser'
+import { nikke } from '@/testing/nikkes'
 
-const nikke = (name: string, resourceId: string, element = 'Fire'): Nikke => ({
-  nameCode: name,
-  name,
-  rarity: 'SSR',
-  manufacturer: 'ELYSION',
-  class: 'Attacker',
-  burst: 'Step3',
-  element,
-  weapon: 'AR',
-  resourceId,
-  releaseDate: '2022-11-04',
-  limited: false,
-  overspec: false,
-})
-const NIKKES = [nikke('Rapi', '10'), nikke('Anis', '11', 'Water'), nikke('Neon', '12')]
+const NIKKES = [
+  nikke('Rapi', { resourceId: '10' }),
+  nikke('Anis', { resourceId: '11', element: 'Water' }),
+  nikke('Neon', { resourceId: '12' }),
+]
 
 const open = (props: Partial<InstanceType<typeof NikkeSheet>['$props']> = {}) =>
   mount(NikkeSheet, {
@@ -67,7 +58,10 @@ it('picks the last name standing on Enter', async () => {
   await search(sheet).setValue('neon')
   await enter({ isComposing: true })
   expect(sheet.emitted('pick')).toBeUndefined()
-  await enter()
+  const key = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+  search(sheet).element.dispatchEvent(key)
+  // The form behind the sheet must not take the key as its own.
+  expect(key.defaultPrevented).toBe(true)
   expect(sheet.emitted('pick')).toEqual([['Neon']])
   expect(sheet.emitted('close')).toBeUndefined()
 })
@@ -90,6 +84,19 @@ it('keeps open while picking several, and counts them', async () => {
   expect(sheet.emitted('clearAll')).toHaveLength(1)
   await press(sheet, 'Done (3)')
   expect(sheet.emitted('close')).toHaveLength(1)
+})
+
+it('goes back to the top of its own panel, also when the filters open', async () => {
+  const sheet = open()
+  await sheet.vm.$nextTick()
+  const panel = sheet.get<HTMLElement>('.overflow-y-auto').element
+  scroll(700, panel)
+  await sheet.vm.$nextTick()
+  await press(sheet, 'Top')
+  await vi.waitFor(() => expect(panel.scrollTop).toBe(0))
+  scroll(700, panel)
+  await press(sheet, 'Filters')
+  expect(panel.scrollTop).toBe(0)
 })
 
 it('closes on the one pick of a single choice', async () => {

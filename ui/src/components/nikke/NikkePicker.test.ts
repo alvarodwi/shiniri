@@ -3,24 +3,10 @@ import { expect, it } from 'vitest'
 
 import NikkePicker from './NikkePicker.vue'
 
-import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { button, press, text } from '@/testing/app'
+import { nikke } from '@/testing/nikkes'
 
-const nikke = (name: string, resourceId: string): Nikke => ({
-  nameCode: name,
-  name,
-  rarity: 'SSR',
-  manufacturer: 'ELYSION',
-  class: 'Attacker',
-  burst: 'Step3',
-  element: 'Fire',
-  weapon: 'AR',
-  resourceId,
-  releaseDate: '2022-11-04',
-  limited: false,
-  overspec: false,
-})
-const NIKKES = [nikke('Rapi', '10'), nikke('Anis', '11')]
+const NIKKES = [nikke('Rapi', { resourceId: '10' }), nikke('Anis', { resourceId: '11' })]
 
 /** A picker that keeps what it is told, as a form does. */
 function open(props: Partial<InstanceType<typeof NikkePicker>['$props']> = {}) {

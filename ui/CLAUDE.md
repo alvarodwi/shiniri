@@ -32,7 +32,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
 - `utils/`: generic helpers and the `use*` functions no feature owns. It never imports from `components/` or `pages/`.
 - `config/`: `TabSpec`s, limits and other constants. `types/`: types and option lists that several layers share.
 - `testing/`: what component tests share: `openApp` and the finders in `app.ts`, the `fetch` fake in `server.ts`, the
-  sheet in `sheet.ts`, layout and scrolling in `browser.ts`, image files in `images.ts`. The app never imports it.
+  sheet in `sheet.ts`, layout and scrolling in `browser.ts`, image files and art in `images.ts`, a Nikke in `nikkes.ts`. The app never imports it.
 
 ESLint enforces both import rules, and `@/` instead of `../`. Fix a finding in the code; don't disable or relax a rule.
 

@@ -23,7 +23,7 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   slice, so a later batch never holds a newer costume. Each costume is a `PrintTile` (a 2:3
   `.photo-sticker` print, tilted by `stickerStyle(costumeId)` so it keeps its tilt under search) in two
   columns, the even one dropped. Month heads count the whole result, not the batch shown. While
-  searching the count reads "N of M shown", always with "$X spent".
+  searching the count reads "N of M shown". Both counts add "$X spent", unless it is 0.
 - Costumes viewer: a `PrintViewer` holding a flip card. The front is the 2048² cut-out, die-cut with a keyline on a dotted mat in the back note's pastel,
   `full/c{rid}_{skin}.webp` (`parseSkin(image)` → `skinArt('full', ...)`) in a 2:3 card that fills the panel. `utils/artBounds.ts` measures the drawn figure's box on load; the canvas is scaled so the figure fills the card width (at least the plain fit) and the window is centred on it, so a wide pose is cut at the canvas edges rather than shown small. A figure taller than the card hangs its head 4% from the top (zoom capped so the figure is at most 1.3 cards high), so the face always stays in; a
   missing file or an unparseable path falls back to the `mi` thumbnail, then to the name. The card's tilt is a twentieth of the grid's and its perspective is deep (3000px), because anything wider

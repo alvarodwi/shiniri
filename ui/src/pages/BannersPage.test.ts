@@ -40,6 +40,8 @@ it('lists the live banners with their last day and the next ones with their firs
   const app = await openBanners(NEON, RAPI, banner('Gone', '2026-11-01', '2026-12-19'))
   const [live, ...others] = lines(app, 'Now showing')
   expect(others).toEqual([])
+  expect(part(app, 'Now showing').get('time').attributes('datetime')).toBe('2026-12-30')
+  expect(part(app, 'Coming soon').get('time').attributes('datetime')).toBe('2026-12-31')
   expect(live).toMatch(/Rapi.*until Dec 30.*ends in 10 days$/)
   const [next, ...more] = lines(app, 'Coming soon')
   expect(more).toEqual([])
@@ -47,6 +49,19 @@ it('lists the live banners with their last day and the next ones with their firs
   expect(text(app)).not.toContain('Gone')
   expect(text(app)).not.toContain('to be announced')
   expect(text(app)).not.toContain('the calendar updates on patch day')
+})
+
+it('counts the first and the last day of a banner as live', async () => {
+  const app = await openBanners(
+    banner('Rapi', TODAY, '2026-12-21'),
+    banner('Anis', '2026-12-01', TODAY),
+    banner('Neon', '2026-12-21', '2026-12-31'),
+  )
+  const [anis, rapi, ...others] = lines(app, 'Now showing')
+  expect(others).toEqual([])
+  expect(anis).toMatch(/Anis.*last day today$/)
+  expect(rapi).toMatch(/Rapi.*ends tomorrow$/)
+  expect(lines(app, 'Coming soon')).toEqual([expect.stringMatching(/Neon.*starts tomorrow/)])
 })
 
 it('numbers the acts on from the live banners to the next ones', async () => {
@@ -87,7 +102,7 @@ it.each([
 
 it('leaves the next act blank when none is announced', async () => {
   const app = await openBanners(RAPI)
-  expect(text(part(app, 'Coming soon'))).toContain('to be announced')
+  expect(text(part(app, 'Coming soon'))).toMatch(/II.*to be announced/)
   expect(text(app)).toContain('the calendar updates on patch day')
 })
 
@@ -101,7 +116,9 @@ it('says so in both parts when there are no banners, and reads them again', asyn
   refuse('/banners.json', 404)
   const app = await openApp('/gacha/banners')
   expect(button(app, 'Reading…').element.disabled).toBe(true)
+  expect(app.get('main').attributes('aria-busy')).toBe('true')
   await vi.waitFor(() => button(app, 'Refresh'))
+  expect(app.get('main').attributes('aria-busy')).toBe('false')
   expect(text(part(app, 'Now showing'))).toContain('nothing running right now')
   expect(text(part(app, 'Coming soon'))).toContain('to be announced')
 
@@ -112,12 +129,13 @@ it('says so in both parts when there are no banners, and reads them again', asyn
 })
 
 it('shows an initial for a portrait that is missing or has no number', async () => {
-  const app = await openBanners(RAPI, banner('Zoe', '2026-12-31', '2027-01-14', 'soon'))
-  const [rapi, zoe] = app.findAll('section li')
+  const app = await openBanners(RAPI, ANIS, banner('Zoe', '2026-12-31', '2027-01-14', 'soon'))
+  const [anis, rapi, zoe] = app.findAll('section li')
   expect(rapi.get('img').attributes('src')).toContain('/c010.webp')
   expect(zoe.find('img').exists()).toBe(false)
   expect(text(zoe)).toMatch(/^Z/)
   await rapi.get('img').trigger('error')
   expect(rapi.find('img').exists()).toBe(false)
   expect(text(rapi)).toMatch(/^R/)
+  expect(anis.find('img').exists()).toBe(true)
 })

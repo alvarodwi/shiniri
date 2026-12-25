@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { measureIcon, placement } from './iconFit'
 
@@ -23,6 +23,8 @@ describe('placement', () => {
     expect(parseFloat(thin.height)).toBeLessThan(100)
   })
 })
+
+afterEach(() => void vi.restoreAllMocks())
 
 // Each address is measured once for the whole file, so every test uses its own.
 describe('measureIcon', () => {
@@ -54,6 +56,5 @@ describe('measureIcon', () => {
     })
     serveImage('/blocked.webp', cutOut([4, 4], [0, 0, 4, 4]))
     expect(await measureIcon('/blocked.webp')).toBeNull()
-    canvas.mockRestore()
   })
 })
