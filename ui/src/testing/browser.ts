@@ -1,3 +1,4 @@
+import type { Window as HappyWindow } from 'happy-dom'
 import { afterEach, vi } from 'vitest'
 
 // What happy-dom leaves out: it has no layout, so every element sits at the top of the screen.
@@ -17,7 +18,14 @@ export function scroll(top: number, panel?: HTMLElement) {
   ;(panel ?? window).dispatchEvent(new Event('scroll'))
 }
 
+/** Turns the user's wish for reduced motion on, or off again before the test ends. */
+export function reduceMotion(on = true) {
+  const { device } = (window as unknown as HappyWindow).happyDOM.settings
+  device.prefersReducedMotion = on ? 'reduce' : 'no-preference'
+}
+
 afterEach(() => {
+  reduceMotion(false)
   vi.restoreAllMocks()
   document.documentElement.scrollTop = 0
 })

@@ -38,7 +38,8 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   to run k, or runs 2k-1 and 2k on a double reward day. `anomalyStore.applyScreenshot` sets only
   `doubleDay` and every run's `modules`, without marking runs touched. Any unclear match fills nothing
   and the dialog keeps the reason. Tests: `readScreenshot.test.ts` on the fixtures in
-  `services/anomaly/fixtures/`, `anomalyStore.test.ts`.
+  `services/anomaly/fixtures/` (`frame` in `readScreenshot.fixture.ts` turns one into pixels), `anomalyStore.test.ts`,
+  `ScreenshotDialog.test.ts` and, end to end, `AnomalyPage.test.ts`.
 - Save bar (`pages/AnomalyPage.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
   (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
   and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that

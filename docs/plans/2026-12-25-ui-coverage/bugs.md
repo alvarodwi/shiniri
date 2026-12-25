@@ -39,3 +39,14 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - Steps: open Pulls while the sheet can't be read, then restore the connection.
 - Where: `failed` in `ui/src/components/SaveButton.vue` doesn't tell a failed load from a failed save, and
   `loadForm` in `ui/src/stores/pullForm.ts` sets the same status for both. The same `onMounted` as above.
+
+## A day that cannot be read on Anomaly shows the wrong day, or an old error
+
+- What happens: on a logged day, "Log the next day" or a new date whose read fails changes the date but keeps showing the
+  runs of the day before, with no error. On an open day the error does show, but it stays after a later date is
+  read without trouble. Nothing wrong can be saved: a save reads the day again.
+- What should: the error shows in both cases with a way to try again, the old runs go, and a read that works clears the error.
+- Steps: open Anomaly on a logged day, cut the connection, press "Log the next day".
+- Where: the watch on `store.date` in `ui/src/pages/AnomalyPage.vue` only sets `store.error`, and `readDay` in
+  `ui/src/stores/anomalyStore.ts` keeps `loggedRows` when it fails. The page shows `store.error` only without runs or in
+  the save bar, which a logged day doesn't have.
