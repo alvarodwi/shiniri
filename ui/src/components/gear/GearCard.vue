@@ -48,13 +48,23 @@ const sacrificeRows = computed<(0 | 1)[]>(() =>
   sacrificeDone(0) || props.card.sacrifices[1].manufacturer ? [0, 1] : [0],
 )
 const folded = ref<[boolean, boolean]>([false, false])
-// The result opens once sacrifice 2 has folded, so nothing shifts under a tap that just landed.
-const showResult = computed(() => sacrificeDone(0) && sacrificeDone(1) && folded.value[1])
+// The result opens once sacrifice 2 has folded, so nothing shifts under a tap that just landed. It
+// stays when that one is opened again.
+const resultOpen = ref(false)
+const showResult = computed(() => sacrificeDone(0) && sacrificeDone(1) && resultOpen.value)
+watch(
+  () => folded.value[1],
+  (is) => is && (resultOpen.value = true),
+)
 for (const i of [0, 1] as const) {
   watch(
     () => sacrificeDone(i),
     (whole) => {
-      if (!whole) return (folded.value[i] = false)
+      if (!whole) {
+        folded.value[i] = false
+        if (i === 1) resultOpen.value = false
+        return
+      }
       setTimeout(() => (folded.value[i] = sacrificeDone(i)), calm() ? 0 : FOLD_DELAY_MS)
     },
     { immediate: true },

@@ -130,6 +130,13 @@ describe('without the beat before a fold', () => {
     await vi.waitFor(() => expect(groups()).toEqual([target, ...result]))
     expect(text(app)).not.toContain('Sacrifice 2 same as 1')
 
+    // A folded sacrifice opens again. The result stays in reach, and the first one keeps its picks.
+    await press(app, 'Edit sacrifice 2: Tetra Attacker Helmet')
+    expect(groups()).toEqual([target, ...asks('Sacrifice 2'), ...result])
+    await tap(app, 'Item 1 Sacrifice 2 slot', 'Boots')
+    await tap(app, 'Item 1 Sacrifice 2 class', 'Defender')
+    button(app, 'Edit sacrifice 1: Tetra Attacker Helmet')
+
     await tap(app, 'Item 1 Result slot', 'Gloves')
     expect(canSave(app)).toBe(false)
     await tap(app, 'Item 1 Result class', 'Supporter')
@@ -138,7 +145,7 @@ describe('without the beat before a fold', () => {
 
     await says(app, 'Saved 1 item to Gear:Pilgrim Supporter Gloves')
     expect(text(app)).toContain(
-      'Saved 1 attempt to Furnace:Pilgrim from Tetra Attacker Helmet + Tetra Attacker Helmet',
+      'Saved 1 attempt to Furnace:Pilgrim from Tetra Attacker Helmet + Tetra Defender Boots',
     )
     expect(await logged(api, GEAR_TAB)).toEqual([
       [TODAY, 'Manufacturer Arms Furnace', 'Supporter', 'Pilgrim', 'Gloves'],
@@ -148,13 +155,30 @@ describe('without the beat before a fold', () => {
         TODAY,
         'Pilgrim',
         ...['Attacker', 'Tetra', 'Helmet'],
-        ...['Attacker', 'Tetra', 'Helmet'],
+        ...['Defender', 'Tetra', 'Boots'],
         ...['Supporter', 'Gloves'],
       ],
     ])
     expect(await logged(api, AUDIT_TAB)).toEqual([
       [`${TODAY} 19:00:00`, 'Gear', "'Gear'!A2:E2, 'Furnace'!A2:J2", '2'],
     ])
+  })
+
+  it('holds the result back again when a furnace item starts over', async () => {
+    seed()
+    const app = await open()
+    await tap(app, 'Source', 'Arms Furnace')
+    const result = () => app.find('[aria-label="Item 1 Result slot"]').exists()
+    const sacrifice = async () => {
+      await pick(app, 'Item 1 Sacrifice 1', 'Tetra Attacker Helmet')
+      await press(app, 'Sacrifice 2 same as 1')
+      // Not under the tap that finished it.
+      expect(result()).toBe(false)
+      await vi.waitFor(() => expect(result()).toBe(true))
+    }
+    await sacrifice()
+    await press(app, 'Clear Item 1')
+    await sacrifice()
   })
 
   it('gives a sacrifice a beat before it folds', async () => {
