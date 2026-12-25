@@ -114,6 +114,7 @@ onBeforeUnmount(() => {
                   :src="trayIcon(name)!"
                   alt=""
                   class="photo-sticker block size-12"
+                  @error="broken.add(byName.get(name)!.resourceId)"
                 />
                 <span v-else class="photo-slot grid size-12 place-items-center">
                   {{ name.charAt(0) }}
