@@ -3,10 +3,15 @@ import { defineStore } from 'pinia'
 import { readBosses } from '@/services/bosses/bosses'
 import type { BossLookup } from '@/services/bosses/bosses'
 
+type State = {
+  lookup: BossLookup
+  status: 'idle' | 'loading' | 'loaded'
+}
+
 export const useBossesStore = defineStore('bosses', {
-  state: () => ({
-    lookup: {} as BossLookup,
-    status: 'idle' as 'idle' | 'loading' | 'loaded',
+  state: (): State => ({
+    lookup: {},
+    status: 'idle',
   }),
 
   actions: {

@@ -26,12 +26,13 @@ const trimmed = computed(() => pts.value.length < props.points.length)
 // Days the plotted stretch really covers; a sparse history falls back to its last few points.
 const spanDays = computed(() => Math.round(day(lastPt.value.date) - day(pts.value[0].date)))
 
-const lastPt = computed(() => pts.value[pts.value.length - 1]!)
+const lastPt = computed(() => pts.value[pts.value.length - 1])
 // The pencilled next point, when it lands on or after the last logged day.
 const next = computed(() => {
   const last = lastPt.value
-  if (!last || props.target == null || !props.date || day(props.date) < day(last.date)) return null
-  return { date: props.date, level: props.target }
+  const level = props.target ?? null
+  if (!last || level === null || !props.date || day(props.date) < day(last.date)) return null
+  return { date: props.date, level }
 })
 // The axis always runs to the form's date, so an invalid level doesn't rescale the chart mid-typing.
 const endDate = computed(() =>
@@ -70,7 +71,7 @@ const inked = computed(() => {
     if (!q) return
     for (let s = 1; s < cuts; s++, k++) {
       const f = s / cuts
-      out.push(`${p.x + (q.x - p.x) * f},${p.y + (q.y - p.y) * f + WOBBLE[k % WOBBLE.length]!}`)
+      out.push(`${p.x + (q.x - p.x) * f},${p.y + (q.y - p.y) * f + WOBBLE[k % WOBBLE.length]}`)
     }
   })
   return out.join(' ')

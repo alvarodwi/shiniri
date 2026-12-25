@@ -14,6 +14,7 @@ import {
   reply,
   topWithCount,
 } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 // Facts on the computed AcquisitionLog tab: one row per NIKKE, one slot per copy.
 
@@ -28,7 +29,7 @@ const SLOTS = Object.keys(STAGES)
 
 type Copy = { day: string; source: string }
 // A filled slot is date, newline, source. '?' (untracked), blank and row 2's slot number are null.
-function copy(cell: unknown): Copy | null {
+function copy(cell: ReadCell): Copy | null {
   const [, day, source] = text(cell).match(/^(\d{4}-\d{2}-\d{2})\n(.+)$/) ?? []
   return day ? { day, source: source.trim() } : null
 }

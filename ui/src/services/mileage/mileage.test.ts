@@ -5,6 +5,7 @@ import { balanceTrack, mileageBalance, readMileages, stockBalance } from './mile
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
 const PROFILE = table('date silverMileage goldMileage', [
   ['2026-11-19', 120, 150],
@@ -52,7 +53,7 @@ describe('mileageBalance', () => {
 })
 
 describe('stockBalance', () => {
-  const row = (date: string, ...v: unknown[]) =>
+  const row = (date: string, ...v: ReadCell[]) =>
     table('date paidGems freeGems recruitVouchers advRecruitVouchers', [[date, ...v]])
   const profile = row('2026-11-19', 1000, 500, 20, 7)
   const ordinary = table('date gems tickets', [

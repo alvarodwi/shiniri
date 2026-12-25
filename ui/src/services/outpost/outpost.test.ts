@@ -21,6 +21,7 @@ import {
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
 // Level 700 from the Metadata tab; the expected boxes are what BoxCalc showed at that level.
 const L700: Rates = { credits: 755.0721, battleData: 8547.4458, coreDust: 1.3506 }
@@ -122,7 +123,7 @@ describe('typed numbers', () => {
   })
 })
 
-const api = (values: Record<string, unknown[][]>): SheetsApi =>
+const api = (values: Record<string, ReadCell[][]>): SheetsApi =>
   ({ getValues: async (_id: string, range: string) => values[range.split('!')[1]] }) as SheetsApi
 
 describe('readRates', () => {
@@ -149,7 +150,7 @@ describe('readRates', () => {
 })
 
 describe('latestOf', () => {
-  const read = async (...rows: Record<string, unknown>[]) => {
+  const read = async (...rows: Record<string, ReadCell>[]) => {
     const heads = [...new Set(rows.flatMap(Object.keys))]
     return latestOf(
       table(

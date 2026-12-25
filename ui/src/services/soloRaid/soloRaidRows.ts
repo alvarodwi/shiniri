@@ -3,7 +3,7 @@ import { SOLO_RAID_TAB } from '@/config/sheets'
 import { asText } from '@/services/anomaly/anomalyRows'
 import { rowsOf, text, type Table, type TabRead } from '@/services/sheets/tabReader'
 import { cellGameDay } from '@/services/stats/rules'
-import type { Cell } from '@/types/sheet'
+import type { Cell, ReadCell } from '@/types/sheet'
 import type { RankMode, RaidEntry } from '@/types/soloRaid'
 
 // The highest season + 1. Null when the last filled season cell isn't a number, so the form stays
@@ -84,7 +84,7 @@ export function parseDamage(s: string): number | null {
 }
 
 // A logged damage cell: a number above zero as is, hand-typed text through parseDamage, else null.
-export const damageCell = (cell: unknown): number | null =>
+export const damageCell = (cell: ReadCell): number | null =>
   typeof cell === 'number' ? (cell > 0 ? cell : null) : parseDamage(text(cell))
 
 // Text either way (leading '), so % and # ranks share one plain-text column.
@@ -103,7 +103,7 @@ export function rankText(mode: RankMode, s: string): string | null {
 
 // `pct` is the top percentage; a placement counts as 0 and keeps its number in `place`. Takes "x%"
 // and "#n" text, and a percent-formatted cell, which reads as a fraction.
-export function parseRank(cell: unknown): Rank | null {
+export function parseRank(cell: ReadCell): Rank | null {
   if (typeof cell === 'number') return { pct: Math.round(cell * 10_000) / 100 }
   const text = String(cell ?? '').trim()
   const place = text.match(/^#(\d+)$/)?.[1]

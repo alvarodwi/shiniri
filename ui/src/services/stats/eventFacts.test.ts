@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === `event-${id}`)!
 
 // [date, rateUpName, rateUpType, gems, tickets, ssrDetails]; pulls and totalSsr are derived
 type Row = [string, string, string, number, number, string]
 // [nikke, rarity, limited, overspec, releaseDate]
-type Db = unknown[][]
+type Db = ReadCell[][]
 const columns = (rows: Row[], db: Db) => ({
   Event: {
     date: rows.map((r) => r[0]),

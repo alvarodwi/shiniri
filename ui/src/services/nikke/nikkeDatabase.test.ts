@@ -17,12 +17,13 @@ import { NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
 const id = NIKKE_DATABASE_TAB.spreadsheetId
 const tab = NIKKE_DATABASE_TAB.tab
 const headers = [...NIKKE_DATABASE_TAB.headers]
 // Rows in header order as a table.
-const t = (rows: unknown[][]) => table(headers.join(' '), rows)
+const t = (rows: ReadCell[][]) => table(headers.join(' '), rows)
 
 describe('toNikkes', () => {
   it('maps every column in header order', () => {

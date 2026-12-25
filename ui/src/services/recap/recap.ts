@@ -1,10 +1,12 @@
 import { ANOMALY_TAB, GEAR_TAB, PROFILE_TAB } from '@/config/sheets'
-import { blank, period, snapshots } from '@/services/recap/period'
+import { period, snapshots } from '@/services/recap/period'
 import type { Snapshot } from '@/services/recap/period'
 import { datedRows, num } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatSigned, formatSignedShort } from '@/services/stats/format'
+import { blank } from '@/services/stats/rules'
 import { ANOMALY_SOURCE, GEAR_SOURCES } from '@/types/gear'
+import type { ReadCell } from '@/types/sheet'
 
 // What the Recap page reads, in the shape the Facts loader takes.
 const SNAPSHOT_COLUMNS = [
@@ -100,7 +102,7 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
   const modules = datedRows(cols.Anomaly)
     .filter((r) => inSpan(r.day))
     .reduce((n, r) => n + (num(cols.Anomaly.modules[r.i]) ?? 0), 0)
-  const gearBySource = new Map<unknown, number>()
+  const gearBySource = new Map<ReadCell, number>()
   for (const r of datedRows(cols.Gear))
     if (inSpan(r.day))
       gearBySource.set(cols.Gear.source[r.i], (gearBySource.get(cols.Gear.source[r.i]) ?? 0) + 1)

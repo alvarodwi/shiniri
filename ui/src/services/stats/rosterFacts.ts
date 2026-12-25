@@ -19,7 +19,7 @@ import { best, count, entry, flagged, reply, sum } from '@/services/stats/rules'
 const LOG = ROSTER_LOG_TAB.tab
 const DB = NIKKE_DATABASE_TAB.tab
 const NONE = 'None' // nothing missing is a real answer
-const CORE_7 = GOALS['core 7']! // copies
+const CORE_7 = GOALS['core 7'] // copies
 const STAGES = ['MLB', 'core 7']
 
 export const ssrs = (cols: Columns) => {
@@ -115,7 +115,7 @@ export const ROSTER_FACTS: Fact[] = [
     reads: traitReads,
     compute: (c, v) => {
       if (!roster(c, v.trait).length) return reply(null)
-      const built = owned(c, v.trait).filter((n) => n.copies >= GOALS[v.stage]!)
+      const built = owned(c, v.trait).filter((n) => n.copies >= GOALS[v.stage])
       return reply(formatCount(built.length), ownedLines(built))
     },
   },

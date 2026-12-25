@@ -146,7 +146,7 @@ export function simPace(input: {
     return {
       day: `${day}\u00a0${month}`,
       // The year only once it isn't this one.
-      year: year === today.slice(0, 4) ? '' : year!,
+      year: year === today.slice(0, 4) ? '' : year,
       days: daysBetween(today, d),
     }
   })()

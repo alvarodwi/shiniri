@@ -79,7 +79,7 @@ const counts = ref<Counts>(readCounts())
 // The Level tab's form and the sim's Pace note both read the level log.
 const levelLog = useLevelStore()
 onMounted(async () => {
-  levelLog.load()
+  void levelLog.load()
   try {
     const [rates, last, levelCosts] = await Promise.all([
       readRates(cachedSheetsApi),

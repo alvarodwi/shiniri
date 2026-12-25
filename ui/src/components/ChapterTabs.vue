@@ -41,7 +41,7 @@ function onKey(e: KeyboardEvent) {
   }[e.key]
   if (to === undefined) return
   e.preventDefault()
-  const v = props.options[to]!.value
+  const v = props.options[to].value
   emit('pick', v)
   document.getElementById(tabId(v))?.focus()
 }

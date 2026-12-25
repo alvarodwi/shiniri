@@ -2,6 +2,7 @@ import { COSTUME_DATABASE_TAB } from '@/config/sheets'
 import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readTabs, rowsOf, type Table, type TabRead } from '@/services/sheets/tabReader'
+import type { ReadCell } from '@/types/sheet'
 
 // Read-only view of the CostumeDatabase tab; the cli writes it. Nothing is cached here.
 
@@ -18,7 +19,7 @@ export type Costume = {
   priceUsd: number | null
 }
 
-function toUsd(cell: unknown): number | null {
+function toUsd(cell: ReadCell): number | null {
   const t = String(cell ?? '').trim()
   if (/^free$/i.test(t)) return 0
   const n = t === '' ? NaN : Number(t)

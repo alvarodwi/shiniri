@@ -5,11 +5,12 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CASE_SHOTS } from '../../../scripts/caseShots'
-import { decodePng } from '../../../scripts/png'
-import type { Pixels } from '../screenshot/pixels'
 import { CASE_TEMPLATES } from './caseTemplates'
 import { findSlots, readCases, REF_PITCH } from './readCases'
+
+import { CASE_SHOTS } from '@/../scripts/caseShots'
+import { decodePng } from '@/../scripts/png'
+import type { Pixels } from '@/services/screenshot/pixels'
 
 const load = (file: string): Pixels =>
   decodePng(readFileSync(join(import.meta.dirname, '../../../scripts/case-shots', file)))

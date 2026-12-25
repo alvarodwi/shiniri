@@ -57,7 +57,9 @@ export function createMockSheetsApi(sheets: Record<string, Record<string, Cell[]
   const tabOf = (id: string, tab: string) => grid.get(id)?.get(tab)
 
   const api: SheetsApi = {
+    // Reads and writes land a tick later, as a request would.
     async getValues(id, range) {
+      await Promise.resolve()
       const { tab, col, lastCol, row, lastRow } = parse(range)
       const rows = (tabOf(id, tab) ?? []).slice(row, lastRow + 1).map((r) => {
         const width = Math.min(lastCol, r.length - 1) - col + 1
@@ -70,6 +72,7 @@ export function createMockSheetsApi(sheets: Record<string, Record<string, Cell[]
     },
 
     async batchUpdateValues(id, data) {
+      await Promise.resolve()
       // All or nothing, like the real batch: every range is checked before any cell is written.
       const writes = data.map(({ range, rows }) => {
         const { tab, col, row } = parse(range)

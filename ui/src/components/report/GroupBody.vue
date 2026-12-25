@@ -22,7 +22,7 @@ const money = (value: string | null) => {
   return m ? { main: m[1], usd: m[2] } : null
 }
 const first = NOTE_COLORS.indexOf(REPORT_LOOK[props.id]?.color ?? 'yellow')
-const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
+const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]
 </script>
 
 <template>

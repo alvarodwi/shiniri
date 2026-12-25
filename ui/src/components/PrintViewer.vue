@@ -19,10 +19,10 @@ function backdropClick(e: MouseEvent) {
 }
 let swipeX = 0
 function swipeStart(e: TouchEvent) {
-  swipeX = e.touches[0]!.clientX
+  swipeX = e.touches[0].clientX
 }
 function swipeEnd(e: TouchEvent) {
-  const dx = e.changedTouches[0]!.clientX - swipeX
+  const dx = e.changedTouches[0].clientX - swipeX
   if (Math.abs(dx) > 60) emit('step', dx < 0 ? 1 : -1)
 }
 </script>

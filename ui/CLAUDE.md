@@ -44,11 +44,12 @@ dashboard), label every input, and hide sheet links on small screens.
 
 ## Checks
 
-- `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`, run from `ui/`.
-  `yarn check` is the Oxfmt check only, docs outside `ui/` included; `yarn typecheck` is the fast type check (`vue-tsc -b`, the first half of `build`).
+- `yarn format && yarn check && yarn build`, run from `ui/`.
+  `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
+- Import rules, enforced by ESLint: import from `@/`, never `../`, and `src/utils/` holds logic only, so it
+  imports nothing from `components/`, `layouts/` or `pages/`. Fix a finding in the code; don't disable or relax a rule.
 - Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
-- A pre-commit hook (`.githooks/pre-commit`) runs `check`, `lint` (warnings fail), `typecheck` and `test`
-  when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
+- A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in
   are verified by hand against a sheet copy.
 - Pre-merge check for the owner: log a few runs against the sheet copy and confirm the rows land

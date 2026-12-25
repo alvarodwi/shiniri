@@ -18,12 +18,13 @@ import {
 } from '@/services/stats/format'
 import { dateRange, inRange } from '@/services/stats/ranges'
 import { allMax, best, cellGameDay, count, entry, reply, tiedLines } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 import { WEAKNESSES } from '@/types/soloRaid'
 
 const { tab } = SOLO_RAID_TAB
 const ANY_WEAKNESS = 'any weakness'
 
-const seasonDay = ({ month }: { month: unknown }) => cellGameDay(month) ?? ''
+const seasonDay = ({ month }: { month: ReadCell }) => cellGameDay(month) ?? ''
 
 // Oldest season first (by month when `season` is not declared), so ties go to the earliest. A
 // declared but blank season is no row. Columns a fact did not declare read as blank; an empty or "-" damage is not tracked.

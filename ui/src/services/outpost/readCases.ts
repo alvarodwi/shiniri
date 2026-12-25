@@ -4,9 +4,9 @@
 // pixels: every slot has a saturated rarity bar along its bottom. Coordinates inside a slot are in
 // reference pixels (a 1080p PC shot, slot pitch REF_PITCH) from the bar's left end and bottom edge.
 
-// Relative .ts imports, so the cut script runs this under plain node.
-import { sample, similarity, type Pixels, type Template } from '../screenshot/pixels.ts'
-import type { Resource } from './outpost.ts'
+import type { Resource } from './outpost'
+
+import { sample, similarity, type Pixels, type Template } from '@/services/screenshot/pixels'
 
 export type CaseTemplates = {
   // By `${resource}:${group}`: the case art and its frame (one frame colour per group).

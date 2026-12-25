@@ -33,18 +33,29 @@ const newEntry = (): MoldsEntry => ({
   notes: '',
 })
 
+type State = {
+  entry: MoldsEntry
+  nikkes: Nikke[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+  // HQ Perfect shards held before this entry; null when unread or the read failed.
+  shards: number | null
+  // Tower mold shards held before this entry, per mold type; null when unread or a read failed.
+  towerShards: Record<TowerShardKey, number> | null
+}
+
 export const useMoldsStore = defineStore('molds', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
-    // HQ Perfect shards held before this entry; null when unread or the read failed.
-    shards: null as number | null,
-    // Tower mold shards held before this entry, per mold type; null when unread or a read failed.
-    towerShards: null as Record<TowerShardKey, number> | null,
+    nikkes: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
+    shards: null,
+    towerShards: null,
   }),
 
   getters: {

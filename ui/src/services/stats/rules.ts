@@ -2,12 +2,15 @@ import { NIKKE_DATABASE_TAB } from '@/config/sheets'
 import { SHEETS_EPOCH, cellToIsoDate } from '@/services/anomaly/anomalyRows'
 import type { Answer, Columns } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
+import type { ReadCell } from '@/types/sheet'
 import { gameDay } from '@/utils/gameDay'
 
 // Rules that recur across facts.
 
+export const blank = (cell: unknown) => cell === '' || cell === null || cell === undefined
+
 // A hand-filled TRUE/FALSE cell, e.g. NikkeDatabase's `limited`.
-export const flagged = (cell: unknown) => String(cell).trim().toUpperCase() === 'TRUE'
+export const flagged = (cell: ReadCell) => String(cell).trim().toUpperCase() === 'TRUE'
 
 // A fact's answer with the rows it came from and the items tied with it.
 export const reply = (answer: string | null, rows: string[] = [], tied: string[] = []): Answer => ({
@@ -23,16 +26,16 @@ export const count = (n: number, rows: string[] = [], tied: string[] = []): Answ
 
 // One breakdown line: its parts joined by " · ", blanks dropped.
 export const entry = (...parts: unknown[]) =>
-  parts.filter((p) => p !== '' && p != null && p !== false).join(' · ')
+  parts.filter((p) => !blank(p) && p !== false).join(' · ')
 
 // A raw date cell as a breakdown line writes it.
-export function cellDate(cell: unknown) {
+export function cellDate(cell: ReadCell) {
   const day = cellGameDay(cell)
   return day ? formatDate(day) : 'undated'
 }
 
 // Lines newest first by their date cells; within a day, the later row first.
-export const newestFirst = (pairs: [date: unknown, line: string][]) =>
+export const newestFirst = (pairs: [date: ReadCell, line: string][]) =>
   [...pairs]
     .reverse()
     .sort(([a], [b]) => (cellGameDay(b) ?? '').localeCompare(cellGameDay(a) ?? ''))
@@ -77,10 +80,9 @@ export function best<T>(
 }
 
 // "Tetra, 14 drops": the most frequent non-blank cell; no answer when all are blank.
-export function topWithCount(cells: unknown[], unit: string, plural?: string): Answer {
+export function topWithCount(cells: ReadCell[], unit: string, plural?: string): Answer {
   const counts = new Map<string, number>()
-  for (const c of cells)
-    if (c !== '' && c != null) counts.set(String(c), (counts.get(String(c)) ?? 0) + 1)
+  for (const c of cells) if (!blank(c)) counts.set(String(c), (counts.get(String(c)) ?? 0) + 1)
   return best(
     [...counts],
     ([, n]) => n,
@@ -90,7 +92,7 @@ export function topWithCount(cells: unknown[], unit: string, plural?: string): A
 
 // The instant of a raw WIB timestamp cell (text, or a serial with a time); NaN for anything else,
 // a plain date included.
-export function cellTime(cell: unknown): number {
+export function cellTime(cell: ReadCell): number {
   if (typeof cell === 'number' && !Number.isInteger(cell))
     return SHEETS_EPOCH + Math.round(cell * 86_400) * 1000 - 7 * 3_600_000
   const [, day, time] =
@@ -102,8 +104,8 @@ export function cellTime(cell: unknown): number {
 
 // The game day of a raw date cell. A plain date (text or serial) already is one; a WIB timestamp is
 // converted. Anything else is null.
-export function cellGameDay(cell: unknown): string | null {
-  if (cell === '' || cell == null) return null
+export function cellGameDay(cell: ReadCell): string | null {
+  if (blank(cell)) return null
   const at = cellTime(cell)
   if (!Number.isNaN(at)) return gameDay(new Date(at))
   if (typeof cell === 'number' && !Number.isInteger(cell)) return null
@@ -111,7 +113,7 @@ export function cellGameDay(cell: unknown): string | null {
 }
 
 // [day, row indexes] per game day, oldest first, so ties between days go to the earliest.
-export function groupByGameDay(cells: unknown[]): [string, number[]][] {
+export function groupByGameDay(cells: ReadCell[]): [string, number[]][] {
   const days = new Map<string, number[]>()
   cells.forEach((cell, i) => {
     const day = cellGameDay(cell)

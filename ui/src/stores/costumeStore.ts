@@ -5,11 +5,17 @@ import type { Costume } from '@/services/costume/costumeDatabase'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { cachedSheetsApi } from '@/stores/authStore'
 
+type State = {
+  costumes: Costume[]
+  status: 'idle' | 'loading'
+  error: string | null
+}
+
 export const useCostumeStore = defineStore('costume', {
-  state: () => ({
-    costumes: [] as Costume[],
-    status: 'idle' as 'idle' | 'loading',
-    error: null as string | null,
+  state: (): State => ({
+    costumes: [],
+    status: 'idle',
+    error: null,
   }),
 
   actions: {

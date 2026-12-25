@@ -1,10 +1,12 @@
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 // Hand-made Campaign and Tower rows for the fact tests.
 export const A = ['Liter', 'Crown', 'Rapi', 'Anis', 'Neon']
 export const B = ['Liter', 'Crown', 'Rapi', 'Anis', 'Alice']
 
-export type Row = Record<string, unknown>
+export type Row = Record<string, ReadCell>
 export const row = (
   mode: string,
   place: number,

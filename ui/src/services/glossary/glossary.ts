@@ -1,4 +1,4 @@
-import raw from '../../../../GLOSSARY.md?raw'
+import raw from '@/../../GLOSSARY.md?raw'
 
 export type Segment = { text: string; term?: string }
 

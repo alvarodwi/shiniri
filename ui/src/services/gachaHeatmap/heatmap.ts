@@ -3,6 +3,7 @@ import { ODDS } from '@/services/molds/moldRows'
 import type { Columns } from '@/services/stats/facts'
 import { inRange } from '@/services/stats/ranges'
 import { addDays, cellGameDay } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 export const MIN_WEEKDAY_PULLS = 100
 export const FULL_STRENGTH_PULLS = 100
@@ -96,7 +97,7 @@ export const MONTHS = [
 // Monday is 0. Parsed as UTC, so the device timezone cannot shift it.
 export const weekdayOf = (day: string) => (new Date(day).getUTCDay() + 6) % 7
 
-const count = (cell: unknown) =>
+const count = (cell: ReadCell) =>
   (typeof cell === 'number' || (typeof cell === 'string' && cell.trim() !== '')) &&
   Number.isFinite(Number(cell))
     ? Number(cell)
@@ -147,17 +148,17 @@ export function buildHeatmap(
     ;(c?.date ?? []).forEach((cell, i) => {
       const day = cellGameDay(cell)
       if (!day || !within(cell)) return
-      const opens = count(c!.pulls?.[i])
+      const opens = count(c.pulls?.[i])
       const at = byDay.get(day) ?? { day, pulls: 0, ssr: 0 }
       if (kind === 'molds') {
         // Perfect molds always hit and unknown types have no odds: neither says anything about luck.
-        const odds = ODDS[c!.moldType?.[i] as keyof typeof ODDS]
+        const odds = ODDS[c.moldType?.[i] as keyof typeof ODDS]
         if (typeof odds !== 'number' || odds >= 100) return
-        if (filter !== ALL && moldGroup(String(c!.moldType?.[i])) !== filter) return
+        if (filter !== ALL && moldGroup(String(c.moldType?.[i])) !== filter) return
         at.expected = (at.expected ?? 0) + (opens * odds) / 100
       }
       at.pulls += opens
-      at.ssr += count(c!.totalSsr?.[i])
+      at.ssr += count(c.totalSsr?.[i])
       byDay.set(day, at)
     })
   }
@@ -168,9 +169,9 @@ export function buildHeatmap(
 
   const sums = WEEKDAYS.map(() => ({ pulls: 0, ssr: 0, expected: 0 }))
   for (const d of days) {
-    sums[weekdayOf(d.day)]!.pulls += d.pulls
-    sums[weekdayOf(d.day)]!.ssr += d.ssr
-    sums[weekdayOf(d.day)]!.expected += d.expected ?? 0
+    sums[weekdayOf(d.day)].pulls += d.pulls
+    sums[weekdayOf(d.day)].ssr += d.ssr
+    sums[weekdayOf(d.day)].expected += d.expected ?? 0
   }
   const tallyOf = (s: { pulls: number; ssr: number; expected: number }): Tally => ({
     ...tally(s.pulls, s.ssr),
@@ -199,16 +200,16 @@ export function buildHeatmap(
   // fractional, so diffs within a rounding error tie.
   const beats = (a: number, b: number) =>
     kind === 'molds'
-      ? Math.abs(weekdays[a]!.diff! - weekdays[b]!.diff!) < 1e-9
+      ? Math.abs(weekdays[a].diff! - weekdays[b].diff!) < 1e-9
         ? 0
-        : weekdays[a]!.diff! - weekdays[b]!.diff!
-      : weekdays[a]!.ssr * weekdays[b]!.pulls - weekdays[b]!.ssr * weekdays[a]!.pulls
+        : weekdays[a].diff! - weekdays[b].diff!
+      : weekdays[a].ssr * weekdays[b].pulls - weekdays[b].ssr * weekdays[a].pulls
   const top = eligible.reduce<number | undefined>(
     (t, i) => (t === undefined || beats(i, t) > 0 ? i : t),
     undefined,
   )
   // A lucky day has to beat at least one other weekday and the overall rate (Molds: the odds).
-  const lucky = top !== undefined && eligible.length >= 2 && weekdays[top]!.diff! > 1e-9
+  const lucky = top !== undefined && eligible.length >= 2 && weekdays[top].diff! > 1e-9
   const best = lucky ? eligible.filter((i) => beats(i, top) === 0) : null
 
   const years = [...new Set(days.map((d) => d.day.slice(0, 4)))].sort().reverse()

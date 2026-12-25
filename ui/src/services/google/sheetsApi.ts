@@ -7,22 +7,33 @@ export type ValueRender = 'FORMATTED_VALUE' | 'UNFORMATTED_VALUE'
 export type TokenGetter = (opts?: { forceRefresh?: boolean }) => Promise<string>
 
 export interface SheetsApi {
-  getValues(spreadsheetId: string, range: string, render?: ValueRender): Promise<string[][]>
+  getValues: (spreadsheetId: string, range: string, render?: ValueRender) => Promise<string[][]>
   // One request for several ranges of one spreadsheet, in the order given. Optional so a test fake
   // can leave it out; the loader then reads range by range.
-  batchGetValues?(
+  batchGetValues?: (
     spreadsheetId: string,
     ranges: string[],
     render?: ValueRender,
-  ): Promise<string[][][]>
+  ) => Promise<string[][][]>
   // One request for every range, so a save lands in all its tabs or in none.
-  batchUpdateValues(
+  batchUpdateValues: (
     spreadsheetId: string,
     data: { range: string; rows: Cell[][] }[],
-  ): Promise<{ updatedRanges: string[] }>
+  ) => Promise<{ updatedRanges: string[] }>
   // Adds blank rows, formatted like the last row, below the grid of each tab that ends before its
   // row. Nothing above them moves.
-  ensureRows(spreadsheetId: string, rows: Record<string, number>): Promise<void>
+  ensureRows: (spreadsheetId: string, rows: Record<string, number>) => Promise<void>
+}
+
+// What the calls below read from a Sheets response; Google leaves out empty fields.
+type SheetsResponse = {
+  values?: string[][]
+  valueRanges?: { values?: string[][] }[]
+  responses?: { updatedRange: string }[]
+  sheets?: {
+    properties: { sheetId?: number; title: string; gridProperties?: { rowCount?: number } }
+  }[]
+  error?: { message?: string }
 }
 
 const GROW_MIN = 100 // rows appended at least, so a full tab is not grown again on every save
@@ -40,7 +51,7 @@ export class SheetsApiError extends Error {
 
 export function createSheetsApi(getToken: TokenGetter, fetchFn: typeof fetch = fetch): SheetsApi {
   // Tokens expire after ~1h with no refresh token, so a 401 gets exactly one fresh-token retry.
-  async function request(url: string, init: RequestInit = {}): Promise<any> {
+  async function request(url: string, init: RequestInit = {}): Promise<SheetsResponse> {
     let res: Response | undefined
     for (const forceRefresh of [false, true]) {
       const token = await getToken(forceRefresh ? { forceRefresh } : undefined)
@@ -51,7 +62,7 @@ export function createSheetsApi(getToken: TokenGetter, fetchFn: typeof fetch = f
       if (res.status !== 401) break
     }
     if (res!.status === 429) throw new SheetsApiError(RATE_LIMITED, 429)
-    const body = await res!.json().catch(() => ({}))
+    const body = (await res!.json().catch(() => ({}))) as SheetsResponse
     if (!res!.ok)
       throw new SheetsApiError(
         `Sheets API ${res!.status}: ${body?.error?.message ?? res!.statusText}`,
@@ -73,7 +84,7 @@ export function createSheetsApi(getToken: TokenGetter, fetchFn: typeof fetch = f
       const body = await request(
         `${BASE}/${encodeURIComponent(id)}/values:batchGet?${query}&valueRenderOption=${render}`,
       )
-      return (body.valueRanges ?? []).map((v: { values?: string[][] }) => v.values ?? [])
+      return (body.valueRanges ?? []).map((v) => v.values ?? [])
     },
     async batchUpdateValues(id, data) {
       const body = await request(`${BASE}/${encodeURIComponent(id)}/values:batchUpdate`, {
@@ -84,7 +95,7 @@ export function createSheetsApi(getToken: TokenGetter, fetchFn: typeof fetch = f
         }),
       })
       return {
-        updatedRanges: (body.responses ?? []).map((r: { updatedRange: string }) => r.updatedRange),
+        updatedRanges: (body.responses ?? []).map((r) => r.updatedRange),
       }
     },
     async ensureRows(id, rows) {

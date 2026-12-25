@@ -16,7 +16,7 @@ const NOTE = [-0.8, 0.6, -0.5, 0.9, -1] as const
 
 // Wraps any index, negative too, into the list.
 const at = <T>(list: readonly T[], i: number): T =>
-  list[((i % list.length) + list.length) % list.length]!
+  list[((i % list.length) + list.length) % list.length]
 
 export const stickerStyle = (i: number): Record<string, string> => {
   const s = at(STICKER, i)

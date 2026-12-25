@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { RECAP_READS, recap } from './recap'
 import type { Recap } from './recap'
 
-type Cells = Record<string, unknown>
+import type { ReadCell } from '@/types/sheet'
+
+type Cells = Record<string, ReadCell>
 const snap = (date: string, rest: Cells = {}): Cells => ({ date, ...rest })
 
 // Rows in, the way the loader hands them over: one array per column.

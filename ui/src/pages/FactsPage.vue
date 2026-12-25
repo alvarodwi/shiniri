@@ -37,7 +37,7 @@ const sources = (fact: Fact) => {
 const foldKey = (c: typeof store.card) =>
   c.status === 'idle' ? '' : `${c.fact.id} ${JSON.stringify(c.values)}`
 onMounted(() => {
-  if (store.card.status === 'idle') picker.roll()
+  if (store.card.status === 'idle') void picker.roll()
 })
 // The page keeps nothing between visits.
 onUnmounted(() => {
@@ -66,11 +66,11 @@ async function focusChip(id: string) {
 }
 function closePanel(id: string) {
   picker.closeFilter()
-  focusChip(id)
+  void focusChip(id)
 }
 async function pick(id: string, value?: string) {
   await picker.pickFilter(id, value)
-  focusChip(id)
+  void focusChip(id)
 }
 
 // The NIKKE filter reuses the portrait picker: the database narrowed to the names the fact offers.
@@ -104,7 +104,7 @@ watch(
 let picked = false
 function pickNikke(name: string) {
   picked = true
-  pick('nikke', name)
+  void pick('nikke', name)
 }
 function closeNikke() {
   if (picked) picked = false

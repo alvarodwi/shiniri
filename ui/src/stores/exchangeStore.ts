@@ -24,18 +24,29 @@ const newEntry = (): ExchangeEntry => ({
   notes: '',
 })
 
+type State = {
+  entry: ExchangeEntry
+  nikkes: Nikke[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+  remark: string | null
+  // Roster copy counts for the outcome preview; null when unread or the read failed.
+  starts: Awaited<ReturnType<typeof readCopyStarts>> | null
+  // Mileage balances for the spend preview; null when unread or the read failed.
+  mileages: Record<MileageKind, Mileage | null> | null
+}
+
 export const useExchangeStore = defineStore('exchange', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
-    remark: null as string | null,
-    // Roster copy counts for the outcome preview; null when unread or the read failed.
-    starts: null as Awaited<ReturnType<typeof readCopyStarts>> | null,
-    // Mileage balances for the spend preview; null when unread or the read failed.
-    mileages: null as Record<MileageKind, Mileage | null> | null,
+    nikkes: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
+    remark: null,
+    starts: null,
+    mileages: null,
   }),
 
   getters: {

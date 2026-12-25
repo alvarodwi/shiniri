@@ -5,11 +5,17 @@ import { readNikkes } from '@/services/nikke/nikkeDatabase'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { cachedSheetsApi } from '@/stores/authStore'
 
+type State = {
+  nikkes: Nikke[]
+  status: 'idle' | 'loading'
+  error: string | null
+}
+
 export const useNikkeStore = defineStore('nikke', {
-  state: () => ({
-    nikkes: [] as Nikke[],
-    status: 'idle' as 'idle' | 'loading',
-    error: null as string | null,
+  state: (): State => ({
+    nikkes: [],
+    status: 'idle',
+    error: null,
   }),
 
   actions: {

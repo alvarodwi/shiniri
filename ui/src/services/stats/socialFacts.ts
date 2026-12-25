@@ -3,9 +3,10 @@ import type { Columns, Fact } from '@/services/stats/facts'
 import { formatCount, formatDate, formatPlural, formatShareOf } from '@/services/stats/format'
 import { ANY_PERIOD, dateRange, inRange } from '@/services/stats/ranges'
 import { best, cellDate, entry, flagged, groupByGameDay, reply } from '@/services/stats/rules'
+import type { ReadCell } from '@/types/sheet'
 
 const { tab } = SOCIAL_TAB
-const total = (cells: unknown[], rows: number[]) =>
+const total = (cells: ReadCell[], rows: number[]) =>
   rows.reduce((sum, i) => sum + Number(cells[i]), 0)
 
 // The indexes of the rows inside the chosen range.

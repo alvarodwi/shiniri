@@ -69,7 +69,7 @@ function painOf(cols: Columns) {
         .filter((r) => r.day === o.day && r.names.includes(o.nikke))
         .map((r) => painLevel(from, r.detail)),
     )
-    return levels.size === 1 ? [...levels][0]! : null
+    return levels.size === 1 ? [...levels][0] : null
   }
 }
 
@@ -177,9 +177,9 @@ export const OVERCORE_FACTS: Fact[] = [
     filters: [source((v) => (v === ANY_SOURCE ? '' : v))],
     reads: painReads,
     compute: (c, v) => {
-      const list = pains(c, overcores(c).filter(fromSource(v.source!)))
+      const list = pains(c, overcores(c).filter(fromSource(v.source)))
       const say = (o: Overcore & { level: number }) =>
-        `${OVERCORE_LINES[o.level as keyof typeof OVERCORE_LINES][0]!.replace('{who}', o.nikke)} (${formatDate(o.day)})`
+        `${OVERCORE_LINES[o.level as keyof typeof OVERCORE_LINES][0].replace('{who}', o.nikke)} (${formatDate(o.day)})`
       return best(list ?? [], (o) => o.level, line, say)
     },
   },
@@ -193,8 +193,8 @@ export const OVERCORE_FACTS: Fact[] = [
     compute: (c, v, today) => {
       const inside = within(v, today)
       const list = overcores(c)
-        .filter(fromSource(v.source!))
-        .filter(ofTrait(c, v.trait!))
+        .filter(fromSource(v.source))
+        .filter(ofTrait(c, v.trait))
         .filter((o) => inside(o.day))
       return count(list.length, rows(list))
     },
@@ -208,7 +208,7 @@ export const OVERCORE_FACTS: Fact[] = [
     reads: traitReads('nikke'),
     // No date column, so ties follow the sheet's row order.
     compute: (c, v) => {
-      const has = ofTrait(c, v.trait!)
+      const has = ofTrait(c, v.trait)
       return topWithCount(
         c[TAB].nikke.map(text).filter((nikke) => has({ nikke })),
         'overcore',
@@ -223,7 +223,7 @@ export const OVERCORE_FACTS: Fact[] = [
     filters: [trait],
     reads: traitReads('date', 'nikke'),
     compute: (c, v) => {
-      const first = overcores(c).find(ofTrait(c, v.trait!))
+      const first = overcores(c).find(ofTrait(c, v.trait))
       return first ? reply(`${first.nikke}, ${formatDate(first.day)}`, [line(first)]) : reply(null)
     },
   },

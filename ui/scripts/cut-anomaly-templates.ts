@@ -1,12 +1,13 @@
 // One-off: cuts the Anomaly screenshot templates and test fixtures from Total Reward screenshots.
-// Run from ui/: node scripts/cut-anomaly-templates.ts <dir with the three PNGs>
+// Run from ui/: yarn dlx tsx --tsconfig tsconfig.app.json scripts/cut-anomaly-templates.ts <dir with the three PNGs>
 // Writes src/services/anomaly/readTemplates.ts and src/services/anomaly/fixtures/*.bin.gz.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-import { COUNT, ICON, patch, slotX, slotY } from '../src/services/anomaly/readScreenshot.ts'
 import { decodePng } from './png.ts'
+
+import { COUNT, ICON, patch, slotX, slotY } from '@/services/anomaly/readScreenshot'
 
 const dir = process.argv[2]
 const SAMPLES = {

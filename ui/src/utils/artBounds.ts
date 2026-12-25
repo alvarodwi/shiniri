@@ -19,7 +19,7 @@ export function artBounds(img: HTMLImageElement): Bounds | null {
     let bottom = -1
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        if (px[(y * size + x) * 4 + 3]! > 20) {
+        if (px[(y * size + x) * 4 + 3] > 20) {
           top = Math.min(top, y)
           bottom = y
           left = Math.min(left, x)

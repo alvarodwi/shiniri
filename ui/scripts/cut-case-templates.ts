@@ -1,8 +1,11 @@
 // Cuts the Resource Case templates from the Inventory screenshots in scripts/case-shots/.
-// Run from ui/: node scripts/cut-case-templates.ts
+// Run from ui/: yarn dlx tsx --tsconfig tsconfig.app.json scripts/cut-case-templates.ts
 // Writes src/services/outpost/caseTemplates.ts. The tests read the same shots, and CASE_SHOTS below
 // is what they expect.
 import { readFileSync, writeFileSync } from 'node:fs'
+
+import { CASE_SHOTS } from './caseShots.ts'
+import { decodePng } from './png.ts'
 
 import {
   cell,
@@ -16,10 +19,8 @@ import {
   REF_PITCH,
   STARTS,
   WIDTH,
-} from '../src/services/outpost/readCases.ts'
-import { similarity, type Pixels } from '../src/services/screenshot/pixels.ts'
-import { CASE_SHOTS } from './caseShots.ts'
-import { decodePng } from './png.ts'
+} from '@/services/outpost/readCases'
+import { similarity, type Pixels } from '@/services/screenshot/pixels'
 
 type Labelled = { img: Pixels; slot: number; s: number }
 

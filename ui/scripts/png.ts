@@ -1,7 +1,7 @@
 // Shared by the template cut scripts and the case reader's tests.
 import { inflateSync } from 'node:zlib'
 
-import type { Pixels } from '../src/services/screenshot/pixels.ts'
+import type { Pixels } from '@/services/screenshot/pixels'
 
 // Minimal PNG decoder: 8-bit RGB or RGBA, not interlaced, which is what screenshots are.
 export function decodePng(buf: Buffer): Pixels {

@@ -3,10 +3,15 @@ import { defineStore } from 'pinia'
 import { readBanners } from '@/services/banner/banners'
 import type { Banner } from '@/services/banner/banners'
 
+type State = {
+  banners: Banner[]
+  status: 'idle' | 'loading'
+}
+
 export const useBannersStore = defineStore('banners', {
-  state: () => ({
-    banners: [] as Banner[],
-    status: 'idle' as 'idle' | 'loading',
+  state: (): State => ({
+    banners: [],
+    status: 'idle',
   }),
 
   actions: {

@@ -4,6 +4,7 @@ import { FACTS, fillQuestion } from './facts'
 import type { Values } from './facts'
 
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
 const TODAY = '2026-11-28'
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
@@ -11,7 +12,7 @@ const fact = (id: string) => FACTS.find((f) => f.id === id)!
 type Tabs = Partial<
   Record<
     'social' | 'event' | 'ordinary' | 'mold' | 'all' | 'exchange' | 'extra' | 'overcore' | 'db',
-    unknown[][]
+    ReadCell[][]
   >
 >
 const columns = (t: Tabs) => ({
@@ -30,7 +31,7 @@ const columns = (t: Tabs) => ({
 })
 // Only what the fact declares, as the loader would give it.
 const run = (id: string, tabs: Tabs, values: Values = {}, today = TODAY) => {
-  const all: Record<string, Record<string, unknown[]>> = columns(tabs)
+  const all: Record<string, Record<string, ReadCell[]>> = columns(tabs)
   const declared = Object.fromEntries(
     fact(id).reads.map(({ tab, columns: names }) => [
       tab.tab,

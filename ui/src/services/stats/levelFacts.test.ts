@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS } from './facts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === id)!
 // [synchroLevel, date]
-const run = (id: string, rows: unknown[][], values: Record<string, string>) =>
+const run = (id: string, rows: ReadCell[][], values: Record<string, string>) =>
   fact(id).compute(
     { LevelLog: { synchroLevel: rows.map((r) => r[0]), date: rows.map((r) => r[1]) } },
     values,
@@ -38,7 +40,7 @@ const none = { range: 'in 2022' }
 const five = { ...any, levels: '5 levels' }
 
 // [id, values, rows, expected]
-const CASES: [string, Record<string, string>, unknown[][], string | null][] = [
+const CASES: [string, Record<string, string>, ReadCell[][], string | null][] = [
   // 341 days over 30 levels
   ['pace', five, ROWS, '56.8'],
   ['pace', { ...any, levels: '1 level' }, ROWS, '11.4'],

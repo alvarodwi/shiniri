@@ -20,17 +20,28 @@ import { sheetsApi } from '@/stores/authStore'
 import type { AnomalyRun, ModuleCount, RunDefaults } from '@/types/anomaly'
 import { gameDay } from '@/utils/gameDay'
 
+type State = {
+  date: string
+  doubleDay: boolean
+  runs: AnomalyRun[]
+  touched: boolean[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  // Rows (A-I) already in the sheet for `date`. Any row locks the day: one save per game day.
+  loggedRows: string[][]
+  lastSaved: { updatedRange: string; count: number }[]
+}
+
 export const useAnomalyStore = defineStore('anomaly', {
-  state: () => ({
+  state: (): State => ({
     date: gameDay(),
     doubleDay: false,
-    runs: [] as AnomalyRun[],
-    touched: [] as boolean[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    // Rows (A-I) already in the sheet for `date`. Any row locks the day: one save per game day.
-    loggedRows: [] as string[][],
-    lastSaved: [] as { updatedRange: string; count: number }[],
+    runs: [],
+    touched: [],
+    status: 'idle',
+    error: null,
+    loggedRows: [],
+    lastSaved: [],
   }),
 
   getters: {

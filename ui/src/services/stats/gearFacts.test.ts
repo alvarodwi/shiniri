@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { FACTS, fillQuestion } from './facts'
 
-type Row = [date: unknown, source: string, cls: string, manufacturer: string, slot: string]
+import type { ReadCell } from '@/types/sheet'
+
+type Row = [date: ReadCell, source: string, cls: string, manufacturer: string, slot: string]
 const HEADERS = ['date', 'source', 'class', 'manufacturer', 'slot']
 type SpecialDay = [date: string, boss: string]
 

@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { FACTS, fillQuestion } from './facts'
 import { UNION_RAID_FACTS } from './unionRaidFacts'
 
+import type { ReadCell } from '@/types/sheet'
+
 const fact = (id: string) => FACTS.find((f) => f.id === `unionraid-${id}`)!
 
-type Row = Record<string, unknown>
+type Row = Record<string, ReadCell>
 const hit = (season: number, day: number, mode: string, over: Row = {}): Row => ({
   season,
   day,

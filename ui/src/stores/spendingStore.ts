@@ -39,14 +39,23 @@ const readHistory = async (api: SheetsApi): Promise<Purchase[]> =>
     (await readTabs(api, [{ tab: SPENDING_TAB, columns: HISTORY_COLUMNS }]))[SPENDING_TAB.tab],
   )
 
+type State = {
+  entry: SpendingEntry
+  nikkes: Nikke[]
+  history: Purchase[]
+  status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
+  error: string | null
+  lastSaved: string | null
+}
+
 export const useSpendingStore = defineStore('spending', {
-  state: () => ({
+  state: (): State => ({
     entry: newEntry(),
-    nikkes: [] as Nikke[],
-    history: [] as Purchase[],
-    status: 'idle' as 'idle' | 'loading' | 'saving' | 'saved' | 'error',
-    error: null as string | null,
-    lastSaved: null as string | null,
+    nikkes: [],
+    history: [],
+    status: 'idle',
+    error: null,
+    lastSaved: null,
   }),
 
   getters: {

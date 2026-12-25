@@ -18,14 +18,15 @@ import { COSTUME_DATABASE_TAB } from '@/config/sheets'
 import { MOCK_SHEETS } from '@/services/mock/fixtures'
 import { createMockSheetsApi } from '@/services/mock/mockSheetsApi'
 import { table } from '@/services/sheets/testTables'
+import type { ReadCell } from '@/types/sheet'
 
 const id = COSTUME_DATABASE_TAB.spreadsheetId
 const tab = COSTUME_DATABASE_TAB.tab
 const headers = [...COSTUME_DATABASE_TAB.headers]
 // Rows in header order, priceUsd last, as a table.
-const t = (rows: unknown[][]) => table([...headers, 'priceUsd'].join(' '), rows)
+const t = (rows: ReadCell[][]) => table([...headers, 'priceUsd'].join(' '), rows)
 
-const row = (cid: string, nikke: string, name: string, owned: unknown = true) =>
+const row = (cid: string, nikke: string, name: string, owned: ReadCell = true) =>
   [cid, nikke, name, 'Unique', 'Costume Gacha', 'character/mi/mi_c019_01_s.webp', owned] as string[]
 
 describe('toCostumes', () => {
@@ -77,7 +78,7 @@ describe('toCostumes', () => {
   })
 
   it('reads releaseDate from column H, typed or as a date serial', () => {
-    const dated = (v: unknown) => [...row('1', 'A', 'a'), v] as string[]
+    const dated = (v: ReadCell) => [...row('1', 'A', 'a'), v] as string[]
     expect(toCostumes(t([dated(45000), dated('2024-02-01')])).map((c) => c.releaseDate)).toEqual([
       '2023-03-15',
       '2024-02-01',
@@ -135,7 +136,7 @@ describe('costumeImage', () => {
 
 describe('priceUsd', () => {
   it('reads the named column; Free is 0, blank, text and negative are null', () => {
-    const r = (v: unknown) => [...row('1', 'A', 'a'), '', v] as string[]
+    const r = (v: ReadCell) => [...row('1', 'A', 'a'), '', v] as string[]
     expect(
       toCostumes(t([r(4.99), r('Free'), r(0), r(''), r('?'), r(-1)])).map((c) => c.priceUsd),
     ).toEqual([4.99, 0, 0, null, null, null])

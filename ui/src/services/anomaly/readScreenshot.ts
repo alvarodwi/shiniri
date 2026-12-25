@@ -2,8 +2,7 @@
 // Pure: takes RGBA pixels, so tests run without a DOM. Coordinates are those of a 1920x1080
 // screenshot; the game keeps its column centred and scales it with screen height.
 
-// A relative .ts import, so the cut script runs this under plain node.
-import { sample, similarity, type Pixels, type Template } from '../screenshot/pixels.ts'
+import { sample, similarity, type Pixels, type Template } from '@/services/screenshot/pixels'
 
 export type { Pixels, Template }
 
