@@ -35,7 +35,7 @@ export const LEVEL_TAB: TabSpec = {
   headers: ['synchroLevel', 'date', 'daysElapsed', 'notes'],
 }
 
-// Read-only here: the cli writes it (PROFILE_HEADERS in cli/src/shiniri_cli/profile.py).
+// Read-only here: the cli writes it (PROFILE_HEADERS in cli/src/shiniri_cli/watch/profile.py).
 export const PROFILE_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
   tab: 'Profile',
@@ -112,7 +112,7 @@ export const SOLO_RAID_TAB: TabSpec = {
   headers: ['season', 'month', 'boss', 'weakness', 'damage', 'rank', 'notes'],
 }
 
-// Read-only here: the cli writes them (HEADERS in cli/src/shiniri_cli/clear_sheet.py).
+// Read-only here: the cli writes them (HEADERS in cli/src/shiniri_cli/sheets/clear.py).
 const CLEAR_HEADERS = [
   'stageName',
   'date',
@@ -138,7 +138,7 @@ export const TOWER_TAB: TabSpec = {
   headers: ['stageId', 'mode', 'floor', ...CLEAR_HEADERS],
 }
 
-// Read-only here: the cli writes both (HEADERS in cli/src/shiniri_cli/union_sheet.py).
+// Read-only here: the cli writes both (HEADERS in cli/src/shiniri_cli/sheets/union.py).
 export const UNION_RAID_TAB: TabSpec = {
   spreadsheetId: import.meta.env.VITE_JOURNAL_SHEET_ID,
   tab: 'UnionRaid',

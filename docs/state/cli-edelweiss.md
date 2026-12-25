@@ -8,7 +8,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
 
 ## Public surface
 
-- Edelweiss push (`edelweiss.py`, after the gacha-sheet steps, every check, not tied to the daily row):
+- Edelweiss push (`watch/edelweiss.py`, after the gacha-sheet steps, every check, not tied to the daily row):
   config from `EDELWEISS_URL` / `EDELWEISS_INGEST_TOKEN` or `config/edelweiss.json` (`url`, `token`);
   without it `push` is never called and nothing is logged. `push` sends the raw files unchanged, in
   contract order: `raid_list`, `character_id_map`, `nikke_list_en`, `guild_members`
@@ -30,7 +30,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   `union: no live season`, or
   `union: <ErrorType>: <message>` for a rejected cookie, transport error, refusal or disk error. A
   failure never stops the roster fetch or the push.
-- Raid sync (`_raid_sync`, `raid_sync_due` in `profile.py`), at :09, :19, :29, :39 and :49 WIB, only when
+- Raid sync (`_raid_sync`, `raid_sync_due` in `watch/loop.py`), at :09, :19, :29, :39 and :49 WIB, only when
   the Edelweiss config is on: `fetch_union(..., live_only=True)`, then `edelweiss.push` on its own
   `httpx.Client()`. Nothing else from `_check` runs: no sheet, reference refresh, roster, outpost or
   reminder. `next_tick` gives the next :x9; at :59 `watch` runs `_check` instead. The stored files decide
@@ -48,7 +48,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   A sync is about 4 blablalink calls, so the hard mode day makes about 576 for the raid instead of 96.
   No rate limit is documented; if blablalink starts refusing, go back to hourly first.
 
-- Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
+- Union roster (`fetch_guild_members` in `union/data.py`), right before the Edelweiss push and only when its
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves
   `data/raw/json/guild_members.json` (blablalink's `data` plus `fetched_ts`) only when `items` differ
@@ -60,15 +60,15 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   `roster: N members, saved|unchanged`. Only a disk error raises; `_check` logs it as one line. The
   `guild_id` follows the newest season file, so after a union switch it lags until the live fetch or
   `sync_union` stores a season of the new union.
-- `/union` on Telegram also pushes after its live fetch (`start_poller` in `telegram.py`, see `cli-watch.md`).
+- `/union` on Telegram also pushes after its live fetch (`start_poller` in `watch/telegram.py`, see `cli-watch.md`).
 
 ## Invariants and rules
 
 - The token goes only to Edelweiss and never into a log line; game cookies never go to Edelweiss.
-  `test_edelweiss.py` (`test_network_error_stops_without_raising_or_logging_the_token`).
+  `tests/watch/test_edelweiss.py` (`test_network_error_stops_without_raising_or_logging_the_token`).
 - A hash is saved only after a `204`, so a failed push is sent again.
   `test_failure_stops_keeps_earlier_hashes_and_retries`.
-- A failed live fetch, roster fetch or raid sync is one log line and never stops the loop. `test_profile.py`
+- A failed live fetch, roster fetch or raid sync is one log line and never stops the loop. `tests/watch/test_loop.py`
   (`test_live_season_failure_is_a_line_and_push_still_runs`, `test_failed_raid_sync_is_one_line_and_the_loop_goes_on`).
 - Which ticks sync: `test_raid_sync_due`, `test_failed_0309_sync_is_retried_until_one_lands`,
   `test_raid_sync_is_off_without_edelweiss`.

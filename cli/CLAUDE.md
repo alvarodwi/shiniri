@@ -9,14 +9,26 @@ tracks `develop`.
 
 The sheet contract and development flow are in `../CLAUDE.md`. Paths here are relative to `cli/`.
 
+## Structure
+
+`src/shiniri_cli/` is grouped by domain, and `tests/` mirrors it. Each folder imports only from the ones above it:
+
+- `cli.py`: the entry point only. `store.py`: local data. `gametime.py`: the game day and WIB.
+- `blablalink/`: the site's API and CDN (`fetch.py`, `roledata.py`).
+- `union/`: Union Raid data, queries and the HTML digest.
+- `content/`: images, banners, news and publishing them to `../ui/public/`.
+- `sheets/`: the writer (`writer.py`) and one file per tab, or group of tabs, that `watch` appends to.
+- `watch/`: the loop, the Profile row, the outpost alert, Telegram, Edelweiss and the content PR.
+- `shell/`: the interactive shell. It imports nothing from `watch/`.
+
 ## Specifics
 
-- The writer is `write_rows` in `src/shiniri_cli/sheets.py`, a port of
+- The writer is `write_rows` in `src/shiniri_cli/sheets/writer.py`, a port of
   `../ui/src/services/sheets/tabWriter.ts`. Each tab writer keys on column A (date, stage id,
   season, `nameCode`). `RosterLog` and `EquipLog` are the exceptions: `RosterLog` keys on `nameCode` plus `copies` (column A is
   always the date), so it appends when a count changes.
-- `tools/` holds dev-only scripts run from the owner's machine (`tools/assets.py`, a wrapper over `src/shiniri_cli/assets.py`, fills
-  `../ui/public/img/` and `../ui/public/bosses.json`, `--only si|mi|full|boss` to pick kinds; `tools/cdn.py` prints CDN URLs for asset paths; `tools/icons.py` keeps a map of item icons from the calendar and a contact sheet to browse them (`data/icons.json`, `data/icons.html`); `tools/publish_banners.py` and `tools/publish_news.py` are wrappers over `src/shiniri_cli/content.py`, which `watch` also uses for its content PR (`content_pr.py`)). They are not part of the `shiniri_cli` package and `watch` never imports
+- `tools/` holds dev-only scripts run from the owner's machine (`tools/assets.py`, a wrapper over `src/shiniri_cli/content/assets.py`, fills
+  `../ui/public/img/` and `../ui/public/bosses.json`, `--only si|mi|full|boss` to pick kinds; `tools/cdn.py` prints CDN URLs for asset paths; `tools/icons.py` keeps a map of item icons from the calendar and a contact sheet to browse them (`data/icons.json`, `data/icons.html`); `tools/publish_banners.py` and `tools/publish_news.py` are wrappers over `src/shiniri_cli/content/publish.py`, which `watch` also uses for its content PR (`watch/content_pr.py`)). They are not part of the `shiniri_cli` package and `watch` never imports
   them.
 
 ## Checks

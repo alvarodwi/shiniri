@@ -135,7 +135,7 @@ One-time setup:
    `EquipLog` and `CostumeDatabase`, and goes on). The service account needs edit access to that sheet too.
 6. Use a sheet that already has its tabs, such as a copy of the real one (File > Make a copy). `watch`
    never creates tabs, and it refuses to write when a tab's header row differs from the one it
-   expects (the `HEADERS` constants in `src/shiniri_cli/*_sheet.py` and `profile.py`; `AuditLog` is
+   expects (the `HEADERS` constants in `src/shiniri_cli/sheets/` and `watch/profile.py`; `AuditLog` is
    `savedAt form ranges rows`).
 7. Start it with `./start.sh`, which runs `watch` in the background and refuses to start a second
    copy. Stop it with `./stop.sh`. The log is `data/watch.log`, linked to the newest of the last

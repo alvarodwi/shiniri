@@ -35,7 +35,7 @@ UI:
 
 CLI:
 
-- `write_rows` and `write_row` in `cli/src/shiniri_cli/sheets.py`. `write_row` is `write_rows` with
+- `write_rows` and `write_row` in `cli/src/shiniri_cli/sheets/writer.py`. `write_row` is `write_rows` with
   one row. Returns the written range, or `None` when skipped by `unless_last_a`.
 - `SheetsApi` protocol (`get_values`, `batch_update`, `ensure_rows`), `HttpSheets`,
   `service_account_token`, `column_a`, `int_ids`, `serial_to_iso`, `SheetsError` (same file).
@@ -43,7 +43,7 @@ CLI:
 ## Invariants and rules
 
 - Append-only. Rows go into a range just confirmed empty (`TargetNotEmptyError` and
-  `Refusing to write: ... is not empty.`). Tested in `tabWriter.test.ts` and `test_sheets.py`.
+  `Refusing to write: ... is not empty.`). Tested in `tabWriter.test.ts` and `tests/sheets/test_writer.py`.
 - Headers are checked before any write: the first row must equal the `TabSpec` headers after
   trimming. Mismatch writes nothing, audit tab included.
 - Reads go by header name and are unformatted (ADR 0025): `readTabs` reads each tab's header row,
@@ -65,7 +65,7 @@ CLI:
   nothing shifts. Tabs that are long enough send nothing. A missing tab throws.
 - UI API client: a 401 gets exactly one fresh-token retry; a 429 becomes a plain rate-limit
   message and is not retried. CLI: a 429 is waited out (a fixed 60 s, the per-minute quota) and retried, 4 attempts in
-  all, with an injectable sleep (`test_sheets.py`). See `docs/decisions/0002-ui-does-not-retry-rate-limits.md`.
+  all, with an injectable sleep (`tests/sheets/test_writer.py`). See `docs/decisions/0002-ui-does-not-retry-rate-limits.md`.
 - Audit row cells: `savedAt` (WIB timestamp), `form`, `ranges`, `rows`. Timestamp and ranges are
   stored as text with a leading `'`.
 
@@ -78,7 +78,7 @@ CLI:
   which proxies `/api`). `dev.host` in `wrangler.jsonc` must stay `localhost`: without it wrangler
   takes the Worker's `request.url` hostname from `routes`, the DEV bypass fails and `/api/token` returns 403.
 - The `AuditLog` tab of each spreadsheet and its headers (`AUDIT_HEADERS`, `AUDIT_HEADERS` in
-  `sheets.py`).
+  `sheets/writer.py`).
 - Browser `sessionStorage` key `shiniri.token` (access token from `/api/token`, about 1h).
 - CLI service-account file, read by `service_account_token`.
 - Mock mode: `yarn dev:mock` only. `vite.config.ts` throws on `build` in mock mode and `__MOCK__` is
@@ -90,8 +90,8 @@ CLI:
   fixtures key audit rows by it.
 - Writes use `USER_ENTERED`, so text that must stay text (timestamps, `'Tab'!A1` ranges) is written
   with a leading `'`.
-- The CLI writer never skips by itself: callers pass `unless_last_a` (`profile.py`) or filter rows
-  against `int_ids` / `logged_copies` first (`nikke_sheet.py`, `clear_sheet.py`, `roster_sheet.py`).
+- The CLI writer never skips by itself: callers pass `unless_last_a` (`watch/profile.py`) or filter rows
+  against `int_ids` / `logged_copies` first (`sheets/nikke.py`, `sheets/clear.py`, `sheets/roster.py`).
   The UI writer has no skip at all (`docs/decisions/0014-ui-writer-does-not-dedupe.md`); the Anomaly store locks a game day instead.
 - The two writers are ports of each other. Change one, change the other in the same branch
   (`docs/decisions/0003-two-ports-one-repo.md`).
@@ -117,4 +117,4 @@ CLI:
   closed. Cache the certs if latency matters (`ui/src/worker.ts`).
 - A write from another device between the empty check and the batch can overwrite rows (and one
   audit row). Accepted for one person. The code comments say to move to `values.append` if that
-  changes (`tabWriter.ts`, `sheets.py`).
+  changes (`tabWriter.ts`, `sheets/writer.py`).

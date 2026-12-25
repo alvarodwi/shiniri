@@ -26,7 +26,7 @@ is the wearer's. A T9 piece can be any manufacturer's, or not manufacturer gear 
 ## Rejected
 
 - Resolving `<manufacturer>-<class>-<slot>` in the CLI: a wrong mapping would be baked into
-  append-only rows. The `corp` numbers are assumed to match `CORPS` in `profile.py`
+  append-only rows. The `corp` numbers are assumed to match `CORPS` in `watch/profile.py`
   (1 elysion, 2 missilis, 3 tetra, 4 pilgrim, 7 abnormal) and are unconfirmed until a real T9 row is
   logged; raw rows let a wrong lookup be fixed in the sheet.
 - Logging `tid`: class and slot are already known from the wearer and the column.

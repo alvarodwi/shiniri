@@ -8,13 +8,13 @@ check order and the `Profile` row are in `cli-watch.md`; the writer is in `sheet
 ## Public surface
 
 - Sheet steps (each returns a log line):
-  - `sync_clears` in `clear_sheet.py`: `Campaign` and `Tower`.
-  - `sync_union` in `union_sheet.py`: `UnionRaid`, `UnionRoster` and `UnionSeason`.
-  - `sync_nikke_database` in `nikke_sheet.py`: `NikkeDatabase`.
-  - `sync_roster_log` in `roster_sheet.py`: `RosterLog`.
-  - `sync_equip_log` in `equip_sheet.py`: `EquipLog`, right after `RosterLog`.
-  - `sync_costume_database` in `costume_sheet.py`: `CostumeDatabase`, with `releaseDate` from the news
-    archive (`news.py`, see `cli-shell.md`).
+  - `sync_clears` in `sheets/clear.py`: `Campaign` and `Tower`.
+  - `sync_union` in `sheets/union.py`: `UnionRaid`, `UnionRoster` and `UnionSeason`.
+  - `sync_nikke_database` in `sheets/nikke.py`: `NikkeDatabase`.
+  - `sync_roster_log` in `sheets/roster.py`: `RosterLog`.
+  - `sync_equip_log` in `sheets/equip.py`: `EquipLog`, right after `RosterLog`.
+  - `sync_costume_database` in `sheets/costume.py`: `CostumeDatabase`, with `releaseDate` from the news
+    archive (`content/news.py`, see `cli-shell.md`).
 
 ## Invariants and rules
 
@@ -26,15 +26,15 @@ check order and the `Profile` row are in `cli-watch.md`; the writer is in `sheet
   corrected afterwards.
 - The news archive is updated only when there is a costume to append (an empty archive means the full
   download, a few minutes). If that fails, or any article fails, the rows are still written with a blank
-  `releaseDate` and the log says `no release dates: ...`. `test_costume_sheet.py`.
+  `releaseDate` and the log says `no release dates: ...`. `tests/sheets/test_costume.py`.
 
 ## Gotchas
 
 - Holds differ by tab. `Campaign` and `Tower` hold the whole tab when any new row has an unknown
   NIKKE or an empty `stageName`, to keep clear order. `UnionRaid` and `UnionRoster` hold per season.
   `Profile` is never held. Held rows are written on a later check once the names resolve
-  (`clear_sheet.py`, `union_sheet.py`).
-- `Campaign` and `Tower` write `date` as a WIB timestamp text (`'YYYY-MM-DD HH:MM:SS`, `clear_sheet.py`),
+  (`sheets/clear.py`, `sheets/union.py`).
+- `Campaign` and `Tower` write `date` as a WIB timestamp text (`'YYYY-MM-DD HH:MM:SS`, `sheets/clear.py`),
   not the in-game day. This is intended and an exception to `decisions/0004-sheet-names-one-cutover.md`.
 - A union season is written once, after `locked()` (its end plus an hour). A season missing from
   `raid_list` has no end time and is never written. `UnionRoster` `source` is `api` when the season file
