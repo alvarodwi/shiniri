@@ -109,8 +109,7 @@ def _raid_sync(store: Store, now: datetime, log: Callable[[str], None]) -> None:
     log(f"raid sync: {line}")
 
 
-def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
-    # before everything: it needs no reference file or sheet, and `now` is still the fetch time
+def _outpost_step(store: Store, now: datetime, log: Callable[[str], None]) -> None:
     try:
         if telegram.load_config(store):  # off and silent without config
 
@@ -124,6 +123,142 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log(asyncio.run(outpost()))
     except Exception as e:  # config, an unexpected answer or a disk error  # noqa: BLE001
         log(f"outpost: {type(e).__name__}: {e}")
+
+
+def _daily_step(
+    store: Store,
+    now: datetime,
+    log: Callable[[str], None],
+    cookies: dict,
+    sheets: HttpSheets,
+) -> str:
+    """The Profile row, then the clears and union tabs. Returns the check's log line."""
+
+    def write(row: list, day: str) -> str | None:
+        return write_row(
+            sheets,
+            PROFILE_TAB,
+            PROFILE_HEADERS,
+            row,
+            form=FORM,
+            timestamp=wib_timestamp(now),
+            unless_last_a=day,
+        )
+
+    async def go() -> str:
+        async with make_client(cookies) as client:
+
+            async def sheet_sync() -> str:
+                clears = await clear_sheet.sync_clears(
+                    store, client, sheets, timestamp=wib_timestamp(now), log=log
+                )
+                raids = await union_sheet.sync_union(
+                    store,
+                    client,
+                    sheets,
+                    timestamp=wib_timestamp(now),
+                    now=now.timestamp(),
+                    log=log,
+                )
+                return f"{clears} · {raids}"
+
+            return await check_once(
+                store, now, client, cookies["game_openid"], write, clears=sheet_sync
+            )
+
+    return asyncio.run(go())
+
+
+def _gacha_step(
+    store: Store,
+    now: datetime,
+    log: Callable[[str], None],
+    cookies: dict,
+    sheets: HttpSheets,
+    gacha: HttpSheets,
+) -> None:
+    """The gacha sheet's tabs. Never raises: a failure is its own line."""
+    log(nikke_sheet.sync_nikke_database(store, gacha, timestamp=wib_timestamp(now)))
+
+    async def roster() -> str:
+        async with make_client(cookies) as client:
+            return await roster_sheet.sync_roster_log(
+                client,
+                cookies["game_openid"],
+                gacha,
+                day=game_day(now),
+                timestamp=wib_timestamp(now),
+            )
+
+    try:
+        log(asyncio.run(roster()))
+    # client setup or teardown; sync_roster_log itself never raises
+    except Exception as e:  # noqa: BLE001
+        log(f"RosterLog: {type(e).__name__}: {e}")
+
+    async def equip() -> str:
+        async with make_client(cookies) as client:
+            return await equip_sheet.sync_equip_log(
+                client,
+                cookies["game_openid"],
+                sheets,
+                gacha,
+                day=game_day(now),
+                timestamp=wib_timestamp(now),
+            )
+
+    try:
+        log(asyncio.run(equip()))
+    except Exception as e:  # same as RosterLog above  # noqa: BLE001
+        log(f"EquipLog: {type(e).__name__}: {e}")
+
+    async def costumes() -> str:
+        async with make_client(cookies) as client:
+            return await costume_sheet.sync_costume_database(
+                store,
+                client,
+                cookies["game_openid"],
+                gacha,
+                timestamp=wib_timestamp(now),
+            )
+
+    try:
+        log(asyncio.run(costumes()))
+    except Exception as e:  # same as RosterLog above  # noqa: BLE001
+        log(f"CostumeDatabase: {type(e).__name__}: {e}")
+
+
+def _edelweiss_step(
+    store: Store, now: datetime, log: Callable[[str], None], cookies: dict
+) -> None:
+    try:
+        if cfg := edelweiss.load_config(store):  # off and silent without config
+
+            async def roster_file() -> str:
+                async with make_client(cookies) as client:
+                    return await union.fetch_guild_members(
+                        store, client, now.timestamp()
+                    )
+
+            # every check, not only the daily sheet step: Edelweiss wants fresh bosses and hits
+            try:
+                log(asyncio.run(_live_season(store, cookies, now)))
+            except Exception as e:  # cookie, transport, refusal or disk  # noqa: BLE001
+                log(f"union: {type(e).__name__}: {e}")
+            try:  # only Edelweiss reads it, so it is fetched only when the push is on
+                log(asyncio.run(roster_file()))
+            except Exception as e:  # client setup or a disk error  # noqa: BLE001
+                log(f"roster: {type(e).__name__}: {e}")
+            # its own client: the token goes to Edelweiss only, no cookies ride along
+            with httpx.Client() as push_http:
+                log(edelweiss.push(store, push_http, *cfg))
+    except Exception as e:  # a bad edelweiss.json; push itself never raises  # noqa: BLE001
+        log(f"edelweiss: {type(e).__name__}")
+
+
+def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
+    # before everything: it needs no reference file or sheet, and `now` is still the fetch time
+    _outpost_step(store, now, log)
     log(
         asyncio.run(refresh_reference(store, now))
     )  # before the rest: profile, clears and union all read these files
@@ -136,126 +271,18 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         if line := telegram.remind(store, sheets, now.astimezone(WIB), game_day(now)):
             log(line)
 
-        def write(row: list, day: str) -> str | None:
-            return write_row(
-                sheets,
-                PROFILE_TAB,
-                PROFILE_HEADERS,
-                row,
-                form=FORM,
-                timestamp=wib_timestamp(now),
-                unless_last_a=day,
-            )
-
-        async def go() -> str:
-            async with make_client(cookies) as client:
-
-                async def sheet_sync() -> str:
-                    clears = await clear_sheet.sync_clears(
-                        store, client, sheets, timestamp=wib_timestamp(now), log=log
-                    )
-                    raids = await union_sheet.sync_union(
-                        store,
-                        client,
-                        sheets,
-                        timestamp=wib_timestamp(now),
-                        now=now.timestamp(),
-                        log=log,
-                    )
-                    return f"{clears} · {raids}"
-
-                return await check_once(
-                    store, now, client, cookies["game_openid"], write, clears=sheet_sync
-                )
-
-        text = asyncio.run(
-            go()
-        )  # after the daily write, so a slow gacha step cannot cross the 03:00 reset
+        text = _daily_step(store, now, log, cookies, sheets)
+        # after the daily write, so a slow gacha step cannot cross the 03:00 reset
         gacha = None
-        if gacha_id := ids.get(
-            "gacha_spreadsheet_id"
-        ):  # never raises: a failure is its own line
+        if gacha_id := ids.get("gacha_spreadsheet_id"):
             gacha = HttpSheets(gacha_id, token, http)
-            log(
-                nikke_sheet.sync_nikke_database(
-                    store, gacha, timestamp=wib_timestamp(now)
-                )
-            )
-
-            async def roster() -> str:
-                async with make_client(cookies) as client:
-                    return await roster_sheet.sync_roster_log(
-                        client,
-                        cookies["game_openid"],
-                        gacha,
-                        day=game_day(now),
-                        timestamp=wib_timestamp(now),
-                    )
-
-            try:
-                log(asyncio.run(roster()))
-            # client setup or teardown; sync_roster_log itself never raises
-            except Exception as e:  # noqa: BLE001
-                log(f"RosterLog: {type(e).__name__}: {e}")
-
-            async def equip() -> str:
-                async with make_client(cookies) as client:
-                    return await equip_sheet.sync_equip_log(
-                        client,
-                        cookies["game_openid"],
-                        sheets,
-                        gacha,
-                        day=game_day(now),
-                        timestamp=wib_timestamp(now),
-                    )
-
-            try:
-                log(asyncio.run(equip()))
-            except Exception as e:  # same as RosterLog above  # noqa: BLE001
-                log(f"EquipLog: {type(e).__name__}: {e}")
-
-            async def costumes() -> str:
-                async with make_client(cookies) as client:
-                    return await costume_sheet.sync_costume_database(
-                        store,
-                        client,
-                        cookies["game_openid"],
-                        gacha,
-                        timestamp=wib_timestamp(now),
-                    )
-
-            try:
-                log(asyncio.run(costumes()))
-            except Exception as e:  # same as RosterLog above  # noqa: BLE001
-                log(f"CostumeDatabase: {type(e).__name__}: {e}")
+            _gacha_step(store, now, log, cookies, sheets, gacha)
         else:
             log("NikkeDatabase: no gacha_spreadsheet_id")
             log("RosterLog: no gacha_spreadsheet_id")
             log("EquipLog: no gacha_spreadsheet_id")
             log("CostumeDatabase: no gacha_spreadsheet_id")
-        try:
-            if cfg := edelweiss.load_config(store):  # off and silent without config
-
-                async def roster_file() -> str:
-                    async with make_client(cookies) as client:
-                        return await union.fetch_guild_members(
-                            store, client, now.timestamp()
-                        )
-
-                # every check, not only the daily sheet step: Edelweiss wants fresh bosses and hits
-                try:
-                    log(asyncio.run(_live_season(store, cookies, now)))
-                except Exception as e:  # cookie, transport, refusal or disk  # noqa: BLE001
-                    log(f"union: {type(e).__name__}: {e}")
-                try:  # only Edelweiss reads it, so it is fetched only when the push is on
-                    log(asyncio.run(roster_file()))
-                except Exception as e:  # client setup or a disk error  # noqa: BLE001
-                    log(f"roster: {type(e).__name__}: {e}")
-                # its own client: the token goes to Edelweiss only, no cookies ride along
-                with httpx.Client() as push_http:
-                    log(edelweiss.push(store, push_http, *cfg))
-        except Exception as e:  # a bad edelweiss.json; push itself never raises  # noqa: BLE001
-            log(f"edelweiss: {type(e).__name__}")
+        _edelweiss_step(store, now, log, cookies)
         if content_pr.in_window(now) and (
             line := content_pr.run_once(store, game_day(now), log, sheets=gacha)
         ):
