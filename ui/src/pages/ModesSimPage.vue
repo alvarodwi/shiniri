@@ -7,7 +7,7 @@ import TapGroup from '@/components/TapGroup.vue'
 import { moldArt } from '@/services/art/art'
 import type { Modes } from '@/services/modes/modes'
 import { moldCeiling, SHARDS_PER_MOLD, simulate, type Sim } from '@/services/modes/simulate'
-import { formatCount, formatDate } from '@/services/stats/format'
+import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { DAILY_LIMIT, FLOOR_CAP, OPEN } from '@/services/tower/rotation'
 import { gameDay } from '@/utils/gameDay'
 import { stickerStyle } from '@/utils/sticker'
@@ -49,7 +49,7 @@ const ceiling = (perfect: boolean) => (t: Modes['towers'][number]) =>
 const most = computed(() =>
   Math.max(0, ...props.modes.towers.map((t) => Math.max(ceiling(false)(t), ceiling(true)(t)))),
 )
-const molds = computed(() => Math.min(Math.max(wanted.value, 1), most.value))
+const molds = computed(() => Math.max(Math.min(wanted.value, most.value), 1))
 const shortcuts = computed(() =>
   [1, 5, 10, most.value]
     .filter((v, i, all) => v <= most.value && all.indexOf(v) === i)
@@ -114,7 +114,7 @@ const sub = (s: Sim | null, top: number) =>
     : s.kind === 'reached'
       ? ''
       : s.kind === 'on'
-        ? `floor ${s.floor}, ${s.days === 0 ? 'today' : `in ${s.days} days`}`
+        ? `floor ${s.floor}, ${s.days === 0 ? 'today' : `in ${formatPlural(s.days, 'day')}`}`
         : top > 0
           ? `max ${top} ${top === 1 ? 'mold' : 'molds'}`
           : 'none left'
@@ -138,8 +138,10 @@ const sub = (s: Sim | null, top: number) =>
         <span><i class="dot-key ring" /> Perfect</span>
       </p>
       <p v-if="none('perfect') || none('normal')" class="ink-soft text-sm italic">
-        No tower reaches {{ molds }} {{ molds === 1 ? 'mold' : 'molds' }}
-        {{ none('normal') && none('perfect') ? '' : none('perfect') ? 'in Perfect' : 'in Normal' }}.
+        No tower reaches {{ formatPlural(molds, 'mold')
+        }}{{
+          none('normal') && none('perfect') ? '' : none('perfect') ? ' in Perfect' : ' in Normal'
+        }}.
       </p>
       <ul class="flex flex-col" aria-label="When each tower gives them">
         <li v-for="r in rows" :key="r.tower" class="tower">
@@ -231,7 +233,7 @@ const sub = (s: Sim | null, top: number) =>
           min="1"
           :max="most"
           class="dial min-w-0 flex-1"
-          :aria-valuetext="`${molds} molds, ${molds * SHARDS_PER_MOLD} shards`"
+          :aria-valuetext="`${formatPlural(molds, 'mold')}, ${molds * SHARDS_PER_MOLD} shards`"
         />
         <button
           type="button"
