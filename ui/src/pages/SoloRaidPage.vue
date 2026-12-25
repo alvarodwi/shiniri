@@ -21,6 +21,8 @@ const store = useSoloRaidStore()
 const sheetUrl = `https://docs.google.com/spreadsheets/d/${SOLO_RAID_TAB.spreadsheetId}/edit`
 
 onMounted(() => store.load())
+// A failed read leaves the season null too, so say what failed before blaming column A.
+const unread = computed(() => store.status === 'error' && store.entry.season === null)
 
 const MODES: { mode: RankMode; label: string; hint: string }[] = [
   { mode: 'percent', label: 'Top %', hint: 'e.g. 3.50, or empty till season ends' },
@@ -82,8 +84,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
 <template>
   <div class="flex w-full max-w-xl flex-col px-4 pb-32">
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
-    <!-- A failed read leaves the season null too, so say what failed before blaming column A. -->
-    <div v-else-if="store.status === 'error' && store.entry.season === null" class="py-6">
+    <div v-else-if="unread" class="py-6">
       <p role="alert" class="text-accent-ink">{{ store.error }}</p>
       <button type="button" class="btn-tape focus mt-3 self-start" @click="store.load()">
         <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Read the sheet again
@@ -245,7 +246,9 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       </template>
     </template>
 
-    <p v-if="store.error && record" role="alert" class="text-accent-ink py-3">{{ store.error }}</p>
+    <p v-if="store.error && record && !unread" role="alert" class="text-accent-ink py-3">
+      {{ store.error }}
+    </p>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -258,7 +261,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
     </StickyNote>
 
-    <div v-if="!record" class="savebar">
+    <div v-if="!record && !unread" class="savebar">
       <SaveButton :store="store" reason="Fill in the rest of the form to save."
         >Save season</SaveButton
       >
