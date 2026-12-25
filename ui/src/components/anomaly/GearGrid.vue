@@ -11,7 +11,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: Gear] }>()
 const manufacturer = ref<Manufacturer | null>(props.modelValue?.manufacturer ?? null)
 const classType = ref<ClassType | null>(props.modelValue?.classType ?? null)
 
-// The store clears the gear when the run no longer drops one.
+// The store clears the gear when it resets its runs, not when a run no longer drops one.
 watch(
   () => props.modelValue,
   (g) => {

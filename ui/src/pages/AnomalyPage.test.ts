@@ -4,10 +4,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ANOMALY_TAB, GEAR_TAB, SPREADSHEETS } from '@/config/sheets'
 import { frame } from '@/services/anomaly/readScreenshot.fixture'
 import { useSheetsApi } from '@/stores/authStore'
-import { button, field, group, openApp, press, says, text } from '@/testing/app'
+import {
+  button,
+  canSave,
+  field,
+  group,
+  openApp,
+  press,
+  saveButton,
+  says,
+  text,
+} from '@/testing/app'
 import type { App } from '@/testing/app'
 import { reduceMotion } from '@/testing/browser'
-import { picture } from '@/testing/images'
+import { choose, picture } from '@/testing/images'
 import { fillSheet, logged, rows } from '@/testing/sheet'
 import type { Cell } from '@/types/sheet'
 
@@ -73,8 +83,6 @@ async function gear(app: App, n: number, slot: string, manufacturer: string, cla
   await tap(run(app, n), `${slot} class`, classType)
 }
 
-const saveButton = (app: App) => app.get<HTMLButtonElement>('.btn-save')
-const canSave = (app: App) => !saveButton(app).element.disabled
 const loggedRuns = (app: App) => app.get('section[aria-label="Logged runs"]')
 
 describe('a day filled by hand', () => {
@@ -192,7 +200,7 @@ describe('a day filled by hand', () => {
     ])
   })
 
-  it('folds a picked piece to a line that opens again, and forgets it with its drop', async () => {
+  it('folds a picked piece to a line that opens again', async () => {
     seed(ULTRA)
     const app = await open()
     await gear(app, 1, 'Helmet', 'Tetra', 'Defender')
@@ -341,15 +349,14 @@ describe('a screenshot', () => {
     const dialog = app.get<HTMLDialogElement>('dialog')
     expect(dialog.element.open).toBe(true)
     const input = dialog.get<HTMLInputElement>('input[type=file]')
-    const pick = async (file: File) => {
-      Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
-      await input.trigger('change')
-    }
-    await pick(picture({ width: 1920, height: 1080, data: new Uint8Array(1920 * 1080 * 4) }))
+    await choose(
+      input,
+      picture({ width: 1920, height: 1080, data: new Uint8Array(1920 * 1080 * 4) }),
+    )
     await says(dialog, 'not recognised')
     expect(modules(app)).toEqual(['0', '0', '0', '0', '0'])
 
-    await pick(picture(frame('2026-12-13')))
+    await choose(input, picture(frame('2026-12-13')))
     await vi.waitFor(() => expect(dialog.element.open).toBe(false))
     expect(modules(app)).toEqual(['2', '1', '0', '1', '1', '0', '2', '0', '3', '0'])
     expect(group(app, 'Double day').get('button').attributes('aria-pressed')).toBe('true')
@@ -403,7 +410,7 @@ describe('when the sheet fails', () => {
     ])
   })
 
-  it('leaves nothing to save twice when the sheet fails right after a save', async () => {
+  it('starts over when the sheet fails right after a save', async () => {
     const api = seed(ULTRA)
     const app = await open()
     for (const n of [1, 2, 3, 4, 5]) await gear(app, n, 'Helmet', 'Tetra', 'Defender')
@@ -428,6 +435,29 @@ describe('when the sheet fails', () => {
     await tap(run(app, 1), 'Helmet class', 'Attacker')
     expect(total(app)).toEqual(['0 modules', '5 to pick'])
     expect(await logged(api, ANOMALY_TAB)).toHaveLength(6)
+  })
+
+  it('does not log a day twice when it could not be read after its save', async () => {
+    const api = seed(KRAKEN)
+    const app = await open()
+    let down = false
+    useSheetsApi({
+      ...api,
+      batchUpdateValues: async (...args) => {
+        const done = await api.batchUpdateValues(...args)
+        down = true
+        return done
+      },
+      getValues: (...args) =>
+        down ? Promise.reject(new Error('Google is away.')) : api.getValues(...args),
+    })
+    await saveButton(app).trigger('click')
+    await says(app, 'Google is away.')
+    useSheetsApi(api)
+    await saveButton(app).trigger('click')
+    await vi.waitFor(() => expect(loggedRuns(app).findAll('ol > li')).toHaveLength(5))
+    expect(await logged(api, ANOMALY_TAB)).toHaveLength(6)
+    expect(await logged(api, AUDIT_TAB)).toHaveLength(1)
   })
 
   it('does not log a day that another device logged meanwhile', async () => {

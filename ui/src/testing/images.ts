@@ -1,3 +1,5 @@
+import type { DOMWrapper } from '@vue/test-utils'
+
 import type { Pixels } from '@/services/screenshot/pixels'
 
 // Images for a test file: happy-dom decodes and draws none. Importing this lets the files made by `picture` open as
@@ -6,10 +8,19 @@ import type { Pixels } from '@/services/screenshot/pixels'
 const decoded = new WeakMap<Blob, Pixels>()
 
 /** An image file that opens as these pixels. */
-export function picture(pixels: Pixels, name = 'screenshot.png'): File {
-  const file = new File(['image'], name, { type: 'image/png' })
+export function picture(pixels: Pixels): File {
+  const file = new File(['image'], 'screenshot.png', { type: 'image/png' })
   decoded.set(file, pixels)
   return file
+}
+
+/** Picks a file in a file input, as the browser's own dialog would. */
+export function choose(
+  input: Pick<DOMWrapper<HTMLInputElement>, 'element' | 'trigger'>,
+  file: File,
+) {
+  Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+  return input.trigger('change')
 }
 
 globalThis.createImageBitmap = async (source: ImageBitmapSource) => {

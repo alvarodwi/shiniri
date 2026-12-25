@@ -5,7 +5,7 @@ import ScreenshotDialog from './ScreenshotDialog.vue'
 
 import type { Pixels } from '@/services/screenshot/pixels'
 import { says, text } from '@/testing/app'
-import { picture } from '@/testing/images'
+import { choose, picture } from '@/testing/images'
 
 const image = (width: number) =>
   picture({ width, height: 1, data: new Uint8Array(width * 4).fill(255) })
@@ -27,11 +27,8 @@ type Dialog = ReturnType<typeof open>['dialog']
 const isOpen = (dialog: Dialog) => dialog.get('dialog').element.open
 const refusal = (dialog: Dialog) => text(dialog.get('[role=alert]'))
 
-async function pick(dialog: Dialog, file: File) {
-  const input = dialog.get<HTMLInputElement>('input[type=file]')
-  Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
-  await input.trigger('change')
-}
+const pick = (dialog: Dialog, file: File) =>
+  choose(dialog.get<HTMLInputElement>('input[type=file]'), file)
 const drop = (dialog: Dialog, ...files: File[]) =>
   dialog.get('label').trigger('drop', { dataTransfer: { files } })
 function paste(...files: File[]) {
@@ -102,6 +99,16 @@ it('lets the same file be picked again', async () => {
   const cleared = vi.spyOn(input, 'value', 'set')
   await pick(dialog, BROKEN)
   expect(cleared).toHaveBeenCalledWith('')
+})
+
+it('keeps the browser from opening a dropped file itself', () => {
+  const { dialog } = open()
+  // Without this on both, the browser never drops here but leaves the app for the image.
+  for (const type of ['dragover', 'drop']) {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    dialog.get('label').element.dispatchEvent(event)
+    expect(event.defaultPrevented, type).toBe(true)
+  }
 })
 
 it('takes a paste only while it is open', async () => {

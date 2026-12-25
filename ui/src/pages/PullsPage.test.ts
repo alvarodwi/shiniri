@@ -17,7 +17,18 @@ import {
 } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { useSheetsApi } from '@/stores/authStore'
-import { address, button, field, group, openApp, press, says, text } from '@/testing/app'
+import {
+  address,
+  button,
+  canSave,
+  field,
+  group,
+  openApp,
+  press,
+  saveButton,
+  says,
+  text,
+} from '@/testing/app'
 import type { App } from '@/testing/app'
 import { serve } from '@/testing/server'
 import { fillSheet, logged, nikkes, rows } from '@/testing/sheet'
@@ -125,8 +136,6 @@ async function pick(app: App, where: string, ...names: string[]) {
 const picked = (app: App, where: string) =>
   note(app, where).findAll('[aria-label="Picked Nikkes"] button').map(text)
 
-const saveButton = (app: App) => app.get<HTMLButtonElement>('.btn-save')
-const canSave = (app: App) => !saveButton(app).element.disabled
 const save = (app: App) => saveButton(app).trigger('click')
 /** Waits for the receipt note, and for the save bar to say it once the sheet is read again. */
 async function landed(app: App, receipt: string) {

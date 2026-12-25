@@ -3,7 +3,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { FURNACE_TAB, GEAR_TAB, SPREADSHEETS } from '@/config/sheets'
 import { useSheetsApi } from '@/stores/authStore'
 import { useGearStore } from '@/stores/gearStore'
-import { button, field, group, openApp, press, says, text } from '@/testing/app'
+import {
+  button,
+  canSave,
+  field,
+  group,
+  openApp,
+  press,
+  saveButton,
+  says,
+  text,
+} from '@/testing/app'
 import type { App } from '@/testing/app'
 import { reduceMotion } from '@/testing/browser'
 import { fillSheet, logged, rows } from '@/testing/sheet'
@@ -27,7 +37,7 @@ it('folds a finished card, opens the next one and counts progress', async () => 
   expect(edit().exists()).toBe(false)
 })
 
-describe('without the beat before a fold', () => {
+describe('the Gear page', () => {
   const TODAY = '2026-12-20'
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T12:00:00Z`) })
@@ -58,8 +68,6 @@ describe('without the beat before a fold', () => {
       .filter((card) => card.find('[role=group]').exists())
       .map((card) => card.attributes('aria-label'))
   const source = (app: App) => text(group(app, 'Source').get('[aria-pressed=true]'))
-  const saveButton = (app: App) => app.get<HTMLButtonElement>('.btn-save')
-  const canSave = (app: App) => !saveButton(app).element.disabled
   const undoable = (app: App) => app.find('.savebar [role=status]')
 
   /** A page with these pieces picked. */
@@ -355,6 +363,9 @@ describe('without the beat before a fold', () => {
     await says(app, 'Saved 2 items to Gear')
     const row = [TODAY, 'Manufacturer Selection Box', 'Attacker', 'Tetra', 'Helmet']
     expect(await logged(api, GEAR_TAB)).toEqual([row, row])
+    expect(await logged(api, AUDIT_TAB)).toEqual([
+      [`${TODAY} 19:00:00`, 'Gear', "'Gear'!A2:E3", '2'],
+    ])
   })
 
   it('opens the next blank item after a copy, and offers no copy on other sources', async () => {
@@ -375,14 +386,14 @@ describe('without the beat before a fold', () => {
     await tap(app, 'Source', 'Selection Box')
     await press(app, 'Add another')
     await press(app, 'Add another')
-    const seen: string[] = []
+    const seen: Element[] = []
     vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (this: Element) {
-      seen.push(this.id)
+      seen.push(this)
     })
     await pickItem(app, 1, 'Tetra Attacker Helmet')
-    await vi.waitFor(() => expect(seen).toEqual(['gear-card-1']))
+    await vi.waitFor(() => expect(seen).toEqual([items(app)[1].element]))
     await press(items(app)[1], 'Same as #1')
-    await vi.waitFor(() => expect(seen).toEqual(['gear-card-1', 'gear-card-2']))
+    await vi.waitFor(() => expect(seen).toEqual([items(app)[1].element, items(app)[2].element]))
   })
 
   it('takes ten items at most', async () => {

@@ -60,6 +60,10 @@ export const nav = (within: Within, name: string) => named(within, 'nav', name)
 
 export const press = (within: Within, name: string) => button(within, name).trigger('click')
 
+/** The save button of a form page, whatever it reads. */
+export const saveButton = (app: App) => app.get<HTMLButtonElement>('.btn-save')
+export const canSave = (app: App) => !saveButton(app).element.disabled
+
 /** The input a label is for. */
 export function field(within: Within, label: string) {
   const { control } = named<HTMLLabelElement>(within, 'label', label).element

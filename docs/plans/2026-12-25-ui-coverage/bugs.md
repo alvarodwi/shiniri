@@ -50,3 +50,30 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - Where: the watch on `store.date` in `ui/src/pages/AnomalyPage.vue` only sets `store.error`, and `readDay` in
   `ui/src/stores/anomalyStore.ts` keeps `loggedRows` when it fails. The page shows `store.error` only without runs or in
   the save bar, which a logged day doesn't have.
+
+## A day another device logged is refused on Anomaly without a word
+
+- What happens: when a save finds the day already logged, the page switches to the logged runs and never says the save was
+  refused. After "Log the next day", the open form then reads "Already logged for 2026-12-20." and "Try again: Save 5 runs for
+  21 Dec 2026". Nothing is written twice.
+- What should: the logged view says why the save did not go through, and the message goes with its day.
+- Steps: open Anomaly on two devices, save on one, then on the other, then press "Log the next day".
+- Where: `save` in `ui/src/stores/anomalyStore.ts` sets `error`, which `ui/src/pages/AnomalyPage.vue` shows only without runs or
+  in the save bar. Same cause as the entry above, so fix them together.
+
+## Anomaly offers "Try again" for a save that landed
+
+- What happens: when a save lands and the read after it fails, the form starts over with an error. If the last run needs no
+  gear (Kraken), the button is enabled and reads "Try again: Save 5 runs for 20 Dec 2026", though the note says the runs are
+  saved. Pressing it is safe: the day is read again and refused.
+- What should: a way to read the sheet again, not to save.
+- Steps: save a day that ends on Kraken, with the connection cut right after the write.
+- Where: `save` in `ui/src/stores/anomalyStore.ts` leaves the status of the failed `load`. Like the pull forms above.
+
+## A picked piece follows its run to another boss (owner to decide)
+
+- What happens: on Anomaly, a piece picked for one boss is kept when the run's boss changes, with the new boss's slot: "Tetra
+  Defender Helmet" becomes "Tetra Defender Boots", complete and ready to save. It is also kept through "No drop" and back.
+- What should: perhaps ask for the gear again after a boss change, since it is another drop.
+- Steps: pick the gear of an Ultra run, then change its boss to Harvester.
+- Where: `applyToRun` in `ui/src/services/anomaly/anomalyRows.ts` patches the boss and leaves `gear`.
