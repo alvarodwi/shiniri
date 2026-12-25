@@ -44,10 +44,12 @@ const filtering = computed(() => query.value.trim() !== '')
 const announce = computed(() => {
   if (store.status === 'loading') return 'Reading the costumes'
   if (!filtering.value) return ''
-  return results.value.length ? `${results.value.length} costumes shown` : 'No match'
+  const n = results.value.length
+  return n ? `${n} ${n === 1 ? 'costume' : 'costumes'} shown` : 'No match'
 })
 // Keyed on the costume, so a print keeps its tilt whatever the search shows.
 const tilt = (c: Costume) => stickerStyle(Number(c.costumeId) || 0)
+const nameOf = (c: Costume) => `${c.nikke}, ${c.costumeName || 'costume'}`
 const price = (c: Costume) => (c.priceUsd ? `$${c.priceUsd}` : 'Free')
 
 const monthLabel = (month: string) =>
@@ -67,11 +69,13 @@ const viewer = ref<InstanceType<typeof PrintViewer> | null>(null)
 const picked = ref<Costume | null>(null)
 const flipped = ref(false)
 const fullBroken = ref(false)
+const thumbBroken = ref(false)
 const bounds = ref<Bounds | null>(null)
 function show(c: Costume) {
   picked.value = c
   flipped.value = false
   fullBroken.value = false
+  thumbBroken.value = false
   bounds.value = null
 }
 function view(c: Costume) {
@@ -113,6 +117,9 @@ const fullArt = computed(() => {
   const s = picked.value && parseSkin(picked.value.image)
   return s ? skinArt('full', s.rid, s.skin) : null
 })
+const thumb = computed(() =>
+  picked.value && !thumbBroken.value ? costumeImage(picked.value.image) : null,
+)
 
 const searchInput = ref<HTMLInputElement | null>(null)
 // On a pointer device Top also lands in the search field; on touch it would raise the keyboard.
@@ -206,7 +213,7 @@ onMounted(() => store.load())
             <button
               type="button"
               class="print-focus block w-full text-left outline-none"
-              :aria-label="`${c.nikke}, ${c.costumeName || 'costume'}`"
+              :aria-label="nameOf(c)"
               @click="view(c)"
             >
               <PrintTile
@@ -244,7 +251,7 @@ onMounted(() => store.load())
     <!-- Tap beside the card to put it back; Esc and the tape close it too. Tap the card to turn it. -->
     <PrintViewer
       ref="viewer"
-      :label="picked ? `${picked.nikke}, ${picked.costumeName}` : 'Costume'"
+      :label="picked ? nameOf(picked) : 'Costume'"
       @close="picked = null"
       @step="step"
     >
@@ -256,7 +263,7 @@ onMounted(() => store.load())
               class="flip-face front focus"
               :style="{ '--mat': mat }"
               :inert="flipped"
-              :aria-label="`${picked.nikke}, ${picked.costumeName}. Show details`"
+              :aria-label="`${nameOf(picked)}. Show details`"
               @click="flipped = true"
             >
               <img
@@ -270,10 +277,11 @@ onMounted(() => store.load())
                 @error="fullBroken = true"
               />
               <img
-                v-else-if="costumeImage(picked.image)"
-                :src="costumeImage(picked.image)!"
+                v-else-if="thumb"
+                :src="thumb"
                 alt=""
                 class="size-full object-cover object-[50%_12%]"
+                @error="thumbBroken = true"
               />
               <span v-else class="ink-soft grid size-full place-items-center p-4 italic">
                 {{ picked.costumeName || picked.nikke }}
@@ -294,10 +302,11 @@ onMounted(() => store.load())
                 <header>
                   <div class="flex items-end justify-between gap-3">
                     <img
-                      v-if="costumeImage(picked.image)"
-                      :src="costumeImage(picked.image)!"
+                      v-if="thumb"
+                      :src="thumb"
                       alt=""
                       class="photo-sticker aspect-[2/3] w-[48%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
+                      @error="thumbBroken = true"
                     />
                     <span v-if="picked.grade" class="grade-stamp mb-2 inline-block">
                       {{ picked.grade }}
