@@ -80,6 +80,12 @@ describe('navigation', () => {
     expect(open(app, 'Section')).toEqual(['Pulls'])
   })
 
+  it('marks Report while one of its sections is open', async () => {
+    const app = await openApp('/stats/gear')
+    expect(open(app, 'Main')).toEqual(['Stats'])
+    expect(open(app, 'Section')).toEqual(['Report'])
+  })
+
   it.each([
     ['/', '/journal/anomaly', 'Anomaly'],
     ['/nope/at/all', '/journal/anomaly', 'Anomaly'],
