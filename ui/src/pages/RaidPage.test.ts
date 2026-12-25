@@ -71,12 +71,12 @@ const hit = (
 const KRAKEN: [string, string] = ['Kraken', 'Fire']
 const MODERNIA: [string, string] = ['Modernia', 'Electronic']
 const HITS = [
-  hit([40, 2, 'hard', 1], KRAKEN, 'Lumi', 9_960_000),
-  hit([40, 2, 'hard', 1], KRAKEN, ME, 40_000),
+  hit([40, 2, 'hard', 1], KRAKEN, 'Lumi', 9_060_000),
+  hit([40, 2, 'hard', 1], KRAKEN, ME, 940_000),
   hit([41, 1, 'normal', 1], KRAKEN, 'Lumi', 500_000),
   hit([41, 2, 'hard', 1], KRAKEN, ME, 2_000_000, { slot1: 'Rapi', slot2: 'Ghost' }),
   hit([41, 2, 'hard', 1], KRAKEN, 'Lumi', 5_000_000, { finalHit: true }),
-  hit([41, 3, 'hard', 2], MODERNIA, ME, 1_000_000, {
+  hit([41, 2, 'hard', 2], MODERNIA, ME, 1_000_000, {
     finalHit: true,
     slot1: 'Rapi',
     slot2: 'Anis',
@@ -385,6 +385,7 @@ describe('Solo', () => {
     expect(text(saveButton(app))).toBe('Try again: Save season')
     expect(field(app, 'Boss').element.value).toBe('Kraken')
     expect(await logged(api, SOLO_RAID_TAB)).toHaveLength(3)
+    expect(await logged(api, AUDIT_TAB)).toEqual([])
     // The word of it stays in sight on a logged season.
     await press(app, 'Previous season')
     expect(alerts(app)).toEqual(['Google is away.'])
@@ -396,6 +397,14 @@ describe('Solo', () => {
     await says(app, 'Saved to')
     expect(alerts(app)).toEqual([])
     expect(await logged(api, SOLO_RAID_TAB)).toHaveLength(4)
+    expect(await logged(api, AUDIT_TAB)).toHaveLength(1)
+
+    // The receipt of one save never stands beside the failure of the next.
+    await fill(app)
+    useSheetsApi({ ...api, batchUpdateValues: away })
+    await saveButton(app).trigger('click')
+    await says(app, 'Google is away.')
+    expect(text(app)).not.toContain('Saved to')
   })
 
   it('refuses a season logged elsewhere since', async () => {
@@ -516,7 +525,6 @@ describe('Union', () => {
     expect(first).toContain('Kraken lv 3')
     expect(first).toContain('2,000,000')
     expect(first).not.toContain('💀')
-    expect(second).toContain('Day 3')
     expect(second).toContain('Modernia lv 3')
     expect(hits(app, 'Lumi')).toHaveLength(1)
     expect(app.findAll('[aria-label="final hit"]')).toHaveLength(2)
@@ -599,7 +607,7 @@ describe('Union', () => {
     // Level 4 is ranked by damage, so its HP left stays out.
     expect(stepper(app)).toBe('Season 402026-11-05 → 2026-11-11Hard level 4 · 5 bosses down')
     expect(row(app, 'Lumi').attributes('aria-expanded')).toBe('false')
-    expect(text(note(app, 'Your raid'))).toContain('Share0.4%')
+    expect(text(note(app, 'Your raid'))).toContain('Share9.4%')
     await press(group(app, 'Mode'), 'Normal')
     expect(text(app)).toContain('No normal hits this season.')
     expect(list(app)).toEqual([])

@@ -4,7 +4,7 @@ import { EQUIP_COMPARE_TAB } from '@/config/sheets'
 import { readCache, useSheetsApi } from '@/stores/authStore'
 import { openApp, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
-import { fillSheet, rows } from '@/testing/sheet'
+import { away, fillSheet, rows } from '@/testing/sheet'
 
 /** One line of EquipCompare: a piece, and how many were hauled and are worn. */
 const piece = (name: string, haul: number, equipped: number) => {
@@ -136,7 +136,6 @@ it('says when nothing is logged', async () => {
 
 it('says when the sheet cannot be read', async () => {
   const api = seed(piece('Tetra Attacker Helmet', 1, 1))
-  const away = () => Promise.reject(new Error('Google is away.'))
   useSheetsApi({ ...api, getValues: away, batchGetValues: away })
   const app = await openApp('/journal/equip')
   await says(app, 'Reading the sheet…')

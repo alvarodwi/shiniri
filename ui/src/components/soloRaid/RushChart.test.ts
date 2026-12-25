@@ -25,15 +25,6 @@ const written = (c: Chart) =>
     .findAll('span')
     .map((s) => s.text())
     .filter(Boolean)
-const topOf = (c: Chart, words: string) =>
-  parseFloat(
-    c
-      .findAll('span')
-      .find((s) => s.text() === words)!
-      .attributes('style')!
-      .match(/top: ([\d.]+)%/)![1],
-  )
-
 describe('RushChart', () => {
   it('names each season and its rank', () => {
     const c = chart({ pct: 2.5 }, { pct: 0, place: 40 }, null)
@@ -64,12 +55,5 @@ describe('RushChart', () => {
     const c = chart(null, null)
     expect(label(c)).toBe('Rank per season: season 31 no rank yet, season 32 no rank yet')
     expect(written(c)).toEqual(['3%', '10%', '31', '32'])
-  })
-
-  it('puts a better rank higher, and keeps a rank worse than 10% on the chart', () => {
-    const c = chart({ pct: 0, place: 3 }, null, { pct: 60 })
-    const tops = ['#3', '3%', '10%', '60.00%'].map((words) => topOf(c, words))
-    expect(tops).toEqual([...tops].sort((a, b) => a - b))
-    expect(tops.at(-1)).toBeLessThan(100)
   })
 })

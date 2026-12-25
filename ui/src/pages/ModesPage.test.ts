@@ -5,7 +5,7 @@ import type { SheetsApi } from '@/services/google/sheetsApi'
 import { useSheetsApi } from '@/stores/authStore'
 import { button, field, group, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
-import { fillSheet, rows } from '@/testing/sheet'
+import { away, fillSheet, rows } from '@/testing/sheet'
 import type { Cell } from '@/types/sheet'
 
 // A Sunday, when every manufacturer tower is open.
@@ -65,7 +65,6 @@ async function openSim() {
 }
 
 const towers = (app: App) => app.findAll('section[aria-labelledby=towers] li').map(text)
-const away = () => Promise.reject(new Error('Google is away.'))
 const heading = (app: App) => text(app.get('#sim'))
 /** What the simulator says per tower: its name, then what it says for Normal and for Perfect. */
 const results = (app: App) =>
