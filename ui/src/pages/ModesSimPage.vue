@@ -116,7 +116,7 @@ const sub = (s: Sim | null, top: number) =>
       : s.kind === 'on'
         ? `floor ${s.floor}, ${s.days === 0 ? 'today' : `in ${formatPlural(s.days, 'day')}`}`
         : top > 0
-          ? `max ${top} ${top === 1 ? 'mold' : 'molds'}`
+          ? `max ${formatPlural(top, 'mold')}`
           : 'none left'
 </script>
 
@@ -130,9 +130,7 @@ const sub = (s: Sim | null, top: number) =>
     />
 
     <section aria-labelledby="sim" class="flex flex-col gap-3">
-      <h3 id="sim" class="field-label">
-        When each tower gives {{ molds }} {{ molds === 1 ? 'mold' : 'molds' }}
-      </h3>
+      <h3 id="sim" class="field-label">When each tower gives {{ formatPlural(molds, 'mold') }}</h3>
       <p class="ink-soft flex gap-4 text-sm" aria-hidden="true">
         <span><i class="dot-key" /> Normal</span>
         <span><i class="dot-key ring" /> Perfect</span>

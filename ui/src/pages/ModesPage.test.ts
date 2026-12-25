@@ -33,6 +33,13 @@ const seed = (
   molds: Record<string, Cell>[] = [],
 ) => fillSheet(rows(PROFILE_TAB, { date: '2026-12-02', ...start }, now), rows(MOLD_TAB, ...molds))
 
+const openedOfEach = (pulls: number) =>
+  ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'].map((m) => ({
+    date: '2026-12-05',
+    moldType: `${m} Mold`,
+    pulls,
+  }))
+
 async function open() {
   const app = await openApp('/journal/modes')
   await vi.waitFor(() => expect(text(app)).not.toContain('Reading the sheet…'))
@@ -51,18 +58,14 @@ function hold(api: SheetsApi) {
   })
   return finish
 }
-const show = (app: App, name: string) =>
-  app
-    .findAll('[role=tab]')
-    .find((t) => text(t) === name)!
-    .trigger('click')
 async function openSim() {
   const app = await open()
-  await show(app, 'Tower Sim')
+  await press(app, 'Tower Sim')
   return app
 }
 
 const towers = (app: App) => app.findAll('section[aria-labelledby=towers] li').map(text)
+const away = () => Promise.reject(new Error('Google is away.'))
 const heading = (app: App) => text(app.get('#sim'))
 /** What the simulator says per tower: its name, then what it says for Normal and for Perfect. */
 const results = (app: App) =>
@@ -76,25 +79,30 @@ const wanted = (app: App) => app.get('section[aria-label="Molds wanted"]')
 
 describe('Progress', () => {
   it('shows how far the campaign and the towers are', async () => {
-    seed({ ...NOW, tetraTower: 1085 })
+    seed({ ...NOW, hardCampaign: '12-8', tetraTower: 1085, pilgrimTower: 1560 })
     const app = await open()
     expect(app.findAll('section[aria-labelledby=campaign] dl > div').map(text)).toEqual([
       'normal50 –36',
-      'hardNo data',
+      'hard12 –8',
     ])
     expect(towers(app)).toEqual([
       'Tribe tower 1320 / 1650330 to go 🏰80%',
       'Elysion tower 1300 / 1550250 to go 84%',
       'Missilis tower 1300 / 1550250 to go 84%',
       'Tetra tower 1085 / 1550465 to go 70%',
-      'Pilgrim tower 1550 / 1550 Cleared 100%',
+      'Pilgrim tower 1560 / 1550 Cleared 100%',
     ])
     expect(text(app)).not.toContain('Floors last pooled')
   })
 
   it('has no floor for a tower that Profile never held', async () => {
     seed({ date: TODAY, tribeTower: '' }, floors('', '', '', ''))
-    expect(towers(await open())[0]).toBe('Tribe tower No data')
+    const app = await open()
+    expect(towers(app)[0]).toBe('Tribe tower No data')
+    expect(app.findAll('section[aria-labelledby=campaign] dl > div').map(text)).toEqual([
+      'normalNo data',
+      'hardNo data',
+    ])
   })
 })
 
@@ -186,18 +194,21 @@ describe('the Tower Sim', () => {
 
   it('says so when no tower gives another mold', async () => {
     const top = floors(1550, 1550, 1550, 1550)
-    const opened = ['Elysion', 'Missilis', 'Tetra', 'Pilgrim'].map((m) => ({
-      date: '2026-12-05',
-      moldType: `${m} Mold`,
-      pulls: 2,
-    }))
-    seed({ date: TODAY, ...top }, top, opened)
+    seed({ date: TODAY, ...top }, top, openedOfEach(2))
     const app = await openSim()
     expect(heading(app)).toBe('When each tower gives 1 mold')
     expect(text(app)).toContain('No tower reaches 1 mold.')
     for (const [, ...kinds] of results(app))
       expect(kinds).toEqual(['Out of reach, none left', 'Out of reach, none left'])
     expect(app.find('section[aria-label="Molds wanted"]').exists()).toBe(false)
+  })
+
+  it('says so when only Perfect molds are left', async () => {
+    const now = floors(1545, 1545, 1545, 1545)
+    seed({ date: TODAY, ...now }, floors(1000, 1000, 1000, 1000), openedOfEach(22))
+    const app = await openSim()
+    expect(text(app)).toContain('No tower reaches 1 mold in Normal.')
+    expect(results(app)[0].slice(1)).toEqual(['Out of reach, none left', 'Held'])
   })
 
   it('has no answer without floors', async () => {
@@ -211,9 +222,9 @@ describe('the Tower Sim', () => {
     seed()
     const app = await openSim()
     await press(group(app, 'Quick amounts'), '5')
-    await show(app, 'Progress')
+    await press(app, 'Progress')
     expect(towers(app)).toHaveLength(5)
-    await show(app, 'Tower Sim')
+    await press(app, 'Tower Sim')
     expect(heading(app)).toBe('When each tower gives 5 molds')
   })
 })
@@ -230,14 +241,45 @@ it('counts a mold opened since when it reads again', async () => {
   await vi.waitFor(() => expect(results(app)[0][1]).toContain('floor 1326'))
 })
 
+it('lowers the pick to what is left when it reads again', async () => {
+  const api = seed({ ...NOW, date: '2026-12-18' })
+  const app = await openSim()
+  await press(group(app, 'Quick amounts'), 'All 11')
+  await api.batchUpdateValues(MOLD_TAB.spreadsheetId, [
+    {
+      range: "'Mold'!A2:C3",
+      rows: [
+        ['2026-12-19', 'Elysion Mold', 10],
+        ['2026-12-19', 'Missilis Mold', 10],
+      ],
+    },
+  ])
+  await press(app, 'Refresh')
+  await vi.waitFor(() => expect(heading(app)).toBe('When each tower gives 2 molds'))
+  await press(app, 'One mold fewer')
+  expect(heading(app)).toBe('When each tower gives 1 mold')
+})
+
+it('says when a Refresh fails', async () => {
+  const api = seed({ ...NOW, date: '2026-12-18' })
+  const app = await open()
+  useSheetsApi({ ...api, getValues: away, batchGetValues: away })
+  await press(app, 'Refresh')
+  await says(app, "Couldn't read the sheet: Google is away.")
+  useSheetsApi(api)
+  await press(app, 'Try again')
+  await vi.waitFor(() => expect(towers(app)).toHaveLength(5))
+})
+
 it.each(['Progress', 'Tower Sim'])(
   'says on %s that the floors are old, and reads again',
   async (view) => {
     const api = seed({ ...NOW, date: '2026-12-18' })
     const app = await open()
-    await show(app, view)
+    await press(app, view)
     expect(text(app)).toContain('Floors last pooled on 18 Dec 2026.')
 
+    // A is the date, Z the floor of the Elysion tower.
     await api.batchUpdateValues(PROFILE_TAB.spreadsheetId, [
       { range: "'Profile'!A4:A4", rows: [[TODAY]] },
       { range: "'Profile'!Z4:Z4", rows: [[1303]] },
@@ -253,7 +295,6 @@ it.each(['Progress', 'Tower Sim'])(
 
 it('says when the sheet cannot be read, and tries again', async () => {
   const api = seed()
-  const away = () => Promise.reject(new Error('Google is away.'))
   useSheetsApi({ ...api, getValues: away, batchGetValues: away })
   const app = await openApp('/journal/modes')
   await says(app, 'Reading the sheet…')

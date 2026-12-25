@@ -2,6 +2,18 @@
 
 Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 
+## A form left open past the reset logs on the day before
+
+- What happens: a form takes today's date once, when its store is made. Left open, or left and opened again in the same session,
+  it still saves on the old day. On the Level tab it is easy to miss: the date is a line of text, which still reads
+  "Logged for 20 Dec 2026." with the field closed. Seen there: opened on 20 December, saved on the 21st, both rows
+  dated the 20th. The other forms show the date in its field.
+- What should: a date the user didn't pick follows the game day, or the form points out that it is an older one.
+- Steps: open the Level tab, wait past the reset (03:00 WIB), pick +10, Save.
+- Where: `date: gameDay()` in the state of `ui/src/stores/levelStore.ts`, and in the Anomaly, Gear, Event, Exchange, Molds, Ordinary,
+  Other, Social and Solo Raid stores (seen in their code, not tried). `showDateField` in
+  `ui/src/components/level/LevelForm.vue` compares with a `gameDay()` that nothing makes it read again.
+
 ## A refused tab switch still moves the focus
 
 - What happens: with unsaved input on Pulls or Raid, an arrow key on the tabs asks to discard it. After Cancel the old tab
@@ -111,4 +123,12 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What happens: at floor 1545 of 1550 the row says "5 to go" and "100%".
 - What should: 100% only when the tower is cleared.
 - Steps: open Modes with a tower at 1543 to 1549.
+  Tribe does the same at 1642 to 1649 of 1650.
 - Where: `Math.round` on the share in `ui/src/pages/ModesProgressPage.vue`.
+
+## The first level ever logged is asked for as "Levels gained"
+
+- What happens: with an empty `LevelLog`, the field takes the level itself, such as 205, under the label "Levels gained".
+- What should: a label that asks for the synchro level.
+- Steps: open the Level tab on a sheet with no levels.
+- Where: the `v-else` label for `level-target` in `ui/src/components/level/LevelForm.vue`. `OutpostPage.test.ts` finds the field by it.

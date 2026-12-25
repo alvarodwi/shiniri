@@ -73,7 +73,7 @@ const working = (sim: Sim) => sim.findAll('table tr').map((tr) => tr.findAll('th
 const spend = (sim: Sim, mode: string) => press(group(sim, 'Resources to use'), mode)
 const goal = (sim: Sim) => field(sim, 'Goal level')
 
-function show(state: DocumentVisibilityState) {
+function setVisibility(state: DocumentVisibilityState) {
   vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
   document.dispatchEvent(new Event('visibilitychange'))
 }
@@ -151,13 +151,15 @@ describe('the goal', () => {
     expect(goal(await open()).element.value).toBe('105')
   })
 
-  it('takes whole levels only', async () => {
+  it('takes whole levels only, up to 9999', async () => {
     const sim = await open()
     for (const name of ['Goal level', 'Synchro level']) {
       const level = field(sim, name)
       await level.setValue('104')
       await level.setValue('104.5')
       expect(level.element.value, name).toBe('104')
+      await level.setValue('123456')
+      expect(level.element.value, name).toBe('9999')
     }
   })
 
@@ -196,6 +198,7 @@ describe('what you have', () => {
     await goal(sim).setValue('101')
     await field(sim, 'Synchro level').setValue('100')
     expect(answer(sim)).toContain('Short on all three.')
+    expect(answer(sim)).toContain('Core Dust100≈')
     expect(answer(sim)).toContain('What you have now leaves you at level 100.')
     expect(pace(sim)).toContain('≈ 2.0 days a level')
   })
@@ -258,11 +261,11 @@ describe('the pace', () => {
   it('moves on when the page comes back on another day', async () => {
     const sim = await open()
     await goal(sim).setValue('110')
-    show('hidden')
+    setVisibility('hidden')
     vi.setSystemTime(new Date('2026-12-24T12:00:00Z'))
     await sim.vm.$nextTick()
     expect(pace(sim)).toContain('in ~10 days.')
-    show('visible')
+    setVisibility('visible')
     await vi.waitFor(() => expect(pace(sim)).toContain('in ~6 days.'))
     expect(pace(sim)).toContain('5 behind pace.')
   })
