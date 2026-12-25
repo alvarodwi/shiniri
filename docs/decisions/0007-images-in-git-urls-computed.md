@@ -1,9 +1,11 @@
 # 0007 Images committed to git, CDN URLs computed
 
 ## Context
+
 The UI shows NIKKE, costume and resource icons. The game CDN hashes its URLs.
 
 ## Decision
+
 - A Python tool (`cli/tools/assets.py`) downloads the images and commits them as WebP under
   `ui/public/img/`: for every NIKKE skin (base `00` and each non-hidden costume) the `si`, `mi` and
   `full` images, plus raid boss images (`boss`). CDN webp is kept as served, so `full` stays at
@@ -15,6 +17,7 @@ The UI shows NIKKE, costume and resource icons. The game CDN hashes its URLs.
   fails loudly instead of quietly keeping stale data.
 
 ## Rejected
+
 - Downloading images during the deploy build (every deploy would depend on the CDN) and loading them
   from the CDN at runtime (CDN load, and a TypeScript port of `cdn_url`).
 - Reading the hash constants from the site's minified JS (brittle).

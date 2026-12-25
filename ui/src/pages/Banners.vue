@@ -142,9 +142,8 @@ onMounted(() => store.load())
                   'ink underline decoration-wavy decoration-[1.5px] underline-offset-[4px]':
                     !part.offset && daysBetween(today, b.end) <= 1,
                 }"
-                >{{ bannerTag(b, today) }}</span><template v-if="part.offset">
-                · until {{ day(b.end) }}</template
-              >
+                >{{ bannerTag(b, today) }}</span
+              ><template v-if="part.offset"> · until {{ day(b.end) }}</template>
             </span>
           </span>
         </li>

@@ -1,11 +1,13 @@
 # 0008 Stats are facts computed in the client
 
 ## Context
+
 The app logs a wide range of data and has no way to look back at it. The stats page shows one fact
 at a time as a card (a title, a question with its filters filled in, one answer), picked by the
 viewer or rolled at random. Vocabulary is in `GLOSSARY.md`.
 
 ## Decision
+
 - A **fact** is a TypeScript definition in `ui/`: title, question, filters and their options, the
   tabs, columns and headers it reads, and how it computes. The code is the catalog. No list of
   facts is kept in docs.
@@ -23,6 +25,7 @@ viewer or rolled at random. Vocabulary is in `GLOSSARY.md`.
 - The page keeps no state between visits.
 
 ## Rejected
+
 - A stats tab of stored formulas (question, answer formula, args). The answers would be computed by
   the sheet, which is slow to load once it holds many formulas. Relative ranges would need
   `TODAY()`, a volatile function. Editing args edits a logged row. A sheet-side query-history tab
@@ -36,6 +39,7 @@ viewer or rolled at random. Vocabulary is in `GLOSSARY.md`.
   cannot say whether a date range reaches older data. Facts with no range cannot be windowed at all.
 
 ## Revisit when
+
 - A tab's whole-tab read is noticeably slow on a phone. The window is then defined by the oldest
   date loaded, with a warning when a range starts before it. At the time of writing `Anomaly` is
   about 3k rows (about 1.5k a year) and the CLI tabs are under 10k.

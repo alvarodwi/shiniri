@@ -309,12 +309,12 @@ owner's older calculator. The Level-up sim tab reads `Y:AB` (`docs/state/ui-outp
 Row 1 is a title per block and row 2 holds the headers, so data starts on row 3. Level `n` is row
 `n + 2`. Levels 1-800 are filled.
 
-| Columns | Block | Notes |
-| --- | --- | --- |
-| `A:D` | `level, credits_min, data_min, dust_min` | Base per-minute outpost rates, no research bonus. Formulas over `L:W`: `=P{r}/Q{r}/10000*60`, `=R{r}/S{r}/10000*60`, `=V{r}/W{r}/10000*60`. |
-| `F:J` | Tactics Academy | Per research step: name, cost, then the credit, data and dust bonus. Named range `AcademyTable`. |
-| `L:W` | The game's raw table | `id, battle_box_level, main_stage_clear_count, reward_id, credit, time_credit, character_exp1, time_charexp1, user_exp, time_user_exp, character_exp2, time_charexp2`. Credits are `P` (time `Q`), battle data `R` (`S`), core dust `V` (`W`). Not a named range, but the `A:D` formulas read it. |
-| `Y:AB` | Synchro leveling requirements | `level, credit, battledata, coredust`. Named range `LevelTable`. |
+| Columns | Block                                    | Notes                                                                                                                                                                                                                                                                                             |
+| ------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `A:D`   | `level, credits_min, data_min, dust_min` | Base per-minute outpost rates, no research bonus. Formulas over `L:W`: `=P{r}/Q{r}/10000*60`, `=R{r}/S{r}/10000*60`, `=V{r}/W{r}/10000*60`.                                                                                                                                                       |
+| `F:J`   | Tactics Academy                          | Per research step: name, cost, then the credit, data and dust bonus. Named range `AcademyTable`.                                                                                                                                                                                                  |
+| `L:W`   | The game's raw table                     | `id, battle_box_level, main_stage_clear_count, reward_id, credit, time_credit, character_exp1, time_charexp1, user_exp, time_user_exp, character_exp2, time_charexp2`. Credits are `P` (time `Q`), battle data `R` (`S`), core dust `V` (`W`). Not a named range, but the `A:D` formulas read it. |
+| `Y:AB`  | Synchro leveling requirements            | `level, credit, battledata, coredust`. Named range `LevelTable`.                                                                                                                                                                                                                                  |
 
 `A:D` is the named range `OutpostDefenseTable`. The owner says these three are the only named ranges on the tab.
 Rows for levels 701-800 were added by hand from allyourbase.gg's Outpost calculator, which has no

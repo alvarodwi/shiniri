@@ -106,7 +106,8 @@ const pastel = (i: number) => NOTE_COLORS[(first + i) % NOTE_COLORS.length]!
         <span class="font-display text-[1.5rem] leading-tight font-semibold tabular-nums">
           <span class="total-mark" :style="{ '--mark': `var(--note-${pastel(bi + 1)})` }">{{
             money(b.total.value)?.main ?? show(b.total.value)
-          }}</span><small v-if="money(b.total.value)" class="font-[Literata] text-sm font-normal">{{
+          }}</span
+          ><small v-if="money(b.total.value)" class="font-[Literata] text-sm font-normal">{{
             money(b.total.value)!.usd
           }}</small>
         </span>

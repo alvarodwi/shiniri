@@ -1,126 +1,127 @@
 ---
 name: Shiniri
-description: "A paperback full of sticky notes for logging NIKKE progress: serif pages (sepia after dark), field groups on pastel notes, every image a die-cut sticker or a photo print at its own tilt, and one vermilion Save."
+description: 'A paperback full of sticky notes for logging NIKKE progress: serif pages (sepia after dark), field groups on pastel notes, every image a die-cut sticker or a photo print at its own tilt, and one vermilion Save.'
 colors:
-  page: "#f7f3ea"
-  page-night: "#1e1a16"
-  ink: "#2a241e"
-  ink-night: "#e8dcc6"
-  pencil: "#6f6250"
-  pencil-night: "#a3957f"
-  rule: "#ddd3c2"
-  rule-night: "#3a322a"
-  line: "#958468"
-  line-night: "#76674f"
-  seal: "#c23a24"
-  seal-text: "#fff6e6"
-  seal-night: "#dc6a50"
-  seal-night-text: "#1e1a16"
-  note-ink: "#231e18"
-  note-yellow: "#f4dc7a"
-  note-pink: "#f2b8c6"
-  note-mint: "#a9d8c4"
-  note-blue: "#b9cdf0"
-  note-apricot: "#f6c79a"
-  note-yellow-night: "#c9b46a"
-  note-pink-night: "#c99aa6"
-  note-mint-night: "#9fc2b0"
-  note-blue-night: "#9fb0cc"
-  note-apricot-night: "#c9a07a"
-  ruby: "#7a6b55"
-  desk: "#e6ddcb"
-  desk-night: "#15120f"
-  ruby-night: "#b39a76"
-  error: "#b3301c"
-  error-night: "#ff9078"
-  error-note: "#8f1f0e"
-  well: "#ebe4d6"
-  well-night: "#2a241e"
+  page: '#f7f3ea'
+  page-night: '#1e1a16'
+  ink: '#2a241e'
+  ink-night: '#e8dcc6'
+  pencil: '#6f6250'
+  pencil-night: '#a3957f'
+  rule: '#ddd3c2'
+  rule-night: '#3a322a'
+  line: '#958468'
+  line-night: '#76674f'
+  seal: '#c23a24'
+  seal-text: '#fff6e6'
+  seal-night: '#dc6a50'
+  seal-night-text: '#1e1a16'
+  note-ink: '#231e18'
+  note-yellow: '#f4dc7a'
+  note-pink: '#f2b8c6'
+  note-mint: '#a9d8c4'
+  note-blue: '#b9cdf0'
+  note-apricot: '#f6c79a'
+  note-yellow-night: '#c9b46a'
+  note-pink-night: '#c99aa6'
+  note-mint-night: '#9fc2b0'
+  note-blue-night: '#9fb0cc'
+  note-apricot-night: '#c9a07a'
+  ruby: '#7a6b55'
+  desk: '#e6ddcb'
+  desk-night: '#15120f'
+  ruby-night: '#b39a76'
+  error: '#b3301c'
+  error-night: '#ff9078'
+  error-note: '#8f1f0e'
+  well: '#ebe4d6'
+  well-night: '#2a241e'
 typography:
   chapter:
-    fontFamily: "Zen Old Mincho, Literata, serif"
-    fontSize: "2rem"
+    fontFamily: 'Zen Old Mincho, Literata, serif'
+    fontSize: '2rem'
     fontWeight: 600
     lineHeight: 1.2
   wordmark:
-    fontFamily: "Literata, serif"
-    fontSize: "1.25rem"
+    fontFamily: 'Literata, serif'
+    fontSize: '1.25rem'
     fontWeight: 600
     lineHeight: 1.2
   body:
-    fontFamily: "Literata, serif"
-    fontSize: "1rem"
+    fontFamily: 'Literata, serif'
+    fontSize: '1rem'
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "Literata, serif"
-    fontSize: "0.9375rem"
+    fontFamily: 'Literata, serif'
+    fontSize: '0.9375rem'
     fontWeight: 400
     lineHeight: 1.4
   running-head:
-    fontFamily: "Literata, serif"
-    fontSize: "0.75rem"
+    fontFamily: 'Literata, serif'
+    fontSize: '0.75rem'
     fontWeight: 400
     lineHeight: 1.3
-    letterSpacing: "0.14em"
+    letterSpacing: '0.14em'
   hand:
-    fontFamily: "Klee One, Literata, serif"
-    fontSize: "0.875rem"
+    fontFamily: 'Klee One, Literata, serif'
+    fontSize: '0.875rem'
     fontWeight: 600
     lineHeight: 1.35
 rounded:
-  none: "0px"
-  tap: "3px"
-  seal: "6px"
-  avatar: "9999px"
+  none: '0px'
+  tap: '3px'
+  seal: '6px'
+  avatar: '9999px'
 spacing:
-  xs: "4px"
-  sm: "8px"
-  md: "12px"
-  lg: "16px"
-  xl: "24px"
+  xs: '4px'
+  sm: '8px'
+  md: '12px'
+  lg: '16px'
+  xl: '24px'
 components:
   button-seal:
-    backgroundColor: "{colors.seal}"
-    textColor: "{colors.seal-text}"
-    rounded: "{rounded.seal}"
-    height: "48px"
+    backgroundColor: '{colors.seal}'
+    textColor: '{colors.seal-text}'
+    rounded: '{rounded.seal}'
+    height: '48px'
   button-seal-night:
-    backgroundColor: "{colors.seal-night}"
-    textColor: "{colors.seal-night-text}"
-    rounded: "{rounded.seal}"
-    height: "48px"
+    backgroundColor: '{colors.seal-night}'
+    textColor: '{colors.seal-night-text}'
+    rounded: '{rounded.seal}'
+    height: '48px'
   button-seal-disabled:
-    backgroundColor: "transparent"
-    textColor: "{colors.seal}"
-    rounded: "{rounded.seal}"
-    height: "48px"
+    backgroundColor: 'transparent'
+    textColor: '{colors.seal}'
+    rounded: '{rounded.seal}'
+    height: '48px'
   tap:
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tap}"
-    height: "44px"
+    textColor: '{colors.ink}'
+    rounded: '{rounded.tap}'
+    height: '44px'
   tap-picked:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.page}"
-    rounded: "{rounded.tap}"
-    height: "44px"
+    backgroundColor: '{colors.ink}'
+    textColor: '{colors.page}'
+    rounded: '{rounded.tap}'
+    height: '44px'
   note-yellow:
-    backgroundColor: "{colors.note-yellow}"
-    textColor: "{colors.note-ink}"
-    padding: "10px 12px 12px"
+    backgroundColor: '{colors.note-yellow}'
+    textColor: '{colors.note-ink}'
+    padding: '10px 12px 12px'
   input:
-    backgroundColor: "{colors.page}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.tap}"
-    height: "44px"
+    backgroundColor: '{colors.page}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.tap}'
+    height: '44px'
   avatar:
-    width: "54px"
-    treatment: "die-cut head sticker (yan-head.webp), keyline, -9deg"
+    width: '54px'
+    treatment: 'die-cut head sticker (yan-head.webp), keyline, -9deg'
 ---
 
 # Design System: Shiniri
 
 <!-- impeccable:design-map -->
+
 Name: Shiniri
 Colors: primary: seal #c23a24 (night #dc6a50); neutral: page #f7f3ea (night #1e1a16), ink #2a241e (night #e8dcc6), pencil #6f6250 (night #a3957f); notes: yellow #f4dc7a, pink #f2b8c6, mint #a9d8c4, blue #b9cdf0, apricot #f6c79a, dimmed at night; note ink #231e18 (+more in the sidecar)
 Fonts: Literata (body, label, wordmark, running head); Zen Old Mincho (chapter titles, Japanese); Klee One (handwritten margin remarks only)
@@ -128,6 +129,7 @@ Spacing: xs 4px, sm 8px, md 12px, lg 16px, xl 24px
 Radius: none 0px, tap 3px, seal 6px, avatar 9999px
 North Star: "The Annotated Paperback"
 Rules:
+
 - The Seal Rule. Vermilion marks the one primary action; selection and underlines are ink. A disabled seal is its dashed vermilion outline on the page, not yet stamped, never a faded fill.
 - The Note Ink Rule. Anything on a sticky note uses note ink #231e18, in both themes.
 - The Night Book Rule. Dark mode is the same book at night: sepia page, cream ink, dimmed pastels; no black, no grey.
@@ -138,7 +140,7 @@ Rules:
 - The Full Row Rule. Every field that holds a typed or scrolled value (input, select, range, picker button) fills its row; a related pair splits it evenly. A row of taps is not a field: it packs from the left (the Sticker Pick Rule), because its shape is what says "pick one".
 - The Upright Control Rule. Tilt belongs to notes (±1° when holding controls, ±5° for remarks) and stickers (±20°); a sticker never covers a control or its label.
 - The Sticker Pick Rule. A picked choice is stuck on, never boxed: `TapGroup` `box` turns the picked word or numeral into a small ink label sticker (keyline edge, paper shadow, a slight tilt by index; cream on the night page), and `glyph` sets every icon as a faded die-cut sticker lying flat and peels the picked one up in full ink, like the GearPreview badges. Both pack tight from the left (or into `cols` columns) instead of spreading across the row, so they read as taps. `underline` keeps a pencil underline for a short pair on a label line. A pick is ink, never vermilion, and never the cream paper of a tape action. NikkeSheet's attribute filters sit behind one `Filters` toggle under the search (pencil underline when open, a superscript counting every pick); open, all five attributes (Maker · Burst · Class · Element · Weapon) show at once as labelled `glyph` rows on a yellow note (note ink keeps the glyphs legible at night, and every element colour reads on yellow) that scrolls away with the grid, because seeing every attribute beats hunting through tabs. Its Clear filters tape sits at the far end of the toggle line, never beside the portraits. Sub-pages are `ChapterTabs`, a centred contents line with a pencil underline on the open chapter. A form's type field (a fixed list of sheet strings: banner type, mold, exchange source, extra type, purchase type) is a native select that starts on its first entry (purchase type alone starts on a disabled "Pick a type", because Monthly Pass needs nothing else and would make a full row from no input), not a row of taps; taps stay for short choices read at a glance (Normal / Perfect, Anomaly modules and bosses).
-Don't:
+  Don't:
 - Don't use a sans-serif face anywhere.
 - Don't draw ruled lines across the page or notes.
 - Don't rotate a control beyond its note's tilt, or let a sticker cover one.
@@ -147,7 +149,7 @@ Don't:
 - Do let Facts be the loud page: each category owns a pastel and an emoji (`CATEGORY_LOOK`), the card is that note with the emoji sticker on its corner, filter values are pastel `.count-sticker` labels, and the answer sits in the mincho under a highlighter swipe in another pastel. The page opens on a random fact; there is no idle screen. Its Pick a fact and filter sheets size to their content up to half the screen (55dvh), then scroll, and list options as `box` words only, never glyphs (`NikkeSheet` stays tall). The Stats report follows suit (`REPORT_LOOK`): overview figures and section links as pastel notes with emoji (the links in three columns under a hairline "Sections" rule, sticker over title), a section's blocks as notes of contents lines with dotted leaders, shares as pastel tape strips edged in note ink, and the total under a highlighter swipe.
 - Don't pick tilts at random at runtime; use fixed per-index lists.
 - Don't list logged history on form pages; that belongs to a future dashboard.
-Do:
+  Do:
 - Do put related fields on one `StickyNote` (pastels in page order: yellow, pink, mint, blue, apricot; the last-save note is apricot).
 - Do keep the seal full width and the same size on every form (ADR 0021); the disabled reason or "N of M ready" jump link is `SaveButton`'s `hint`, a line above it, never beside it. Any Undo (a remove, a source switch) as a quiet line inside it, lapsing on the next edit or after 8 s, never floating over the form. A card's remove sits top-right whether open or folded; the first card is cleared, not removed.
 - Do give every pull form and Spending three notes, even for a single field: yellow when and what kind, pink how much, mint the Nikke picker (on Spending, the type's package fields) then Notes.
@@ -174,5 +176,5 @@ Do:
 - Do check every colour on both pages and on its note; honor `prefers-reduced-motion`.
 - Do set the desktop page as a book lying on the desk (768px and up): flat `--desk` around it (#e6ddcb by day, #15120f at night), 40px of desk above the book, the page block stepping out to the bottom right (three page edges in box-shadow), washi tape in note yellow and mint across the top corners (only over the empty corner, never a control), and a woven note-pink ribbon peeking out of the top edge. Not vermilion: that colour is the Save button's. No photo, texture or loose stickers on the desk; the column and the save bar keep their hairline edges.
 - Do keep every element inside the column on desktop: `fixed` offsets from the column edge (`right-[max(1rem,calc(50%_-_17rem))]`).
-Reference sketch: `.impeccable/mocks/decision/r5-scatter.html` (local, gitignored)
-Full: .impeccable/design-full.md (read a section when you need its detail)
+  Reference sketch: `.impeccable/mocks/decision/r5-scatter.html` (local, gitignored)
+  Full: .impeccable/design-full.md (read a section when you need its detail)

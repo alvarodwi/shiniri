@@ -26,18 +26,18 @@ and `utils/` holds logic only.
 
 Findings before ticket 02, 88 of them auto-fixable:
 
-| Rule | Count |
-| --- | --- |
-| `no-unnecessary-type-assertion` | 88 (the auto-fixable ones) |
-| `no-base-to-string` | 28 |
-| `vue/multi-word-component-names` | 24 (gone after 02) |
-| `no-floating-promises` | 17 |
-| `unbound-method` | 14 |
-| `eqeqeq` | 8 |
-| `require-await` | 7 |
-| `no-restricted-imports` | 6 |
-| `prefer-promise-reject-errors`, `restrict-template-expressions` | 2 each |
-| `no-explicit-any` | 1 |
+| Rule                                                            | Count                      |
+| --------------------------------------------------------------- | -------------------------- |
+| `no-unnecessary-type-assertion`                                 | 88 (the auto-fixable ones) |
+| `no-base-to-string`                                             | 28                         |
+| `vue/multi-word-component-names`                                | 24 (gone after 02)         |
+| `no-floating-promises`                                          | 17                         |
+| `unbound-method`                                                | 14                         |
+| `eqeqeq`                                                        | 8                          |
+| `require-await`                                                 | 7                          |
+| `no-restricted-imports`                                         | 6                          |
+| `prefer-promise-reject-errors`, `restrict-template-expressions` | 2 each                     |
+| `no-explicit-any`                                               | 1                          |
 
 - **`eqeqeq`:** `x == null` also matches `undefined`. Keep both cases unless the type rules one out.
 - **`no-base-to-string`:** it comes from sheet cells typed `unknown`. Type a cell once as what the Sheets

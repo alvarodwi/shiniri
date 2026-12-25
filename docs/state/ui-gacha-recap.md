@@ -9,6 +9,7 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 `EVENT_SECTIONS`) say "None". Nothing is written. Paths are under `ui/src/`.
 
 ## Public surface
+
 - Page: `pages/RecapGacha.vue`, the Gacha tab of `pages/Recap.vue` (nav in `router/nav.ts`,
   `nav.test.ts`, route in `router/index.ts`). Under the note: a "Nikke obtained" strip (portraits as `photo-sticker` prints, tilted
   by index) and a "Costumes" strip, neither counted in the headline. Its styles are a copy of `RecapJournal.vue`'s on purpose.

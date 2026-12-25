@@ -51,15 +51,15 @@ open the Network tab, and copy the `Cookie` request header from any `api.blablal
 
 ## Shell
 
-| Command | What it does |
-|---|---|
-| `union [cmd]` | union raid (below) |
-| `sync` | re-download the CDN reference files |
-| `news [--force]` | archive the official patch notes and developer's notes, and write `data/exports/costume_release_dates.csv` (`--force` re-downloads them) |
-| `banners` | add the game calendar's new banners to `data/banners.json` |
-| `cookie` | save your Cookie header |
-| `help [group] [cmd]` | list commands, or show a group or one command |
-| `quit` | leave |
+| Command              | What it does                                                                                                                             |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `union [cmd]`        | union raid (below)                                                                                                                       |
+| `sync`               | re-download the CDN reference files                                                                                                      |
+| `news [--force]`     | archive the official patch notes and developer's notes, and write `data/exports/costume_release_dates.csv` (`--force` re-downloads them) |
+| `banners`            | add the game calendar's new banners to `data/banners.json`                                                                               |
+| `cookie`             | save your Cookie header                                                                                                                  |
+| `help [group] [cmd]` | list commands, or show a group or one command                                                                                            |
+| `quit`               | leave                                                                                                                                    |
 
 `union` alone switches to a `union>` prompt with its own `help`; `back` returns. `union` plus a
 command runs it once and stays on main. Any unique prefix works (`u`, `n`, `sy`). Campaign and tower
@@ -121,11 +121,11 @@ Optional, each off until its config file exists:
 
 One-time setup:
 
-1. In <https://console.cloud.google.com>, pick or create a project. Then go to *APIs & Services*,
-   *Library*, *Google Sheets API*, and click *Enable*.
-2. Go to *IAM & Admin*, *Service Accounts*, *Create service account*. Name it (for example
-   `shiniri-cli`) and grant no roles. Open it, then go to *Keys*, *Add key*, *Create new key*,
-   *JSON*.
+1. In <https://console.cloud.google.com>, pick or create a project. Then go to _APIs & Services_,
+   _Library_, _Google Sheets API_, and click _Enable_.
+2. Go to _IAM & Admin_, _Service Accounts_, _Create service account_. Name it (for example
+   `shiniri-cli`) and grant no roles. Open it, then go to _Keys_, _Add key_, _Create new key_,
+   _JSON_.
 3. Save the downloaded file as `config/service-account.json` and run `chmod 600` on it.
 4. Share the spreadsheet with the account's `client_email` (from the JSON) as an **Editor**.
 5. Write `config/sheets.json`: `{"spreadsheet_id": "<progression sheet id>", "gacha_spreadsheet_id": "<gacha sheet id>"}`.
@@ -148,14 +148,14 @@ Scripts in `tools/`, run by hand from `cli/` with `uv run python tools/<name>.py
 of the `shiniri_cli` package and `watch` never imports them (its content PR uses the same package
 code behind `assets.py`, `publish_banners.py` and `publish_news.py`).
 
-| Script | What it does | Writes |
-|---|---|---|
-| `assets.py` | caches small Nikke icons (`si`, default skin) and costume images as webp. Skips files that exist, so delete one to refetch it. Needs `cwebp` on `PATH` (the `webp` package) | `../ui/public/img/` (commit it) |
-| `publish_banners.py` | merges the Nikke banners of `data/banners.json` into the site's copy. Run after the shell's `banners` | `../ui/public/banners.json` (commit it) |
-| `publish_news.py [--force]` | writes each stored patch and developer note as Markdown and rebuilds the index. Run after the shell's `news` | `../ui/public/news/` (commit it) |
-| `icons.py` | keeps a growing map of item icons from the game calendar and writes a contact sheet to browse them | `data/icons.json`, `data/icons.html` |
-| `names.py [spreadsheet id]` | lists every name in the gacha tabs (`Social`, `Event`, `Ordinary`, `Mold`, `Exchange`, `Extra`) that isn't a `nikke` in `NikkeDatabase`, with the closest known name. Read-only: fix the cells by hand and rerun. Sweeps `gacha_spreadsheet_id`; pass another id to sweep that sheet (e.g. prod) | nothing |
-| `cdn.py <path>...` | prints the CDN URL for each asset path. No network call | nothing |
+| Script                      | What it does                                                                                                                                                                                                                                                                                     | Writes                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `assets.py`                 | caches small Nikke icons (`si`, default skin) and costume images as webp. Skips files that exist, so delete one to refetch it. Needs `cwebp` on `PATH` (the `webp` package)                                                                                                                      | `../ui/public/img/` (commit it)         |
+| `publish_banners.py`        | merges the Nikke banners of `data/banners.json` into the site's copy. Run after the shell's `banners`                                                                                                                                                                                            | `../ui/public/banners.json` (commit it) |
+| `publish_news.py [--force]` | writes each stored patch and developer note as Markdown and rebuilds the index. Run after the shell's `news`                                                                                                                                                                                     | `../ui/public/news/` (commit it)        |
+| `icons.py`                  | keeps a growing map of item icons from the game calendar and writes a contact sheet to browse them                                                                                                                                                                                               | `data/icons.json`, `data/icons.html`    |
+| `names.py [spreadsheet id]` | lists every name in the gacha tabs (`Social`, `Event`, `Ordinary`, `Mold`, `Exchange`, `Extra`) that isn't a `nikke` in `NikkeDatabase`, with the closest known name. Read-only: fix the cells by hand and rerun. Sweeps `gacha_spreadsheet_id`; pass another id to sweep that sheet (e.g. prod) | nothing                                 |
+| `cdn.py <path>...`          | prints the CDN URL for each asset path. No network call                                                                                                                                                                                                                                          | nothing                                 |
 
 What else the CDN holds is in [`../docs/cdn-map.md`](../docs/cdn-map.md), and what to run after each
 game patch is in [`../docs/new-patch.md`](../docs/new-patch.md). Each tool's rules are in

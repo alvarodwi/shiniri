@@ -1,6 +1,7 @@
 # 0009 The web app signs in through a service account behind Cloudflare Access
 
 ## Context
+
 The web app used browser OAuth (Google Identity Services, scope `spreadsheets`). The consent screen
 has to stay in Testing, because the same Google Cloud project holds other personal API keys. In
 Testing the grant expires every 7 days and each consent goes through the "app is not verified"
@@ -9,6 +10,7 @@ account and the app has one user, so a user-by-user sign-in buys nothing. The CL
 with a service account.
 
 ## Decision
+
 - The web app has one service account of its own, separate from the CLI's. The real sheet and the
   sheet copy are shared with it as Editor.
 - One Cloudflare Worker serves the static assets and `GET /api/token`. It is configured by
@@ -25,6 +27,7 @@ with a service account.
   Next.js or similar.
 
 ## Rejected
+
 - Publish the consent screen to production. It would put the project's other keys at stake, and the
   app stays unverified anyway.
 - A Worker that proxies every Sheets call. The key and token would never reach the browser and the
@@ -36,5 +39,6 @@ with a service account.
 - Keeping OAuth as a fallback. It would keep the unverified screen alive.
 
 ## Revisit when
+
 - The app gets a second user (the allowlist and the shared service account stop fitting).
 - A minted token leaks or the owner wants the Worker to enforce append-only. Move to the proxy then.

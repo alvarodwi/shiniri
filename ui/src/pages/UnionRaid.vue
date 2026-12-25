@@ -115,16 +115,12 @@ const dayTag = (day: number, j: number) => ({
         <h3>your {{ mode }} raid</h3>
         <span v-if="mine" class="stat"
           ><small>Rank</small
-          ><strong
-            >#{{ rank }} <small>of {{ members.length }} hitting</small></strong
-          ></span
+          ><strong>#{{ rank }} <small>of {{ members.length }} hitting</small></strong></span
         >
         <span v-if="mine" class="stat"
           ><small>Damage</small><strong>{{ formatLarge(mine.damage) }}</strong></span
         >
-        <span v-if="mine" class="stat"
-          ><small>Share</small><strong>{{ share }}%</strong></span
-        >
+        <span v-if="mine" class="stat"><small>Share</small><strong>{{ share }}%</strong></span>
         <span class="stat"
           ><small>Union total</small><strong>{{ formatLarge(total) }}</strong></span
         >
@@ -175,9 +171,7 @@ const dayTag = (day: number, j: number) => ({
           <ul v-if="open.includes(m.memberId)" class="hits">
             <li v-for="(h, j) in m.hits" :key="j" class="hit">
               <span class="count-sticker day" :style="dayTag(h.day, j)">Day {{ h.day }}</span>
-              <span class="what"
-                >{{ h.boss }} <span class="ink-soft">lv {{ h.level }}</span></span
-              >
+              <span class="what">{{ h.boss }} <span class="ink-soft">lv {{ h.level }}</span></span>
               <span class="dealt">{{ full(h.damage) }}</span>
               <SquadIcons class="squad" :names="h.squad" :nikkes="store.nikkes" />
               <span

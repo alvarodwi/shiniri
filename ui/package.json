@@ -1,7 +1,7 @@
 {
   "name": "shiniri",
-  "private": true,
   "version": "2.5.1",
+  "private": true,
   "type": "module",
   "scripts": {
     "lint": "eslint . --max-warnings 0",
@@ -17,7 +17,6 @@
     "preview": "vite preview",
     "test": "vitest run"
   },
-  "packageManager": "yarn@4.18.1",
   "dependencies": {
     "@unocss/reset": "^66.13.0",
     "@vueuse/core": "^15.0.0",
@@ -54,5 +53,6 @@
     "vue-eslint-parser": "^10.4.2",
     "vue-tsc": "^3.3.14",
     "wrangler": "^4.169.0"
-  }
+  },
+  "packageManager": "yarn@4.18.1"
 }

@@ -91,7 +91,7 @@ const openLink = computed(() => group.value && linkOf(group.value, route.path))
       <nav
         v-if="auth.signedIn && group?.links.length"
         aria-label="Section"
-        class="rule flex gap-x-3.5 overflow-x-auto border-t px-4 [scrollbar-width:none]"
+        class="rule flex [scrollbar-width:none] gap-x-3.5 overflow-x-auto border-t px-4"
       >
         <RouterLink
           v-for="link in group.links"

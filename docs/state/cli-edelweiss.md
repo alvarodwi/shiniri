@@ -47,6 +47,7 @@ fetcher; Edelweiss parses the files. Everything here is off and silent without t
   `raid sync: <ErrorType>: <message>` when the fetch raises or a stored or config file is unreadable (no push then). The next tick tries again.
   A sync is about 4 blablalink calls, so the hard mode day makes about 576 for the raid instead of 96.
   No rate limit is documented; if blablalink starts refusing, go back to hourly first.
+
 - Union roster (`fetch_guild_members` in `union.py`), right before the Edelweiss push and only when its
   config is on (Edelweiss is the only reader). One `GetGuildMembers` call each check, with the
   `guild_id` of the newest stored season file, so no `GetMyGuildInfo` call. It saves

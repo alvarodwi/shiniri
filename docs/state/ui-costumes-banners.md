@@ -7,10 +7,10 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
 
 ## Public surface
 
-| Page | Store | Reads |
-| --- | --- | --- |
-| Costumes (`pages/Costumes.vue`) | `costumeStore` | the costume database tab (`services/costume/costumeDatabase.ts`) |
-| Banners (`pages/Banners.vue`, `/gacha/banners`) | `bannersStore` | `banners.json` only |
+| Page                                            | Store          | Reads                                                            |
+| ----------------------------------------------- | -------------- | ---------------------------------------------------------------- |
+| Costumes (`pages/Costumes.vue`)                 | `costumeStore` | the costume database tab (`services/costume/costumeDatabase.ts`) |
+| Banners (`pages/Banners.vue`, `/gacha/banners`) | `bannersStore` | `banners.json` only                                              |
 
 ## Invariants and rules
 
