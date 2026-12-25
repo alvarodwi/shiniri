@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { LEVEL_TAB, OUTPOST_RATES_TAB, PROFILE_TAB, SPREADSHEETS } from '@/config/sheets'
+import {
+  LEVEL_COST_TAB,
+  LEVEL_TAB,
+  OUTPOST_RATES_TAB,
+  PROFILE_TAB,
+  SPREADSHEETS,
+} from '@/config/sheets'
 import { router } from '@/router'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { caseShot } from '@/services/outpost/readCases.fixture'
@@ -30,8 +36,9 @@ const AUDIT_TAB = SPREADSHEETS.find((s) => s.name === 'Journal')!.audit
 
 // Metadata holds the rates in A:D and, beside them, what a synchro level costs in Y:AB.
 const GAP = Array<Cell>(20).fill('')
-const COST_HEADERS = ['level', 'credit', 'battledata', 'coredust']
-const metadata = (costHeaders = COST_HEADERS): Parameters<typeof fillSheet>[number] => [
+const metadata = (
+  costHeaders: readonly string[] = LEVEL_COST_TAB.headers,
+): Parameters<typeof fillSheet>[number] => [
   OUTPOST_RATES_TAB,
   [
     [5, 10, 20, 2, ...GAP, ...costHeaders],
@@ -64,13 +71,13 @@ async function open(path = '/journal/outpost') {
   return app
 }
 
-const tab = (app: App, name: string) => app.findAll('[role=tab]').find((t) => text(t) === name)!
-const openTab = (app: App) => text(app.get('[role=tab][aria-selected=true]'))
+const selected = (app: App) => text(app.get('[role=tab][aria-selected=true]'))
+/** The tabs whose panels can be seen. */
 const shown = (app: App) =>
   app
     .findAll('[role=tabpanel]')
     .filter((p) => p.isVisible())
-    .map((p) => p.attributes('aria-labelledby'))
+    .map((p) => text(app.get(`#${p.attributes('aria-labelledby')}`)))
 const input = (app: App, name: string) => app.get<HTMLInputElement>(`input[aria-label="${name}"]`)
 const total = (app: App) => app.get('[aria-label=Total]').findAll('dl > div').map(text)
 const NOTHING = ['Core Dust0', 'Battle Data0', 'Credits0']
@@ -84,20 +91,21 @@ function type(
 }
 const note = (app: App, name: string) => app.get(`section[aria-label="${name}"]`)
 const away = () => Promise.reject(new Error('Google is away.'))
-const failing = (api: SheetsApi, tabName: string): SheetsApi => ({
+/** The sheet, but with every read of one tab answered by this. */
+const failing = (api: SheetsApi, tabName: string, answer = away): SheetsApi => ({
   ...api,
   getValues: (id, range, render) =>
-    range.includes(tabName) ? away() : api.getValues(id, range, render),
+    range.includes(tabName) ? answer() : api.getValues(id, range, render),
   batchGetValues: (id, ranges, render) =>
-    ranges.some((r) => r.includes(tabName)) ? away() : api.batchGetValues!(id, ranges, render),
+    ranges.some((r) => r.includes(tabName)) ? answer() : api.batchGetValues!(id, ranges, render),
 })
 
 describe('boxes', () => {
   it('adds up what is counted, and the funds when asked', async () => {
     seed()
     const app = await open()
-    expect(openTab(app)).toBe('Resource gen')
-    expect(shown(app)).toEqual(['outpost-tab-gen'])
+    expect(selected(app)).toBe('Resource gen')
+    expect(shown(app)).toEqual(['Resource gen'])
     expect(field(app, 'Outpost level').element.value).toBe('5')
     expect(text(app)).toContain('Last logged in Profile: 5.')
     expect(total(app)).toEqual(NOTHING)
@@ -222,6 +230,7 @@ describe('boxes', () => {
     })
     const app = await open()
     expect(total(app)).toEqual(NOTHING)
+    expect(field(app, 'Goal level').element.value).toBe('105')
     await input(app, '1H Core Dust boxes').setValue('1')
     expect(total(app)[0]).toBe('Core Dust174')
   })
@@ -234,13 +243,16 @@ describe('boxes', () => {
   })
 })
 
-describe('a screenshot', () => {
+// Reading a real shot takes seconds when every test file runs at once, with coverage.
+describe('a screenshot', { timeout: 30_000 }, () => {
   async function read(app: App, file: string) {
     await press(app, 'Read a screenshot')
     const dialog = app.get<HTMLDialogElement>('dialog[aria-label="Read a screenshot"]')
     expect(dialog.element.open).toBe(true)
+    expect(text(dialog)).toContain('Drag the Inventory (Consumable tab) screenshot here')
+    expect(text(dialog)).toContain('Cases not in the shot keep theirs.')
     await choose(dialog.get<HTMLInputElement>('input[type=file]'), picture(caseShot(file)))
-    await vi.waitFor(() => expect(dialog.element.open).toBe(false), 5000)
+    await vi.waitFor(() => expect(dialog.element.open).toBe(false), 20_000)
   }
 
   it('fills the cases it shows and keeps the others', async () => {
@@ -257,18 +269,26 @@ describe('a screenshot', () => {
     expect(input(app, '1H Credits boxes').element.value).toBe('228')
     expect(input(app, '4H Core Dust boxes').element.value).toBe('5')
     expect(input(app, 'Challenger boxes opened as Core Dust').element.value).toBe('7')
+  })
 
+  it('says how many cases it kept', async () => {
+    seed()
+    const app = await open()
+    await input(app, '12H Credits boxes').setValue('9')
     await read(app, 'Screenshot_20261219-223850.png')
     await says(app, 'Filled 13 cases; 5 cases not in the shot kept their counts.')
     expect(input(app, '1H Core Dust boxes').element.value).toBe('47')
     expect(input(app, '12H Credits boxes').element.value).toBe('9')
   })
 
-  it('names no other cases when it shows all of them', async () => {
+  it('names no other cases when it shows all of them, and ends the undo of a clear', async () => {
     seed()
     const app = await open()
+    await input(app, '1H Core Dust boxes').setValue('1')
+    await press(app, 'Clear counts')
     await read(app, 'Screenshot_20261203-204647.png')
     await says(app, 'Filled 18 cases.')
+    expect(app.findAll('button').map(text)).not.toContain('Undo clear')
   })
 
   it('fills nothing from another screen', async () => {
@@ -291,8 +311,8 @@ describe('the Level-up sim', () => {
     const app = await open()
     await input(app, '1H Core Dust boxes').setValue('1')
     await input(app, '1H Battle Data boxes').setValue('1')
-    await tab(app, 'Level-up sim').trigger('click')
-    expect(shown(app)).toEqual(['outpost-tab-sim'])
+    await press(app, 'Level-up sim')
+    expect(shown(app)).toEqual(['Level-up sim'])
     expect(app.find('[aria-label=Total]').exists()).toBe(false)
     expect(text(app)).toContain('Short on Core Dust and Battle Data.')
 
@@ -300,17 +320,17 @@ describe('the Level-up sim', () => {
     expect(text(app)).toContain('You have enough.')
     // One choice, shared with the total.
     await press(group(app, 'Resources to use'), '+ Funds')
-    await tab(app, 'Resource gen').trigger('click')
+    await press(app, 'Resource gen')
     expect(text(group(app, 'Count in the total').get('[aria-pressed=true]'))).toBe('+ Funds')
   })
 
   it('says when the level costs cannot be read, and leaves the boxes be', async () => {
     seed({ meta: metadata(['', '', '', '']) })
     const app = await open('/journal/outpost?tab=sim')
-    expect(text(app.get('#outpost-panel-sim'))).toBe(
+    expect(text(app.get('#outpost-panel-sim [role=alert]'))).toBe(
       'Metadata: no `level` header row in columns Y:AB.',
     )
-    await tab(app, 'Resource gen').trigger('click')
+    await press(app, 'Resource gen')
     expect(total(app)).toEqual(NOTHING)
   })
 })
@@ -324,6 +344,7 @@ describe('the Level tab', () => {
     const app = await open('/journal/outpost?tab=level')
     expect(text(note(app, 'Level'))).toContain('Last logged: 100 on 10 Dec 2026 (10 days ago).')
     expect(text(note(app, 'Pace'))).toContain('≈ 2.0 days a level')
+    expect(jumps(app).findAll('button').map(text)).toEqual(['+5', '+10', '+15', '+20'])
     // The next milestone is picked from the start.
     expect(text(jumps(app).get('[aria-pressed=true]'))).toBe('+5')
     expect(chart(app)).toBe('Level 90 on 2026-11-20 to 100 on 2026-12-10, next 105 on 2026-12-20')
@@ -461,7 +482,9 @@ describe('the Level tab', () => {
     ])
     await saveButton(app).trigger('click')
     await says(app, 'Level 105 is not above the last logged level (105).')
-    expect(chart(app)).not.toContain('next')
+    // Form and chart agree on what is logged now.
+    expect(text(note(app, 'Level'))).toContain('Last logged: 105 on 20 Dec 2026 (today).')
+    expect(chart(app)).toBe('Level 90 on 2026-11-20 to 105 on 2026-12-20')
     expect(await logged(api, LEVEL_TAB)).toHaveLength(4)
     expect(await logged(api, AUDIT_TAB)).toEqual([])
   })
@@ -495,20 +518,20 @@ describe('the open tab', () => {
   it('comes once from an old Level bookmark, which leaves a clean address', async () => {
     seed()
     const app = await open('/journal/level')
-    expect(openTab(app)).toBe('Level')
-    expect(shown(app)).toEqual(['outpost-tab-level'])
+    expect(selected(app)).toBe('Level')
+    expect(shown(app)).toEqual(['Level'])
     await vi.waitFor(() => expect(address()).toBe('/journal/outpost'))
-    await tab(app, 'Level-up sim').trigger('click')
-    expect(openTab(app)).toBe('Level-up sim')
+    await press(app, 'Level-up sim')
+    expect(selected(app)).toBe('Level-up sim')
     expect(address()).toBe('/journal/outpost')
     app.unmount()
-    expect(openTab(await open())).toBe('Resource gen')
+    expect(selected(await open())).toBe('Resource gen')
   })
 
   it('is Resource gen for a tab that does not exist', async () => {
     seed()
     const app = await open('/journal/outpost?tab=boxes')
-    expect(openTab(app)).toBe('Resource gen')
+    expect(selected(app)).toBe('Resource gen')
     await vi.waitFor(() => expect(address()).toBe('/journal/outpost'))
   })
 
@@ -516,11 +539,11 @@ describe('the open tab', () => {
     seed()
     const app = await open()
     await field(app, 'Outpost level').setValue('6')
-    await tab(app, 'Level').trigger('click')
+    await press(app, 'Level')
     await field(app, 'Notes').setValue('draft')
-    await tab(app, 'Resource gen').trigger('click')
+    await press(app, 'Resource gen')
     expect(field(app, 'Outpost level').element.value).toBe('6')
-    await tab(app, 'Level').trigger('click')
+    await press(app, 'Level')
     expect(field(app, 'Notes').element.value).toBe('draft')
   })
 })
@@ -533,10 +556,18 @@ describe('when the sheet cannot be read', () => {
     await says(app, 'Reading the sheet…')
     await vi.waitFor(() => expect(text(app.get('main [role=alert]'))).toBe('Google is away.'))
     expect(app.find('[aria-label=Total]').exists()).toBe(false)
-    await tab(app, 'Level').trigger('click')
+    await press(app, 'Level')
     expect(app.find('main [role=alert]').exists()).toBe(false)
     await saveButton(app).trigger('click')
     await says(app, 'Saved 1 row.')
+  })
+
+  it('waits for the level log with only the pace', async () => {
+    const never = () => new Promise<never>(() => {})
+    useSheetsApi(failing(seed(), 'LevelLog', never))
+    const app = await openApp('/journal/outpost?tab=sim')
+    await says(app, 'Short on Core Dust and Battle Data.')
+    expect(text(note(app, 'Pace'))).toBe('PaceReading the level log…')
   })
 
   it('says so on the Level tab and in the pace, and still counts boxes', async () => {
@@ -544,7 +575,7 @@ describe('when the sheet cannot be read', () => {
     const app = await open()
     expect(total(app)).toEqual(NOTHING)
     expect(text(note(app, 'Pace'))).toBe("PaceCouldn't read the level log: Google is away.")
-    await tab(app, 'Level').trigger('click')
+    await press(app, 'Level')
     expect(text(app.get('#outpost-panel-level [role=alert]'))).toBe('Google is away.')
   })
 })

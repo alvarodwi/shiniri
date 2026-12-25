@@ -104,9 +104,10 @@ export const useLevelStore = defineStore('level', {
       this.lastSaved = null
       try {
         // Re-read at save time: another device may have logged a level since this page loaded.
-        const { level, date } = await readLast(api)
+        const { level, date, history } = await readLast(api)
         this.last = level
         this.lastDate = date
+        this.history = history
         const target = this.target ?? 0
         const steps = levelSteps(this.last, target)
         if (!steps.length)
