@@ -4,7 +4,7 @@ from datetime import datetime
 import httpx
 
 from shiniri_cli import telegram
-from shiniri_cli.profile import WIB
+from shiniri_cli.gametime import WIB
 from shiniri_cli.telegram import Bot, should_remind
 from shiniri_cli.union import UnionData
 from shiniri_cli.union_digest import render

@@ -6,21 +6,14 @@ included. `source` says where an entry came from: `calendar`, or `summary` for t
 patch note summaries (a tool since removed, see docs/decisions/0010)."""
 
 import json
-from datetime import UTC, datetime, timedelta
 
 import httpx
 
 from .fetch import HEADERS
+from .gametime import unix_game_day
 from .store import Store, atomic_write
 
 URL = "https://api.blablalink.com/api/ugc/direct/standalonesite/Dynamics/GetCalendarDetail"
-
-
-def game_day(ts: str | int) -> str:
-    """The game day (reset at 20:00 UTC) of a unix time."""
-    return (
-        (datetime.fromtimestamp(int(ts), UTC) + timedelta(hours=4)).date().isoformat()
-    )
 
 
 def names_by_id(store: Store) -> dict[str, str]:
@@ -48,7 +41,7 @@ def from_calendar(cal: dict, names: dict[str, str]) -> list[dict]:
     `names`."""
     out = []
     for item in (cal.get("character_gacha") or {}).get("items") or []:
-        start, end = game_day(item["start_time"]), game_day(item["end_time"])
+        start, end = unix_game_day(item["start_time"]), unix_game_day(item["end_time"])
         out += [
             _entry("nikke", c["resource_id"], c["name"], start, end)
             for c in item.get("characters") or []
@@ -61,8 +54,8 @@ def from_calendar(cal: dict, names: dict[str, str]) -> list[dict]:
         rid = str(item["resource_id"])
         out.append(
             _entry(
-                "costume", rid, names.get(rid, ""), game_day(item["start_time"]),
-                game_day(item["end_time"]), item["costume_name"], item.get("type"),
+                "costume", rid, names.get(rid, ""), unix_game_day(item["start_time"]),
+                unix_game_day(item["end_time"]), item["costume_name"], item.get("type"),
             )
         )  # fmt: skip
     return out

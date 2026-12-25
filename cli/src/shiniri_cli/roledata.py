@@ -6,8 +6,8 @@ import time
 
 import httpx
 
-from .banners import game_day
 from .fetch import CDN_HEADERS, ROLEDATA_PATH, cdn_url
+from .gametime import unix_game_day
 from .store import Store
 
 
@@ -34,7 +34,7 @@ def stale_ids(store: Store) -> list[int]:
     path = store.root / "data" / "banners.json"
     if not path.exists():
         return []
-    today = game_day(time.time())
+    today = unix_game_day(time.time())
     out: dict[int, None] = {}
     for b in json.loads(path.read_text(encoding="utf-8")):
         if (

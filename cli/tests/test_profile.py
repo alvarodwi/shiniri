@@ -9,21 +9,19 @@ from conftest import PROFILE_FIXTURE
 
 from shiniri_cli import profile
 from shiniri_cli.fetch import AuthError
+from shiniri_cli.gametime import WIB, game_day, wib_timestamp
 from shiniri_cli.profile import (
     PROFILE_HEADERS,
-    WIB,
     ProfileError,
     build_row,
     check_once,
     fetch_daily,
     fetch_profile,
-    game_day,
     is_last_check,
     load_guard,
     next_tick,
     raid_sync_due,
     stage_names,
-    wib_timestamp,
 )
 from shiniri_cli.sheets import SheetsError
 
@@ -807,7 +805,7 @@ def test_refresh_reference_skips_full_refresh_same_day(store, monkeypatch):
         return "roledata new 0"
 
     _patch_reference(monkeypatch, fetch)
-    now = datetime(2026, 11, 20, 12, 0, tzinfo=profile.WIB)
+    now = datetime(2026, 11, 20, 12, 0, tzinfo=WIB)
     asyncio.run(profile.refresh_reference(store, now))  # no state: full refresh
     (store.root / "data" / "state.json").write_text(
         json.dumps({"roledata": "2026-11-20 11:00"}), encoding="utf-8"

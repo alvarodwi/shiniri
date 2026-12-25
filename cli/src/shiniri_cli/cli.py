@@ -19,11 +19,11 @@ from rich.table import Table
 from . import banners, news
 from . import union_queries as uq
 from .fetch import AuthError, load_cookie, make_client, save_cookie, sync_reference
-from .profile import WIB, game_day
+from .gametime import WIB, game_day
 from .roledata import fetch_roledata, needs_full_refresh
-from .store import Store, export_name, scopes_to_wipe
+from .store import Result, Store, export_name, scopes_to_wipe
 from .union import CODES, UnionError, build_union, fetch_union, write_union_parsed
-from .union_queries import QueryError, Result
+from .union_queries import QueryError
 
 COMMANDS: dict[str, tuple[str, str, list[str]]] = {
     "union": (

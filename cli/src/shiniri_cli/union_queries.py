@@ -2,19 +2,11 @@
 
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass
 from datetime import datetime
 from statistics import median
 
+from .store import Result
 from .union import CODES, SIZE_TRUST, WEAK_TO, UnionData, boss_code
-
-
-@dataclass
-class Result:
-    scope: str
-    columns: list[str]
-    rows: list[list]
-    summary: str = ""
 
 
 class QueryError(ValueError):

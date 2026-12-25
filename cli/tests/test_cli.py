@@ -340,7 +340,8 @@ def test_run_dispatches_watch(monkeypatch):
 def test_watch_logs_missing_config_and_keeps_going(store, capsys):
     from datetime import datetime
 
-    from shiniri_cli.profile import WIB, watch
+    from shiniri_cli.gametime import WIB
+    from shiniri_cli.profile import watch
 
     watch(store, once=True, clock=lambda: datetime(2026, 11, 20, 12, tzinfo=WIB))
     first, *rest = capsys.readouterr().out.splitlines()
@@ -354,8 +355,9 @@ def test_watch_stops_cleanly_on_interrupt(store, capsys, monkeypatch):
     from datetime import datetime
 
     from shiniri_cli import profile
+    from shiniri_cli.gametime import WIB
 
-    clock = lambda: datetime(2026, 11, 20, 12, tzinfo=profile.WIB)
+    clock = lambda: datetime(2026, 11, 20, 12, tzinfo=WIB)
 
     def stop(_):
         raise KeyboardInterrupt

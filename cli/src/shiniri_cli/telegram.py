@@ -4,13 +4,17 @@ import asyncio
 import json
 import os
 import threading
+import time
 from collections.abc import Callable
 from datetime import datetime
 
 import httpx
 
+from . import edelweiss, fetch
+from . import union as union_data
 from .sheets import column_a, serial_to_iso
 from .store import Store
+from .union_digest import render
 
 API = "https://api.telegram.org/bot{token}/{method}"
 REMIND_HOURS = range(
@@ -117,13 +121,6 @@ def poll(
 
 
 def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threading.Event:
-    import time
-
-    from . import edelweiss
-    from .fetch import load_cookie, make_client
-    from .union import build_union, fetch_union
-    from .union_digest import render
-
     def push() -> str | None:
         try:
             if not (cfg := edelweiss.load_config(store)):
@@ -136,12 +133,12 @@ def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threadin
 
     def union() -> tuple[tuple[str, bytes] | None, str | None]:
         async def run():
-            async with make_client(load_cookie(store)) as client:
-                await fetch_union(store, client, time.time(), live_only=True)
+            async with fetch.make_client(fetch.load_cookie(store)) as client:
+                await union_data.fetch_union(store, client, time.time(), live_only=True)
 
         asyncio.run(run())
         note = push()  # even with no live season, so reference-file changes go out
-        u = build_union(store, None, time.time())
+        u = union_data.build_union(store, None, time.time())
         if u.live is None:
             return None, note
         return (f"union-s{u.live}.html", render(u, u.live).encode()), note

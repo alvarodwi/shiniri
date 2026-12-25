@@ -5,6 +5,7 @@ import httpx
 import pytest
 
 from shiniri_cli import banners
+from shiniri_cli.gametime import unix_game_day
 
 # 2026-11-19 03:00 UTC to 2026-12-02 19:59:59 UTC: the game day runs 20:00 to 19:59:59 UTC.
 START, END = "1795057200", "1796241599"
@@ -44,10 +45,10 @@ def calendar(chars=(), skins=()):
 
 
 def test_game_day_follows_the_20_utc_reset():
-    assert banners.game_day(START) == "2026-11-19"
-    assert banners.game_day(END) == "2026-12-02"
+    assert unix_game_day(START) == "2026-11-19"
+    assert unix_game_day(END) == "2026-12-02"
     assert (
-        banners.game_day("1796241600") == "2026-12-03"
+        unix_game_day("1796241600") == "2026-12-03"
     )  # 20:00:00 UTC, the next game day starts
 
 

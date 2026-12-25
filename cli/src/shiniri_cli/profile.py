@@ -4,11 +4,22 @@ import asyncio
 import json
 import time
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 import httpx
 
-from . import content_pr, edelweiss, telegram
+from . import (
+    clear_sheet,
+    content_pr,
+    costume_sheet,
+    edelweiss,
+    equip_sheet,
+    nikke_sheet,
+    roster_sheet,
+    telegram,
+    union,
+    union_sheet,
+)
 from .fetch import (
     AREA_ID,
     AuthError,
@@ -17,12 +28,11 @@ from .fetch import (
     make_client,
     sync_reference,
 )
+from .gametime import WIB, game_day, wib_timestamp
 from .roledata import fetch_roledata, needs_full_refresh
 from .sheets import HttpSheets, SheetsError, service_account_token, write_row
 from .store import Store, atomic_write
 
-WIB = timezone(timedelta(hours=7))  # fixed offset, no DST; never the machine's zone
-RESET = timedelta(hours=3)  # the game day starts at 03:00 WIB
 PROFILE_TAB = "Profile"
 FORM = "cli-profile"
 OUTPOST_ALERT = 0.8  # storage fullness that starts the hourly Telegram message
@@ -130,10 +140,6 @@ async def fetch_profile(client: httpx.AsyncClient, openid: str) -> tuple[dict, d
     return basic, outpost
 
 
-def game_day(now: datetime) -> str:
-    return (now.astimezone(WIB) - RESET).date().isoformat()
-
-
 def is_last_check(now: datetime) -> bool:
     return now.astimezone(WIB).strftime("%H:%M") == "02:59"
 
@@ -174,10 +180,6 @@ def raid_sync_due(store: Store, tick: datetime) -> bool:
     # the difficulty stays 2 after the hard mode day, so the hits tell the day
     hits = (stored.get("raid") or {}).get("participate_data") or []
     return all(h.get("day") == today for h in hits if h.get("difficulty") == 2)
-
-
-def wib_timestamp(now: datetime) -> str:
-    return now.astimezone(WIB).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def stage_names(store: Store) -> dict[int, str]:
@@ -390,10 +392,8 @@ async def refresh_reference(store: Store, now: datetime | None = None) -> str:
 
 async def _live_season(store: Store, cookies: dict, now: datetime) -> str:
     """Fetch the running union season; the `union:` log line. Raises on a cookie, transport or disk error."""
-    from .union import fetch_union
-
     async with make_client(cookies) as client:
-        got = await fetch_union(store, client, now.timestamp(), live_only=True)
+        got = await union.fetch_union(store, client, now.timestamp(), live_only=True)
     return "union: " + (
         " · ".join(f"{n} {s}" for n, s in got.items()) or "no live season"
     )
@@ -433,10 +433,6 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         asyncio.run(refresh_reference(store, now))
     )  # before the rest: profile, clears and union all read these files
     # Every file is re-read each check, so a cookie ambil refreshed or a fixed config is picked up.
-    from . import costume_sheet, equip_sheet, nikke_sheet, roster_sheet
-    from .clear_sheet import sync_clears  # clear_sheet imports WIB from here
-    from .union_sheet import sync_union
-
     cookies = load_cookie(store)
     ids = json.loads((store.config_dir / "sheets.json").read_text(encoding="utf-8"))
     token = service_account_token(store.config_dir / "service-account.json")
@@ -460,10 +456,10 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             async with make_client(cookies) as client:
 
                 async def sheet_sync() -> str:
-                    clears = await sync_clears(
+                    clears = await clear_sheet.sync_clears(
                         store, client, sheets, timestamp=wib_timestamp(now), log=log
                     )
-                    union = await sync_union(
+                    raids = await union_sheet.sync_union(
                         store,
                         client,
                         sheets,
@@ -471,7 +467,7 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
                         now=now.timestamp(),
                         log=log,
                     )
-                    return f"{clears} · {union}"
+                    return f"{clears} · {raids}"
 
                 return await check_once(
                     store, now, client, cookies["game_openid"], write, clears=sheet_sync
@@ -544,11 +540,12 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
             log("CostumeDatabase: no gacha_spreadsheet_id")
         try:
             if cfg := edelweiss.load_config(store):  # off and silent without config
-                from .union import fetch_guild_members
 
                 async def roster_file() -> str:
                     async with make_client(cookies) as client:
-                        return await fetch_guild_members(store, client, now.timestamp())
+                        return await union.fetch_guild_members(
+                            store, client, now.timestamp()
+                        )
 
                 # every check, not only the daily sheet step: Edelweiss wants fresh bosses and hits
                 try:

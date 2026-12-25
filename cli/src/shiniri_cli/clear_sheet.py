@@ -5,7 +5,7 @@ from collections.abc import Callable
 import httpx
 
 from .fetch import AuthError, fetch_clears
-from .profile import WIB
+from .gametime import WIB
 from .sheets import SheetsApi, SheetsError, column_a, int_ids, write_rows
 from .store import SOURCES, Store, unknown_nikkes
 

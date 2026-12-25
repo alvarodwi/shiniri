@@ -1,8 +1,7 @@
 import json
 from datetime import datetime
 
-from shiniri_cli.store import Store, export_name, format_dupes, scopes_to_wipe
-from shiniri_cli.union_queries import Result
+from shiniri_cli.store import Result, Store, export_name, format_dupes, scopes_to_wipe
 
 
 def test_format_dupes():

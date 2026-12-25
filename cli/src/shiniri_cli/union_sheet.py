@@ -6,7 +6,7 @@ from datetime import datetime
 import httpx
 
 from .fetch import AuthError
-from .profile import WIB, game_day
+from .gametime import WIB, game_day
 from .sheets import SheetsApi, SheetsError, column_a, int_ids, write_rows
 from .store import Store, unknown_nikkes
 from .union import MODES, UnionData, build_union, fetch_union, is_final
