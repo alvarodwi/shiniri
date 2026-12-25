@@ -23,8 +23,8 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
 - Web app, from `ui/`: `yarn format && yarn lint && yarn check && yarn typecheck && yarn build && yarn test`. For
   changes that write to the sheet, also log a few runs against a **copy** of the journal and
   confirm the rows land directly below the existing data, with nothing else changed.
-- Docs: `yarn format` from `ui/` also formats the Markdown and TOML files outside `ui/`, and `yarn check`
-  checks them. Run it after a docs-only change, since the hook skips commits that don't touch `ui/`.
+- Docs: `yarn format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
+  Formatting, and `yarn check` checks them. Run it after a docs-only change, since the hook skips commits that don't touch `ui/`.
 - CLI, from `cli/`: `uv run pytest`.
 
 ## Release (web app only)
