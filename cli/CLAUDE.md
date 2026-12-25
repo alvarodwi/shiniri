@@ -23,6 +23,7 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
 
 - `uv run ruff format && uv run ruff check && uv run pytest`, run from `cli/`. Ruff is pinned to an exact version,
   so an update never reformats by surprise. Its lint rules are the defaults plus import order (`I`).
+  The pre-commit hook runs the same checks when a commit touches `cli/`.
 - Sheets and blablalink calls are tested against fakes
   (`tests/conftest.py` `FakeSheets`, `httpx.MockTransport`).
 - Pre-merge check for the owner: a `watch` run on the homeserver, or commands in the shell. Real

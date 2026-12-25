@@ -49,7 +49,7 @@ dashboard), label every input, and hide sheet links on small screens.
 - Import rules, enforced by ESLint: import from `@/`, never `../`, and `src/utils/` holds logic only, so it
   imports nothing from `components/`, `layouts/` or `pages/`. Fix a finding in the code; don't disable or relax a rule.
 - Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
-- A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`. Enable it once per clone: `git config core.hooksPath .githooks`.
+- A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in
   are verified by hand against a sheet copy.
 - Pre-merge check for the owner: log a few runs against the sheet copy and confirm the rows land

@@ -16,8 +16,8 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
 
 ## Checks
 
-- Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then checks commits
-  that touch `ui/`.
+- Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then runs the checks
+  below for each part a commit touches, `ui/` and `cli/`.
 - Once per clone: `git config blame.ignoreRevsFile .git-blame-ignore-revs`, so `git blame` skips the
   formatting commits.
 - Web app, from `ui/`: `yarn format && yarn check && yarn build`. `yarn check` runs the format check, ESLint, the
@@ -25,7 +25,7 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
   changes that write to the sheet, also log a few runs against a **copy** of the journal and
   confirm the rows land directly below the existing data, with nothing else changed.
 - Docs: `yarn format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
-  Formatting, and `yarn check` checks them. Run it after a docs-only change, since the hook skips commits that don't touch `ui/`.
+  Formatting, and `yarn check` checks them. Run it after a docs-only change, since the hook runs `yarn check` only for commits that touch `ui/`.
 - CLI, from `cli/`: `uv run ruff format && uv run ruff check && uv run pytest`.
 
 ## Release (web app only)
