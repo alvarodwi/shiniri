@@ -370,6 +370,25 @@ describe('saving', () => {
     expect(await added(api)).toHaveLength(1)
   })
 
+  it('reads the sheet again on request, and saves a full purchase without it', async () => {
+    const api = fillSheet(HISTORY, UNITS)
+    useSheetsApi(failing(api, 'NikkeDatabase'))
+    const app = await openApp('/gacha/spending')
+    await vi.waitFor(() => button(app, 'Read the sheet again'))
+    await setType(app, 'Music Pack')
+    await field(app, 'Package name').setValue('Third Album')
+    await setPrices(app, '49000', '2.99')
+    await press(group(app, 'Platform'), 'Apple')
+    expect(canSave(app)).toBe(true)
+    expect(text(saveButton(app))).toBe('Save spending')
+
+    useSheetsApi(api)
+    await press(app, 'Read the sheet again')
+    await vi.waitFor(() => field(app, 'Package name'))
+    expect(app.find('[role=alert]').exists()).toBe(false)
+    expect(field(app, 'Package name').element.value).toBe('Third Album')
+  })
+
   it('says that the sheet cannot be read, and reads it on the next visit', async () => {
     const api = fillSheet(HISTORY, UNITS)
     useSheetsApi(failing(api, 'Spending'))

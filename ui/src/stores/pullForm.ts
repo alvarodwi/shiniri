@@ -13,6 +13,8 @@ type PullForm = {
   nikkes: Nikke[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  // The last read failed, so reading again is the way on.
+  reread: boolean
   lastSaved: string | null
   remark: string | null
   readonly canSave: boolean
@@ -30,6 +32,7 @@ export async function loadForm(
   if (form.status === 'saving') return false
   form.status = 'loading'
   form.error = null
+  form.reread = false
   try {
     form.nikkes = await readNikkes(api)
     await readRest?.()
@@ -38,6 +41,7 @@ export async function loadForm(
   } catch (e) {
     form.nikkes = []
     form.status = 'error'
+    form.reread = true
     form.error = (e as Error).message
     return false
   }
@@ -59,6 +63,7 @@ export async function saveForm(
   if (!form.canSave || !s.rows) return
   form.status = 'saving'
   form.error = null
+  form.reread = false
   form.lastSaved = null
   form.remark = null
   try {

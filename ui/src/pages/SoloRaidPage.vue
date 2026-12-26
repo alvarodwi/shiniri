@@ -22,7 +22,7 @@ const sheetUrl = `https://docs.google.com/spreadsheets/d/${SOLO_RAID_TAB.spreads
 
 onMounted(() => store.load())
 // A failed read leaves the season null too, so say what failed before blaming column A.
-const unread = computed(() => store.status === 'error' && store.entry.season === null)
+const unread = computed(() => store.reread && store.entry.season === null)
 
 const MODES: { mode: RankMode; label: string; hint: string }[] = [
   { mode: 'percent', label: 'Top %', hint: 'e.g. 3.50, or empty till season ends' },
@@ -246,9 +246,17 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       </template>
     </template>
 
-    <p v-if="store.error && record && !unread" role="alert" class="text-accent-ink py-3">
-      {{ store.error }}
-    </p>
+    <div v-if="store.error && record && !unread" class="py-3">
+      <p role="alert" class="text-accent-ink">{{ store.error }}</p>
+      <button
+        v-if="store.reread"
+        type="button"
+        class="btn-tape focus mt-3 self-start"
+        @click="store.load()"
+      >
+        <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Read the sheet again
+      </button>
+    </div>
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
       v-if="store.lastSaved"
@@ -261,7 +269,11 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
       <p class="pt-1">Saved to {{ store.lastSaved }}.</p>
     </StickyNote>
 
-    <div v-if="!record && !unread" class="savebar">
+    <!-- No form without a season, so nothing to save either. -->
+    <div
+      v-if="!record && (store.entry.season !== null || store.status === 'loading')"
+      class="savebar"
+    >
       <SaveButton :store="store" reason="Fill in the rest of the form to save."
         >Save season</SaveButton
       >

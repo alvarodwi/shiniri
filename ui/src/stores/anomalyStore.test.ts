@@ -147,7 +147,7 @@ describe('anomalyStore', () => {
     expect(api.batchUpdateValues).not.toHaveBeenCalled()
     expect(store.locked).toBe(true)
     expect(store.status).toBe('error')
-    expect(store.error).toBe(`Already logged for ${DATE}.`)
+    expect(store.error).toBe(`Already logged for ${DATE}, so nothing was saved.`)
   })
 
   it('clears the last success line when a later save fails', async () => {

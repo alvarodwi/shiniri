@@ -45,6 +45,8 @@ type State = {
   history: Purchase[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  // The last read failed, so reading again is the way on.
+  reread: boolean
   lastSaved: string | null
 }
 
@@ -55,6 +57,7 @@ export const useSpendingStore = defineStore('spending', {
     history: [],
     status: 'idle',
     error: null,
+    reread: false,
     lastSaved: null,
   }),
 
@@ -80,12 +83,14 @@ export const useSpendingStore = defineStore('spending', {
       if (this.status === 'saving') return false
       this.status = 'loading'
       this.error = null
+      this.reread = false
       try {
         ;[this.history, this.nikkes] = await Promise.all([readHistory(api), readNikkes(api)])
         this.status = 'idle'
         return true
       } catch (e) {
         this.status = 'error'
+        this.reread = true
         this.error = (e as Error).message
         return false
       }
@@ -117,6 +122,7 @@ export const useSpendingStore = defineStore('spending', {
       if (!this.canSave || !row) return
       this.status = 'saving'
       this.error = null
+      this.reread = false
       this.lastSaved = null
       try {
         const { updatedRanges } = await writeTabsAtEnd(

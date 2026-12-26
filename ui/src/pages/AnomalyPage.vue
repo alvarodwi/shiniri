@@ -27,8 +27,7 @@ const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadshe
 onMounted(() => store.load())
 watch(
   () => store.date,
-  // Clearing the date input yields '', which matches no day.
-  (d) => d && store.readDay().catch((e) => (store.error = (e as Error).message)),
+  () => store.openDay(),
 )
 
 // The rows a save would write, so the preview totals exactly what lands in the sheet.
@@ -142,6 +141,18 @@ watch(
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
     <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
+      <!-- Why a save was refused, or that the day couldn't be read again. -->
+      <div v-if="store.error">
+        <p role="alert" class="text-accent-ink">{{ store.error }}</p>
+        <button
+          v-if="store.reread"
+          type="button"
+          class="btn-tape focus mt-3"
+          @click="store.openDay()"
+        >
+          Read the sheet again
+        </button>
+      </div>
       <!-- A cleared date has no next day. -->
       <button v-if="store.date" type="button" class="btn-tape focus self-start" @click="nextDay">
         <span class="tape-emoji rotate-8" aria-hidden="true">📅</span>Log the next day
@@ -226,6 +237,7 @@ watch(
     <div v-if="!store.locked && store.runs.length" class="savebar">
       <SaveButton
         :store="store"
+        :read="() => store.openDay()"
         :reason="store.date ? '' : 'Pick a date to save.'"
         :hint="store.missingGear ? `Pick the gear for run ${store.missingGear} ›` : ''"
         @hint="goToRun(store.missingGear)"

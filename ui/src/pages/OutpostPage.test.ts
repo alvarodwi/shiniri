@@ -9,7 +9,7 @@ import {
 } from '@/config/sheets'
 import { router } from '@/router'
 import { caseShot } from '@/services/outpost/readCases.fixture'
-import { useSheetsApi } from '@/stores/authStore'
+import { readCache, useSheetsApi } from '@/stores/authStore'
 import {
   address,
   button,
@@ -508,9 +508,12 @@ describe('the Level tab', () => {
     await says(app, 'Google is away.')
     expect(text(app)).toContain("Saved 1 row to 'LevelLog'!A5:D5.")
 
+    expect(canSave(app)).toBe(false)
+    expect(text(saveButton(app))).toBe('Save level')
+
     useSheetsApi(api)
-    await saveButton(app).trigger('click')
-    await says(app, 'Level 105 is not above the last logged level (105).')
+    await press(app.get('#outpost-panel-level'), 'Read the sheet again')
+    await says(app, 'Last logged: 105')
     expect(await logged(api, LEVEL_TAB)).toHaveLength(4)
   })
 })
@@ -565,10 +568,23 @@ describe('when the sheet cannot be read', () => {
     await says(app, 'Reading the sheet…')
     await vi.waitFor(() => expect(text(app.get('main [role=alert]'))).toBe('Google is away.'))
     expect(app.find('[aria-label=Total]').exists()).toBe(false)
+    useSheetsApi(api)
+    await press(app, 'Read the sheet again')
+    await vi.waitFor(() => expect(total(app)).toEqual(NOTHING))
     await press(app, 'Level')
     expect(app.find('main [role=alert]').exists()).toBe(false)
     await saveButton(app).trigger('click')
     await says(app, 'Saved 1 row.')
+  })
+
+  it('reads only the level costs again when those failed', async () => {
+    seed({ meta: metadata(['nothing', 'to', 'see', 'here']) })
+    const app = await open('/journal/outpost?tab=sim')
+    expect(text(app.get('#outpost-panel-sim [role=alert]'))).toContain('no `level` header row')
+    await readCache.clear()
+    seed()
+    await press(app.get('#outpost-panel-sim'), 'Read the sheet again')
+    await says(app, 'Short on Core Dust and Battle Data.')
   })
 
   it('waits for the level log with only the pace', async () => {
@@ -580,11 +596,26 @@ describe('when the sheet cannot be read', () => {
   })
 
   it('says so on the Level tab and in the pace, and still counts boxes', async () => {
-    useSheetsApi(failing(seed(), 'LevelLog'))
+    const api = seed()
+    useSheetsApi(failing(api, 'LevelLog'))
     const app = await open()
     expect(total(app)).toEqual(NOTHING)
-    expect(text(note(app, 'Pace'))).toBe("PaceCouldn't read the level log: Google is away.")
+    expect(text(note(app, 'Pace'))).toBe(
+      "PaceCouldn't read the level log: Google is away. Read the sheet again",
+    )
     await press(app, 'Level')
-    expect(text(app.get('#outpost-panel-level [role=alert]'))).toBe('Google is away.')
+    const level = app.get('#outpost-panel-level')
+    expect(text(level.get('[role=alert]'))).toBe('Google is away.')
+    // Not an empty log, which would ask for a first level.
+    expect(text(level)).toContain("Couldn't read the level log")
+    expect(text(level)).not.toContain('Nothing logged yet.')
+    expect(app.find('#level-target').exists()).toBe(false)
+    expect(text(saveButton(app))).toBe('Save level')
+    await field(app, 'Notes').setValue('keep me')
+
+    useSheetsApi(api)
+    await press(level, 'Read the sheet again')
+    await says(app, 'Last logged: 100')
+    expect(field(app, 'Notes').element.value).toBe('keep me')
   })
 })

@@ -28,6 +28,7 @@ type State = {
   nikkes: Nikke[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  reread: boolean
   lastSaved: string | null
   remark: string | null
   // Roster copy counts for the outcome preview; null when unread or the read failed.
@@ -42,6 +43,7 @@ export const useExchangeStore = defineStore('exchange', {
     nikkes: [],
     status: 'idle',
     error: null,
+    reread: false,
     lastSaved: null,
     remark: null,
     starts: null,

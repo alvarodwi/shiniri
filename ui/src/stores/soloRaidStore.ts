@@ -37,6 +37,9 @@ type State = {
   records: SoloRecord[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  // Reading the sheet again is the way on: the last read failed, or the season was refused.
+  reread: boolean
+  refused: boolean
   lastSaved: string | null
 }
 
@@ -47,6 +50,8 @@ export const useSoloRaidStore = defineStore('soloRaid', {
     records: [],
     status: 'idle',
     error: null,
+    reread: false,
+    refused: false,
     lastSaved: null,
   }),
 
@@ -56,7 +61,9 @@ export const useSoloRaidStore = defineStore('soloRaid', {
     isDirty: (state) =>
       isEntryDirty(state.entry, newEntry(state.entry.season, state.entry.rankMode)),
     canSave(): boolean {
-      return this.row !== null && this.status !== 'loading' && this.status !== 'saving'
+      return (
+        this.row !== null && !this.reread && this.status !== 'loading' && this.status !== 'saving'
+      )
     },
   },
 
@@ -67,6 +74,7 @@ export const useSoloRaidStore = defineStore('soloRaid', {
       if (this.status === 'saving') return false
       this.status = 'loading'
       this.error = null
+      this.reread = this.refused = false
       try {
         const t = (await readTabs(api, [SOLO_RAID_READ]))[SOLO_RAID_TAB.tab]
         this.entry.season = nextSeason(t)
@@ -76,12 +84,19 @@ export const useSoloRaidStore = defineStore('soloRaid', {
         return true
       } catch (e) {
         this.status = 'error'
+        this.reread = true
         this.error = (e as Error).message
         return false
       }
     },
 
+    // The error of a save goes with its entry; that of a failed read stays.
     discard() {
+      if (this.status === 'error' && (!this.reread || this.refused)) {
+        this.status = 'idle'
+        this.error = null
+        this.reread = this.refused = false
+      }
       this.entry = newEntry(this.entry.season, this.entry.rankMode)
     },
 
@@ -102,8 +117,10 @@ export const useSoloRaidStore = defineStore('soloRaid', {
       try {
         // Re-read at save time: another device, or an earlier save, may have logged this season.
         const season = this.entry.season as number
-        if (isLogged(await readColumnA(api, SOLO_RAID_TAB), season))
+        if (isLogged(await readColumnA(api, SOLO_RAID_TAB), season)) {
+          this.reread = this.refused = true
           throw new Error(`Season ${season} is already logged.`)
+        }
         const { updatedRanges } = await writeTabsAtEnd(
           api,
           [{ tab: SOLO_RAID_TAB, rows: [row] }],

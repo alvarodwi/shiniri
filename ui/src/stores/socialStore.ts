@@ -18,6 +18,7 @@ type State = {
   nikkes: Nikke[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  reread: boolean
   lastSaved: string | null
   remark: string | null
 }
@@ -28,6 +29,7 @@ export const useSocialStore = defineStore('social', {
     nikkes: [],
     status: 'idle',
     error: null,
+    reread: false,
     lastSaved: null,
     remark: null,
   }),

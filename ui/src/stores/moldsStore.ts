@@ -36,6 +36,7 @@ type State = {
   nikkes: Nikke[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  reread: boolean
   lastSaved: string | null
   remark: string | null
   // HQ Perfect shards held before this entry; null when unread or the read failed.
@@ -50,6 +51,7 @@ export const useMoldsStore = defineStore('molds', {
     nikkes: [],
     status: 'idle',
     error: null,
+    reread: false,
     lastSaved: null,
     remark: null,
     shards: null,

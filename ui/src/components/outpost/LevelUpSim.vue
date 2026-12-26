@@ -227,7 +227,18 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       </template>
       <template v-else-if="levelLog.status === 'error'">
         <span class="field-label pt-1">Pace</span>
-        <p role="alert">Couldn't read the level log: {{ levelLog.error }}</p>
+        <p role="alert">
+          {{ levelLog.reread ? "Couldn't read the level log" : 'The last level was not saved' }}:
+          {{ levelLog.error }}
+        </p>
+        <button
+          v-if="levelLog.reread"
+          type="button"
+          class="btn-tape focus self-start"
+          @click="levelLog.load()"
+        >
+          Read the sheet again
+        </button>
       </template>
       <template v-else-if="!paceNote">
         <span class="field-label pt-1">Pace</span>

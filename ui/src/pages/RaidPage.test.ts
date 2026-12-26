@@ -442,6 +442,50 @@ describe('Solo', () => {
     expect(await logged(other, SOLO_RAID_TAB)).toHaveLength(4)
     expect(await logged(other, AUDIT_TAB)).toEqual([])
     expect(await logged(api, SOLO_RAID_TAB)).toHaveLength(3)
+
+    // It never moves on by itself: the season on the other device may be this very one.
+    expect(stepper(app)).toContain('Season 37')
+    expect(canSave(app)).toBe(false)
+    await press(app, 'Read the sheet again')
+    await settled(app)
+    expect(stepper(app)).toContain('Season 38')
+    expect(alerts(app)).toEqual([])
+    expect(field(app, 'Boss').element.value).toBe('Kraken')
+    expect(canSave(app)).toBe(true)
+  })
+
+  it('reads the sheet again after a failed read, from the form or a logged season', async () => {
+    const api = seed()
+    const app = await open('rush')
+    useSheetsApi(failing(api, 'SoloRaid'))
+    await turnTo(app, 'Solo')
+    await fill(app)
+    expect(text(saveButton(app))).toBe('Save season')
+    expect(canSave(app)).toBe(false)
+    await press(app, 'Previous season')
+    await press(app, 'Read the sheet again')
+    await vi.waitFor(() => expect(alerts(app)).toEqual(['Google is away.']))
+    useSheetsApi(api)
+    await press(app, 'Next season')
+    await press(app, 'Read the sheet again')
+    await settled(app)
+    expect(field(app, 'Boss').element.value).toBe('Kraken')
+    expect(canSave(app)).toBe(true)
+  })
+
+  it('takes the error of a failed save along when its entry is discarded', async () => {
+    vi.stubGlobal('confirm', () => true)
+    const api = seed()
+    const app = await open('solo')
+    await fill(app)
+    useSheetsApi({ ...api, batchUpdateValues: away })
+    await saveButton(app).trigger('click')
+    await says(app, 'Google is away.')
+    await turnTo(app, 'Rush')
+    expect(alerts(app)).toEqual([])
+    await turnTo(app, 'Solo')
+    expect(alerts(app)).toEqual([])
+    expect(text(saveButton(app))).toBe('Save season')
   })
 
   it('says once that the sheet cannot be read, and reads it again', async () => {
@@ -498,6 +542,7 @@ describe('Solo', () => {
       "The last season in column A of SoloRaid isn't a number. Fix it in the sheet, then reload.",
     ])
     expect(app.find('main input').exists()).toBe(false)
+    expect(app.find('.btn-save').exists()).toBe(false)
     expect(stepper(app)).toBe('Season 36Nov 2026')
   })
 })

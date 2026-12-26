@@ -473,8 +473,10 @@ describe('when the sheet fails', () => {
     })
     await saveButton(app).trigger('click')
     await says(app, 'Google is away.')
+    expect(canSave(app)).toBe(false)
+    expect(text(saveButton(app))).toBe('Save 5 runs for 20 Dec 2026')
     useSheetsApi(api)
-    await saveButton(app).trigger('click')
+    await press(app, 'Read the sheet again')
     await vi.waitFor(() => expect(loggedRuns(app).findAll('ol > li')).toHaveLength(5))
     expect(await logged(api, ANOMALY_TAB)).toHaveLength(6)
     expect(await logged(api, AUDIT_TAB)).toHaveLength(1)
@@ -490,5 +492,38 @@ describe('when the sheet fails', () => {
     await vi.waitFor(() => expect(loggedRuns(app).findAll('ol > li')).toHaveLength(1))
     expect(await logged(api, ANOMALY_TAB)).toHaveLength(2)
     expect(await logged(api, AUDIT_TAB)).toEqual([])
+    expect(text(loggedRuns(app).get('[role=alert]'))).toBe(
+      'Already logged for 2026-12-20, so nothing was saved.',
+    )
+    // The message goes with its day.
+    await press(app, 'Log the next day')
+    await vi.waitFor(() => expect(runs(app)).toHaveLength(5))
+    expect(app.find('[role=alert]').exists()).toBe(false)
+    expect(text(saveButton(app))).toBe('Save 5 runs for 21 Dec 2026')
+  })
+
+  it('shows no runs of another day for one it cannot read, and reads it again', async () => {
+    const api = seed({ ...KRAKEN, date: TODAY })
+    const app = await open()
+    useSheetsApi({ ...api, getValues: () => Promise.reject(new Error('Google is away.')) })
+    await press(app, 'Log the next day')
+    await says(app, 'Google is away.')
+    expect(app.find('section[aria-label="Logged runs"]').exists()).toBe(false)
+    expect(canSave(app)).toBe(false)
+    await tap(run(app, 2), 'Modules', '3')
+
+    useSheetsApi(api)
+    await press(app, 'Read the sheet again')
+    await vi.waitFor(() => expect(canSave(app)).toBe(true))
+    expect(modules(app)).toEqual(['0', '3', '0', '0', '0'])
+
+    // Another day that can be read clears the error too.
+    useSheetsApi({ ...api, getValues: () => Promise.reject(new Error('Google is away.')) })
+    await field(app, 'Date').setValue('2026-12-22')
+    await says(app, 'Google is away.')
+    useSheetsApi(api)
+    await field(app, 'Date').setValue('2026-12-23')
+    await vi.waitFor(() => expect(canSave(app)).toBe(true))
+    expect(app.find('[role=alert]').exists()).toBe(false)
   })
 })

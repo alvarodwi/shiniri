@@ -31,6 +31,8 @@ onMounted(() => {
 })
 
 const emit = defineEmits<{ open: [season: number] }>()
+// Solo's store holds the errors of its saves too. Only a failed read concerns this page.
+const unread = computed(() => store.reread && !store.refused)
 
 const byYear = computed(() => rushYears(store.records))
 const years = computed(() => [...byYear.value.keys()])
@@ -67,7 +69,7 @@ const seasonTag = (n: number) => ({
 <template>
   <div class="rush flex w-full max-w-xl flex-col px-4 pb-32">
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
-    <div v-else-if="store.status === 'error' && !store.records.length" class="py-6">
+    <div v-else-if="unread && !store.records.length" class="py-6">
       <p role="alert" class="text-accent-ink">{{ store.error }}</p>
       <button type="button" class="btn-tape focus mt-3 self-start" @click="store.load()">
         <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Read the sheet again
@@ -78,7 +80,7 @@ const seasonTag = (n: number) => ({
     </p>
     <template v-else>
       <!-- A failed reload keeps the last read on screen, so say it is the last read. -->
-      <div v-if="store.status === 'error'" class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+      <div v-if="unread" class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
         <p role="alert" class="text-accent-ink">
           Couldn't read the sheet again, so this is the last read. {{ store.error }}
         </p>

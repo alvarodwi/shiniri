@@ -87,26 +87,34 @@ const counts = ref<Counts>(readCounts())
 
 // The Level tab's form and the sim's Pace note both read the level log.
 const levelLog = useLevelStore()
-onMounted(async () => {
-  void levelLog.load()
+async function readCosts() {
+  costsError.value = ''
   try {
-    const [rates, last, levelCosts] = await Promise.all([
+    costs.value = await readLevelCosts(cachedSheetsApi)
+  } catch (e) {
+    costsError.value = e instanceof Error ? e.message : String(e)
+  }
+}
+async function read() {
+  status.value = 'loading'
+  try {
+    const [rates, last] = await Promise.all([
       readRates(cachedSheetsApi),
       readLatest(cachedSheetsApi),
-      readLevelCosts(cachedSheetsApi).catch((e) => {
-        costsError.value = e instanceof Error ? e.message : String(e)
-        return new Map<number, Rates>()
-      }),
+      readCosts(),
     ])
     table.value = rates
     latest.value = last
-    costs.value = levelCosts
     logged.value = level.value = last.outpostLevel
     status.value = 'ready'
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
     status.value = 'error'
   }
+}
+onMounted(() => {
+  void levelLog.load()
+  void read()
 })
 
 watch(
@@ -198,7 +206,12 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
 
     <template v-if="tab !== 'level'">
       <p v-if="status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
-      <p v-else-if="status === 'error'" role="alert" class="text-accent-ink py-3">{{ error }}</p>
+      <div v-else-if="status === 'error'" class="py-3">
+        <p role="alert" class="text-accent-ink">{{ error }}</p>
+        <button type="button" class="btn-tape focus mt-3" @click="read">
+          Read the sheet again
+        </button>
+      </div>
     </template>
     <template v-if="status === 'ready'">
       <!-- v-show, so what you typed in one tab survives a look at the other. -->
@@ -209,7 +222,12 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         aria-labelledby="outpost-tab-sim"
         class="pt-5"
       >
-        <p v-if="costsError" role="alert" class="text-accent-ink py-3">{{ costsError }}</p>
+        <div v-if="costsError" class="py-3">
+          <p role="alert" class="text-accent-ink">{{ costsError }}</p>
+          <button type="button" class="btn-tape focus mt-3" @click="readCosts">
+            Read the sheet again
+          </button>
+        </div>
         <LevelUpSim
           v-else-if="latest"
           v-model:mode="mode"

@@ -849,7 +849,15 @@ describe('when the sheet fails', () => {
     expect(text(app)).toContain("Saved to 'Social'!A2:E2.")
     expect(field(app, 'Pulls').element.value).toBe('')
     expect(canSave(app)).toBe(false)
+    expect(text(saveButton(app))).toBe('Save session')
     expect(await logged(api, SOCIAL_TAB)).toHaveLength(1)
+
+    useSheetsApi(api)
+    await press(app, 'Read the sheet again')
+    await onForm(app, 'Social')
+    expect(app.find('[role=alert]').exists()).toBe(false)
+    await field(app, 'Pulls').setValue('10')
+    await vi.waitFor(() => expect(canSave(app)).toBe(true))
   })
 
   it('writes nothing when the Overcore check cannot read a copy', async () => {
@@ -867,6 +875,14 @@ describe('when the sheet fails', () => {
     await fails(app, 'Tab NikkeDatabase has no header "nameCode".')
     await field(app, 'Pulls').setValue('10')
     expect(canSave(app)).toBe(false)
+    expect(text(saveButton(app))).toBe('Save session')
+
+    // Reading again keeps what was typed.
+    seed()
+    await press(app, 'Read the sheet again')
+    await vi.waitFor(() => expect(canSave(app)).toBe(true))
+    expect(field(app, 'Pulls').element.value).toBe('10')
+    expect(app.find('[role=alert]').exists()).toBe(false)
   })
 })
 

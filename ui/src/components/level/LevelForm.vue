@@ -23,7 +23,11 @@ const showDateField = computed(
   () => editingDate.value || store.date !== gameDay() || !!store.dateProblem,
 )
 
+// A failed first read is not an empty log.
+const unread = computed(() => store.reread && store.last === null)
+
 const logged = computed(() => {
+  if (unread.value) return "Couldn't read the level log, so the last level is unknown."
   if (store.last === null) return 'Nothing logged yet.'
   const ago = store.lastDate ? Math.round(day(gameDay()) - day(store.lastDate)) : -1
   const when = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`
@@ -53,17 +57,12 @@ const jumps = computed(() => {
 
 // An emptied box reads as NaN; null keeps Save disabled without a misleading number.
 function setTarget(input: HTMLInputElement) {
-  store.target = input.value === '' ? null : Number(input.value)
-  store.edited()
+  store.pick(input.value === '' ? null : Number(input.value))
 }
 // A typed level that is not a multiple of 5 rounds up when the box loses focus.
 function snap() {
   const t = store.target
   if (t !== null && t > 0 && t % LEVEL_STEP) store.target = Math.ceil(t / LEVEL_STEP) * LEVEL_STEP
-}
-function pick(v: string) {
-  store.target = Number(v)
-  store.edited()
 }
 </script>
 
@@ -82,18 +81,18 @@ function pick(v: string) {
       />
 
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
-        <span v-if="jumps.length" class="field-label pt-1">Levels gained</span>
+        <span v-if="jumps.length || unread" class="field-label pt-1">Levels gained</span>
         <label v-else for="level-target" class="field-label pt-1">Synchro level</label>
         <TapGroup
           v-if="jumps.length"
           :options="jumps"
           :selected="store.target === null ? null : String(store.target)"
           label="Levels gained"
-          @pick="pick"
+          @pick="store.pick(Number($event))"
         />
         <!-- Only the first level ever logged is typed; after that the chips cover every legal jump. -->
         <input
-          v-else
+          v-else-if="!unread"
           id="level-target"
           :value="store.target ?? ''"
           type="number"

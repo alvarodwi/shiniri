@@ -99,3 +99,19 @@ it("points at the page's own ids when it has them", () => {
   const reason = open({ store: store({ canSave: false }), reason: 'No.', reasonId: 'why' })
   expect(text(reason.get('#why'))).toBe('No.')
 })
+
+it('offers to read the sheet again when that is what failed, not to save again', async () => {
+  const load = vi.fn()
+  const s = { ...store({ status: 'error', error: 'Google is away.' }), reread: true, load }
+  const bar = open({ store: s, hint: 'Finish run 2 ›' })
+  expect(text(bar.get('[role=alert]'))).toBe('Google is away.')
+  expect(button(bar, 'Save 2 runs').element.disabled).toBe(false)
+  await press(bar, 'Read the sheet again')
+  expect(load).toHaveBeenCalledExactlyOnceWith()
+
+  const read = vi.fn()
+  await bar.setProps({ read })
+  await press(bar, 'Read the sheet again')
+  expect(read).toHaveBeenCalledTimes(1)
+  expect(load).toHaveBeenCalledTimes(1)
+})
