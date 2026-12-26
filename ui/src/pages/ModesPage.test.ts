@@ -81,6 +81,18 @@ describe('Progress', () => {
   })
 
   it('has no floor for a tower that Profile never held', async () => {
+  it('says 100% only for a tower that is cleared', async () => {
+    seed({ ...NOW, tribeTower: 1649 })
+    const app = await open()
+    expect(towers(app)).toMatchObject([
+      expect.stringContaining('1 to go 🏰99%'),
+      expect.anything(),
+      expect.anything(),
+      expect.stringContaining('5 to go 99%'),
+      expect.stringContaining('Cleared 100%'),
+    ])
+  })
+
     seed({ date: TODAY, tribeTower: '' }, floors('', '', '', ''))
     const app = await open()
     expect(towers(app)[0]).toBe('Tribe tower No data')
