@@ -9,11 +9,27 @@ const SHIPPED = {
   '/news/index.json': [],
 }
 
-let answers = new Map<string, () => Response>()
+let answers = new Map<string, () => Response | Promise<Response>>()
 
 /** Answers an address with this JSON for the rest of the test. */
 export const serve = (path: string, body: unknown) =>
   void answers.set(path, () => Response.json(body))
+
+/** Answers an address with this text, such as a note's Markdown, for the rest of the test. */
+export const serveText = (path: string, body: string) =>
+  void answers.set(path, () => new Response(body))
+
+let releases: (() => void)[] = []
+/** Keeps an address waiting for its answer until the function this returns is called, or the test ends. */
+export function hold(path: string) {
+  const found = answers.get(path)
+  if (!found) throw new Error(`No answer to hold for ${path}`)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  answers.set(path, () => held.then(found))
+  releases.push(release)
+  return release
+}
 
 /** Refuses an address with this status for the rest of the test. */
 export const refuse = (path: string, status: number) =>
@@ -56,6 +72,8 @@ beforeEach(() => {
 })
 
 afterEach(async () => {
+  for (const release of releases) release()
+  releases = []
   // What a test left on its way would count against the next one. An answer can lead to another request.
   do {
     await Promise.allSettled(waiting)

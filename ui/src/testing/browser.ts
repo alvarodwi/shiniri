@@ -24,6 +24,34 @@ export function reduceMotion(on = true) {
   device.prefersReducedMotion = on ? 'reduce' : 'no-preference'
 }
 
+// DOMPurify needs two things happy-dom gets wrong. Without them it stops at the first element and lets scripts through.
+const nodeName = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeName')!
+Object.defineProperty(Node.prototype, 'nodeName', {
+  ...nodeName,
+  // Read from Node itself, as DOMPurify does, happy-dom's own is blank.
+  get(this: Node) {
+    if (this instanceof Element) return this.tagName
+    if (this instanceof Text) return '#text'
+    return this instanceof Comment ? '#comment' : (nodeName.get!.call(this) as string)
+  },
+})
+// An iterator goes on from the node before when the one it is at is removed. happy-dom's ends there.
+HTMLDocument.prototype.createNodeIterator = function (root, show = NodeFilter.SHOW_ALL, filter) {
+  const walker = this.createTreeWalker(root, show, filter)
+  let before = root
+  let started = false
+  const nextNode = () => {
+    if (!started) {
+      started = true
+      if (show & (1 << (root.nodeType - 1))) return root
+    }
+    if (!root.contains(walker.currentNode)) walker.currentNode = before
+    before = walker.currentNode
+    return walker.nextNode()
+  }
+  return { nextNode } as NodeIterator
+}
+
 afterEach(() => {
   reduceMotion(false)
   vi.restoreAllMocks()
