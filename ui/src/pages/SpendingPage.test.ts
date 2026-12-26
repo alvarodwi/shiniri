@@ -2,6 +2,7 @@ import { DOMWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SPENDING_TAB, SPREADSHEETS } from '@/config/sheets'
+import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readCache, useSheetsApi } from '@/stores/authStore'
 import {
   button,
@@ -82,14 +83,19 @@ async function landed(app: App) {
   await says(app, `Saved to ${NEXT}.`)
   await vi.waitFor(() => expect(saveButton(app).attributes('aria-busy')).toBeUndefined())
 }
-const lastRow = async (api: Parameters<typeof logged>[0]) =>
-  (await logged(api, SPENDING_TAB)).slice(4)
+/** What was added below the history. */
+const added = async (api: SheetsApi) => (await logged(api, SPENDING_TAB)).slice(4)
+/** Checks that this purchase landed, with its audit row. */
+async function expectLogged(api: SheetsApi, purchase: string[]) {
+  expect(await added(api)).toEqual([purchase])
+  expect(await logged(api, AUDIT_TAB)).toEqual([[`${TODAY} 01:00:00`, 'Spending', NEXT, '1']])
+}
 
 describe('each kind of purchase', () => {
   it('starts without a type, on the calendar day', async () => {
     fillSheet(HISTORY, UNITS)
     const app = await openApp('/gacha/spending')
-    await says(app, 'Reading the sheet…')
+    await vi.waitFor(() => expect(text(app.get('main [role=status]'))).toBe('Reading the sheet…'))
     await vi.waitFor(() => field(app, 'Type'))
     expect(field(app, 'Date').element.value).toBe(TODAY)
     expect(text(field(app, 'Type'))).toBe(
@@ -111,10 +117,7 @@ describe('each kind of purchase', () => {
     await save(app)
     expect(text(saveButton(app))).toBe('Saving…')
     await landed(app)
-    expect(await lastRow(api)).toEqual([
-      [TODAY, '30-day supply', 'Monthly Pass', '79000', '4.99', 'RazerGold'],
-    ])
-    expect(await logged(api, AUDIT_TAB)).toEqual([[`${TODAY} 01:00:00`, 'Spending', NEXT, '1']])
+    await expectLogged(api, [TODAY, '30-day supply', 'Monthly Pass', '79000', '4.99', 'RazerGold'])
     // Nothing is left to fill in, so a second tap can't log it twice.
     expect(field(app, 'Type').element.value).toBe('')
     expect(prices(app)).toEqual(['', ''])
@@ -135,8 +138,14 @@ describe('each kind of purchase', () => {
     await field(app, 'Notes').setValue(' on sale ')
     await save(app)
     await landed(app)
-    expect(await lastRow(api)).toEqual([
-      [TODAY, `Asuka ${type}`, type, '320000', '19.9', 'GooglePlay', 'on sale'],
+    await expectLogged(api, [
+      TODAY,
+      `Asuka ${type}`,
+      type,
+      '320000',
+      '19.9',
+      'GooglePlay',
+      'on sale',
     ])
   })
 
@@ -156,8 +165,13 @@ describe('each kind of purchase', () => {
     await save(app)
     await landed(app)
     const month = type === 'Event Pass' ? 'October' : 'November'
-    expect(await lastRow(api)).toEqual([
-      ['2026-11-30', `Noah ${type} (${month})`, type, '79000', '4.99', 'Apple'],
+    await expectLogged(api, [
+      '2026-11-30',
+      `Noah ${type} (${month})`,
+      type,
+      '79000',
+      '4.99',
+      'Apple',
     ])
   })
 
@@ -168,6 +182,7 @@ describe('each kind of purchase', () => {
     const list = field(app, 'Package name').element.list!
     expect([...list.options].map((o) => o.value)).toEqual(['Second Album', 'First Album'])
     expect(platform(app)).toEqual(['GooglePlay'])
+    await field(app, 'Package name').setValue('  ')
     expect(text(app)).toContain('Name the package to save.')
     // The platform follows the package, until one is picked.
     await field(app, 'Package name').setValue('First Album')
@@ -177,9 +192,7 @@ describe('each kind of purchase', () => {
     expect(platform(app)).toEqual(['Apple'])
     await save(app)
     await landed(app)
-    expect(await lastRow(api)).toEqual([
-      [TODAY, 'Third Album', 'Music Pack', '59000', '3.99', 'Apple'],
-    ])
+    await expectLogged(api, [TODAY, 'Third Album', 'Music Pack', '59000', '3.99', 'Apple'])
   })
 
   it('offers every SSR, limited and overspec too, one at a time', async () => {
@@ -215,6 +228,21 @@ describe('changing the type', () => {
     expect(picked(app)).toEqual([])
   })
 
+  it('starts over with the name, the month and the platform', async () => {
+    const { app } = await openSpending()
+    await setType(app, 'Music Pack')
+    await field(app, 'Package name').setValue('Third Album')
+    await press(group(app, 'Platform'), 'Apple')
+    await setType(app, 'Monthly Pass')
+    expect(platform(app)).toEqual(['RazerGold'])
+    await setType(app, 'Music Pack')
+    expect(field(app, 'Package name').element.value).toBe('')
+    await setType(app, 'Mission Pass')
+    await field(app, 'Month').setValue('October')
+    await setType(app, 'Event Pass')
+    expect(field(app, 'Month').element.value).toBe('')
+  })
+
   it('keeps prices that were typed', async () => {
     const { app } = await openSpending()
     await setPrices(app, '99000', '5.99')
@@ -231,6 +259,9 @@ describe('the prices', () => {
     const { app } = await openSpending()
     await setType(app, 'Monthly Pass')
     expect([idr(app), usd(app)]).toEqual(['', ''])
+    await setPrices(app, '', '')
+    expect([idr(app), usd(app)]).toEqual(['', ''])
+    expect(field(app, 'IDR price').attributes('aria-invalid')).toBe('false')
     await setPrices(app, '79.000', '4,99')
     expect([idr(app), usd(app)]).toEqual([
       'Whole rupiah, no dots or commas',
@@ -278,8 +309,11 @@ describe('saving', () => {
     await pick(app, 'Rapi')
     await press(group(app, 'Platform'), 'DebitCard')
     await field(app, 'Notes').setValue('gift')
+    const type = field(app, 'Type').element
     await save(app)
     await landed(app)
+    // The form stays while the sheet is read again, or the focus would be lost.
+    expect(type.isConnected).toBe(true)
     expect(field(app, 'Type').element.value).toBe('Costume')
     expect(prices(app)).toEqual(['320000', '19.99'])
     expect(platform(app)).toEqual(['DebitCard'])
@@ -312,13 +346,13 @@ describe('saving', () => {
     await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toBe('Google is away.'))
     expect(text(app)).not.toContain('Saved to')
     expect(field(app, 'Package name').element.value).toBe('Third Album')
-    expect(await lastRow(api)).toEqual([])
+    expect(await added(api)).toEqual([])
     expect(await logged(api, AUDIT_TAB)).toEqual([])
 
     useSheetsApi(api)
     await press(app, 'Try again: Save spending')
     await landed(app)
-    expect(await lastRow(api)).toHaveLength(1)
+    expect(await added(api)).toHaveLength(1)
     expect(app.find('[role=alert]').exists()).toBe(false)
   })
 
@@ -333,7 +367,7 @@ describe('saving', () => {
     await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toBe('Google is away.'))
     expect(field(app, 'Type').element.value).toBe('')
     expect(canSave(app)).toBe(false)
-    expect(await lastRow(api)).toHaveLength(1)
+    expect(await added(api)).toHaveLength(1)
   })
 
   it('says that the sheet cannot be read, and reads it on the next visit', async () => {

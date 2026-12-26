@@ -69,6 +69,11 @@ describe('the saves', () => {
     await vi.waitFor(() => expect(app.get('main').attributes('aria-busy')).toBe('true'))
     expect(button(app, 'Reading…').element.disabled).toBe(true)
     expect(text(app.get('main [aria-live]'))).toBe('Reading the Journal audit log')
+    const panel = app.get('[role=tabpanel]')
+    expect(text(panel)).not.toMatch(/No saves yet|Reading/)
+    expect(panel.attributes('aria-labelledby')).toBe(
+      app.get('[role=tab][aria-selected=true]').attributes('id'),
+    )
     await shows(app, 3)
     expect(days(app)).toEqual(['— Sun, 20 Dec 2026 —', '— Fri, 18 Dec 2026 —'])
     expect(saves(app)).toEqual([
@@ -76,9 +81,17 @@ describe('the saves', () => {
       "union-raid08:05CLI · 3 rows · 'UnionRaid'!A2:H4",
       "Gear21:301 row · 'Gear'!A2:E2",
     ])
+    expect(app.get('main li time').attributes('datetime')).toBe('2026-12-20 19:00:00')
     expect(text(app)).toContain('End of the log.')
     expect(text(app.get('main [aria-live]'))).toBe('')
     expect(button(app, 'Refresh').element.disabled).toBe(false)
+  })
+
+  it('of one day are together on every day', async () => {
+    const { app } = await openLog(
+      rows(JOURNAL, ...['18', '18', '19', '19'].map((d) => saved(`2026-12-${d} 10:00:00`, 'Gear'))),
+    )
+    expect(days(app)).toEqual(['— Sat, 19 Dec 2026 —', '— Fri, 18 Dec 2026 —'])
   })
 
   it('show a time typed by hand as it was typed', async () => {
@@ -124,6 +137,24 @@ describe('the saves', () => {
     expect(text(app)).toContain('End of the log.')
   })
 
+  it('go on after the other sheet was opened meanwhile', async () => {
+    stack(SAVE, 100)
+    const long = (n: number) =>
+      Array.from({ length: n }, () => saved('2026-11-20 10:00:00', 'cli-x'))
+    const { api, app } = await openLog(rows(JOURNAL, ...long(45)), rows(GACHA, ...long(200)))
+    await press(app, 'Gacha')
+    await shows(app, 20)
+    await press(app, 'Journal')
+    useSheetsApi(slow(api))
+    // Far enough down that the next saves don't fill the screen either.
+    scroll(2900)
+    await press(app, 'Gacha')
+    await shows(app, 60)
+    await press(app, 'Journal')
+    expect(saves(app)).toHaveLength(40)
+    await shows(app, 45)
+  })
+
   it('go on by themselves while they do not fill the screen', async () => {
     const { app } = await openLog(LONG)
     await shows(app, 45)
@@ -160,6 +191,21 @@ describe('the filter', () => {
     await shows(app, 1)
     expect(saves(app)[0]).toContain('10:00')
     expect(text(app)).toContain('End of the log.')
+  })
+
+  it('goes on looking when the other sheet was opened meanwhile', async () => {
+    stack(SAVE, 100)
+    const { app } = await openLog(LONG, PULLS)
+    await press(app, 'Gacha')
+    await shows(app, 1)
+    await press(app, 'Journal')
+    await filter(app).setValue('Gear')
+    await vi.waitFor(() => expect(app.get('main').attributes('aria-busy')).toBe('true'))
+    await press(app, 'Gacha')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await press(app, 'Journal')
+    await shows(app, 1)
+    expect(saves(app)[0]).toContain('Gear')
   })
 
   it('is kept for each sheet, also after leaving the page', async () => {

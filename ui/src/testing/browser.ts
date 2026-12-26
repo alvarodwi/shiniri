@@ -28,7 +28,7 @@ export function reduceMotion(on = true) {
 const nodeName = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeName')!
 Object.defineProperty(Node.prototype, 'nodeName', {
   ...nodeName,
-  // Read from Node itself, as DOMPurify does, happy-dom's own is blank.
+  // DOMPurify reads it through Node, where happy-dom's is blank.
   get(this: Node) {
     if (this instanceof Element) return this.tagName
     if (this instanceof Text) return '#text'
