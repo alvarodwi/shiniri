@@ -150,6 +150,16 @@ describe('tower shards', () => {
     expect(out?.['Tetra Perfect Mold']).toBe(15)
     expect(towerShardsOf(mold, {})).toBeNull()
   })
+  it('leaves out only the tower without a floor to start from', () => {
+    const profile = table('date elysionTower missilisTower tetraTower pilgrimTower', [
+      ['2026-12-01', '', '890', '890', '890'],
+      ['2026-12-03', '900', '890', '890', '890'],
+    ])
+    const out = towerShardsOf({}, profile)
+    expect(out?.['Elysion Mold']).toBeUndefined()
+    expect(out?.['Elysion Perfect Mold']).toBeUndefined()
+    expect(out?.['Missilis Mold']).toBe(104)
+  })
 })
 
 describe('hqShardsOf', () => {

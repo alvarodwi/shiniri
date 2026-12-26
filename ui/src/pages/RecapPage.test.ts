@@ -391,7 +391,8 @@ describe('the Gacha recap', () => {
       'Gems and vouchers': ['+300Gemsnow 1,800', '−300Gems spent'],
       Mileage: ['0Gold mileagenow 100', '−200Gold mileage spent'],
       'Molds opened': ['3Purple Molds opened'],
-      Shards: 'No change',
+      // The other three towers have no floor in Profile.
+      Shards: ['+1Elysion shardsnow 123'],
       Pulls: [
         '1SSR from Social, 10 pulls',
         '0SSR from Event, 1 pull',
@@ -406,6 +407,7 @@ describe('the Gacha recap', () => {
       'Gold mileage': 'gold_mileage',
       'Gold mileage spent': 'gold_mileage',
       'Purple Molds opened': 'purple_mold',
+      'Elysion shards': 'elysion_mold',
     })
 
     await press(panel(app), 'Month')

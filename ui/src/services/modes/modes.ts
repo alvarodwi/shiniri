@@ -55,11 +55,16 @@ export function buildModes(cols: Columns, today: string): Modes {
     towers: MAKERS.map((tower) => {
       const floor = floorOf(latestText(rows, `${tower.toLowerCase()}Tower`))
       const at = (perfect: boolean) =>
-        shards![`${tower}${perfect ? ' Perfect' : ''} Mold` as TowerShardKey]
+        shards?.[`${tower}${perfect ? ' Perfect' : ''} Mold` as TowerShardKey]
+      const normal = at(false)
+      const perfect = at(true)
       return {
         tower,
         floor,
-        shards: floor !== null && shards ? { normal: at(false), perfect: at(true) } : null,
+        shards:
+          floor !== null && normal !== undefined && perfect !== undefined
+            ? { normal, perfect }
+            : null,
       }
     }),
     stale: lastDay && lastDay < today ? lastDay : null,

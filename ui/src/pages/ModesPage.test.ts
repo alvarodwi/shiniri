@@ -216,6 +216,22 @@ describe('the Tower Sim', () => {
 
 it('counts a mold opened since when it reads again', async () => {
   const api = seed({ ...NOW, date: '2026-12-18' })
+  it('has no answer for the one tower without a floor to start from', async () => {
+    seed(NOW, floors('', 1300, 1545, 1550))
+    const app = await openSim()
+    expect(results(app)[0]).toEqual(['Elysion from floor 1300', '—, No data', '—, No data'])
+    expect(results(app)[1][1]).toBe('Held')
+  })
+
+  it('counts from the new day when it stays open past the reset', async () => {
+    seed(NOW, FLOORS, openedOfEach(2))
+    const app = await openSim()
+    expect(results(app)[0][1]).toBe('8 Jan 2027 (soonest), floor 1326, in 19 days')
+    at('2026-12-21')
+    await comeBack()
+    expect(results(app)[0][1]).toBe('10 Jan 2027, floor 1326, in 20 days')
+  })
+
   const app = await openSim()
   expect(results(app)[0][1]).toBe('Held')
   await api.batchUpdateValues(MOLD_TAB.spreadsheetId, [
