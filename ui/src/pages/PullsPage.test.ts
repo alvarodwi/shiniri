@@ -15,6 +15,7 @@ import {
   SOCIAL_TAB,
   SPREADSHEETS,
 } from '@/config/sheets'
+import { router } from '@/router'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { useSheetsApi } from '@/stores/authStore'
 import {
@@ -776,6 +777,14 @@ describe('switching forms', () => {
     next.unmount()
     await onForm(await openApp('/gacha/pulls?form=nope'), 'Exchange')
   })
+})
+
+it('opens the form of an old bookmark while Pulls is on screen', async () => {
+  seed()
+  const app = await openForm('social', 'Social')
+  await router.push('/exchange')
+  await onForm(app, 'Exchange')
+  await vi.waitFor(() => expect(address()).toBe('/gacha/pulls'))
 })
 
 describe('when the sheet fails', () => {

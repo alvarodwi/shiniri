@@ -166,6 +166,29 @@ describe('the tabs', () => {
     expect(selected(await open())).toBe('Union')
   })
 
+  it('sit under a heading of their own', async () => {
+    seed()
+    expect(text((await open()).get('main h2'))).toBe('Raid')
+  })
+
+  it('open Solo from an old bookmark while Raid is on screen', async () => {
+    seed()
+    const app = await open('union')
+    await vi.waitFor(() => expect(address()).toBe('/journal/raid'))
+    await router.push('/solo-raid')
+    await vi.waitFor(() => expect(selected(app)).toBe('Solo'))
+    await vi.waitFor(() => expect(address()).toBe('/journal/raid'))
+
+    // A changed form still asks, and the address is clean either way.
+    await settled(app)
+    vi.stubGlobal('confirm', () => false)
+    await field(app, 'Boss').setValue('Kraken')
+    await router.push('/journal/raid?view=union')
+    await vi.waitFor(() => expect(address()).toBe('/journal/raid'))
+    expect(selected(app)).toBe('Solo')
+    expect(field(app, 'Boss').element.value).toBe('Kraken')
+  })
+
   it('ask before a changed Solo form is thrown away', async () => {
     seed()
     // happy-dom has no confirm to spy on.

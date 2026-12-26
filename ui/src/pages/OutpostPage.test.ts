@@ -516,6 +516,14 @@ describe('the open tab', () => {
     expect(address()).toBe('/journal/outpost')
     app.unmount()
     expect(selected(await open())).toBe('Resource gen')
+  it('follows an old Level bookmark while Outpost is on screen', async () => {
+    seed()
+    const app = await open()
+    await router.push('/journal/outpost?tab=level')
+    await vi.waitFor(() => expect(selected(app)).toBe('Level'))
+    await vi.waitFor(() => expect(address()).toBe('/journal/outpost'))
+  })
+
   })
 
   it('is Resource gen for a tab that does not exist', async () => {

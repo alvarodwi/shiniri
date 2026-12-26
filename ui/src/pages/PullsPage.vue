@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
@@ -56,6 +56,16 @@ function pick(key: PullFormKey) {
   current.value = key
   rememberForm(key)
 }
+
+// The same bookmark opened while Pulls is already on screen only changes the query.
+watch(
+  () => parseForm(route.query.form),
+  (form) => {
+    if (!form) return
+    pick(form)
+    router.replace({ query: {} })
+  },
+)
 </script>
 
 <template>

@@ -68,7 +68,8 @@ const TABS = [
   { value: 'level', label: 'Level' },
 ] as const
 type Tab = (typeof TABS)[number]['value']
-// An old Level bookmark arrives as ?tab=level: open that tab once, then drop the query.
+// An old Level bookmark arrives as ?tab=level: open that tab, then drop the query. It may come while
+// Outpost is already on screen.
 const route = useRoute()
 const asked = TABS.find((t) => t.value === route.query.tab)?.value
 const tab = ref<Tab>(asked ?? 'gen')
