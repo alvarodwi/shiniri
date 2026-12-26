@@ -1,5 +1,5 @@
 import { NIKKE_DATABASE_TAB } from '@/config/sheets'
-import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
+import { cellToDateOrBlank } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readTabs, rowsOf, type Table } from '@/services/sheets/tabReader'
 
@@ -37,7 +37,7 @@ export function toNikkes(t: Table | undefined): Nikke[] {
         element: r.text('element'),
         weapon: r.text('weapon'),
         resourceId: r.text('resourceId'),
-        releaseDate: cellToIsoDate(r.text('releaseDate')),
+        releaseDate: cellToDateOrBlank(r.text('releaseDate')),
         limited: r.text('limited').toUpperCase() === 'TRUE',
         overspec: r.text('overspec').toUpperCase() === 'TRUE',
       },

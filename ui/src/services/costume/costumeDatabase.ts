@@ -1,5 +1,5 @@
 import { COSTUME_DATABASE_TAB } from '@/config/sheets'
-import { cellToIsoDate } from '@/services/anomaly/anomalyRows'
+import { cellToDateOrBlank } from '@/services/anomaly/anomalyRows'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { readTabs, rowsOf, type Table, type TabRead } from '@/services/sheets/tabReader'
 import type { ReadCell } from '@/types/sheet'
@@ -41,7 +41,7 @@ export function toCostumes(t: Table | undefined): Costume[] {
         source: r.text('source'),
         image: r.text('image'),
         owned: r.text('owned').toUpperCase() === 'TRUE',
-        releaseDate: cellToIsoDate(r.text('releaseDate')),
+        releaseDate: cellToDateOrBlank(r.text('releaseDate')),
         priceUsd: toUsd(r.cell('priceUsd')),
       },
     ]

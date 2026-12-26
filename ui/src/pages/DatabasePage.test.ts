@@ -20,7 +20,7 @@ const NIKKES = nikkes(
     overspec: true,
   },
   { nikke: 'Neon', releaseDate: '2024-01-01', resourceId: '12', rarity: 'SR', burst: 'AllStep' },
-  { nikke: 'Letters', releaseDate: '', resourceId: 'soon', element: 'Void' },
+  { nikke: 'Letters', releaseDate: 'TBA', resourceId: 'soon', element: 'Void' },
 )
 const skin = (rid: number, index: number) => `character/mi/mi_c0${rid}_0${index}_s.webp`
 const COSTUMES = costumes(
@@ -163,6 +163,12 @@ describe('reading the sheet', () => {
     expect(print(app).attributes('src')).toContain('/full/c010_00.webp')
   })
 })
+
+  it('has no release line for a date that is not one', async () => {
+    const app = await openDatabase()
+    await openPrint(app, 'Letters')
+    expect(note(app)).not.toContain('Released')
+  })
 
 describe('a print', () => {
   it('names the Nikke with its details', async () => {

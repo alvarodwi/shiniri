@@ -98,6 +98,12 @@ export function cellToIsoDate(value: string): string {
   return new Date(SHEETS_EPOCH + Math.floor(Number(v)) * 86_400_000).toISOString().slice(0, 10)
 }
 
+// The same for a column that may hold a word such as "TBA": anything that is not a date is undated.
+export function cellToDateOrBlank(value: string): string {
+  const iso = cellToIsoDate(value)
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(Date.parse(iso)) ? iso : ''
+}
+
 // 1-based sheet row numbers whose column A is the given date, in any order in the sheet.
 export const rowNumbersForDate = (colA: string[], date: string): number[] =>
   colA.flatMap((v, i) => (cellToIsoDate(v) === date ? [i + 1] : []))

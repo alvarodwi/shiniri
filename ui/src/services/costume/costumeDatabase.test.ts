@@ -84,6 +84,8 @@ describe('toCostumes', () => {
       '2024-02-01',
     ])
     expect(toCostumes(t([row('1', 'A', 'a')]))[0].releaseDate).toBe('')
+    // A word is no date.
+    expect(toCostumes(t([dated('TBA')]))[0].releaseDate).toBe('')
   })
 })
 
