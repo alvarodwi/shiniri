@@ -41,5 +41,11 @@ export const useGachaHeatmapStore = defineStore('gachaHeatmap', () => {
     }
   }
 
-  return { state, view, filter, show }
+  // The page opens, or tries again: read anew.
+  function open(api?: SheetsApi, now?: Date) {
+    stats.startVisit()
+    return show(api, now)
+  }
+
+  return { state, view, filter, open, show }
 })

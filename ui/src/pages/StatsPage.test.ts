@@ -20,10 +20,10 @@ import { router } from '@/router'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import { GROUPS } from '@/services/report'
 import { ME } from '@/services/stats/unionRaidFacts'
-import { useSheetsApi } from '@/stores/authStore'
+import { sheetsApi, useSheetsApi } from '@/stores/authStore'
 import { address, link, nav, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
-import { away, failing, fillSheet, nikkes, rows } from '@/testing/sheet'
+import { away, failing, fillSheet, holding, nikkes, rows } from '@/testing/sheet'
 
 // The 354th day of the year, and the 1,508th since launch.
 beforeEach(() => {
@@ -143,7 +143,8 @@ describe('the overview', () => {
       ]),
     )
     await period(app).setValue('2023')
-    await vi.waitFor(() => expect(notes(app)).toEqual([]))
+    await ready(app)
+    expect(notes(app)).toEqual([])
     expect(text(app.get('section[aria-label=Overview]'))).toBe('🫙Nothing logged')
     await period(app).setValue('2025')
     await vi.waitFor(() => expect(notes(app)[0]).toBe('🎰Pulls30all time 40'))
@@ -261,7 +262,8 @@ describe('the sections', () => {
   it('say when nothing at all is logged', async () => {
     const { app } = await openReport('/stats/special', SPECIAL)
     await period(app).setValue('2022')
-    await vi.waitFor(() => expect(notes(app)).toEqual([]))
+    await ready(app)
+    expect(notes(app)).toEqual([])
     expect(text(app.get('main'))).toMatch(/Nothing logged$/)
   })
 
@@ -284,4 +286,41 @@ describe('the sections', () => {
     await link(app, '← Report').trigger('click')
     await vi.waitFor(() => expect(address()).toBe('/stats'))
   })
+})
+
+it('counts a save, a fix and a refresh on the next visit', async () => {
+  const { app } = await openReport('/stats', ...PULLS, SPENDING)
+  expect(note(app, '🎰Pulls')).toContain('Pulls10')
+  // What a save in the app does: it writes, and the read cache forgets the tab.
+  await sheetsApi.batchUpdateValues(SOCIAL_TAB.spreadsheetId, [
+    { range: "'Social'!A3:C3", rows: [['2026-12-02', 5, 0]] },
+  ])
+  await router.push('/gacha/banners')
+  await router.push('/stats')
+  await ready(app)
+  expect(note(app, '🎰Pulls')).toContain('Pulls15')
+})
+
+it('sees a header fixed in the sheet when it tries again', async () => {
+  const { app } = await openReport('/stats/special', [
+    { ...SPECIAL_TAB, headers: SPECIAL_TAB.headers.map((h) => (h === 'boss' ? 'Boss' : h)) },
+    [],
+  ])
+  await says(app, 'has no header "boss"')
+  fillSheet(SPECIAL)
+  await press(app, 'Retry')
+  await ready(app)
+  expect(text(app.get('main'))).toContain('Kraken')
+})
+
+it('says that it reads when the period changes behind another read', async () => {
+  const { api, app } = await openReport('/stats/special', SPECIAL, ...PULLS, SPENDING)
+  const release = holding(api, 'Social')
+  await router.push('/stats')
+  await router.push('/stats/special')
+  await period(app).setValue('2025')
+  await vi.waitFor(() => expect(text(app.get('main [role=status]'))).toContain('Reading…'))
+  release()
+  await ready(app)
+  expect(period(app).element.value).toBe('2025')
 })

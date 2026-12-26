@@ -42,6 +42,16 @@ describe('reportStore', () => {
     expect(store.groups.pulls).toBeUndefined()
   })
 
+  it('drops the old figures at once when the period changes', async () => {
+    const store = useReportStore()
+    const api = spy()
+    await store.show('anomaly', api, NOW)
+    const done = store.setPeriod('2022', api, NOW)
+    expect(store.groups.anomaly.status).toBe('loading')
+    await done
+    expect(store.groups.anomaly.status).toBe('empty')
+  })
+
   it('keeps a failed group on error and loads it again on Retry', async () => {
     const store = useReportStore()
     const api = spy()

@@ -2,11 +2,11 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
 import type { SheetsApi } from '@/services/google/sheetsApi'
-import { memoRanges, readTabs } from '@/services/sheets/tabReader'
+import { MissingHeader, memoRanges, readTabs } from '@/services/sheets/tabReader'
 import { FACTS } from '@/services/stats/facts'
 import type { Breakdown, Fact, Values } from '@/services/stats/facts'
 import { rollValues } from '@/services/stats/roll'
-import { cachedSheetsApi } from '@/stores/authStore'
+import { cachedSheetsApi, readCache } from '@/stores/authStore'
 import { gameDay } from '@/utils/gameDay'
 
 // options: each filter's real options; pending: filters not all chosen yet, so no answer.
@@ -28,9 +28,21 @@ export type Card =
 
 export const useStatsStore = defineStore('stats', () => {
   const card = ref<Card>({ status: 'idle' })
-  // In-memory for the session, above the IndexedDB read cache: one read per header row and column.
-  const memo = memoRanges()
-  const load = (api: SheetsApi, fact: Pick<Fact, 'reads'>) => readTabs(api, fact.reads, memo)
+  // In-memory for one visit to a Stats page, above the IndexedDB read cache: one read per header row
+  // and column. The read cache forgets a tab after a save or a refresh, so each visit starts anew.
+  let memo = memoRanges()
+  const startVisit = () => void (memo = memoRanges())
+  async function load(api: SheetsApi, fact: Pick<Fact, 'reads'>) {
+    try {
+      return await readTabs(api, fact.reads, memo)
+    } catch (e) {
+      if (e instanceof MissingHeader) {
+        startVisit()
+        await readCache.dropTabs([e.tab])
+      }
+      throw e
+    }
+  }
 
   // Kept so Retry on a failed roll picks again instead of landing on a pending card.
   let lastPick: ((options: Options) => Values) | undefined
@@ -76,6 +88,7 @@ export const useStatsStore = defineStore('stats', () => {
 
   function retry(api?: SheetsApi, now?: Date) {
     if (card.value.status !== 'error') return
+    startVisit()
     return show(card.value.fact, api, card.value.values, lastPick, now)
   }
 
@@ -98,12 +111,12 @@ export const useStatsStore = defineStore('stats', () => {
     return show(card.value.fact, api, {}, (options) => rollValues(options, random), now)
   }
 
-  // Back to a blank page; the read cache stays for the session.
+  // Back to a blank page.
   function reset() {
     card.value = { status: 'idle' }
     lastPick = undefined
     turn++
   }
 
-  return { card, load, show, retry, setFilter, roll, rollFilters, reset }
+  return { card, startVisit, load, show, retry, setFilter, roll, rollFilters, reset }
 })

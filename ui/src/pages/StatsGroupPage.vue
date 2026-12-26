@@ -12,8 +12,8 @@ import { useReportStore } from '@/stores/reportStore'
 const store = useReportStore()
 const route = useRoute()
 const group = computed(() => GROUPS.find((g) => g.id === route.params.group))
-// Reads this section only when it is opened; a group already read is not read again.
-watch(group, (g) => g && store.show(g.id), { immediate: true })
+// Reads this section only when it is opened.
+watch(group, (g) => g && store.open(g.id), { immediate: true })
 </script>
 
 <template>

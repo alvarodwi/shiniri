@@ -12,13 +12,14 @@ export type RecapState =
   | { status: 'ready'; recap: Recap }
   | { status: 'error'; error: string }
 
-// The Recap page. Reads through the Facts loader (shared cache), computed fresh on every visit.
+// The Recap page. Reads through the Facts loader, anew on every visit.
 export const useRecapStore = defineStore('recap', () => {
   const stats = useStatsStore()
   const state = ref<RecapState>({ status: 'loading' })
 
   async function load(api: SheetsApi = cachedSheetsApi) {
     state.value = { status: 'loading' }
+    stats.startVisit()
     try {
       state.value = { status: 'ready', recap: recap(await stats.load(api, { reads: RECAP_READS })) }
     } catch (e) {

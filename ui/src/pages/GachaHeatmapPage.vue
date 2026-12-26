@@ -24,11 +24,9 @@ import { useGachaHeatmapStore } from '@/stores/gachaHeatmapStore'
 const store = useGachaHeatmapStore()
 const scrollers = ref<HTMLElement[]>([])
 
-const load = () =>
-  store
-    .show()
-    .then(() => nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth))))
-onMounted(load)
+const load = (read = store.show) =>
+  read().then(() => nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth))))
+onMounted(() => load(store.open))
 
 const VIEWS = [
   { value: 'pulls', label: 'Pulls' },
@@ -40,7 +38,10 @@ const pick = (v: string) => {
   store.view = v as Kind
   store.filter = ALL
 }
-watch(() => [store.view, store.filter], load)
+watch(
+  () => [store.view, store.filter],
+  () => load(),
+)
 
 const heatmap = computed(() => (store.state.status === 'ready' ? store.state.heatmap : null))
 const pct = (rate: number | null) => (rate === null ? '–' : `${(rate * 100).toFixed(2)}%`)
@@ -195,7 +196,7 @@ const most = computed(() => {
       class="flex flex-wrap items-center gap-2 text-sm"
     >
       <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
-      <button type="button" class="btn-tape focus" @click="load">
+      <button type="button" class="btn-tape focus" @click="load(store.open)">
         <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
       </button>
     </p>
