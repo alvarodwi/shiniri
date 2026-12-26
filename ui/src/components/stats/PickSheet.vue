@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 
 import SearchList from '@/components/stats/SearchList.vue'
 import SheetShell from '@/components/stats/SheetShell.vue'
@@ -15,11 +15,22 @@ const categories = CATEGORIES.filter((c) => FACTS.some((f) => f.category === c))
 const facts = computed(() => FACTS.filter((f) => !store.category || f.category === store.category))
 const pickTitle = (title: string) => store.pickFact(facts.value.find((f) => f.title === title)) // titles are unique per category
 const loading = computed(() => stats.card.status === 'loading')
+
+// What was tapped goes away with its step, and the focus with it. Esc only works from inside the sheet.
+const shell = useTemplateRef('shell')
+watch(
+  [() => store.sheet?.step, loading],
+  () => {
+    if (document.activeElement === document.body) shell.value?.dialog?.focus()
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
   <SheetShell
     v-if="store.sheet"
+    ref="shell"
     :title="store.sheet.step === 'category' ? 'Category' : (store.category ?? 'Fact')"
     label="Pick a fact"
     @close="store.closePicker()"
