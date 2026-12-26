@@ -1,19 +1,11 @@
-/// <reference types="node" />
-// Node APIs read the shots; the app tsconfig has no Node types.
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { describe, expect, it } from 'vitest'
 
 import { CASE_TEMPLATES } from './caseTemplates'
 import { findSlots, readCases, REF_PITCH } from './readCases'
+import { caseShot } from './readCases.fixture'
 
 import { CASE_SHOTS } from '@/../scripts/caseShots'
-import { decodePng } from '@/../scripts/png'
 import type { Pixels } from '@/services/screenshot/pixels'
-
-const load = (file: string): Pixels =>
-  decodePng(readFileSync(join(import.meta.dirname, '../../../scripts/case-shots', file)))
 
 // Fills a square of `side` reference pixels at (dx, dy) from slot k's anchor with flat grey.
 function smudge(img: Pixels, k: number, dx: number, dy: number, side: number): Pixels {
@@ -30,7 +22,7 @@ function smudge(img: Pixels, k: number, dx: number, dy: number, side: number): P
 describe('readCases', () => {
   for (const [file, shot] of Object.entries(CASE_SHOTS))
     it(`reads ${file}`, () => {
-      expect(readCases(load(file), CASE_TEMPLATES)).toEqual(
+      expect(readCases(caseShot(file), CASE_TEMPLATES)).toEqual(
         shot.cases.map(([hours, resource, count]) => ({ resource, hours, count })),
       )
     })
@@ -39,12 +31,14 @@ describe('readCases', () => {
 
   it('fills nothing when a count digit is smudged', () => {
     // Slot 11 is 1H core dust, x1010; the square covers its last digit.
-    expect(readCases(smudge(load(pc), 11, 67, -22, 20), CASE_TEMPLATES)).toMatch(/count unclear/)
+    expect(readCases(smudge(caseShot(pc), 11, 67, -22, 20), CASE_TEMPLATES)).toMatch(
+      /count unclear/,
+    )
   })
 
   it('fails when the cases are out of order', () => {
     // Copy slot 1 (24H core dust) over slot 2, so the same case shows twice.
-    const img = load(pc)
+    const img = caseShot(pc)
     const grid = findSlots(img)!
     const [a, b] = [grid.slots[1], grid.slots[2]]
     const data = Uint8Array.from(img.data)

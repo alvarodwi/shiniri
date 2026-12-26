@@ -5,7 +5,7 @@
 // shows. The parent owns the state and may refuse a pick (unsaved input); panels take the id
 // `${id}-panel-${value}`.
 import { useResizeObserver } from '@vueuse/core'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 const props = defineProps<{
   options: readonly { value: string; label: string; dirty?: boolean }[]
@@ -30,7 +30,7 @@ useResizeObserver(line, () => {
 })
 
 // Arrows step round the line, Home and End jump to its ends; the step also picks (automatic tabs).
-function onKey(e: KeyboardEvent) {
+async function onKey(e: KeyboardEvent) {
   const i = props.options.findIndex((o) => o.value === props.selected)
   const n = props.options.length
   const to = {
@@ -41,9 +41,10 @@ function onKey(e: KeyboardEvent) {
   }[e.key]
   if (to === undefined) return
   e.preventDefault()
-  const v = props.options[to].value
-  emit('pick', v)
-  document.getElementById(tabId(v))?.focus()
+  emit('pick', props.options[to].value)
+  // The parent may have refused, so the focus goes to the tab that is open now.
+  await nextTick()
+  document.getElementById(tabId(props.selected))?.focus()
 }
 </script>
 

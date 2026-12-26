@@ -36,6 +36,8 @@ type State = {
   autoName: string
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  reread: boolean
+  seen: number
   lastSaved: string | null
   remark: string | null
 }
@@ -49,6 +51,8 @@ export const useOtherStore = defineStore('other', {
     autoName: '',
     status: 'idle',
     error: null,
+    reread: false,
+    seen: 0,
     lastSaved: null,
     remark: null,
   }),

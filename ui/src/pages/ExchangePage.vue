@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -11,6 +10,7 @@ import { parseCopies } from '@/services/exchange/exchangeRows'
 import { SPARK } from '@/services/mileage/mileage'
 import { stageOf } from '@/services/overcore/overcore'
 import { useExchangeStore } from '@/stores/exchangeStore'
+import { usePullForm } from '@/stores/pullForm'
 import { EXCHANGE_SOURCES } from '@/types/exchange'
 import type { ExchangeSource } from '@/types/exchange'
 import { nikkeReason } from '@/utils/saveReason'
@@ -24,7 +24,7 @@ const SOURCE_ICON = {
 const store = useExchangeStore()
 const base = import.meta.env.BASE_URL
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>
@@ -39,7 +39,8 @@ onMounted(() => store.load())
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Exchange">
         <label for="exchange-date" class="field-label pt-1">Date</label>
         <input
@@ -47,6 +48,12 @@ onMounted(() => store.load())
           v-model="store.entry.date"
           type="date"
           class="input-line w-full"
+        />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="exchange"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
         />
         <label for="exchange-source" class="field-label pt-2">Source</label>
         <!-- A native select can't hold images, so the picked source's icon sits inside the field. -->
@@ -144,7 +151,7 @@ onMounted(() => store.load())
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

@@ -110,12 +110,14 @@ describe('anomalyStore', () => {
 
   it('writes gear drops to Gear in the same write', async () => {
     const { api, store } = await loaded(['date'])
-    fillModules(store)
     // Fallback defaults make every run Kraken 9; runs 1-3 become gear bosses.
     store.setBossOrStage(1, { boss: 'Ultra', stage: 7 })
     store.setBossOrStage(2, { boss: 'Ultra', stage: 7 })
     store.setRun(2, { dropped: false })
     store.setBossOrStage(3, { boss: 'Mirror Container', stage: 5 })
+    store.setBossOrStage(4, { boss: 'Kraken', stage: 9 })
+    // Last, since a change of boss clears the gear.
+    fillModules(store)
     await store.save(api)
     expect(api.batchUpdateValues).toHaveBeenCalledOnce()
     const [anomaly, t9] = api.batchUpdateValues.mock.calls[0][1]
@@ -145,7 +147,7 @@ describe('anomalyStore', () => {
     expect(api.batchUpdateValues).not.toHaveBeenCalled()
     expect(store.locked).toBe(true)
     expect(store.status).toBe('error')
-    expect(store.error).toBe(`Already logged for ${DATE}.`)
+    expect(store.error).toBe(`Already logged for ${DATE}, so nothing was saved.`)
   })
 
   it('clears the last success line when a later save fails', async () => {

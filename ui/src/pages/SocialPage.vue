@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import { usePullForm } from '@/stores/pullForm'
 import { useSocialStore } from '@/stores/socialStore'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useSocialStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 
 // Social pulls cost 10 social points each, so the pull count doubles as a points check.
 const points = computed(() => {
@@ -32,10 +34,17 @@ const points = computed(() => {
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
         <label for="social-date" class="field-label pt-1">Date</label>
         <input id="social-date" v-model="store.entry.date" type="date" class="input-line w-full" />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="social"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Pulls">
@@ -77,7 +86,7 @@ const points = computed(() => {
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

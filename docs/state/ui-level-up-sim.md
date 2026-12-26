@@ -59,8 +59,7 @@ through `simPace`; milestones are `levelStore.history`, so a save on the Level t
   does, and stop at 200 levels (`MAX_LEVELS`): `goalDate` (`Math.round`ed to a day, so it can sit a
   day after the sheet's, which truncates), `levelBy` (whole levels), `paceHorizon` (the by-date
   field's max). The Profile or typed synchro level never moves a date; it only sets the reach line
-  and the default goal. Today is `gameDay`, read again when the page becomes visible
-  (`useDocumentVisibility`).
+  and the default goal. Today is `useToday` (`utils/today.ts`).
 - `behind` counts from the last milestone too: expected = its level + whole levels since its date.
   An unlogged level-up reads as behind until it is logged (the Profile reading's date is when
   `watch` read it, not when the level landed).
@@ -74,7 +73,7 @@ through `simPace`; milestones are `levelStore.history`, so a save on the Level t
   last 90 days."), the By date field (`shiniri.outpost.byDate`, default today + 30, a stored day
   before today reads as the default) and "By 11 Jan 2027, around level 821.".
 - Without a head the note keeps a small "Pace" label: "Reading the level log…" while `levelStore`
-  loads, its error on a failed read, "Log two level-ups to see a pace." with fewer than two milestones.
+  loads, its error with "Read the sheet again" on a failed read, "Log two level-ups to see a pace." with fewer than two milestones.
 - Dates carry the year (`ui/src/utils/prettyDate.ts`).
 
 ## Gotchas and gaps
@@ -83,5 +82,5 @@ through `simPace`; milestones are `levelStore.history`, so a save on the Level t
   in the Goal note but gives the Pace note no date, since the date counts from the milestone
   (ADR 0024). Pinned by `levelUpSim.test.ts` as it stands, not a decision.
 - The mock's last milestone is older than today, so the mock shows "N behind pace"; the other
-  verdicts are in `levelUpSim.test.ts`. The loading and error states and the component are checked
-  by hand in mock mode.
+  verdicts are in `levelUpSim.test.ts`. The component is tested in `LevelUpSim.test.ts`, its loading and
+  error states in `OutpostPage.test.ts`.

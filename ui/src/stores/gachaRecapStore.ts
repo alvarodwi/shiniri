@@ -23,6 +23,7 @@ export const useGachaRecapStore = defineStore('gachaRecap', () => {
 
   async function load(api: SheetsApi = cachedSheetsApi) {
     state.value = { status: 'loading' }
+    stats.startVisit()
     try {
       const cols = await stats.load(api, { reads: GACHA_RECAP_READS })
       const [costumes, nikkes] = await Promise.allSettled([readCostumes(api), readNikkes(api)])

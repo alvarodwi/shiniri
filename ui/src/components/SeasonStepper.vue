@@ -12,7 +12,7 @@ const step = (by: number) => {
 </script>
 
 <template>
-  <div class="flex items-center justify-between" :aria-label="label">
+  <div role="group" class="flex items-center justify-between" :aria-label="label">
     <button
       type="button"
       class="focus press grid size-11 place-items-center disabled:opacity-35"

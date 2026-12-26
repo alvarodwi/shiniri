@@ -44,7 +44,7 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
 - Gear cards (`pages/GearPage.vue`, `GearCard.vue`): only the card being worked on is open. A finished
   card folds to one line (preview tile, `#n`, name, "Edit") that reopens on tap, with the same ✕ Remove beside it from item 2; finishing a card opens
   the first incomplete one, after a 900ms beat (none under reduced motion) so the last pick is
-  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it. Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
+  seen; it scrolls only if that card is off screen (`block: 'nearest'`, smooth), never to the top. A furnace sacrifice folds the same way (same beat, `FOLD_DELAY_MS` in `components/gear/fold.ts`), and sacrifice 2 opens once sacrifice 1 is whole, where a tape copies it into sacrifice 2; the result opens only after sacrifice 2 has folded, so nothing shifts under the tap that finished it (and stays when sacrifice 2 is opened again). Every fold and reveal eases the card's height over 240ms (`useHeightEase`, skipped under reduced motion), never a snap; the furnace result row hides its locked manufacturer; the target row echoes the picked name. After a save the page scrolls to the top, where the
   apricot saved note sits under the Day note and lists each saved piece and each furnace attempt (`lastSaved[].lines`). The save hint reads "Finish item K ›"
   and is a button that opens that card (or focuses the date). The hint's jump to the date is smooth and only if the field is off screen. A save error replaces it above Save (shown by
   `SaveButton`). Each card has one sr-only `h3` and one `role="status"` line; its previews are
@@ -57,8 +57,8 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   the pace over that stretch in the caption as days a level (dropped while a target is pencilled), a pencilled first
   level at the left end, and one dashed pencil tick to the target the form would save. The axis
   always ends at the form date; an unsavable level shows no pencil. The only level control is the
-  +5/+10/+15/+20 `TapGroup` chips (no typed box, no "Writes N rows" line: the pencil tick is the
-  preview). Exception: with nothing logged yet the chips have no base, so a number box (multiple of 5) takes the first level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
+  +5/+10/+15/+20 `TapGroup` chips (`levelChoices`: the next four milestones, so +3/+8/+13/+18 after a hand-typed 102; no typed box, no "Writes N rows" line: the pencil tick is the
+  preview). Exception: with nothing logged yet the chips have no base, so a "Synchro level" number box (multiple of 5) takes the first level. A log that can't be read says so and offers no level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
   as "Logged for 10 Dec 2026. Change" and opens its field on a tap, or already when it is not today
   or is invalid (dashed border and `aria-describedby` to the save-bar reason). Notes sit on one
   yellow note. The one reason Save is dead shows once in the save bar (error-styled via
@@ -75,7 +75,9 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   is in `ui-anomaly.md`):
   - Solo Raid: refuses a season already in column A (`isLogged`). `load` reads the tab once through `readTabs` (the
     season stepper, `nextSeason` and `pastBosses` all use it), while `isLogged` reads column A unformatted at save time.
-    `load` resets the season every time, so a season logged on another device moves the form on.
+    `load` resets the season every time, so a season logged on another device moves the form on. A save it refuses does not
+    load by itself (`refused`): the season on the other device may be this entry, and Save would log it again on the next number.
+    "Read the sheet again" moves on and keeps the input.
   - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
     Rejects a date before the last logged date.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.

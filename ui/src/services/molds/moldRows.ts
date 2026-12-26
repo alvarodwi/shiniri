@@ -97,16 +97,16 @@ export function towerGain(family: string, perfect: boolean, from: number, to: nu
 
 // Shards held per tower mold: the calibration, plus floors climbed between the Profile row at the
 // calibration date and the newest one, minus 50 per mold opened in Mold rows after that date.
-// Null when Profile has no row to start from. `upTo` (inclusive) reads the balance as of that day;
+// A mold whose tower has no floor to start from is left out; null when none has one. `upTo` (inclusive) reads the balance as of that day;
 // callers pass none before the calibration.
 export function towerShardsOf(
   mold: Table | undefined,
   profile: Table | undefined,
   upTo = '9999-12-31',
-): Record<TowerShardKey, number> | null {
+): Partial<Record<TowerShardKey, number>> | null {
   const days = datedRows(profile)
   const molds = datedRows(mold)
-  const out = {} as Record<TowerShardKey, number>
+  const out: Partial<Record<TowerShardKey, number>> = {}
   for (const key of Object.keys(TOWER_SHARDS_AT.shards) as TowerShardKey[]) {
     const family = key.split(' ')[0]
     const perfect = key.includes('Perfect')
@@ -116,7 +116,7 @@ export function towerShardsOf(
     )
     const base = floors.filter((f) => f.day <= TOWER_SHARDS_AT.date).at(-1)
     const now = floors.filter((f) => f.day <= upTo).at(-1)
-    if (!base || !now) return null
+    if (!base || !now) continue
     let opened = 0
     for (const r of molds)
       if (r.day > TOWER_SHARDS_AT.date && r.day <= upTo && r.text('moldType') === key)
@@ -126,7 +126,7 @@ export function towerShardsOf(
       towerGain(family, perfect, base.floor, now.floor) -
       opened * SHARDS_PER_PERFECT
   }
-  return out
+  return Object.keys(out).length ? out : null
 }
 
 // What the picker offers. Yellow Mold is retired: it stays in MOLD_TYPES for old rows and stats, but

@@ -12,7 +12,7 @@ kept mounted (`v-show`) so typed values survive a switch. `?tab=<gen|sim|level>`
 then dropped from the URL (like Raid's `?view=`); clicking a tab writes nothing to the URL. `/journal/level` and
 `/level` redirect to `?tab=level`. `OutpostPage.vue` owns the outpost level, the box counts, the sheet reads and
 the `levelStore` load (the form and the sim's Pace note share it); the sim only reads the counts, so boxes
-set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, so the
+set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, with "Read the sheet again", so the
 Level tab still logs.
 
 Paperback layout (DESIGN.md): running head and chapter title, the tabs as `ChapterTabs` (a centred contents
@@ -104,8 +104,7 @@ blur the field is reset to the kept value (`settle`). Stored counts and the goal
 - The Challenger inputs are placed by `Object.keys(CHALLENGER)`, so that object's key order (core
   dust, then battle data) must match the order of `RESOURCES` or the inputs land under the wrong
   columns. Nothing enforces it.
-- Not covered by tests: the stored `true` to `'boxes'` migration of the toggle key and
-  `OutpostPage.vue#growthWorth`. The pages and components are checked by hand in mock mode.
+- The page, its tabs and the screenshot read are tested in `OutpostPage.test.ts`, and the chart in `LevelChart.test.ts`.
 - The box images (`ui/public/img/items/cases/`: `challenger_box`, `cg_supply_box`, `growth_set_box`)
   have no entry in `docs/cdn-map.md`, and `cg_supply_box.webp` is currently a byte copy of
   `challenger_box.webp`.

@@ -45,7 +45,7 @@ for (const [label, c] of Object.entries(CURRENCY_ROWS))
   ROW_ART[label] = ROW_ART[`${label} spent`] = color(currencyArt(c))
 for (const t of MOLD_TYPES) {
   const art = color(moldArt(t))
-  ROW_ART[openedLabel(t)] = art
+  ROW_ART[openedLabel(t, 1)] = ROW_ART[openedLabel(t, 2)] = art
   if (t !== 'HQ Mold' && t !== 'Purple Mold' && t !== 'Yellow Mold') {
     ROW_ART[shardLabel(t)] = art
     ROW_ART[`${shardLabel(t)} spent`] = art
@@ -57,7 +57,7 @@ const total = computed(() => column.value?.pulls ?? 0)
 const shown = useCountUp(total)
 
 const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length) ?? false)
-// Images whose file is missing fall back to the text line.
+// Nikke names and costume ids whose image is missing: they fall back to the text line.
 const broken = ref(new Set<string>())
 </script>
 
@@ -85,7 +85,7 @@ const broken = ref(new Set<string>())
         <div class="flex items-end gap-3">
           <p class="count" aria-hidden="true">{{ shown }}</p>
           <p class="remark pb-2">
-            <span v-if="!quiet" class="sr-only">{{ total }} </span
+            <span v-if="!quiet" class="sr-only">{{ `${total} ` }}</span
             >{{
               quiet
                 ? `A quiet ${column.title.toLowerCase()}. `
@@ -118,12 +118,13 @@ const broken = ref(new Set<string>())
         <ul v-else class="strip">
           <li v-for="(n, i) in column.nikkes" :key="n.name" class="relative">
             <img
-              v-if="ready.icons[n.name]"
+              v-if="ready.icons[n.name] && !broken.has(n.name)"
               :src="ready.icons[n.name]"
               :alt="n.name"
               :title="n.name"
               class="photo-sticker block h-14 w-14"
               :style="stickerStyle(i)"
+              @error="broken.add(n.name)"
             />
             <span v-else class="ink-soft text-sm">{{ n.name }}</span>
             <span

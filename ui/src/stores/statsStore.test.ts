@@ -53,12 +53,15 @@ describe('statsStore', () => {
     expect(ranges(api)).toEqual(["'T'!1:1", "'T'!B:B"])
     expect(s.card).toMatchObject({ status: 'ready', answer: '3' })
   })
-  it('reads a tab once per session', async () => {
+  it('reads a tab once per visit', async () => {
     const api = fakeApi()
     const s = useStatsStore()
     await s.show(fact(), api)
     await s.show(fact({ id: 'g', compute: () => reply('7') }), api)
     expect(api.getValues).toHaveBeenCalledTimes(2)
+    s.startVisit()
+    await s.show(fact(), api)
+    expect(api.getValues).toHaveBeenCalledTimes(4)
   })
   it('shows 0 as an answer and null as no answer', async () => {
     const s = useStatsStore()

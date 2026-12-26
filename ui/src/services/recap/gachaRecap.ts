@@ -23,14 +23,21 @@ import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
 import { datedRows, num, text } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatMoney, formatSigned, formatSignedShort } from '@/services/stats/format'
+import {
+  formatCount,
+  formatMoney,
+  formatPlural,
+  formatSigned,
+  formatSignedShort,
+} from '@/services/stats/format'
 import type { ReadCell } from '@/types/sheet'
 
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
 export const shardLabel = (type: string) =>
   type === 'HQ Perfect Mold' ? 'HQ shards' : `${type.replace(' Mold', '')} shards`
-// The Molds opened row of a mold type: "HQ Molds opened".
-export const openedLabel = (type: string) => `${type.replace(/Mold$/, 'Molds')} opened`
+// The Molds opened row of a mold type: "HQ Molds opened", or "HQ Mold opened" for one.
+export const openedLabel = (type: string, n: number) =>
+  `${n === 1 ? type : type.replace(/Mold$/, 'Molds')} opened`
 // Opening one of these costs SHARDS_PER_PERFECT of its own shards (a normal HQ open gives shards instead).
 const spendsShards = (type: string) =>
   type === 'HQ Perfect Mold' ||
@@ -175,7 +182,9 @@ function column(
     from === undefined || to === undefined ? [] : net(label, from, to)
   const towerFrom = towerShardsOf(cols.Mold, cols.Profile, base.day)
   const towerTo = towerShardsOf(cols.Mold, cols.Profile, latest.day)
-  const moldsOpened = [...opened].filter(([, n]) => n).map(([t, n]) => happened(openedLabel(t), n))
+  const moldsOpened = [...opened]
+    .filter(([, n]) => n)
+    .map(([t, n]) => happened(openedLabel(t, n), n))
   const shards = [
     ...shardRow('HQ shards', hqShardsOf(cols.Mold, base.day), hqShardsOf(cols.Mold, latest.day)),
     ...Object.keys(towerTo ?? {}).flatMap((k) =>
@@ -191,10 +200,21 @@ function column(
   ]
 
   // Shown whenever there were pulls, 0 SSRs included, so the rows add up to the headline.
-  const ssr = (name: string, cols_: Cols, rows: { i: number }[], unit = 'pulls'): RecapRow[] => {
+  const ssr = (
+    name: string,
+    cols_: Cols,
+    rows: { i: number }[],
+    unit = 'pull',
+    units = 'pulls',
+  ): RecapRow[] => {
     const n = sumOf(cols_, 'pulls', rows)
     return n
-      ? [happened(`SSR from ${name}, ${formatCount(n)} ${unit}`, sumOf(cols_, 'totalSsr', rows))]
+      ? [
+          happened(
+            `SSR from ${name}, ${formatPlural(n, unit, units)}`,
+            sumOf(cols_, 'totalSsr', rows),
+          ),
+        ]
       : []
   }
   // One row per source; Exchange and Extra write one row per copy.
@@ -204,7 +224,9 @@ function column(
       const source = text(tab?.source?.[r.i])
       if (source) by.set(source, (by.get(source) ?? 0) + 1)
     }
-    return [...by].map(([source, n]) => happened(`Copies from ${source}`, n))
+    return [...by].map(([source, n]) =>
+      happened(`${n === 1 ? 'Copy' : 'Copies'} from ${source}`, n),
+    )
   }
   const recruitPulls = [cols.Social, cols.Event, cols.Ordinary].reduce(
     (n, tab, k) => n + sumOf(tab, 'pulls', [social, event, ordinary][k]),
@@ -214,7 +236,7 @@ function column(
     ...ssr('Social', cols.Social, social),
     ...ssr('Event', cols.Event, event),
     ...ssr('Ordinary', cols.Ordinary, ordinary),
-    ...ssr('molds', cols.Mold, mold, 'opened'),
+    ...ssr('molds', cols.Mold, mold, 'opened', 'opened'),
     ...copies(cols.Exchange, exchange),
     ...copies(cols.Extra, extra),
   ]

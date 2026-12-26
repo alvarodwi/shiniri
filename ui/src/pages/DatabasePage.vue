@@ -128,7 +128,7 @@ function view(n: Nikke) {
 
 // 1-based place of the open Nikke in the filtered order, for the "3 of 41" line.
 const pos = computed(() =>
-  picked.value ? results.value.findIndex((n) => n.resourceId === picked.value!.resourceId) + 1 : 0,
+  picked.value ? results.value.findIndex((n) => n.nameCode === picked.value!.nameCode) + 1 : 0,
 )
 function step(by: number) {
   const next = results.value[pos.value - 1 + by]
@@ -157,7 +157,18 @@ onMounted(() => {
       {{ nikkes.status === 'loading' ? 'Reading the Nikkes' : '' }}
     </p>
 
-    <p v-if="nikkes.error" role="alert" class="text-accent-ink px-4 py-2">{{ nikkes.error }}</p>
+    <div v-if="nikkes.error" role="alert" class="px-4 py-2">
+      <p class="text-accent-ink">Couldn't read the Nikkes. Try again.</p>
+      <p class="ink-soft text-sm">{{ nikkes.error }}</p>
+      <button
+        type="button"
+        class="btn-tape focus mt-3 disabled:opacity-45"
+        :disabled="nikkes.status === 'loading'"
+        @click="nikkes.load()"
+      >
+        Try again
+      </button>
+    </div>
     <p v-if="nikkes.status === 'loading' && !nikkes.nikkes.length" class="ink-soft px-4 py-8">
       Reading the Nikkes…
     </p>
@@ -220,7 +231,7 @@ onMounted(() => {
           <div class="stage">
             <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
             <!-- Only a Nikke with costumes has something to pick; the row stays so the dialog keeps its height. -->
-            <ul class="skins flex gap-2 overflow-x-auto">
+            <ul class="skins viewer-scroll flex gap-2 overflow-x-auto">
               <li v-for="s in strip.length > 1 ? strip : []" :key="s.skin" class="w-11 shrink-0">
                 <button
                   type="button"
@@ -271,7 +282,13 @@ onMounted(() => {
               </span>
             </div>
             <ul class="icons relative flex justify-center gap-2">
-              <li v-for="k in ATTRS" :key="k" :title="attrLabel(k, picked[k])" class="icon-slot">
+              <li
+                v-for="k in ATTRS"
+                v-show="picked[k]"
+                :key="k"
+                :title="attrLabel(k, picked[k])"
+                class="icon-slot"
+              >
                 <AttrIcon
                   :src="attrIcon(k, picked[k])"
                   :alt="`${k}: ${picked[k]}`"

@@ -5,10 +5,10 @@ long a manufacturer tower takes to give N shards. It writes nothing. Code: `ui/s
 `ui/src/services/modes/modes.ts` (reads), `ui/src/services/modes/simulate.ts` (the simulation),
 `ui/src/services/tower/rotation.ts` (open weekdays, `DAILY_LIMIT`, `FLOOR_CAP`).
 
-**Progress.** Each value is the newest non-blank cell of its `Profile` column (`normalCampaign`, `hardCampaign`, `tribeTower`, `<corp>Tower`). Tower floors show against the cap, as two sections. Campaign is its own yellow note with Normal and Hard only (Easy is not shown): the chapter big in the mincho with a pencil underline, the stage small beside it, "No data" when blank. Towers is the pink note, a missing floor reads "No data" with no track: Tribe and each tower as a dotted track filled in ink as far as the floor has climbed, its mold riding the head (an emoji castle for Tribe), the floors to go and a percent. The fill runs once on load, none under reduced motion.
+**Progress.** Each value is the newest non-blank cell of its `Profile` column (`normalCampaign`, `hardCampaign`, `tribeTower`, `<corp>Tower`). Tower floors show against the cap, as two sections. Campaign is its own yellow note with Normal and Hard only (Easy is not shown): the chapter big in the mincho with a pencil underline, the stage small beside it, "No data" when blank. Towers is the pink note, a missing floor reads "No data" with no track: Tribe and each tower as a dotted track filled in ink as far as the floor has climbed, its mold riding the head (an emoji castle for Tribe), the floors to go and a percent (100% only when it is cleared). The fill runs once on load, none under reduced motion.
 
 **Shards held.** From `towerShardsOf` (the Molds page's count), so the two pages agree. A tower with no
-usable `Profile` floor reads "No data".
+usable `Profile` floor reads "No data", and the others keep theirs.
 
 **Simulation.** The target is molds, not shards: 50 shards a mold (`SHARDS_PER_MOLD`), picked with a slider,
 steppers and 1/5/10/All shortcuts, default 1. The slider's top is `most`, the largest `moldCeiling`
@@ -18,7 +18,7 @@ start is fully cleared (3 floors), shards come from `towerGain`, a floor at a ti
 crosses N is exact. Result: "Held" (already held), a date with "floor N, in D days" (or "today")
 below it, or "Out of reach". The start is the latest
 `Profile` row's day (Profile is pooled before the tower run, so that day's clears still count). When
-that row is older than today the days between are unknown, so the start is today and the page says when
+that row is older than today (`useToday`) the days between are unknown, so the start is today and the page says when
 `Profile` was last pooled. Future cap raises are not modelled.
 
 **Floor cap.** `FLOOR_CAP` is a constant bumped by hand: 1550 for manufacturer towers, 1650 for Tribe,

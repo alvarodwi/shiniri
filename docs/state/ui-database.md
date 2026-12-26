@@ -18,13 +18,13 @@ Pure database: no `RosterLog` join, no owned state for Nikkes. Nothing is writte
 
 ## Invariants and rules
 
-- List: newest `releaseDate` first, undated last, stable. 24 cards at a time through `useNearBottom` (`utils/nearBottom.ts`, a scroll listener; IntersectionObserver never fired on Firefox mobile), `BackToTop`,
-  `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows the name in a dashed slot. The five attribute icons sit under the name.
+- List: newest `releaseDate` first, undated last, stable. Text that isn't a date counts as undated (`cellToDateOrBlank`). 24 cards at a time through `useNearBottom` (`utils/nearBottom.ts`, a scroll listener; IntersectionObserver never fired on Firefox mobile), `BackToTop`,
+  `.photo-sticker` print of `mi/mi_c{rid}_00_s.webp` tilted by `stickerStyle(nameCode)`. Missing art shows the name in a dashed slot. The five attribute icons sit under the name; a blank attribute shows no icon, here or in the viewer.
 - Viewer: a `PrintViewer` (native `<dialog>`: focus trap, Esc, inert page; shared with Costumes, see
   `ui-costumes-banners.md`, as are `PrintTile` for the grid prints and `usePaged` for the batches). Large art `full/c{rid}_{skin}.webp`, a strip of skins
   (base always owned, unowned dimmed with grade and `priceUsd`), the five attribute icons as stickers under the figure's
   feet, a rarity seal and Limited / Overspec stamps. The figure is placed by its drawn pixels (`measure`, `BASELINE`),
-  not its canvas. A missing `full` file leaves the text only. A failed costume read leaves base skins only.
+  not its canvas. A missing `full` file leaves the text only. A failed costume read leaves base skins only. A failed read of the Nikkes shows its message with "Try again".
   The note names the skin on show (costume name, grade; unowned adds `not owned` and its price), since the strip has
   no text. Arrow keys, a swipe and the ‹ › tapes step through the filtered results (the skin resets to base); the
   footer is `components/ViewerFooter.vue`, shared with Costumes. Skin thumbnails have a 44px hit area.

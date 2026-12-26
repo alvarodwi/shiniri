@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import { FOLD_DELAY_MS, calm } from '@/components/gear/fold'
 import GearCard from '@/components/gear/GearCard.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -175,9 +176,21 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
       <h2 class="page-title text-center">Gear</h2>
     </header>
 
-    <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <StickyNote
+      :index="0"
+      class="mt-5 flex flex-col gap-2"
+      aria-label="Day"
+      :inert="store.status === 'saving'"
+    >
       <label for="gear-date" class="field-label pt-1">Date</label>
       <input id="gear-date" v-model="store.date" type="date" class="input-line w-full" />
+      <DayNote
+        v-model:date="store.date"
+        form="gear"
+        :dirty="store.isDirty"
+        :saving="store.status === 'saving'"
+      />
       <span class="field-label pt-2">Source</span>
       <TapGroup
         label="Source"
@@ -210,7 +223,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
       </p>
     </StickyNote>
 
-    <div class="flex flex-col gap-5 pt-6">
+    <div class="flex flex-col gap-5 pt-6" :inert="store.status === 'saving'">
       <GearCard
         v-for="(card, i) in store.activeCards"
         :key="i"
@@ -240,7 +253,12 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
     </div>
 
     <div class="savebar">
-      <p v-if="undo" role="status" class="ink-soft flex items-center justify-between gap-2 text-sm">
+      <p
+        v-if="undo"
+        :inert="store.status === 'saving'"
+        role="status"
+        class="ink-soft flex items-center justify-between gap-2 text-sm"
+      >
         {{ undo.msg }}
         <button
           type="button"

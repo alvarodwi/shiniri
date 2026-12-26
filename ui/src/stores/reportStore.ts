@@ -19,8 +19,8 @@ const currentYear = () => gameDay(new Date()).slice(0, 4)
 
 const DEFS: GroupDef[] = [HERO, ...GROUPS]
 
-// The Stats report. A group loads when the page asks for it (it nears the viewport), stays loaded,
-// and is recomputed from the cached columns when the period changes. Not kept between visits.
+// The Stats report. Opening a page reads its group anew; a period change recomputes it from the columns
+// of that visit.
 export const useReportStore = defineStore('report', () => {
   const stats = useStatsStore()
   const period = ref(currentYear())
@@ -52,11 +52,20 @@ export const useReportStore = defineStore('report', () => {
 
   async function settle(id: string, api: SheetsApi, now: Date) {
     const def = DEFS.find((g) => g.id === id)!
+    let state: GroupState
     try {
-      groups.value[id] = await compute(def, api, now)
+      state = await compute(def, api, now)
     } catch (e) {
-      groups.value[id] = { status: 'error', error: e instanceof Error ? e.message : String(e) }
+      state = { status: 'error', error: e instanceof Error ? e.message : String(e) }
     }
+    if (groups.value[id]) groups.value[id] = state // unless its page was left meanwhile
+  }
+
+  // A page of the report opens on this group; the others are read when theirs opens.
+  function open(id: string, api?: SheetsApi, now?: Date) {
+    stats.startVisit()
+    groups.value = {}
+    return show(id, api, now)
   }
 
   // No-op while loading or once loaded; an errored group loads again (Retry).
@@ -72,13 +81,10 @@ export const useReportStore = defineStore('report', () => {
     const loaded = Object.entries(groups.value).filter(
       ([, s]) => s.status === 'ready' || s.status === 'empty',
     )
+    // The figures of the old period go at once: another group may be read first.
+    for (const [id] of loaded) groups.value[id] = { status: 'loading' }
     await Promise.all(loaded.map(([id]) => queued(() => settle(id, api, now))))
   }
 
-  function reset() {
-    groups.value = {}
-    period.value = currentYear()
-  }
-
-  return { period, groups, show, setPeriod, reset }
+  return { period, groups, open, show, setPeriod }
 })

@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import LevelChart from '@/components/level/LevelChart.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
+import { LEVEL_STEP } from '@/config/limits'
+import { levelChoices } from '@/services/level/levelRows'
 import { useLevelStore } from '@/stores/levelStore'
-import { gameDay } from '@/utils/gameDay'
 import { prettyDate } from '@/utils/prettyDate'
+import { useToday } from '@/utils/today'
 
 const store = useLevelStore()
+const today = useToday()
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 
@@ -19,12 +22,16 @@ const day = (iso: string) => Date.parse(iso) / 86_400_000
 // Most saves are for today, so the date shows as a line and opens its field on a tap.
 const editingDate = ref(false)
 const showDateField = computed(
-  () => editingDate.value || store.date !== gameDay() || !!store.dateProblem,
+  () => editingDate.value || store.date !== today.value || !!store.dateProblem,
 )
 
+// A failed first read is not an empty log.
+const unread = computed(() => store.reread && store.last === null)
+
 const logged = computed(() => {
+  if (unread.value) return "Couldn't read the level log, so the last level is unknown."
   if (store.last === null) return 'Nothing logged yet.'
-  const ago = store.lastDate ? Math.round(day(gameDay()) - day(store.lastDate)) : -1
+  const ago = store.lastDate ? Math.round(day(today.value) - day(store.lastDate)) : -1
   const when = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`
   return `Last logged: ${store.last}${store.lastDate ? ` on ${prettyDate(store.lastDate)}${ago >= 0 ? ` (${when})` : ''}` : ''}.`
 })
@@ -42,29 +49,22 @@ const reason = computed(() =>
 )
 const isProblem = computed(() => store.status !== 'saved')
 
-// The legal jumps, one tap each: +5 up to the cap.
-const jumps = computed(() =>
-  store.last === null
+// The legal jumps, one tap each, by what they really gain: +5 up to the cap.
+const jumps = computed(() => {
+  const { last } = store
+  return last === null
     ? []
-    : Array.from({ length: LEVEL_MAX_JUMP / LEVEL_STEP }, (_, i) => {
-        const n = (i + 1) * LEVEL_STEP
-        return { value: String(store.last! + n), label: `+${n}` }
-      }),
-)
+    : levelChoices(last).map((level) => ({ value: String(level), label: `+${level - last}` }))
+})
 
 // An emptied box reads as NaN; null keeps Save disabled without a misleading number.
 function setTarget(input: HTMLInputElement) {
-  store.target = input.value === '' ? null : Number(input.value)
-  store.edited()
+  store.pick(input.value === '' ? null : Number(input.value))
 }
 // A typed level that is not a multiple of 5 rounds up when the box loses focus.
 function snap() {
   const t = store.target
   if (t !== null && t > 0 && t % LEVEL_STEP) store.target = Math.ceil(t / LEVEL_STEP) * LEVEL_STEP
-}
-function pick(v: string) {
-  store.target = Number(v)
-  store.edited()
 }
 </script>
 
@@ -82,19 +82,25 @@ function pick(v: string) {
         class="pt-5"
       />
 
-      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
-        <span v-if="jumps.length" class="field-label pt-1">Levels gained</span>
-        <label v-else for="level-target" class="field-label pt-1">Levels gained</label>
+      <!-- Closed while it saves: the form starts over once the write lands. -->
+      <StickyNote
+        :index="0"
+        class="mt-5 flex flex-col gap-2"
+        aria-label="Level"
+        :inert="store.status === 'saving'"
+      >
+        <span v-if="jumps.length || unread" class="field-label pt-1">Levels gained</span>
+        <label v-else for="level-target" class="field-label pt-1">Synchro level</label>
         <TapGroup
           v-if="jumps.length"
           :options="jumps"
           :selected="store.target === null ? null : String(store.target)"
           label="Levels gained"
-          @pick="pick"
+          @pick="store.pick(Number($event))"
         />
         <!-- Only the first level ever logged is typed; after that the chips cover every legal jump. -->
         <input
-          v-else
+          v-else-if="!unread"
           id="level-target"
           :value="store.target ?? ''"
           type="number"
@@ -126,6 +132,12 @@ function pick(v: string) {
           Logged for {{ prettyDate(store.date) }}.
           <button type="button" class="focus underline" @click="editingDate = true">Change</button>
         </p>
+        <DayNote
+          v-model:date="store.date"
+          form="level"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
         <label for="level-note" class="field-label pt-2">Notes</label>
         <input
           id="level-note"

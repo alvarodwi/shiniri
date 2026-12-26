@@ -6,14 +6,14 @@ import type { Banner } from '@/services/banner/banners'
 import { nikkeIcon } from '@/services/nikke/nikkeDatabase'
 import { daysBetween } from '@/services/stats/rules'
 import { useBannersStore } from '@/stores/bannersStore'
-import { gameDay } from '@/utils/gameDay'
 import { NOTE_COLORS, stickerStyle } from '@/utils/sticker'
+import { useToday } from '@/utils/today'
 
 const store = useBannersStore()
-const today = gameDay()
-const coming = computed(() => comingUp(store.banners, today))
-const live = computed(() => coming.value.filter((b) => b.start <= today))
-const next = computed(() => coming.value.filter((b) => b.start > today))
+const today = useToday()
+const coming = computed(() => comingUp(store.banners ?? [], today.value))
+const live = computed(() => coming.value.filter((b) => b.start <= today.value))
+const next = computed(() => coming.value.filter((b) => b.start > today.value))
 
 const key = (b: Banner) => `${b.resourceId}-${b.start}`
 // Cards whose image file is missing; the initial shows instead of a broken image.
@@ -52,10 +52,14 @@ const sharedWindow = computed(() => {
   return all ? `${range}, ${all}` : range
 })
 
-const bill = computed(() => [
-  { title: 'Now showing', banners: live.value, offset: 0 },
-  { title: 'Coming soon', banners: next.value, offset: live.value.length },
-])
+// Nothing on the bill until a read worked: "nothing running" would be a guess.
+const bill = computed(() => {
+  if (!store.banners) return []
+  return [
+    { title: 'Now showing', banners: live.value, offset: 0, coming: false },
+    { title: 'Coming soon', banners: next.value, offset: live.value.length, coming: true },
+  ]
+})
 
 onMounted(() => store.load())
 </script>
@@ -75,19 +79,26 @@ onMounted(() => store.load())
       </button>
     </div>
 
+    <div v-if="store.error" role="alert" class="pt-5">
+      <p class="text-accent-ink">Couldn't read the banners.</p>
+      <p class="ink-soft text-sm">{{ store.error }}</p>
+      <button type="button" class="btn-tape focus mt-3" @click="store.load()">Try again</button>
+    </div>
+    <p v-else-if="!store.banners" role="status" class="ink-soft py-8">Reading the banners…</p>
+
     <!-- A theatre programme set like a contents page: each banner a line whose dotted leaders run
          to the day it ends (now showing) or starts (coming soon). -->
     <section
       v-for="part in bill"
       :key="part.title"
       class="pt-7"
-      :aria-labelledby="`bill-${part.offset ? 'next' : 'live'}`"
+      :aria-labelledby="`bill-${part.coming ? 'next' : 'live'}`"
     >
-      <h3 :id="`bill-${part.offset ? 'next' : 'live'}`" class="running-head text-center">
+      <h3 :id="`bill-${part.coming ? 'next' : 'live'}`" class="running-head text-center">
         <span aria-hidden="true">— </span>{{ part.title }}<span aria-hidden="true"> —</span>
       </h3>
       <p
-        v-if="!part.offset && sharedWindow"
+        v-if="!part.coming && sharedWindow"
         class="font-hand ink-soft mt-1 text-center text-sm font-semibold tabular-nums"
       >
         {{ sharedWindow }}
@@ -128,11 +139,11 @@ onMounted(() => store.load())
               <span class="min-w-0 font-bold">{{ b.name }}</span>
               <span class="leader" aria-hidden="true" />
               <time
-                :datetime="part.offset ? b.start : b.end"
+                :datetime="part.coming ? b.start : b.end"
                 class="whitespace-nowrap tabular-nums"
               >
-                <span class="sr-only">{{ part.offset ? 'from' : 'until' }} </span>
-                {{ day(part.offset ? b.start : b.end) }}
+                <span class="sr-only">{{ part.coming ? 'from' : 'until' }} </span>
+                {{ day(part.coming ? b.start : b.end) }}
               </time>
             </span>
             <!-- A day or less left gets the proofreader's wavy ink underline. -->
@@ -140,17 +151,17 @@ onMounted(() => store.load())
               <span
                 :class="{
                   'ink underline decoration-wavy decoration-[1.5px] underline-offset-[4px]':
-                    !part.offset && daysBetween(today, b.end) <= 1,
+                    !part.coming && daysBetween(today, b.end) <= 1,
                 }"
                 >{{ bannerTag(b, today) }}</span
-              ><template v-if="part.offset"> · until {{ day(b.end) }}</template>
+              ><template v-if="part.coming"> · until {{ day(b.end) }}</template>
             </span>
           </span>
         </li>
       </ul>
 
       <!-- Nothing announced: the next act is left blank on the bill. -->
-      <div v-else-if="part.offset" class="mt-2 grid grid-cols-[4rem_1fr] items-center gap-3.5 py-3">
+      <div v-else-if="part.coming" class="mt-2 grid grid-cols-[4rem_1fr] items-center gap-3.5 py-3">
         <span class="relative block" aria-hidden="true">
           <span class="photo-slot ink-soft grid aspect-[3/4] w-16 place-items-center text-xl"
             >?</span
@@ -169,7 +180,7 @@ onMounted(() => store.load())
     </section>
 
     <p
-      v-if="!next.length"
+      v-if="store.banners && !next.length"
       class="font-hand ink-soft mt-5 mr-2 rotate-[-3deg] self-end text-sm font-semibold"
     >
       the calendar updates on patch day

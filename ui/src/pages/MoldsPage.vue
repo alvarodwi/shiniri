@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
@@ -17,6 +18,7 @@ import {
   moldType,
 } from '@/services/molds/moldRows'
 import { useMoldsStore } from '@/stores/moldsStore'
+import { usePullForm } from '@/stores/pullForm'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useMoldsStore()
@@ -59,7 +61,7 @@ const short = computed(
     store.entry.names.length < amount.value,
 )
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>
@@ -74,10 +76,17 @@ onMounted(() => store.load())
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Mold">
         <label for="molds-date" class="field-label pt-1">Date</label>
         <input id="molds-date" v-model="store.entry.date" type="date" class="input-line w-full" />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="molds"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
         <label for="molds-family" class="field-label pt-2"><GlossText text="Mold" hover /></label>
         <select
           id="molds-family"
@@ -159,7 +168,7 @@ onMounted(() => store.load())
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

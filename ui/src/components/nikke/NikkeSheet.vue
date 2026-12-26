@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
@@ -49,11 +50,12 @@ function onEnter(e: KeyboardEvent) {
   if (results.value.length === 1) tap(results.value[0].name)
 }
 
-// Esc only fires from inside the dialog, so focus it on open and hand focus back on close. The page
-// behind stops scrolling meanwhile.
+// Focus moves into the dialog on open and back on close. The page behind stops scrolling meanwhile.
 // shortcut: no focus trap, Tab can leave the dialog; add one if keyboard use matters.
 const dialog = ref<HTMLElement | null>(null)
 const scroller = ref<HTMLElement | null>(null)
+// On the window: the focus falls to the page when the pressed button goes away with its pick.
+useEventListener(window, 'keydown', (e) => e.key === 'Escape' && emit('close'))
 const opener = document.activeElement as HTMLElement | null
 onMounted(() => {
   dialog.value?.focus()
@@ -77,7 +79,6 @@ onBeforeUnmount(() => {
       aria-modal="true"
       aria-label="Pick Nikke"
       class="sheet-panel paper ink relative mx-auto flex h-[88dvh] w-full max-w-xl flex-col rounded-t-[6px] shadow-[0_-8px_24px_rgb(0_0_0/0.3)] outline-none"
-      @keydown.esc="emit('close')"
     >
       <div class="px-4 pt-4 pb-3">
         <div class="flex items-center justify-between gap-2">
@@ -114,6 +115,7 @@ onBeforeUnmount(() => {
                   :src="trayIcon(name)!"
                   alt=""
                   class="photo-sticker block size-12"
+                  @error="broken.add(byName.get(name)!.resourceId)"
                 />
                 <span v-else class="photo-slot grid size-12 place-items-center">
                   {{ name.charAt(0) }}

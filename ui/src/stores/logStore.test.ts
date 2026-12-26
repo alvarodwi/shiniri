@@ -141,6 +141,19 @@ describe('logStore', () => {
     expect(store.sections[0].error).toBeNull()
     expect(store.sections[0].entries).toHaveLength(40)
   })
+  it('reads a sheet again that was opened while it still read older saves from before a refresh', async () => {
+    const api = fakeApi({ p: 3, g: 45 })
+    const store = useLogStore()
+    await store.open('Gacha', api, SHEETS)
+    const older = store.more('Gacha', api, SHEETS)
+    store.reset()
+    store.active = 'Gacha'
+    await store.open('Gacha', api, SHEETS)
+    await older
+    expect(store.sections[1]).toMatchObject({ loaded: true, busy: false })
+    expect(store.sections[1].entries).toHaveLength(20)
+    expect(hasMore(store.sections[1])).toBe(true)
+  })
   it('reset keeps entries on show but makes the next open reread', async () => {
     const api = fakeApi({ p: 3, g: 3 })
     const store = useLogStore()

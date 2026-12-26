@@ -19,9 +19,12 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
     full daily limit (5, or 10 on a double day).
 - Gear rows exist only when the run can drop gear (`needsGear`): not Kraken, and dropped (stage
   9 always drops). `toRow` blanks gear otherwise.
+- Changing a run's boss clears its picked gear, half a pick included, since another boss drops another piece
+  (`applyToRun`, and `RunCard` keys `GearGrid` by boss). A stage or drop change keeps it.
 - Double day is a toggle, not optional runs (ADR 0022). Turning it off only hides runs 6 to
   10 (`activeRuns` slices); their edits stay in the store and return when it is turned back on. The
-  locked view's "Open the sheet" link shows from `sm` up only. Changing the date only re-reads the day (`readDay`); the drafted runs stay in the store.
+  locked view's "Open the sheet" link shows from `sm` up only. Changing the date only re-reads the day (`openDay`); the drafted runs stay in the store. A day that can't be read shows the
+  error and no logged runs, and a save refused because the day is logged says so above the logged runs. Either message goes with its day.
   Boss and stage are carried forward in `components/anomaly/RunCard.vue` (`.set-once`, short boss
   names in a `TapGroup`). Dropped is a Dropped / No drop `TapGroup` pair, Double day a one-option toggle; stage 9 shows
   "Stage 9 always drops." is dropped, no note. The summary reads "Stage N · drops <item>", then, once the run is whole (`isRunComplete`), a check
@@ -38,12 +41,13 @@ gear picker it shares with Gear is in `ui-journal.md`. All paths are under `ui/s
   to run k, or runs 2k-1 and 2k on a double reward day. `anomalyStore.applyScreenshot` sets only
   `doubleDay` and every run's `modules`, without marking runs touched. Any unclear match fills nothing
   and the dialog keeps the reason. Tests: `readScreenshot.test.ts` on the fixtures in
-  `services/anomaly/fixtures/`, `anomalyStore.test.ts`.
+  `services/anomaly/fixtures/` (`frame` in `readScreenshot.fixture.ts` turns one into pixels), `anomalyStore.test.ts`,
+  `ScreenshotDialog.test.ts` and, end to end, `AnomalyPage.test.ts`.
 - Save bar (`pages/AnomalyPage.vue`): the "Pick the gear for run N ›" hint (above the button, ADR 0021) scrolls to that run
-  (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>"),
+  (`id="run-N"`), the save error sits above the button (which then reads "Try again: Save N runs for <date>" after a failed save),
   and the "Saved ..." note sits at the top of the page and eases into view (`nearest`, after a beat) after each save. No scroll here is instant or centred, except under reduced motion. A pick that
   completes a run's gear scrolls to the next run still needing gear. The save label and the locked summary show
-  the date as "10 Dec 2026" (`prettyDate`).
+  the date as "10 Dec 2026" (`forDate`); with the date cleared it names no date, asks for one, and the locked view has no "Log the next day".
 - Total reward (`components/anomaly/DayTotal.vue`): modules, then gear with identical pieces stacked as ×N,
   in the order of the game's Total Reward screen. It adds up Anomaly sheet rows (`dayTotal` in `anomalyRows.ts`).
   The form shows it after the last run, fed the `toRow` output a save would write, with a dashed

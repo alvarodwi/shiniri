@@ -17,6 +17,15 @@ export type TabRead = {
   columns: string[]
   optional?: string[]
 }
+// The sheet has no such header. Whoever keeps reads must forget this tab's, or a header fixed since is
+// never seen.
+export class MissingHeader extends Error {
+  readonly tab: string
+  constructor(tab: string, header: string) {
+    super(`Tab ${tab} has no header "${header}".`)
+    this.tab = tab
+  }
+}
 // Fetches ranges of one spreadsheet, unformatted, in request order.
 export type ReadRanges = (api: SheetsApi, id: string, ranges: string[]) => Promise<ReadCell[][][]>
 
@@ -28,7 +37,7 @@ export const readRanges: ReadRanges = (api, id, ranges) =>
     : Promise.all(ranges.map((r) => api.getValues(id, r, 'UNFORMATTED_VALUE')))
 
 // An in-memory copy over readRanges, for callers that always read through the cache (Stats): one
-// read per range for the copy's lifetime. A failed read is evicted so a retry refetches.
+// read per range for the copy's lifetime, which is one visit to a page. A failed read is evicted so a retry refetches.
 export function memoRanges(): ReadRanges {
   const cache = new Map<string, Promise<ReadCell[][]>>()
   return (api, id, ranges) => {
@@ -68,8 +77,7 @@ export async function readTabs(
       const [header = []] = headers[r]
       return [...columns, ...optional].map((name) => {
         const i = header.indexOf(name)
-        if (i < 0 && !optional.includes(name))
-          throw new Error(`Tab ${tab.tab} has no header "${name}".`)
+        if (i < 0 && !optional.includes(name)) throw new MissingHeader(tab.tab, name)
         const letter = columnLetter(i + 1)
         return {
           tab: tab.tab,

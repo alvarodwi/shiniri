@@ -77,8 +77,8 @@ describe('gachaRecap', () => {
     ])
     expect(rows(r, 'Pulls')).toEqual([
       { label: 'Copies from Gold Mileage', value: null, change: '2' },
-      { label: 'Copies from Union Chip', value: null, change: '1' },
-      { label: 'Copies from Welfare Unit', value: null, change: '1' },
+      { label: 'Copy from Union Chip', value: null, change: '1' },
+      { label: 'Copy from Welfare Unit', value: null, change: '1' },
     ])
   })
 

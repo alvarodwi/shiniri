@@ -36,12 +36,14 @@ type State = {
   nikkes: Nikke[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  reread: boolean
+  seen: number
   lastSaved: string | null
   remark: string | null
   // HQ Perfect shards held before this entry; null when unread or the read failed.
   shards: number | null
-  // Tower mold shards held before this entry, per mold type; null when unread or a read failed.
-  towerShards: Record<TowerShardKey, number> | null
+  // Tower mold shards held before this entry, per mold type with a known floor; null when unread or a read failed.
+  towerShards: Partial<Record<TowerShardKey, number>> | null
 }
 
 export const useMoldsStore = defineStore('molds', {
@@ -50,6 +52,8 @@ export const useMoldsStore = defineStore('molds', {
     nikkes: [],
     status: 'idle',
     error: null,
+    reread: false,
+    seen: 0,
     lastSaved: null,
     remark: null,
     shards: null,
@@ -76,6 +80,7 @@ export const useMoldsStore = defineStore('molds', {
       const amount = state.entry.amount.trim()
       if (!state.towerShards || !isTowerShardKey(type) || !/^\d+$/.test(amount)) return null
       const before = state.towerShards[type]
+      if (before === undefined) return null
       return { before, after: before - Number(amount) * SHARDS_PER_PERFECT }
     },
     canSave(): boolean {

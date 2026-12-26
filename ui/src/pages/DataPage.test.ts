@@ -1,54 +1,29 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createApp, nextTick } from 'vue'
+import { expect, it, vi } from 'vitest'
 
-import DataPage from './DataPage.vue'
+import { cachedSheetsApi } from '@/stores/authStore'
+import { button, openApp, press, says, text } from '@/testing/app'
 
-import { cachedSheetsApi, readCache, useSheetsApi } from '@/stores/authStore'
+const EMPTY = 'Nothing cached on this device.'
 
-const flushPromises = async () => {
-  for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r))
-  await nextTick()
-}
-function mount(c: typeof DataPage) {
-  const el = document.createElement('div')
-  createApp(c).mount(el)
-  return {
-    text: () => el.textContent ?? '',
-    get: (sel: string) => ({
-      trigger: async () => (el.querySelector<HTMLElement>(sel)!.click(), undefined),
-    }),
-  }
-}
+it('says when nothing is cached', async () => {
+  const app = await openApp('/info/data')
+  await says(app, EMPTY)
+  expect(button(app, 'Refresh all').element.disabled).toBe(true)
+})
 
-describe('Data page', () => {
-  beforeEach(async () => {
-    useSheetsApi({
-      getValues: async () => [['x']],
-      batchUpdateValues: async () => ({ updatedRanges: [] }),
-      ensureRows: async () => {},
-    })
-    await readCache.clear()
-  })
-
-  it('shows the empty state', async () => {
-    const w = mount(DataPage)
-    await flushPromises()
-    expect(w.text()).toContain('Nothing cached')
-  })
-
-  it('lists tabs, refreshes one, then all', async () => {
-    await cachedSheetsApi.getValues('s', "'Profile'!A:A")
-    await cachedSheetsApi.getValues('s', "'AllPulls'!A:A")
-    const w = mount(DataPage)
-    await flushPromises()
-    expect(w.text()).toContain('Profile')
-    expect(w.text()).toContain('6 h')
-    await w.get('[aria-label="Refresh Profile"]').trigger()
-    await flushPromises()
-    expect(w.text()).not.toContain('Profile')
-    expect(w.text()).toContain('AllPulls')
-    await w.get('button.btn-tape').trigger()
-    await flushPromises()
-    expect(w.text()).toContain('Nothing cached')
-  })
+it('lists the cached tabs, refreshes one, then all', async () => {
+  await cachedSheetsApi.getValues('s', "'Profile'!A:A")
+  await cachedSheetsApi.getValues('s', "'AllPulls'!A:A")
+  const app = await openApp('/info/data')
+  await vi.waitFor(() =>
+    expect(app.findAll('main li > span').map(text)).toEqual([
+      'AllPulls1 h · read 0 min ago · expires in 1 h 0 min',
+      'Profile6 h · read 0 min ago · expires in 6 h 0 min',
+    ]),
+  )
+  await press(app, 'Refresh Profile')
+  await vi.waitFor(() => expect(text(app)).not.toContain('Profile'))
+  expect(text(app)).toContain('AllPulls')
+  await press(app, 'Refresh all')
+  await says(app, EMPTY)
 })

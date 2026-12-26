@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
@@ -10,11 +9,12 @@ import StickyNote from '@/components/StickyNote.vue'
 import { GEMS_PER_PULL } from '@/services/gacha/pulls'
 import { SPARK } from '@/services/mileage/mileage'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
+import { usePullForm } from '@/stores/pullForm'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useOrdinaryStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>
@@ -29,7 +29,8 @@ onMounted(() => store.load())
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
         <label for="ordinary-date" class="field-label pt-1">Date</label>
         <input
@@ -37,6 +38,12 @@ onMounted(() => store.load())
           v-model="store.entry.date"
           type="date"
           class="input-line w-full"
+        />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="ordinary"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
         />
       </StickyNote>
 
@@ -107,7 +114,7 @@ onMounted(() => store.load())
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

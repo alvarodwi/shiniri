@@ -102,10 +102,14 @@ async function loadIndex() {
   }
 }
 
+// Only the last read counts: a slow one can end after its note was closed, or opened again.
+let lastRead = 0
 // The note's text is from the game's site, so it is sanitised before it becomes HTML.
 async function loadNote() {
+  const read = ++lastRead
   body.value = ''
   noteError.value = ''
+  noteLoading.value = false // a read that no longer counts leaves it on
   const id = noteId.value
   if (!id || !note.value) return
   noteLoading.value = true
@@ -117,11 +121,11 @@ async function loadNote() {
       import('dompurify'),
     ])
     const html = DOMPurify.sanitize(await marked.parse(tidyNote(await res.text(), note.value.kind)))
-    if (id === noteId.value) body.value = html
+    if (read === lastRead) body.value = html
   } catch (e) {
-    if (id === noteId.value) noteError.value = e instanceof Error ? e.message : String(e)
+    if (read === lastRead) noteError.value = e instanceof Error ? e.message : String(e)
   } finally {
-    if (id === noteId.value) noteLoading.value = false
+    if (read === lastRead) noteLoading.value = false
   }
 }
 
@@ -139,10 +143,7 @@ watch(noteId, (id, prev) => {
   nextTick(() => window.scrollTo(0, id ? 0 : listY))
 })
 watch([noteId, () => entries.value.length], loadNote)
-onMounted(async () => {
-  await loadIndex()
-  void loadNote()
-})
+onMounted(loadIndex) // the watch above then reads the note
 </script>
 
 <template>
@@ -163,9 +164,7 @@ onMounted(async () => {
     <div v-if="error" role="alert" class="py-2">
       <p class="text-accent-ink">Couldn't read the news. Try again.</p>
       <p class="ink-soft text-sm break-words">{{ error }}</p>
-      <button type="button" class="btn-tape focus mt-3" @click="loadIndex().then(loadNote)">
-        Try again
-      </button>
+      <button type="button" class="btn-tape focus mt-3" @click="loadIndex">Try again</button>
     </div>
 
     <section v-else-if="noteId && note" aria-label="Note">

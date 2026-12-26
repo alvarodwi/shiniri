@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import DayTotal from '@/components/anomaly/DayTotal.vue'
 import ModuleRock from '@/components/anomaly/ModuleRock.vue'
 import RunCard from '@/components/anomaly/RunCard.vue'
+import DayNote from '@/components/DayNote.vue'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
@@ -27,8 +28,7 @@ const sheetUrl = `https://docs.google.com/spreadsheets/d/${ANOMALY_TAB.spreadshe
 onMounted(() => store.load())
 watch(
   () => store.date,
-  // Clearing the date input yields '', which matches no day.
-  (d) => d && store.readDay().catch((e) => (store.error = (e as Error).message)),
+  () => store.openDay(),
 )
 
 // The rows a save would write, so the preview totals exactly what lands in the sheet.
@@ -47,12 +47,14 @@ const nextDay = () => {
   store.date = d.toISOString().slice(0, 10)
 }
 
-const prettyDate = computed(() =>
-  new Date(`${store.date}T00:00:00`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }),
+const forDate = computed(() =>
+  store.date
+    ? ` for ${new Date(`${store.date}T00:00:00`).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })}`
+    : '',
 )
 
 // 'nearest' scrolls only when the target is off screen; the cards' scroll-mb keeps it clear of the save bar.
@@ -110,9 +112,21 @@ watch(
       </p>
     </StickyNote>
 
-    <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <StickyNote
+      :index="0"
+      class="mt-5 flex flex-col gap-2"
+      aria-label="Day"
+      :inert="store.status === 'saving'"
+    >
       <label for="anomaly-date" class="field-label pt-1">Date</label>
       <input id="anomaly-date" v-model="store.date" type="date" class="input-line w-full" />
+      <DayNote
+        v-model:date="store.date"
+        form="anomaly"
+        :dirty="store.isDirty"
+        :saving="store.status === 'saving'"
+      />
       <TapGroup
         v-if="!store.locked"
         label="Double day"
@@ -140,7 +154,20 @@ watch(
     <p v-if="store.status === 'loading'" role="status" class="ink-soft py-8">Reading the sheet…</p>
 
     <section v-else-if="store.locked" aria-label="Logged runs" class="flex flex-col gap-5 pt-6">
-      <button type="button" class="btn-tape focus self-start" @click="nextDay">
+      <!-- Why a save was refused, or that the day couldn't be read again. -->
+      <div v-if="store.error">
+        <p role="alert" class="text-accent-ink">{{ store.error }}</p>
+        <button
+          v-if="store.reread"
+          type="button"
+          class="btn-tape focus mt-3"
+          @click="store.openDay()"
+        >
+          Read the sheet again
+        </button>
+      </div>
+      <!-- A cleared date has no next day. -->
+      <button v-if="store.date" type="button" class="btn-tape focus self-start" @click="nextDay">
         <span class="tape-emoji rotate-8" aria-hidden="true">📅</span>Log the next day
       </button>
       <DayTotal :rows="store.loggedRows" :index="1" />
@@ -190,7 +217,7 @@ watch(
       >
     </section>
 
-    <div v-else class="flex flex-col gap-5 pt-6">
+    <div v-else class="flex flex-col gap-5 pt-6" :inert="store.status === 'saving'">
       <RunCard
         v-for="(run, i) in store.activeRuns"
         :key="i"
@@ -223,9 +250,11 @@ watch(
     <div v-if="!store.locked && store.runs.length" class="savebar">
       <SaveButton
         :store="store"
+        :read="() => store.openDay()"
+        :reason="store.date ? '' : 'Pick a date to save.'"
         :hint="store.missingGear ? `Pick the gear for run ${store.missingGear} ›` : ''"
         @hint="goToRun(store.missingGear)"
-        >{{ `Save ${store.dailyLimit} runs for ${prettyDate}` }}</SaveButton
+        >{{ `Save ${store.dailyLimit} runs${forDate}` }}</SaveButton
       >
     </div>
   </main>

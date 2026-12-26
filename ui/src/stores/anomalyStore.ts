@@ -27,6 +27,8 @@ type State = {
   touched: boolean[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  // The last read failed: until it works, nobody knows if the day is logged.
+  reread: boolean
   // Rows (A-I) already in the sheet for `date`. Any row locks the day: one save per game day.
   loggedRows: string[][]
   lastSaved: { updatedRange: string; count: number }[]
@@ -40,6 +42,7 @@ export const useAnomalyStore = defineStore('anomaly', {
     touched: [],
     status: 'idle',
     error: null,
+    reread: false,
     loggedRows: [],
     lastSaved: [],
   }),
@@ -50,6 +53,8 @@ export const useAnomalyStore = defineStore('anomaly', {
     activeRuns(): AnomalyRun[] {
       return this.runs.slice(0, this.dailyLimit)
     },
+    // Double day alone is no run typed in, and stays on when the date moves.
+    isDirty: (state) => state.touched.includes(true) || state.runs.some((r) => r.modules !== 0),
     locked: (state) => state.loggedRows.length > 0,
     // 1-based number of the first run still waiting for its gear, or 0.
     missingGear(): number {
@@ -59,6 +64,7 @@ export const useAnomalyStore = defineStore('anomaly', {
       return (
         !!this.date &&
         !this.locked &&
+        !this.reread &&
         this.status !== 'saving' &&
         this.status !== 'loading' &&
         this.activeRuns.length > 0 &&
@@ -71,6 +77,7 @@ export const useAnomalyStore = defineStore('anomaly', {
     async load(api: SheetsApi = sheetsApi): Promise<boolean> {
       this.status = 'loading'
       this.error = null
+      this.reread = false
       try {
         const colA = await readColumnA(api, ANOMALY_TAB)
         const lastDataRow = nextEmptyRow(colA) - 1
@@ -82,6 +89,7 @@ export const useAnomalyStore = defineStore('anomaly', {
         return true
       } catch (e) {
         this.status = 'error'
+        this.reread = true
         this.error = (e as Error).message
         return false
       }
@@ -90,6 +98,29 @@ export const useAnomalyStore = defineStore('anomaly', {
     reset(defaults: RunDefaults) {
       this.runs = Array.from({ length: ANOMALY_RUNS.double }, () => newRun(defaults))
       this.touched = Array(ANOMALY_RUNS.double).fill(false)
+    },
+
+    // Another date, or another try at the same one. Any error was about the read before it. The runs
+    // typed so far stay.
+    async openDay(api: SheetsApi = sheetsApi) {
+      const date = this.date
+      if (this.status === 'error') {
+        if (!this.runs.length) return void (await this.load(api))
+        this.status = 'idle'
+      }
+      this.error = null
+      this.reread = false
+      // Clearing the date input yields '', which matches no day.
+      if (!date) return
+      try {
+        await this.readDay(api)
+      } catch (e) {
+        if (date !== this.date) return
+        this.loggedRows = []
+        this.status = 'error'
+        this.reread = true
+        this.error = (e as Error).message
+      }
     },
 
     async readDay(api: SheetsApi = sheetsApi, colA?: string[]) {
@@ -134,7 +165,7 @@ export const useAnomalyStore = defineStore('anomaly', {
       try {
         // Re-read at save time: another device may have logged since this page loaded.
         await this.readDay(api)
-        if (this.locked) throw new Error(`Already logged for ${this.date}.`)
+        if (this.locked) throw new Error(`Already logged for ${this.date}, so nothing was saved.`)
         const rows = this.activeRuns.map((run) => toRow(this.date, run))
         const gearRows = this.activeRuns
           .map((run) => anomalyGearRow(this.date, run))

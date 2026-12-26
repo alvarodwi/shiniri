@@ -20,7 +20,8 @@ export const usePickerStore = defineStore('picker', () => {
   const editing = ref<string | null | undefined>(undefined)
   const openFilter = computed(() => {
     const c = stats.card
-    if (!('options' in c)) return null
+    // One sheet at a time: the panel waits for the pick sheet to close.
+    if (sheet.value || !('options' in c)) return null
     if (editing.value !== undefined) return editing.value
     return c.fact.filters?.find((f) => c.values[f.id] === undefined)?.id ?? null
   })

@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
 import { ref } from 'vue'
 
 // The viewer shell shared by the Costumes and Database pages and the Anomaly screenshot reader: a native modal dialog (focus trap,
 // Esc, inert page) over a sepia backdrop. A tap beside the content closes it; arrow keys and a
 // horizontal swipe emit `step` so a page can move to the next print. Mark the content `.viewer-print`
-// to give it the lift-in animation; `.viewer-keep` keeps taps on it from closing the dialog.
+// to give it the lift-in animation; `.viewer-keep` keeps taps on it from closing the dialog, and
+// `.viewer-scroll` keeps a swipe on it from stepping.
 defineProps<{ label: string }>()
 const emit = defineEmits<{ close: []; step: [by: number] }>()
 
@@ -17,11 +19,18 @@ defineExpose({
 function backdropClick(e: MouseEvent) {
   if (!(e.target as HTMLElement).closest('.viewer-keep')) dialog.value?.close()
 }
-let swipeX = 0
+// On the window: the focus falls to the page when the focused button turns inert or disabled.
+useEventListener(window, 'keydown', (e) => {
+  if (!dialog.value?.open) return
+  if (e.key === 'ArrowLeft') emit('step', -1)
+  if (e.key === 'ArrowRight') emit('step', 1)
+})
+let swipeX: number | null = null
 function swipeStart(e: TouchEvent) {
-  swipeX = e.touches[0].clientX
+  swipeX = (e.target as HTMLElement).closest('.viewer-scroll') ? null : e.touches[0].clientX
 }
 function swipeEnd(e: TouchEvent) {
+  if (swipeX === null) return
   const dx = e.changedTouches[0].clientX - swipeX
   if (Math.abs(dx) > 60) emit('step', dx < 0 ? 1 : -1)
 }
@@ -34,8 +43,6 @@ function swipeEnd(e: TouchEvent) {
     :aria-label="label"
     @close="emit('close')"
     @click="backdropClick"
-    @keydown.left="emit('step', -1)"
-    @keydown.right="emit('step', 1)"
     @touchstart.passive="swipeStart"
     @touchend.passive="swipeEnd"
   >

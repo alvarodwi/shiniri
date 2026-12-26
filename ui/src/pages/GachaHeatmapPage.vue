@@ -24,22 +24,24 @@ import { useGachaHeatmapStore } from '@/stores/gachaHeatmapStore'
 const store = useGachaHeatmapStore()
 const scrollers = ref<HTMLElement[]>([])
 
-const load = () =>
-  store
-    .show()
-    .then(() => nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth))))
-onMounted(load)
+const load = (read = store.show) =>
+  read().then(() => nextTick(() => scrollers.value.forEach((s) => (s.scrollLeft = s.scrollWidth))))
+onMounted(() => load(store.open))
 
 const VIEWS = [
   { value: 'pulls', label: 'Pulls' },
   { value: 'molds', label: 'Molds' },
 ]
 const noun = computed(() => (store.view === 'molds' ? 'molds' : 'pulls'))
+const nounOf = (n: number) => (n === 1 ? noun.value.slice(0, -1) : noun.value)
 const pick = (v: string) => {
   store.view = v as Kind
   store.filter = ALL
 }
-watch(() => [store.view, store.filter], load)
+watch(
+  () => [store.view, store.filter],
+  () => load(),
+)
 
 const heatmap = computed(() => (store.state.status === 'ready' ? store.state.heatmap : null))
 const pct = (rate: number | null) => (rate === null ? '–' : `${(rate * 100).toFixed(2)}%`)
@@ -53,7 +55,7 @@ const heading = (d: Day) => {
 // A Molds day with no opens has no `expected` of its own: it expected nothing.
 const expectedOf = (d: Day) => (store.view === 'molds' ? (d.expected ?? 0) : undefined)
 const label = (d: Day) => {
-  const head = `${heading(d)} · ${d.pulls} ${noun.value} · ${d.ssr} SSR`
+  const head = `${heading(d)} · ${d.pulls} ${nounOf(d.pulls)} · ${d.ssr} SSR`
   const expected = expectedOf(d)
   if (expected !== undefined)
     return `${head} · ${expected.toFixed(1)} expected · ${signedCount(d.ssr - expected)}`
@@ -61,7 +63,7 @@ const label = (d: Day) => {
 }
 // The day's figures as the note shows them, and the one-line verdict pencilled under them.
 const figures = (d: Day) => [
-  { value: String(d.pulls), name: noun.value },
+  { value: String(d.pulls), name: nounOf(d.pulls) },
   { value: String(d.ssr), name: 'SSR' },
   expectedOf(d) !== undefined
     ? { value: expectedOf(d)!.toFixed(1), name: 'expected' }
@@ -146,7 +148,7 @@ const style = (cell: Day | null, grid: Grid) => {
 const tallyLine = (head: string, t: Tally) =>
   [
     head,
-    `${t.pulls} ${noun.value}`,
+    `${t.pulls} ${nounOf(t.pulls)}`,
     `${t.ssr} SSR`,
     t.expected !== undefined ? `${t.expected.toFixed(1)} expected` : pct(t.rate),
   ]
@@ -194,7 +196,7 @@ const most = computed(() => {
       class="flex flex-wrap items-center gap-2 text-sm"
     >
       <span class="emoji-sticker" aria-hidden="true">⚠️</span>{{ store.state.error }}
-      <button type="button" class="btn-tape focus" @click="load">
+      <button type="button" class="btn-tape focus" @click="load(store.open)">
         <span class="tape-emoji rotate-8" aria-hidden="true">🔄</span>Retry
       </button>
     </p>

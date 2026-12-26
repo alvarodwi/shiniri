@@ -124,7 +124,10 @@ function column(title: string, days: number, list: Snapshot[], cols: Columns): R
       rows: [
         ...each(STAGES, stage),
         ...each(TOWERS, (label, key, a, b) =>
-          level(label, key, a, b).map((r) => ({ ...r, unit: 'floors' })),
+          level(label, key, a, b).map((r) => ({
+            ...r,
+            unit: /^\D1$/.test(r.change) ? 'floor' : 'floors',
+          })),
         ),
       ],
     },

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import ChapterTabs from '@/components/ChapterTabs.vue'
@@ -41,12 +41,23 @@ function openSeason(season: number) {
   pick('solo')
   focus.value = { season }
 }
+
+// The same bookmark opened while Raid is already on screen only changes the query.
+watch(
+  () => parseView(route.query.view),
+  (view) => {
+    if (!view) return
+    pick(view)
+    router.replace({ query: {} })
+  },
+)
 </script>
 
 <template>
   <main>
     <header class="flex flex-col px-4 pt-4">
       <p class="running-head">Journal</p>
+      <h2 class="sr-only">Raid</h2>
       <ChapterTabs
         id="raid"
         label="Raid"

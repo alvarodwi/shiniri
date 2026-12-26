@@ -9,7 +9,7 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 ## Public surface
 
 - `stores/statsStore.ts`: `useStatsStore`, the card (`show`, `open`, `retry`, `setFilter`, `roll`,
-  `reset`). `stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
+  `reset`; a read that ends after a newer card was asked for, or after `reset`, is dropped). `stores/pickerStore.ts`: `usePickerStore`, the pick sheet and the card's filter panel. Each has a test file.
   The picker imports the card store, never the other way round.
 - `pages/FactsPage.vue` has no idle screen: on mount it calls `picker.roll()`, so the page opens on a random fact (the store's `idle` only shows as a brief "Opening the book…"). The card is a `StickyNote` in its category's pastel with the category's emoji sticker on its corner (`services/stats/categoryLook.ts`, `CATEGORY_LOOK`, shared with the pick sheet); its running head names the sheet tab(s) the fact reads and the category. Chosen filter values are pastel `.count-sticker` labels, an unchosen one a wavy "pick ✏️"; the answer is set in the mincho with a highlighter swipe in another pastel. Shuffle, Pick a fact, Randomize and the sheets' Random are `.btn-tape` actions with emoji. `components/stats/PickSheet.vue` is the bottom
   sheet for "Pick a fact". `FilterSheet.vue` edits one filter on the card, with
@@ -28,7 +28,7 @@ panels. The engine (fact shape, loading, cache, date ranges) is in `ui-stats.md`
 winner marked "(the answer)", then Rows (N), as running heads; each shows 10 lines, then
 "Show all N"; the fold scrolls past half the screen. It is keyed on the fact and values, so a new
 card starts folded. Above it, "tied with N more"
-(`tiedMore`) when there is a tie. Not component-tested (no Vue test library); checked in mock mode.
+(`tiedMore`) when there is a tie. Tested in `BreakdownFold.test.ts` and `FactsPage.test.ts`.
 
 ## Card states
 
@@ -52,7 +52,8 @@ card starts folded. Above it, "tied with N more"
   and returns focus to the opener on close unless a filter
   panel has taken it. There is no focus trap.
 - Filters are edited on the card. `openFilter` is the filter whose panel shows: by itself the first
-  unchosen one, else the chip the viewer tapped, or none after Close. A first choice moves on to the
+  unchosen one, else the chip the viewer tapped, or none after Close
+  and while the pick sheet is open. A first choice moves on to the
   next unchosen filter, a change closes the panel, and every choice applies at once. The panel is a bottom
   sheet over the card, with Random and Close; Esc closes it. `picker.roll()` is
   the page's Shuffle: it forgets the panel state, then calls `stats.roll()`.

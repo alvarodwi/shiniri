@@ -14,6 +14,9 @@ defineEmits<{ refresh: [] }>()
 const stageOf = (s: string | null) => s?.split('-') ?? null
 const share = (floor: number | null, cap: number) =>
   floor === null ? 0 : Math.min(100, (floor / cap) * 100)
+// 100% only for a cleared tower: a few floors short would round up to it.
+const percent = (floor: number, cap: number) =>
+  floor >= cap ? 100 : Math.min(99, Math.round(share(floor, cap)))
 // Tracks start empty and fill once, a frame after the page opens.
 const filled = ref(false)
 onMounted(async () => {
@@ -109,7 +112,7 @@ const tracks = computed(() => {
                 </span>
               </span>
               <span v-if="r.floor !== null" class="pct font-display">
-                {{ Math.round(share(r.floor, r.cap)) }}%
+                {{ percent(r.floor, r.cap) }}%
               </span>
             </div>
           </li>

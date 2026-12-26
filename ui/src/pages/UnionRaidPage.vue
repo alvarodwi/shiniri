@@ -8,7 +8,7 @@ import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
 import SquadIcons from '@/components/union/SquadIcons.vue'
 import { elementArt } from '@/services/art/art'
-import { formatLarge } from '@/services/stats/format'
+import { formatLarge, formatPlural } from '@/services/stats/format'
 import { ME } from '@/services/stats/unionRaidFacts'
 import { bossRows, memberRows } from '@/services/unionRaid/unionView'
 import type { Mode, SeasonRow } from '@/services/unionRaid/unionView'
@@ -65,7 +65,7 @@ const toggle = (key: string) =>
 // Hard level 4 is ranked by damage dealt (shown on the recap note), every other level by HP left.
 function summary(s: SeasonRow) {
   const parts = [s.mode && `${s.mode[0].toUpperCase()}${s.mode.slice(1)} level ${s.level ?? '?'}`]
-  if (s.bossesDown !== null) parts.push(`${s.bossesDown} bosses down`)
+  if (s.bossesDown !== null) parts.push(`${formatPlural(s.bossesDown, 'boss', 'bosses')} down`)
   if (s.damageDealt === null && s.hpLeft !== null) parts.push(`${formatLarge(s.hpLeft)} HP left`)
   return parts.filter(Boolean).join(' · ')
 }
@@ -164,7 +164,7 @@ const dayTag = (day: number, j: number) => ({
                   ><i v-for="t in Math.min(4, k)" :key="t"
                 /></span>
               </span>
-              <span class="sr-only">{{ m.hits.length }} hits</span>
+              <span class="sr-only">{{ formatPlural(m.hits.length, 'hit') }}</span>
               <span>best {{ formatLarge(m.best) }}</span>
             </span>
           </button>
@@ -220,7 +220,7 @@ const dayTag = (day: number, j: number) => ({
                   ><i v-for="t in Math.min(4, k)" :key="t"
                 /></span>
               </span>
-              <span class="sr-only">{{ b.hits.length }} hits</span>
+              <span class="sr-only">{{ formatPlural(b.hits.length, 'hit') }}</span>
               <span v-if="b.finalBy" class="font-hand">finished by {{ b.finalBy }}</span>
             </span>
           </button>

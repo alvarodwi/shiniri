@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -8,6 +9,7 @@ import TapGroup from '@/components/TapGroup.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
 import { useSpendingStore } from '@/stores/spendingStore'
 import { MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
+import { wibDay } from '@/utils/wibTimestamp'
 
 const PLATFORM_OPTIONS = PLATFORMS.map((t) => ({ value: t, label: t }))
 
@@ -66,7 +68,7 @@ watch(
 </script>
 
 <template>
-  <div class="flex w-full max-w-xl flex-col px-4 pb-32">
+  <main class="flex w-full max-w-xl flex-col px-4 pb-32">
     <h2 class="page-title pt-2 text-center">Spending</h2>
 
     <!-- Only the first read hides the form; a reload after Save keeps it mounted, so focus stays. -->
@@ -77,7 +79,8 @@ watch(
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <!-- Three notes for every type, as on the pull forms: when and what, how much, which package. -->
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Purchase">
         <div class="grid grid-cols-2 gap-3">
@@ -104,6 +107,14 @@ watch(
             </select>
           </div>
         </div>
+        <!-- A purchase goes by the calendar day in WIB. -->
+        <DayNote
+          v-model:date="store.entry.date"
+          form="spending"
+          :day="wibDay"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Price">
@@ -202,7 +213,7 @@ watch(
           <span class="ink-soft">Package:</span> {{ store.name }}
         </p>
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
@@ -220,7 +231,7 @@ watch(
     <div class="savebar">
       <SaveButton :store="store" :reason="reason">Save spending</SaveButton>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>

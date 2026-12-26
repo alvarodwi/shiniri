@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 
-import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
   type LevelPoint,
   lastLevel,
+  levelChoices,
   levelHistory,
   levelSteps,
   toRows,
@@ -39,9 +39,13 @@ type State = {
   lastDate: string | null
   history: LevelPoint[]
   target: number | null
+  // The level was picked by hand, so a read must not undo it.
+  picked: boolean
   note: string
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
+  // The last read failed: until it works, the levels to choose from are unknown.
+  reread: boolean
   lastSaved: { updatedRange: string; count: number } | null
 }
 
@@ -52,19 +56,23 @@ export const useLevelStore = defineStore('level', {
     lastDate: null,
     history: [],
     target: null,
+    picked: false,
     note: '',
     status: 'idle',
     error: null,
+    reread: false,
     lastSaved: null,
   }),
 
   getters: {
     steps: (state) => levelSteps(state.last, state.target ?? 0),
+    isDirty: (state) => state.picked || !!state.note.trim(),
     dateProblem: (state) => dateProblem(state.date, state.lastDate),
     canSave(): boolean {
       return (
         this.steps.length > 0 &&
         !this.dateProblem &&
+        !this.reread &&
         // Save re-arms only once the level or date is edited, so a stray second tap can't log a duplicate.
         this.status !== 'saved' &&
         this.status !== 'loading' &&
@@ -74,7 +82,13 @@ export const useLevelStore = defineStore('level', {
   },
 
   actions: {
-    // The page calls this on any level or date edit, which re-arms Save after a save.
+    pick(level: number | null) {
+      this.target = level
+      this.picked = true
+      this.edited()
+    },
+
+    // Any level or date edit re-arms Save after a save.
     edited() {
       if (this.status === 'saved') this.status = 'idle'
     },
@@ -82,16 +96,19 @@ export const useLevelStore = defineStore('level', {
     async load(api: SheetsApi = sheetsApi): Promise<boolean> {
       this.status = 'loading'
       this.error = null
+      this.reread = false
       try {
         const { level, date, history } = await readLast(api)
         this.last = level
         this.lastDate = date
         this.history = history
-        this.target = level === null ? null : level + LEVEL_STEP
+        this.picked &&= levelSteps(level, this.target ?? 0).length > 0
+        if (!this.picked) this.target = level === null ? null : levelChoices(level)[0]
         this.status = 'idle'
         return true
       } catch (e) {
         this.status = 'error'
+        this.reread = true
         this.error = (e as Error).message
         return false
       }
@@ -104,9 +121,10 @@ export const useLevelStore = defineStore('level', {
       this.lastSaved = null
       try {
         // Re-read at save time: another device may have logged a level since this page loaded.
-        const { level, date } = await readLast(api)
+        const { level, date, history } = await readLast(api)
         this.last = level
         this.lastDate = date
+        this.history = history
         const target = this.target ?? 0
         const steps = levelSteps(this.last, target)
         if (!steps.length)
@@ -117,6 +135,7 @@ export const useLevelStore = defineStore('level', {
         const { updatedRanges } = await writeTabsAtEnd(api, [{ tab: LEVEL_TAB, rows }], 'Level')
         // Clear the note before reloading, so a failed reload can't leave it to be saved twice.
         this.note = ''
+        this.picked = false
         this.lastSaved = { updatedRange: updatedRanges[0], count: rows.length }
         if (await this.load(api)) {
           // Blank the level so the form waits for the next pick instead of looking armed.

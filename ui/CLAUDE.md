@@ -31,6 +31,8 @@ The sheet contract and development flow are in `../CLAUDE.md`. Paths here are re
   `components/`, `pages/` or `stores/`.
 - `utils/`: generic helpers and the `use*` functions no feature owns. It never imports from `components/` or `pages/`.
 - `config/`: `TabSpec`s, limits and other constants. `types/`: types and option lists that several layers share.
+- `testing/`: what component tests share: `openApp` and the finders in `app.ts`, the `fetch` fake in `server.ts`, the
+  sheet in `sheet.ts`, what happy-dom lacks or gets wrong in `browser.ts`, image files and art in `images.ts`, a Nikke in `nikkes.ts`. The app never imports it.
 
 ESLint enforces both import rules, and `@/` instead of `../`. Fix a finding in the code; don't disable or relax a rule.
 
@@ -63,8 +65,9 @@ dashboard), label every input, and hide sheet links on small screens.
   `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
 - Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
 - A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
-- Pure logic and stores have Vitest tests next to the source (`*.test.ts`). UI and the Access sign-in
-  are verified by hand against a sheet copy.
+- Logic, stores and UI have Vitest tests next to the source (`*.test.ts`). A UI change needs a component test: mount the
+  page with `openApp` and assert on what the user sees and does. The Access sign-in and the look of a page are still
+  checked by hand, against a sheet copy.
 - Pre-merge check for the owner: log a few runs against the sheet copy and confirm the rows land
   directly below the existing data, with nothing else changed.
 

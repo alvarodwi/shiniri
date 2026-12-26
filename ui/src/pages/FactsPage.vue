@@ -37,6 +37,7 @@ const sources = (fact: Fact) => {
 const foldKey = (c: typeof store.card) =>
   c.status === 'idle' ? '' : `${c.fact.id} ${JSON.stringify(c.values)}`
 onMounted(() => {
+  store.startVisit()
   if (store.card.status === 'idle') void picker.roll()
 })
 // The page keeps nothing between visits.

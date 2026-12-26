@@ -33,15 +33,15 @@ export function bannerTag(b: Banner, today: string): string {
   return n === 1 ? 'starts tomorrow' : `starts in ${n} days`
 }
 
-// banners.json is committed with the site. Any failure (missing file, bad JSON) is no banners, so the
-// form never waits on it and the picker stays unlocked.
-export async function readBanners(get: typeof fetch = fetch): Promise<Banner[]> {
-  try {
-    const res = await get(`${import.meta.env.BASE_URL}banners.json`)
-    if (!res.ok) return []
-    const rows: unknown = await res.json()
-    return Array.isArray(rows) ? (rows as Banner[]) : []
-  } catch {
-    return []
-  }
+// banners.json is committed with the site, so a missing file or bad JSON is a failed read. It throws.
+export async function fetchBanners(get: typeof fetch = fetch): Promise<Banner[]> {
+  const res = await get(`${import.meta.env.BASE_URL}banners.json`)
+  if (!res.ok) throw new Error(`banners.json: ${res.status}`)
+  const rows: unknown = await res.json()
+  if (!Array.isArray(rows)) throw new Error('banners.json is not a list.')
+  return rows as Banner[]
 }
+
+// For the pull forms: any failure is no banners, so a form never waits on it and the picker stays unlocked.
+export const readBanners = (get: typeof fetch = fetch): Promise<Banner[]> =>
+  fetchBanners(get).catch(() => [])

@@ -26,6 +26,13 @@ export function levelSteps(last: number | null, target: number): number[] {
   return Array.from({ length: count }, (_, i) => first + i * LEVEL_STEP)
 }
 
+// The levels one save can reach, lowest first. They are milestones even when `last` was typed by hand as
+// something else.
+export function levelChoices(last: number): number[] {
+  const first = (Math.floor(last / LEVEL_STEP) + 1) * LEVEL_STEP
+  return Array.from({ length: LEVEL_MAX_JUMP / LEVEL_STEP }, (_, i) => first + i * LEVEL_STEP)
+}
+
 // Days spent at row n's level before the next one; blank until the next row exists.
 const daysElapsed = (n: number) => `=IF(B${n + 1}="","",B${n + 1}-B${n})`
 

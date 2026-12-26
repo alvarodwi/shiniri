@@ -36,6 +36,7 @@ export default defineConfig(({ command, mode }) => {
         // Tests and their helpers. main.ts only starts the app. Sonar excludes the same files.
         exclude: [
           '**/*.test.ts',
+          'src/testing/**',
           '**/*.fixture.ts',
           '**/testTables.ts',
           '**/overcoreTestData.ts',

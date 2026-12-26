@@ -70,7 +70,7 @@ export const TEMPLATES: Templates = {
 `,
 )
 
-// Fixtures: grey crops of what the reader looks at (FIXTURE in readScreenshot.test.ts); tests pad
+// Fixtures: grey crops of what the reader looks at (FIXTURE in readScreenshot.fixture.ts); tests pad
 // them back onto a black 1920x1080 frame.
 const FIXTURE = { x: 680, y: 300, w: 560, h: 600 }
 mkdirSync('src/services/anomaly/fixtures', { recursive: true })

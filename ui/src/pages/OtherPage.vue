@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import RateUpPicker from '@/components/RateUpPicker.vue'
@@ -8,12 +7,13 @@ import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
+import { usePullForm } from '@/stores/pullForm'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useOtherStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>
@@ -28,7 +28,8 @@ onMounted(() => store.load())
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Source">
         <label for="other-date" class="field-label pt-1">Date</label>
         <input
@@ -37,6 +38,13 @@ onMounted(() => store.load())
           type="date"
           class="input-line w-full"
           @input="store.setDate(($event.target as HTMLInputElement).value)"
+        />
+        <DayNote
+          :date="store.entry.date"
+          form="other"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+          @update:date="store.setDate"
         />
         <label for="other-type" class="field-label pt-2">Type</label>
         <select
@@ -157,7 +165,7 @@ onMounted(() => store.load())
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

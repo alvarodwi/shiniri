@@ -12,7 +12,7 @@ import { useReportStore } from '@/stores/reportStore'
 const store = useReportStore()
 // The overview reads only the hero strip; each section reads on its own page. The period is kept
 // while you move between them, and starts at the current year on a fresh visit.
-onMounted(() => store.show(HERO.id))
+onMounted(() => store.open(HERO.id))
 </script>
 
 <template>

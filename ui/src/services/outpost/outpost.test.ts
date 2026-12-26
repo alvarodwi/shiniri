@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   boxValue,
@@ -11,7 +11,9 @@ import {
   oneHourBoxes,
   latestOf,
   readLevelCosts,
+  readLocal,
   readRates,
+  saveLocal,
   toLevel,
   total,
   wholeUpTo,
@@ -81,6 +83,30 @@ describe('fundsTotal', () => {
     const counts: Counts = { ...NONE, supply: { credits: 1, battleData: 0, coreDust: 0 } }
     expect(total(L700, counts, 'credits')).toBe(0)
     expect(fundsTotal(L700, NONE, 'credits')).toBe(0)
+  })
+})
+
+describe('what the browser keeps', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    localStorage.clear()
+  })
+  it('comes back as it was, and is gone once it is null', () => {
+    saveLocal('key', { a: 1 })
+    expect(readLocal('key')).toEqual({ a: 1 })
+    saveLocal('key', null)
+    expect(localStorage.getItem('key')).toBeNull()
+  })
+  it('reads as nothing when it is junk or blocked, and a full store throws nothing', () => {
+    localStorage.setItem('key', '{not json')
+    expect(readLocal('key')).toBeNull()
+    const refuse = () => {
+      throw new DOMException('No', 'SecurityError')
+    }
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(refuse)
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(refuse)
+    expect(readLocal('key')).toBeNull()
+    expect(() => saveLocal('key', 1)).not.toThrow()
   })
 })
 

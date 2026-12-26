@@ -99,10 +99,12 @@ describe('moldsStore', () => {
   it('previews tower shards for the picked manufacturer mold', async () => {
     const store = useMoldsStore()
     await store.load(fakeApi())
-    store.towerShards = { 'Pilgrim Perfect Mold': 70 } as NonNullable<typeof store.towerShards>
+    store.towerShards = { 'Pilgrim Perfect Mold': 70 }
     store.entry.amount = '1'
     store.setMoldType('Pilgrim Perfect Mold')
     expect(store.tower).toEqual({ before: 70, after: 20 })
+    store.setMoldType('Tetra Perfect Mold') // its tower has no floor to count from
+    expect(store.tower).toBeNull()
     store.setMoldType('HQ Mold')
     expect(store.tower).toBeNull()
   })
