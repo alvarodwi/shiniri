@@ -196,10 +196,11 @@ describe('the Gear page', () => {
     await tap(app, 'Source', 'Arms Furnace')
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     await pick(app, 'Item 1 Sacrifice 1', 'Tetra Attacker Helmet')
+    const folded = () => app.find('[aria-label="Edit sacrifice 1: Tetra Attacker Helmet"]').exists()
     await vi.advanceTimersByTimeAsync(800)
-    group(app, 'Item 1 Sacrifice 1 slot')
+    expect(folded()).toBe(false)
     await vi.advanceTimersByTimeAsync(100)
-    button(app, 'Edit sacrifice 1: Tetra Attacker Helmet')
+    expect(folded()).toBe(true)
   })
 
   it('starts the next furnace attempt on the same target', async () => {
