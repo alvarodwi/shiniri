@@ -79,7 +79,7 @@ dashboard), label every input, and hide sheet links on small screens.
    `chore: bump to version X.Y.Z` (semver: minor for features, patch for fixes and for patch-day content like images and `banners.json`),
    push `main`.
    Cloudflare deploys from `main`.
-4. Fast-forward `develop` to `main` and push it, so both carry the bump.
+4. Fast-forward `develop` to `main` (`git merge --ff-only main`, since a plain merge makes a merge commit there) and push it, so both carry the bump.
 5. Prune merged branches, local and remote.
 
 ## Reviewing the UI

@@ -5,7 +5,9 @@ This repo holds two parts: `ui/` (web app) and `cli/` (CLI). Branch and commit r
 ## Branches
 
 - `develop` is the integration branch. Branch `feat/<name>` or `fix/<name>` from it and merge back
-  into it.
+  into it with a merge commit, never a fast-forward: `git merge --no-ff feat/<name>`.
+- Once per clone: `git config branch.develop.mergeOptions --no-ff`, which stops a merge into `develop` from
+  fast-forwarding. Because of it, update `develop` with `git pull --ff-only`: a plain `git pull` would add a merge commit.
 - `main` is production for the web app. Cloudflare builds and deploys every push to `main` that
   changes `ui/`.
 - The CLI ships by the homeserver pulling `develop`. It has no release step.
