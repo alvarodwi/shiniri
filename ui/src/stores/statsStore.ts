@@ -34,6 +34,8 @@ export const useStatsStore = defineStore('stats', () => {
 
   // Kept so Retry on a failed roll picks again instead of landing on a pending card.
   let lastPick: ((options: Options) => Values) | undefined
+  // Counts the cards asked for, so a slow read never replaces a newer card or fills a page already left.
+  let turn = 0
 
   // chooseValues: values to use once the options are known (random); else the given ones.
   async function show(
@@ -44,9 +46,11 @@ export const useStatsStore = defineStore('stats', () => {
     now: Date = new Date(),
   ) {
     lastPick = chooseValues
+    const mine = ++turn
     card.value = { status: 'loading', fact, values }
     try {
       const cols = await load(api, fact)
+      if (mine !== turn) return
       const options: Options = {}
       for (const f of fact.filters ?? [])
         options[f.id] = typeof f.options === 'function' ? f.options(cols) : f.options
@@ -60,6 +64,7 @@ export const useStatsStore = defineStore('stats', () => {
           ? { status: 'empty', fact, values: chosen, options }
           : { status: 'ready', fact, values: chosen, options, answer, breakdown }
     } catch (e) {
+      if (mine !== turn) return
       card.value = {
         status: 'error',
         fact,
@@ -97,6 +102,7 @@ export const useStatsStore = defineStore('stats', () => {
   function reset() {
     card.value = { status: 'idle' }
     lastPick = undefined
+    turn++
   }
 
   return { card, load, show, retry, setFilter, roll, rollFilters, reset }
