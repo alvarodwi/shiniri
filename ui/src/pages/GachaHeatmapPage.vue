@@ -35,6 +35,7 @@ const VIEWS = [
   { value: 'molds', label: 'Molds' },
 ]
 const noun = computed(() => (store.view === 'molds' ? 'molds' : 'pulls'))
+const nounOf = (n: number) => (n === 1 ? noun.value.slice(0, -1) : noun.value)
 const pick = (v: string) => {
   store.view = v as Kind
   store.filter = ALL
@@ -53,7 +54,7 @@ const heading = (d: Day) => {
 // A Molds day with no opens has no `expected` of its own: it expected nothing.
 const expectedOf = (d: Day) => (store.view === 'molds' ? (d.expected ?? 0) : undefined)
 const label = (d: Day) => {
-  const head = `${heading(d)} · ${d.pulls} ${noun.value} · ${d.ssr} SSR`
+  const head = `${heading(d)} · ${d.pulls} ${nounOf(d.pulls)} · ${d.ssr} SSR`
   const expected = expectedOf(d)
   if (expected !== undefined)
     return `${head} · ${expected.toFixed(1)} expected · ${signedCount(d.ssr - expected)}`
@@ -61,7 +62,7 @@ const label = (d: Day) => {
 }
 // The day's figures as the note shows them, and the one-line verdict pencilled under them.
 const figures = (d: Day) => [
-  { value: String(d.pulls), name: noun.value },
+  { value: String(d.pulls), name: nounOf(d.pulls) },
   { value: String(d.ssr), name: 'SSR' },
   expectedOf(d) !== undefined
     ? { value: expectedOf(d)!.toFixed(1), name: 'expected' }
@@ -146,7 +147,7 @@ const style = (cell: Day | null, grid: Grid) => {
 const tallyLine = (head: string, t: Tally) =>
   [
     head,
-    `${t.pulls} ${noun.value}`,
+    `${t.pulls} ${nounOf(t.pulls)}`,
     `${t.ssr} SSR`,
     t.expected !== undefined ? `${t.expected.toFixed(1)} expected` : pct(t.rate),
   ]

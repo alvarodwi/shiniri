@@ -23,7 +23,13 @@ import type { Snapshot } from '@/services/recap/period'
 import type { RecapColumn, RecapRow, RecapSection } from '@/services/recap/recap'
 import { datedRows, num, text } from '@/services/sheets/tabReader'
 import type { Columns, Fact } from '@/services/stats/facts'
-import { formatCount, formatMoney, formatSigned, formatSignedShort } from '@/services/stats/format'
+import {
+  formatCount,
+  formatMoney,
+  formatPlural,
+  formatSigned,
+  formatSignedShort,
+} from '@/services/stats/format'
 import type { ReadCell } from '@/types/sheet'
 
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
@@ -191,10 +197,21 @@ function column(
   ]
 
   // Shown whenever there were pulls, 0 SSRs included, so the rows add up to the headline.
-  const ssr = (name: string, cols_: Cols, rows: { i: number }[], unit = 'pulls'): RecapRow[] => {
+  const ssr = (
+    name: string,
+    cols_: Cols,
+    rows: { i: number }[],
+    unit = 'pull',
+    units = 'pulls',
+  ): RecapRow[] => {
     const n = sumOf(cols_, 'pulls', rows)
     return n
-      ? [happened(`SSR from ${name}, ${formatCount(n)} ${unit}`, sumOf(cols_, 'totalSsr', rows))]
+      ? [
+          happened(
+            `SSR from ${name}, ${formatPlural(n, unit, units)}`,
+            sumOf(cols_, 'totalSsr', rows),
+          ),
+        ]
       : []
   }
   // One row per source; Exchange and Extra write one row per copy.
@@ -214,7 +231,7 @@ function column(
     ...ssr('Social', cols.Social, social),
     ...ssr('Event', cols.Event, event),
     ...ssr('Ordinary', cols.Ordinary, ordinary),
-    ...ssr('molds', cols.Mold, mold, 'opened'),
+    ...ssr('molds', cols.Mold, mold, 'opened', 'opened'),
     ...copies(cols.Exchange, exchange),
     ...copies(cols.Extra, extra),
   ]
