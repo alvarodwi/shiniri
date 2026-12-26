@@ -103,6 +103,8 @@ export const useLogStore = defineStore('log', {
       } finally {
         section.busy = false
       }
+      // A refresh during this read marked the sheet stale, and `open` skipped it for being busy.
+      if (!section.loaded && this.active === name) await this.open(name, api, spreadsheets)
     },
     // Marks every sheet stale so the next open rereads. The entries stay on show until the new
     // read lands, so a refresh doesn't collapse the page.
