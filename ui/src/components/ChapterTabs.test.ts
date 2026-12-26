@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { expect, it } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
@@ -12,8 +12,8 @@ const OPTIONS = [
   { value: 'union', label: 'Union' },
 ]
 
-// The page around the tabs: it owns which one is open.
-function openTabs() {
+// The page around the tabs: it owns which one is open, and may refuse a pick.
+function openTabs(refuse = '') {
   const selected = ref('solo')
   const page = defineComponent(
     () => () =>
@@ -22,7 +22,7 @@ function openTabs() {
         selected: selected.value,
         label: 'Raid',
         id: 'raid',
-        onPick: (v: string) => (selected.value = v),
+        onPick: (v: string) => v !== refuse && (selected.value = v),
       }),
   )
   return mount(page, { attachTo: document.body })
@@ -57,6 +57,7 @@ it('steps with the arrows, round the ends, and jumps with Home and End', async (
   ]
   for (const [key, tab] of steps) {
     await tabs.get('[aria-selected=true]').trigger('keydown', { key })
+    await flushPromises()
     expect(tabs.get('[aria-selected=true]').attributes('id')).toBe(`raid-tab-${tab}`)
     expect(document.activeElement?.id).toBe(`raid-tab-${tab}`)
     // Tab moves on to the page, not through the other tabs.
@@ -66,4 +67,14 @@ it('steps with the arrows, round the ends, and jumps with Home and End', async (
   }
   await tabs.get('[aria-selected=true]').trigger('keydown', { key: 'a' })
   expect(open(tabs)).toEqual(['Union'])
+})
+
+it('keeps the focus on the open tab when the page refuses another', async () => {
+  const tabs = openTabs('rush')
+  const solo = tabs.get<HTMLElement>('#raid-tab-solo')
+  solo.element.focus()
+  await solo.trigger('keydown', { key: 'ArrowRight' })
+  await flushPromises()
+  expect(open(tabs)).toEqual(['Solo'])
+  expect(document.activeElement).toBe(solo.element)
 })
