@@ -13,7 +13,7 @@ const RAPI = {
   end: '2026-12-30',
 }
 
-it('reads the banners again on each visit, but not while a read is on its way', async () => {
+it('reads the banners again on each visit, but not while a read is on its way, and keeps them when one fails', async () => {
   setActivePinia(createPinia())
   serve('/banners.json', [RAPI])
   const store = useBannersStore()
@@ -23,5 +23,6 @@ it('reads the banners again on each visit, but not while a read is on its way', 
 
   refuse('/banners.json', 404)
   await store.load()
-  expect(store.banners).toEqual([])
+  expect(store.error).toBe('banners.json: 404')
+  expect(store.banners).toEqual([RAPI])
 })

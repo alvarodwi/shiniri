@@ -2,6 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { button, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
+import { comeBack } from '@/testing/browser'
 import { asked, refuse, serve } from '@/testing/server'
 
 const TODAY = '2026-12-20'
@@ -113,7 +114,6 @@ it('shows what comes next while nothing is live', async () => {
 })
 
 it('says so in both parts when there are no banners, and reads them again', async () => {
-  refuse('/banners.json', 404)
   const app = await openApp('/gacha/banners')
   expect(button(app, 'Reading…').element.disabled).toBe(true)
   expect(app.get('main').attributes('aria-busy')).toBe('true')
@@ -126,6 +126,34 @@ it('says so in both parts when there are no banners, and reads them again', asyn
   await press(app, 'Refresh')
   await says(app, 'ends in 10 days')
   expect(asked('/banners.json')).toBe(2)
+})
+
+it('says that it reads, and that a read failed, instead of guessing', async () => {
+  refuse('/banners.json', 404)
+  const app = await openApp('/gacha/banners')
+  expect(text(app)).toContain('Reading the banners…')
+  expect(text(app)).not.toContain('nothing running right now')
+  await says(app, "Couldn't read the banners.")
+  expect(text(app)).not.toContain('nothing running right now')
+  expect(text(app)).not.toContain('to be announced')
+
+  serve('/banners.json', [RAPI])
+  await press(app, 'Try again')
+  await says(app, 'ends in 10 days')
+  expect(app.find('main [role=alert]').exists()).toBe(false)
+
+  // The banners on show outlive a refresh that fails.
+  refuse('/banners.json', 500)
+  await press(app, 'Refresh')
+  await says(app, "Couldn't read the banners.")
+  expect(text(app)).toContain('ends in 10 days')
+})
+
+it('counts from the new day when it stays open past the reset', async () => {
+  const app = await openBanners(RAPI)
+  vi.setSystemTime(new Date('2026-12-21T12:00:00Z'))
+  await comeBack()
+  expect(text(app)).toContain('ends in 9 days')
 })
 
 it('shows an initial for a portrait that is missing or has no number', async () => {

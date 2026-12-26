@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { useDocumentVisibility } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import CurrencyLabel from '@/components/CurrencyLabel.vue'
@@ -27,9 +26,9 @@ import {
 } from '@/services/outpost/outpost'
 import { addDays } from '@/services/stats/rules'
 import { useLevelStore } from '@/stores/levelStore'
-import { gameDay } from '@/utils/gameDay'
 import { prettyDate } from '@/utils/prettyDate'
 import { stickerStyle } from '@/utils/sticker'
+import { useToday } from '@/utils/today'
 
 const props = defineProps<{
   latest: Latest
@@ -71,12 +70,7 @@ const startOpen = props.latest.synchroLevel === null || props.latest.stock === n
 
 // The level-up pace, from the milestones the Level tab logs, so a save there moves it at once.
 const levelLog = useLevelStore()
-// The game day, read again whenever the page comes back, so a phone left open past the reset moves on.
-const today = ref(gameDay())
-const visibility = useDocumentVisibility()
-watch(visibility, (v) => {
-  if (v === 'visible') today.value = gameDay()
-})
+const today = useToday()
 const DATE_KEY = 'shiniri.outpost.byDate'
 const byDate = ref(
   isDay(readLocal(DATE_KEY), today.value)

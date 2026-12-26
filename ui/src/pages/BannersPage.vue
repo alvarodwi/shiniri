@@ -6,14 +6,14 @@ import type { Banner } from '@/services/banner/banners'
 import { nikkeIcon } from '@/services/nikke/nikkeDatabase'
 import { daysBetween } from '@/services/stats/rules'
 import { useBannersStore } from '@/stores/bannersStore'
-import { gameDay } from '@/utils/gameDay'
 import { NOTE_COLORS, stickerStyle } from '@/utils/sticker'
+import { useToday } from '@/utils/today'
 
 const store = useBannersStore()
-const today = gameDay()
-const coming = computed(() => comingUp(store.banners, today))
-const live = computed(() => coming.value.filter((b) => b.start <= today))
-const next = computed(() => coming.value.filter((b) => b.start > today))
+const today = useToday()
+const coming = computed(() => comingUp(store.banners ?? [], today.value))
+const live = computed(() => coming.value.filter((b) => b.start <= today.value))
+const next = computed(() => coming.value.filter((b) => b.start > today.value))
 
 const key = (b: Banner) => `${b.resourceId}-${b.start}`
 // Cards whose image file is missing; the initial shows instead of a broken image.
@@ -52,10 +52,14 @@ const sharedWindow = computed(() => {
   return all ? `${range}, ${all}` : range
 })
 
-const bill = computed(() => [
-  { title: 'Now showing', banners: live.value, offset: 0, coming: false },
-  { title: 'Coming soon', banners: next.value, offset: live.value.length, coming: true },
-])
+// Nothing on the bill until a read worked: "nothing running" would be a guess.
+const bill = computed(() => {
+  if (!store.banners) return []
+  return [
+    { title: 'Now showing', banners: live.value, offset: 0, coming: false },
+    { title: 'Coming soon', banners: next.value, offset: live.value.length, coming: true },
+  ]
+})
 
 onMounted(() => store.load())
 </script>
@@ -74,6 +78,13 @@ onMounted(() => store.load())
         {{ store.status === 'loading' ? 'Reading…' : 'Refresh' }}
       </button>
     </div>
+
+    <div v-if="store.error" role="alert" class="pt-5">
+      <p class="text-accent-ink">Couldn't read the banners.</p>
+      <p class="ink-soft text-sm">{{ store.error }}</p>
+      <button type="button" class="btn-tape focus mt-3" @click="store.load()">Try again</button>
+    </div>
+    <p v-else-if="!store.banners" role="status" class="ink-soft py-8">Reading the banners…</p>
 
     <!-- A theatre programme set like a contents page: each banner a line whose dotted leaders run
          to the day it ends (now showing) or starts (coming soon). -->
@@ -169,7 +180,7 @@ onMounted(() => store.load())
     </section>
 
     <p
-      v-if="!next.length"
+      v-if="store.banners && !next.length"
       class="font-hand ink-soft mt-5 mr-2 rotate-[-3deg] self-end text-sm font-semibold"
     >
       the calendar updates on patch day

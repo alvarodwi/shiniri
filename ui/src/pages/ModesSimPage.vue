@@ -9,12 +9,12 @@ import type { Modes } from '@/services/modes/modes'
 import { moldCeiling, SHARDS_PER_MOLD, simulate, type Sim } from '@/services/modes/simulate'
 import { formatCount, formatDate, formatPlural } from '@/services/stats/format'
 import { DAILY_LIMIT, FLOOR_CAP, OPEN } from '@/services/tower/rotation'
-import { gameDay } from '@/utils/gameDay'
 import { stickerStyle } from '@/utils/sticker'
+import { useToday } from '@/utils/today'
 
 const props = defineProps<{ modes: Modes; reading: boolean }>()
 defineEmits<{ refresh: [] }>()
-const today = gameDay()
+const today = useToday()
 const wanted = ref(1)
 // Floors a week when every open day's clears are done.
 const pace = (tower: string) => DAILY_LIMIT * OPEN[tower].length
@@ -70,7 +70,7 @@ const rows = computed(() =>
             shards: perfect ? t.shards.perfect : t.shards.normal,
             cap: FLOOR_CAP.maker,
             // A current Profile row is today's, and a stale one leaves the days since unknown: today either way.
-            start: today,
+            start: today.value,
             n: molds.value * SHARDS_PER_MOLD,
           })
     return {

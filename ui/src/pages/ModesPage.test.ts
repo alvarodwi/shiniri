@@ -4,6 +4,7 @@ import { MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
 import { useSheetsApi } from '@/stores/authStore'
 import { button, field, group, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
+import { comeBack } from '@/testing/browser'
 import { away, fillSheet, holding, rows } from '@/testing/sheet'
 import type { Cell } from '@/types/sheet'
 
@@ -80,7 +81,6 @@ describe('Progress', () => {
     expect(text(app)).not.toContain('Floors last pooled')
   })
 
-  it('has no floor for a tower that Profile never held', async () => {
   it('says 100% only for a tower that is cleared', async () => {
     seed({ ...NOW, tribeTower: 1649 })
     const app = await open()
@@ -93,6 +93,7 @@ describe('Progress', () => {
     ])
   })
 
+  it('has no floor for a tower that Profile never held', async () => {
     seed({ date: TODAY, tribeTower: '' }, floors('', '', '', ''))
     const app = await open()
     expect(towers(app)[0]).toBe('Tribe tower No data')
@@ -215,19 +216,6 @@ describe('the Tower Sim', () => {
     expect(app.find('section[aria-label="Molds wanted"]').exists()).toBe(false)
   })
 
-  it('keeps the molds wanted while Progress is open', async () => {
-    seed()
-    const app = await openSim()
-    await press(group(app, 'Quick amounts'), '5')
-    await press(app, 'Progress')
-    expect(towers(app)).toHaveLength(5)
-    await press(app, 'Tower Sim')
-    expect(heading(app)).toBe('When each tower gives 5 molds')
-  })
-})
-
-it('counts a mold opened since when it reads again', async () => {
-  const api = seed({ ...NOW, date: '2026-12-18' })
   it('has no answer for the one tower without a floor to start from', async () => {
     seed(NOW, floors('', 1300, 1545, 1550))
     const app = await openSim()
@@ -244,6 +232,19 @@ it('counts a mold opened since when it reads again', async () => {
     expect(results(app)[0][1]).toBe('10 Jan 2027, floor 1326, in 20 days')
   })
 
+  it('keeps the molds wanted while Progress is open', async () => {
+    seed()
+    const app = await openSim()
+    await press(group(app, 'Quick amounts'), '5')
+    await press(app, 'Progress')
+    expect(towers(app)).toHaveLength(5)
+    await press(app, 'Tower Sim')
+    expect(heading(app)).toBe('When each tower gives 5 molds')
+  })
+})
+
+it('counts a mold opened since when it reads again', async () => {
+  const api = seed({ ...NOW, date: '2026-12-18' })
   const app = await openSim()
   expect(results(app)[0][1]).toBe('Held')
   await api.batchUpdateValues(MOLD_TAB.spreadsheetId, [

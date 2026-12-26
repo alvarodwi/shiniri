@@ -1,5 +1,6 @@
 import type { Window as HappyWindow } from 'happy-dom'
 import { afterEach, vi } from 'vitest'
+import { nextTick } from 'vue'
 
 // What happy-dom leaves out: it has no layout, so every element sits at the top of the screen.
 
@@ -16,6 +17,17 @@ export function scroll(top: number, panel?: HTMLElement) {
   if (panel) panel.scrollTop = top
   else document.documentElement.scrollTop = top
   ;(panel ?? window).dispatchEvent(new Event('scroll'))
+}
+
+/** Brings the page back into view, as when the app is opened again. */
+export async function comeBack() {
+  const see = (state: DocumentVisibilityState) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+    document.dispatchEvent(new Event('visibilitychange'))
+    return nextTick()
+  }
+  await see('hidden')
+  await see('visible')
 }
 
 /** Turns the user's wish for reduced motion on, or off again before the test ends. */
