@@ -57,7 +57,7 @@ const total = computed(() => column.value?.pulls ?? 0)
 const shown = useCountUp(total)
 
 const quiet = computed(() => column.value?.sections.every((s) => !s.rows.length) ?? false)
-// Images whose file is missing fall back to the text line.
+// Nikke names and costume ids whose image is missing: they fall back to the text line.
 const broken = ref(new Set<string>())
 </script>
 
@@ -118,12 +118,13 @@ const broken = ref(new Set<string>())
         <ul v-else class="strip">
           <li v-for="(n, i) in column.nikkes" :key="n.name" class="relative">
             <img
-              v-if="ready.icons[n.name]"
+              v-if="ready.icons[n.name] && !broken.has(n.name)"
               :src="ready.icons[n.name]"
               :alt="n.name"
               :title="n.name"
               class="photo-sticker block h-14 w-14"
               :style="stickerStyle(i)"
+              @error="broken.add(n.name)"
             />
             <span v-else class="ink-soft text-sm">{{ n.name }}</span>
             <span
