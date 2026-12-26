@@ -64,13 +64,17 @@ const span = (app: App) =>
     .findAll('button')
     .filter((b) => b.attributes('aria-pressed') === 'true')
     .map(text)
-/** The file name of the picture on a line, if it has one. */
-const picture = (app: App, line: string) =>
-  note(app)
-    .findAll('li')
-    .find((li) => text(li).includes(line))!
-    .findAll('img')[0]
-    ?.attributes('src')
+/** The file of the picture beside each line of the note that has one, by the line's label. */
+const pictures = (app: App) =>
+  Object.fromEntries(
+    note(app)
+      .findAll('li')
+      .filter((li) => li.find('img').exists())
+      .map((li) => [
+        text(li.get('span.flex > span')),
+        /([^/]+)\.\w+$/.exec(li.get('img').attributes('src')!)![1],
+      ]),
+  )
 const strip = (app: App, label: string) => panel(app).get(`section[aria-label="${label}"]`)
 const openGacha = async (app: App) => {
   await press(app, 'Gacha')
@@ -158,9 +162,10 @@ describe('the Journal recap', () => {
       Resources: 'No change',
       'Gear and modules': ['+3Modules', '+1Manufacturer Arms'],
     })
-    expect(picture(app, 'Elysion tower')).toMatch(/icn_corp_elysion\./)
-    expect(picture(app, 'Modules')).toMatch(/custom_modules\./)
-    expect(picture(app, 'Tribe tower')).toBeUndefined()
+    expect(pictures(app)).toEqual({
+      'Elysion tower': 'icn_corp_elysion',
+      Modules: 'custom_modules',
+    })
 
     await press(panel(app), 'Month')
     expect(span(app)).toEqual(['Month'])
@@ -179,6 +184,40 @@ describe('the Journal recap', () => {
     })
   })
 
+  it('puts its picture beside each line', async () => {
+    const { app } = await open(
+      rows(
+        PROFILE_TAB,
+        {
+          date: '2026-12-10',
+          credits: 1,
+          battleData: 1,
+          coreDust: 1,
+          recyclePersonal: 1,
+          recycleAttacker: 1,
+          pilgrimTower: 1,
+        },
+        {
+          date: '2026-12-17',
+          credits: 2,
+          battleData: 2,
+          coreDust: 2,
+          recyclePersonal: 2,
+          recycleAttacker: 2,
+          pilgrimTower: 2,
+        },
+      ),
+    )
+    expect(pictures(app)).toEqual({
+      'Pilgrim tower': 'icn_corp_pilgrim',
+      Personal: 'recycle_console',
+      Attacker: 'attacker_console',
+      Credits: 'credits',
+      'Battle data': 'battle_data',
+      'Core dust': 'core_dust',
+    })
+  })
+
   it('calls a single floor a floor', async () => {
     const { app } = await open(
       rows(
@@ -188,6 +227,21 @@ describe('the Journal recap', () => {
       ),
     )
     expect(remark(app)).toBe('1 floor, 10 to 17 Dec 2026')
+  })
+
+  it('shows what went down', async () => {
+    const { app } = await open(
+      rows(
+        PROFILE_TAB,
+        { date: '2026-12-10', tribeTower: 100, credits: 5000 },
+        { date: '2026-12-17', tribeTower: 99, credits: 2000 },
+      ),
+    )
+    expect(remark(app)).toBe('-1 floor, 10 to 17 Dec 2026')
+    expect(ledger(app)).toMatchObject({
+      Stages: ['−1floorTribe towernow 99'],
+      Resources: ['−3,000Creditsnow 2,000'],
+    })
   })
 
   it('calls a week without any change quiet', async () => {
@@ -211,7 +265,7 @@ describe('the Journal recap', () => {
     const api = seed(PROFILE)
     useSheetsApi({ ...api, batchGetValues: away })
     const app = await openApp('/stats/recap')
-    await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('Google is away.'))
+    await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('⚠️Google is away.'))
     useSheetsApi(api)
     await press(panel(app), 'Retry')
     expect(text(panel(app))).toBe('Reading the sheet…')
@@ -258,6 +312,14 @@ describe('the count of the headline', () => {
     await press(panel(app), 'Week')
     await pass(1000)
     expect(headline(app)).toBe('0')
+
+    // A frame can carry a time from just before the count began.
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementationOnce((tick) => {
+      tick(performance.now() - 16)
+      return 0
+    })
+    await press(panel(app), 'Month')
+    expect(headline(app)).toBe('0')
   })
 })
 
@@ -293,6 +355,7 @@ describe('the Gacha recap', () => {
       bought('2026-12-12', 'Rapi', 10),
       bought('2026-12-13', 'Noah', 20),
       bought('2026-12-14', 'Mystery', 30),
+      bought('2026-12-15', 'Anis', 40),
     ),
     costumes(
       {
@@ -302,6 +365,12 @@ describe('the Gacha recap', () => {
         releaseDate: '2026-12-01',
       },
       { nikke: 'Noah', costumeName: 'Bunny', releaseDate: '2026-12-01' },
+      {
+        nikke: 'Anis',
+        costumeName: 'Sparkling Summer',
+        image: 'character/mi/mi_c011_01_s.webp',
+        releaseDate: '2026-12-01',
+      },
     ),
   ]
   const names = (app: App, label: string) =>
@@ -327,13 +396,17 @@ describe('the Gacha recap', () => {
         '1SSR from Social, 10 pulls',
         '0SSR from Event, 1 pull',
         '1SSR from molds, 3 opened',
-        '1Copies from Gold Mileage',
+        '1Copy from Gold Mileage',
       ],
       Spending: 'None',
     })
-    expect(picture(app, 'Gold mileage spent')).toMatch(/gold_mileage\./)
-    expect(picture(app, 'Purple Molds opened')).toMatch(/\/purple_mold\./)
-    expect(picture(app, 'SSR from Social')).toBeUndefined()
+    expect(pictures(app)).toEqual({
+      Gems: 'gems',
+      'Gems spent': 'gems',
+      'Gold mileage': 'gold_mileage',
+      'Gold mileage spent': 'gold_mileage',
+      'Purple Molds opened': 'purple_mold',
+    })
 
     await press(panel(app), 'Month')
     expect(headline(app)).toBe('16')
@@ -345,10 +418,42 @@ describe('the Gacha recap', () => {
     ])
   })
 
+  it('puts its picture beside vouchers, mileage and shards', async () => {
+    const { app } = await open(
+      rows(
+        PROFILE_TAB,
+        { date: '2026-12-10', recruitVouchers: 1, advRecruitVouchers: 1, silverMileage: 1 },
+        { date: '2026-12-17', recruitVouchers: 2, advRecruitVouchers: 2, silverMileage: 2 },
+      ),
+      rows(
+        MOLD_TAB,
+        { date: '2026-12-14', moldType: 'HQ Mold', pulls: 9, totalSsr: 4 },
+        { date: '2026-12-15', moldType: 'HQ Perfect Mold', pulls: 1, totalSsr: 1 },
+      ),
+    )
+    await openGacha(app)
+    expect(pictures(app)).toEqual({
+      'Recruit vouchers': 'recruit_voucher',
+      'Advanced recruit vouchers': 'adv_recruit_voucher',
+      'Silver mileage': 'silver_mileage',
+      'HQ Molds opened': 'hq_mold',
+      'HQ Perfect Mold opened': 'perfect_hq_mold',
+      'HQ shards': 'perfect_hq_mold',
+      'HQ shards spent': 'perfect_hq_mold',
+    })
+    // Five busts of 12 shards each came in, and one Perfect mold of 50 went out.
+    expect(ledger(app)).toMatchObject({
+      'Molds opened': ['9HQ Molds opened', '1HQ Perfect Mold opened'],
+      Shards: ['+10HQ shardsnow 12', '−50HQ shards spent'],
+    })
+  })
+
   it('shares the period with the Journal', async () => {
     const { app } = await open(PROFILE)
     await press(panel(app), 'Month')
     await openGacha(app)
+    expect(button(app, 'Gacha').attributes('aria-controls')).toBe(panel(app).attributes('id'))
+    expect(panel(app).attributes('aria-labelledby')).toBe(button(app, 'Gacha').attributes('id'))
     expect(span(app)).toEqual(['Month'])
     expect(text(strip(app, 'Nikke obtained'))).toBe('Nikke obtained None this month')
     await press(panel(app), 'Week')
@@ -406,10 +511,32 @@ describe('the Gacha recap', () => {
       '[Rapi, Classic Vacation]Classic Vacation',
       'Bunny',
       'Mystery Costume · Rp300,000 ($30.00)',
+      '[Anis, Sparkling Summer]Sparkling Summer',
     ])
     expect(text(strip(app, 'Costumes'))).not.toContain('missing')
-    await strip(app, 'Costumes').get('img').trigger('error')
-    expect(names(app, 'Costumes')[0]).toBe('Classic Vacation')
+    await strip(app, 'Costumes').findAll('img')[1].trigger('error')
+    expect(names(app, 'Costumes')[0]).toBe('[Rapi, Classic Vacation]Classic Vacation')
+    expect(names(app, 'Costumes')[3]).toBe('Sparkling Summer')
+  })
+
+  it('lists the purchases with their total', async () => {
+    const { app } = await open(
+      PROFILE,
+      rows(SPENDING_TAB, bought('2026-12-12', 'Rapi', 10), {
+        date: '2026-12-13',
+        packageName: '30-day supply',
+        type: 'Monthly Pass',
+        priceIdr: 50_000,
+        priceUsd: 5,
+      }),
+    )
+    await openGacha(app)
+    expect(ledger(app).Spending).toEqual([
+      'Rp150,000 ($15.00)Total, 2 purchases',
+      'Rp100,000 ($10.00)Costume',
+      'Rp50,000 ($5.00)Monthly Pass',
+      'Rp100,000 ($10.00)Rapi Costume',
+    ])
   })
 
   it('does without the art when its tabs cannot be read', async () => {
@@ -445,9 +572,10 @@ describe('the Gacha recap', () => {
     await says(app, '4 floors')
     await press(app, 'Gacha')
     expect(text(panel(app))).toBe('Reading the sheet…')
-    await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('Google is away.'))
+    await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('⚠️Google is away.'))
     useSheetsApi(api)
     await press(panel(app), 'Retry')
+    expect(text(panel(app))).toBe('Reading the sheet…')
     await vi.waitFor(() => expect(remark(app)).toContain('11 pulls'))
     expect(button(app, 'Gacha').attributes('aria-selected')).toBe('true')
   })

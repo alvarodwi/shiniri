@@ -14,7 +14,8 @@ beforeEach(() => {
 afterEach(() => void vi.useRealTimers())
 
 type Rows = Record<string, string | number>[]
-const seed = ({ social = [], event = [], ordinary = [], mold = [] }: Record<string, Rows>) =>
+type Logged = Partial<Record<'social' | 'event' | 'ordinary' | 'mold', Rows>>
+const seed = ({ social = [], event = [], ordinary = [], mold = [] }: Logged) =>
   fillSheet(
     rows(SOCIAL_TAB, ...social),
     rows(EVENT_TAB, ...event),
@@ -37,7 +38,7 @@ const LOGGED = {
   ],
 }
 const shown = (app: App) => vi.waitFor(() => group(app, 'Days'))
-async function open(logged: Record<string, Rows> = LOGGED) {
+async function open(logged: Logged = LOGGED) {
   const api = seed(logged)
   const app = await openApp('/stats/heatmap')
   await shown(app)
@@ -75,6 +76,7 @@ describe('the year', () => {
     await shown(app)
     expect(text(group(app, 'Year'))).toBe('Year 2026')
     expect(days(app)).toHaveLength(354)
+    expect(text(notes(app)[0])).toContain('JanFebMarAprMayJunJulAugSepOctNovDec')
     expect(days(app)[0].attributes('aria-label')).toBe('Thu 1 Jan 2026 · 0 pulls · 0 SSR')
     expect(name(app, 'Mon 14 Dec 2026')).toBe('Mon 14 Dec 2026 · 120 pulls · 8 SSR · 6.67%')
     expect(name(app, 'Sun 20 Dec 2026')).toBe('Sun 20 Dec 2026 · 0 pulls · 0 SSR')
@@ -92,6 +94,11 @@ describe('the year', () => {
     expect(details(app)).toBeNull()
     // The weekdays still count every year.
     expect(text(weekdays(app))).toContain('Overall · 230 pulls · 11 SSR · 4.78%')
+    // A source without that year shows its own newest one.
+    await press(group(app, 'Source'), 'Event')
+    await vi.waitFor(() => expect(name(app, 'Mon 14 Dec 2026')).toContain(' 20 pulls'))
+    await press(group(app, 'Source'), 'All')
+    await vi.waitFor(() => expect(text(group(app, 'Year'))).toBe('Year 2025'))
     await press(app, 'Next year')
     expect(text(group(app, 'Year'))).toBe('Year 2026')
     expect(pressed(app)).toEqual([])
@@ -107,6 +114,7 @@ describe('the year', () => {
 describe('a view', () => {
   it('counts pulls from one source', async () => {
     const { api, app } = await open()
+    expect(text(app.get('main'))).toContain('Green beats the overall rate, orange trails it')
     const batchGetValues = vi.fn(api.batchGetValues)
     useSheetsApi({ ...api, batchGetValues })
     expect(picked(app, 'Source')).toEqual(['All'])
@@ -127,6 +135,7 @@ describe('a view', () => {
         'Mon 14 Dec 2026 · 30 molds · 20 SSR · 18.3 expected · +1.7',
       ),
     )
+    expect(text(app.get('main'))).toContain('Green beats the odds, orange trails them')
     // The source picked before is no mold type.
     expect(picked(app, 'Mold type')).toEqual(['All'])
     expect(name(app, 'Tue 15 Dec 2026')).toContain('6.3 expected · −0.3')
@@ -202,6 +211,14 @@ describe('a day', () => {
     await vi.waitFor(() => expect(name(app, 'Thu 17 Dec 2026')).toContain('· 1 mold · 1 SSR'))
   })
 
+  it('is the way in for the keyboard once it is picked', async () => {
+    const { app } = await open()
+    // Safari doesn't focus a button that is tapped.
+    await day(app, 'Tue 15 Dec 2026').trigger('click')
+    expect(day(app, 'Tue 15 Dec 2026').attributes('tabindex')).toBe('0')
+    expect(day(app, 'Sun 20 Dec 2026').attributes('tabindex')).toBe('-1')
+  })
+
   it('is reached and picked by keyboard', async () => {
     const { app } = await open()
     const stops = () =>
@@ -229,11 +246,14 @@ describe('a day', () => {
     await key('ArrowRight')
     expect(focused()).toBe('Sun 20 Dec 2026')
     await key('ArrowLeft')
-    // Moving picks nothing, and leaves one way in: where the focus was.
+    // Moving picks nothing, and leaves one way in: where the focus was, even beside a picked day.
     expect(pressed(app)).toEqual([])
+    expect(stops()).toEqual(['Sun 13 Dec 2026'])
+    await day(app, 'Tue 15 Dec 2026').trigger('click')
     expect(stops()).toEqual(['Sun 13 Dec 2026'])
     // The browser's own keys are left alone.
     expect(await key('Enter')).toBe(false)
+    expect(await key(' ')).toBe(false)
     expect(await key('Tab')).toBe(false)
 
     await press(app, 'Previous year')
@@ -322,6 +342,15 @@ describe('the weekdays', () => {
   })
 })
 
+it('starts at the end of the year, where the latest days are', async () => {
+  vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(1700)
+  const { app } = await open()
+  const scroller = () => group(app, 'Days').element.parentElement!
+  await vi.waitFor(() => expect(scroller().scrollLeft).toBe(1700))
+  await press(app, 'Previous year')
+  await vi.waitFor(() => expect(scroller().scrollLeft).toBe(1700))
+})
+
 it('says when nothing at all is logged', async () => {
   seed({})
   const app = await openApp('/stats/heatmap')
@@ -333,7 +362,7 @@ it('says that the sheet cannot be read, and tries again', async () => {
   const api = seed(LOGGED)
   useSheetsApi({ ...api, batchGetValues: away })
   const app = await openApp('/stats/heatmap')
-  await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('Google is away.'))
+  await vi.waitFor(() => expect(text(app.get('[role=alert]'))).toContain('⚠️Google is away.'))
   useSheetsApi(api)
   await press(app, 'Retry')
   expect(text(app.get('main'))).toContain('Loading…')
