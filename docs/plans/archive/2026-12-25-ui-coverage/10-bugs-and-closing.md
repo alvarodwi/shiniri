@@ -25,7 +25,7 @@ The fixes for `bugs.md`, the check that the `.vue` files reached 80%, and the do
 - [x] Every entry in `bugs.md` is fixed, or says why not.
 - [x] The state docs match the fixes, and this plan is archived, with `/sync-state`.
 - [x] `yarn format`, then `yarn check` and `yarn build`, pass.
-- [ ] The owner has approved the merge of `test/coverage-ui` to `develop`. Nothing is pushed.
+- [x] The owner has approved the merge of `test/coverage-ui` to `develop`. Nothing is pushed.
 
 ## Comments
 
@@ -36,4 +36,4 @@ The fixes for `bugs.md`, the check that the `.vue` files reached 80%, and the do
 - No fix changes how the sheet is written, only which date a form left open past the reset logs on, as agreed. The CLI needs no change.
 - Escape on the Nikke sheet and the swipe on the costume strip were both reproduced in Chrome, and are gone there with the fixes.
 - **Not checked:** a real phone, and the real sheet.
-- The merge to `develop` waits for the owner.
+- The owner approved the merge to `develop` on 2026-12-26.
