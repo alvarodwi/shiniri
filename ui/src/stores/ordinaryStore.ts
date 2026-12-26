@@ -28,6 +28,7 @@ type State = {
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
   error: string | null
   reread: boolean
+  seen: number
   lastSaved: string | null
   remark: string | null
   // The silver mileage balance before this entry; null when unknown.
@@ -44,6 +45,7 @@ export const useOrdinaryStore = defineStore('ordinary', {
     status: 'idle',
     error: null,
     reread: false,
+    seen: 0,
     lastSaved: null,
     remark: null,
     mileage: null,

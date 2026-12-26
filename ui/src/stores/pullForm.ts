@@ -1,3 +1,5 @@
+import { onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
+
 import { OVERCORE_TAB } from '@/config/sheets'
 import type { TabSpec } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
@@ -15,11 +17,37 @@ type PullForm = {
   error: string | null
   // The last read failed, so reading again is the way on.
   reread: boolean
+  // How many saves there had been when the form last read the sheet.
+  seen: number
   lastSaved: string | null
   remark: string | null
   readonly canSave: boolean
   discard(): void
   load(api: SheetsApi): Promise<boolean>
+}
+
+// The saves of all pull forms: each one moves balances and copies that the other forms preview.
+const saves = ref(0)
+
+// Reads the sheet for a pull form's page: on every visit to Pulls, and when the form is on screen after
+// another one saved. Not on every tab switch, since these reads skip the cache.
+export function usePullForm(form: Omit<PullForm, 'load'> & { load(): Promise<boolean> }) {
+  let shown = false
+  async function catchUp() {
+    if (!shown || form.seen === saves.value || form.status === 'saving') return
+    // The message of a failed save outlives the read.
+    const failed = form.status === 'error' && !form.reread ? form.error : null
+    if (!(await form.load()) || !failed || form.status !== 'idle') return
+    form.status = 'error'
+    form.error = failed
+  }
+  onMounted(() => form.load())
+  onActivated(() => {
+    shown = true
+    void catchUp()
+  })
+  onDeactivated(() => (shown = false))
+  watch(saves, catchUp)
 }
 
 // Reads the Nikkes, then whatever else the form needs. Runs on every visit to the page, so it must
@@ -33,6 +61,7 @@ export async function loadForm(
   form.status = 'loading'
   form.error = null
   form.reread = false
+  form.seen = saves.value
   try {
     form.nikkes = await readNikkes(api)
     await readRest?.()
@@ -82,6 +111,7 @@ export async function saveForm(
       ],
       s.from,
     )
+    saves.value++
     form.remark = oc.remark
     // Clear the form before reloading, so a failed reload can't leave the rows to be saved twice.
     form.discard()

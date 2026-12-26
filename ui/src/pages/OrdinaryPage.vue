@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
@@ -10,11 +8,12 @@ import StickyNote from '@/components/StickyNote.vue'
 import { GEMS_PER_PULL } from '@/services/gacha/pulls'
 import { SPARK } from '@/services/mileage/mileage'
 import { useOrdinaryStore } from '@/stores/ordinaryStore'
+import { usePullForm } from '@/stores/pullForm'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useOrdinaryStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>

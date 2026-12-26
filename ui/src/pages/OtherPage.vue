@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import RateUpPicker from '@/components/RateUpPicker.vue'
@@ -8,12 +6,13 @@ import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { MAX_COPIES } from '@/config/limits'
 import { useOtherStore } from '@/stores/otherStore'
+import { usePullForm } from '@/stores/pullForm'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useOtherStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>

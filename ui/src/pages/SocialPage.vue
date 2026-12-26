@@ -1,17 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
+import { usePullForm } from '@/stores/pullForm'
 import { useSocialStore } from '@/stores/socialStore'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useSocialStore()
 
-onMounted(() => store.load())
+usePullForm(store)
 
 // Social pulls cost 10 social points each, so the pull count doubles as a points check.
 const points = computed(() => {

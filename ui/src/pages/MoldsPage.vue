@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
@@ -17,6 +17,7 @@ import {
   moldType,
 } from '@/services/molds/moldRows'
 import { useMoldsStore } from '@/stores/moldsStore'
+import { usePullForm } from '@/stores/pullForm'
 import { nikkeReason } from '@/utils/saveReason'
 
 const store = useMoldsStore()
@@ -59,7 +60,7 @@ const short = computed(
     store.entry.names.length < amount.value,
 )
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>

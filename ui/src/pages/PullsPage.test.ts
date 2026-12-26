@@ -886,6 +886,57 @@ describe('when the sheet fails', () => {
   })
 })
 
+describe('the previews', () => {
+  const gems = (app: App) => effects(app).find((e) => e.includes('Gems'))
+  async function spend(app: App) {
+    await press(app, 'Event')
+    await onForm(app, 'Event')
+    await pick(app, 'Rate-up and spend', 'Anis')
+    await field(app, 'Pulls').setValue('10')
+    await save(app)
+    await says(app, 'Saved to')
+  }
+
+  it('count what another form saved since', async () => {
+    seed()
+    const app = await openForm('ordinary', 'Ordinary')
+    await field(app, 'Pulls').setValue('1')
+    expect(gems(app)).toContain('Gems6,000to5,700')
+    await spend(app)
+    await press(app, 'Ordinary (unsaved)')
+    await vi.waitFor(() => expect(gems(app)).toContain('Gems3,000to2,700'))
+    // The draft is still there.
+    expect(field(app, 'Pulls').element.value).toBe('1')
+  })
+
+  it('are not read again while no form saved', async () => {
+    const api = seed()
+    const app = await openForm('ordinary', 'Ordinary')
+    await press(app, 'Social')
+    await onForm(app, 'Social')
+    const batchGetValues = vi.fn(api.batchGetValues)
+    useSheetsApi({ ...api, batchGetValues })
+    await press(app, 'Ordinary')
+    await onForm(app, 'Ordinary')
+    expect(batchGetValues).not.toHaveBeenCalled()
+  })
+
+  it('catch up without losing the message of a failed save', async () => {
+    const api = seed()
+    const app = await openForm('ordinary', 'Ordinary')
+    await field(app, 'Pulls').setValue('1')
+    useSheetsApi({ ...api, batchUpdateValues: () => Promise.reject(new Error('Google said no.')) })
+    await save(app)
+    await says(app, 'Google said no.')
+    useSheetsApi(api)
+    await spend(app)
+    await press(app, 'Ordinary (unsaved)')
+    await vi.waitFor(() => expect(gems(app)).toContain('Gems3,000to2,700'))
+    await says(app, 'Google said no.')
+    expect(text(saveButton(app))).toBe('Try again: Save session')
+  })
+})
+
 it('waits for the first read before it shows a form', async () => {
   seed()
   const app = await openApp('/gacha/pulls')

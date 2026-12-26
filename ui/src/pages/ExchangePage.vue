@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -11,6 +9,7 @@ import { parseCopies } from '@/services/exchange/exchangeRows'
 import { SPARK } from '@/services/mileage/mileage'
 import { stageOf } from '@/services/overcore/overcore'
 import { useExchangeStore } from '@/stores/exchangeStore'
+import { usePullForm } from '@/stores/pullForm'
 import { EXCHANGE_SOURCES } from '@/types/exchange'
 import type { ExchangeSource } from '@/types/exchange'
 import { nikkeReason } from '@/utils/saveReason'
@@ -24,7 +23,7 @@ const SOURCE_ICON = {
 const store = useExchangeStore()
 const base = import.meta.env.BASE_URL
 
-onMounted(() => store.load())
+usePullForm(store)
 </script>
 
 <template>
