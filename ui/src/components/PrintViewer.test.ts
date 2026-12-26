@@ -6,7 +6,10 @@ import PrintViewer from './PrintViewer.vue'
 function open() {
   const viewer = mount(PrintViewer, {
     props: { label: 'Costume' },
-    slots: { default: '<div class="viewer-keep"><p>The print</p></div><p id="beside">Beside</p>' },
+    slots: {
+      default:
+        '<div class="viewer-keep"><p>The print</p><ul class="viewer-scroll"><li>Skin</li></ul></div><p id="beside">Beside</p>',
+    },
     attachTo: document.body,
   })
   viewer.vm.open()
@@ -29,6 +32,25 @@ it('steps with the arrow keys', async () => {
   await dialog.trigger('keydown', { key: 'ArrowRight' })
   await dialog.trigger('keydown', { key: 'ArrowLeft' })
   expect(viewer.emitted('step')).toEqual([[1], [-1]])
+})
+
+it('steps with the arrow keys after the focus fell to the page, but only while open', async () => {
+  const { viewer, dialog } = open()
+  const right = () =>
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+  right()
+  expect(viewer.emitted('step')).toEqual([[1]])
+  dialog.element.close()
+  right()
+  expect(viewer.emitted('step')).toHaveLength(1)
+})
+
+it('leaves a swipe on a strip to the strip', async () => {
+  const { viewer } = open()
+  const strip = viewer.get('.viewer-scroll li')
+  await strip.trigger('touchstart', { touches: [{ clientX: 200 }] })
+  await strip.trigger('touchend', { changedTouches: [{ clientX: 50 }] })
+  expect(viewer.emitted('step')).toBeUndefined()
 })
 
 it('steps with a swipe, but not with a short one', async () => {

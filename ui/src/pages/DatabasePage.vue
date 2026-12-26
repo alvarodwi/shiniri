@@ -220,7 +220,7 @@ onMounted(() => {
           <div class="stage">
             <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
             <!-- Only a Nikke with costumes has something to pick; the row stays so the dialog keeps its height. -->
-            <ul class="skins flex gap-2 overflow-x-auto">
+            <ul class="skins viewer-scroll flex gap-2 overflow-x-auto">
               <li v-for="s in strip.length > 1 ? strip : []" :key="s.skin" class="w-11 shrink-0">
                 <button
                   type="button"

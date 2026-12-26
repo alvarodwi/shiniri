@@ -145,3 +145,9 @@ it('shows a letter for a pick whose portrait fails before the grid gets to it', 
   await button(sheet, 'Remove Rapi').get('img').trigger('error')
   expect(text(button(sheet, 'Remove Rapi'))).toBe('RRapi')
 })
+
+it('closes on Escape after the pressed button went away with its pick', () => {
+  const sheet = open({ picked: ['Rapi'] })
+  document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  expect(sheet.emitted('close')).toHaveLength(1)
+})
