@@ -106,6 +106,7 @@ async function loadIndex() {
 async function loadNote() {
   body.value = ''
   noteError.value = ''
+  noteLoading.value = false // a note closed while it was read
   const id = noteId.value
   if (!id || !note.value) return
   noteLoading.value = true
