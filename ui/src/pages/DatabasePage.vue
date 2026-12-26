@@ -157,7 +157,18 @@ onMounted(() => {
       {{ nikkes.status === 'loading' ? 'Reading the Nikkes' : '' }}
     </p>
 
-    <p v-if="nikkes.error" role="alert" class="text-accent-ink px-4 py-2">{{ nikkes.error }}</p>
+    <div v-if="nikkes.error" role="alert" class="px-4 py-2">
+      <p class="text-accent-ink">Couldn't read the Nikkes. Try again.</p>
+      <p class="ink-soft text-sm">{{ nikkes.error }}</p>
+      <button
+        type="button"
+        class="btn-tape focus mt-3 disabled:opacity-45"
+        :disabled="nikkes.status === 'loading'"
+        @click="nikkes.load()"
+      >
+        Try again
+      </button>
+    </div>
     <p v-if="nikkes.status === 'loading' && !nikkes.nikkes.length" class="ink-soft px-4 py-8">
       Reading the Nikkes…
     </p>

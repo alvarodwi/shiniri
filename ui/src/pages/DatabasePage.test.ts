@@ -133,12 +133,11 @@ describe('reading the sheet', () => {
     useSheetsApi(failing(api, 'NikkeDatabase'))
     const app = await openApp('/info/database')
     await vi.waitFor(() => app.get('[role=alert]'))
-    expect(text(app.get('[role=alert]'))).toBe('Google is away.')
+    expect(text(app.get('[role=alert]'))).toContain('Google is away.')
     expect(text(app)).not.toContain('No Nikke in the list yet.')
 
     useSheetsApi(api)
-    await router.push('/gacha/banners')
-    await router.push('/info/database')
+    await press(app, 'Try again')
     await says(app, '5 of 5')
     expect(app.find('[role=alert]').exists()).toBe(false)
   })
@@ -164,13 +163,13 @@ describe('reading the sheet', () => {
   })
 })
 
+describe('a print', () => {
   it('has no release line for a date that is not one', async () => {
     const app = await openDatabase()
     await openPrint(app, 'Letters')
     expect(note(app)).not.toContain('Released')
   })
 
-describe('a print', () => {
   it('names the Nikke with its details', async () => {
     const app = await openDatabase()
     await openPrint(app, 'Anis')
