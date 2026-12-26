@@ -75,10 +75,5 @@ export const useReportStore = defineStore('report', () => {
     await Promise.all(loaded.map(([id]) => queued(() => settle(id, api, now))))
   }
 
-  function reset() {
-    groups.value = {}
-    period.value = currentYear()
-  }
-
-  return { period, groups, show, setPeriod, reset }
+  return { period, groups, show, setPeriod }
 })
