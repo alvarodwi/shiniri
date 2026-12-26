@@ -14,7 +14,8 @@ export function useCountUp(total: Ref<number>) {
         return void (shown.value = to)
       const t0 = performance.now()
       const tick = (t: number) => {
-        const k = Math.min((t - t0) / 700, 1)
+        // A frame's time can lie just before t0.
+        const k = Math.min(Math.max((t - t0) / 700, 0), 1)
         shown.value = Math.round(to * (1 - (1 - k) ** 4))
         if (k < 1) frame = requestAnimationFrame(tick)
       }
