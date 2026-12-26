@@ -139,10 +139,7 @@ watch(noteId, (id, prev) => {
   nextTick(() => window.scrollTo(0, id ? 0 : listY))
 })
 watch([noteId, () => entries.value.length], loadNote)
-onMounted(async () => {
-  await loadIndex()
-  void loadNote()
-})
+onMounted(loadIndex) // the watch above then reads the note
 </script>
 
 <template>
@@ -163,9 +160,7 @@ onMounted(async () => {
     <div v-if="error" role="alert" class="py-2">
       <p class="text-accent-ink">Couldn't read the news. Try again.</p>
       <p class="ink-soft text-sm break-words">{{ error }}</p>
-      <button type="button" class="btn-tape focus mt-3" @click="loadIndex().then(loadNote)">
-        Try again
-      </button>
+      <button type="button" class="btn-tape focus mt-3" @click="loadIndex">Try again</button>
     </div>
 
     <section v-else-if="noteId && note" aria-label="Note">
