@@ -75,6 +75,16 @@ describe('pickerStore', () => {
       expect(s.openFilter).toBeNull()
       expect(stats.card).toMatchObject({ status: 'ready', answer: '2x' })
     })
+    it('ignores a second tap while the first fact loads', async () => {
+      const api = fakeApi()
+      const s = usePickerStore()
+      s.openPicker()
+      const first = s.pickFact(two, api)
+      await s.pickFact(inB, api)
+      await first
+      expect(useStatsStore().card).toMatchObject({ status: 'pending', fact: { id: 't' } })
+    })
+
     it('ends on a card with all steps random', async () => {
       const s = usePickerStore()
       const stats = useStatsStore()
