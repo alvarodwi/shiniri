@@ -34,12 +34,12 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 - Spent rows: Gems from `Event` + `Ordinary` `gems`; Recruit vouchers from `Ordinary` `tickets`;
   Advanced recruit vouchers from `Event` `tickets`; Gold/Silver mileage from `Exchange` rows of that
   source × `SPARK`.
-- Molds opened: per `moldType` (`openedLabel`). Shards: HQ and tower shard balances at both ends via
+- Molds opened: per `moldType` (`openedLabel`, singular for one). Shards: HQ and tower shard balances at both ends via
   `hqShardsOf` and `towerShardsOf` (`services/molds/moldRows.ts`, their `upTo` cutoff, inclusive), plus
   an "X shards spent" row per opened type that costs shards (HQ Perfect and every tower mold, normal or
   Perfect: opens × 50; normal HQ opens spend none).
 - Pulls: one SSR row per banner with pulls in the span, 0 SSRs included; molds as "SSR from molds, n
-  opened"; one "Copies from <source>" row per `Exchange` and per `Extra` `source` (one row per copy).
+  opened"; one "Copies from <source>" ("Copy" for one) row per `Exchange` and per `Extra` `source` (one row per copy).
 - Spending dates are plain calendar dates (`cellToIsoDate`), not game days. A "Total, n purchases" row, then per-type
   rows only when there are two or more types. A `Costume`, `Costume Gacha` (a one-off purchase despite
   the name), `Event Pass` or `Mission Pass` purchase in the span gains its costume.
@@ -57,6 +57,6 @@ hidden. An empty balance section says "No change"; the event sections (Molds ope
 ## Known gaps
 
 - `CostumeDatabase` is not read through the shared cache.
-- Tests cover spans, balance/spent pairing, mold counts, copies, mileage spent, spending, costume gain and matching, Nikke strip. They do not
-  cover shard rows, Mileage Profile rows, or the store's failure path.
+- Tests cover spans, balance/spent pairing, mold counts, copies, mileage spent, spending, costume gain and matching, Nikke strip. `pages/RecapPage.test.ts`
+  covers the page, its art and its failures. Tower shard rows are not covered.
 - `column()` is one long function.

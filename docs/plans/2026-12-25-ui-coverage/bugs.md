@@ -257,13 +257,14 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - Where: `reset` in `ui/src/stores/logStore.ts` marks a busy sheet too, `open` then skips it for being busy, and `more` doesn't mark
   it as loaded again.
 
-## The Report and Facts keep old figures after a save or a Refresh
+## The Report, Facts, Recap and Heatmap keep old figures after a save or a Refresh
 
 - What happens: once read, a tab's columns are kept until the page is reloaded. After a save in the app, or "Refresh all" on Data, the
-  Report still shows the figures from before, in every period, and so do Facts. Data says "the next visit reads the sheet again".
+  Report still shows the figures from before, in every period, and so do Facts. Both Recaps and the Heatmap read the same way (seen in the code, not
+  tried). Data says "the next visit reads the sheet again".
   A fact that failed on a missing header can't be tried again either: Retry reads the same kept header row after it was fixed in the sheet (seen in the
   code, not tried).
-- What should: both read again after a save, a Refresh and a Retry. `docs/state/ui-stats.md` records keeping them for the session as
+- What should: all of them read again after a save, a Refresh and a Retry. `docs/state/ui-stats.md` records keeping them for the session as
   intended, so this needs the owner's decision.
 - Steps: open the Report, save pulls on Social, open the Report again.
 - Where: `memoRanges` in `ui/src/services/sheets/tabReader.ts`, made once in `ui/src/stores/statsStore.ts`, sits above the read cache and is

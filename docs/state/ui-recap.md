@@ -34,7 +34,7 @@ are under `ui/src/`.
   Dates go through the Facts game-day conversion.
 - A row is hidden when its change is 0, or when a baseline or latest cell is blank (never read as 0).
   An empty section says "No change", except Gear and modules (it counts events), which says "None".
-  Campaigns show a stage range; towers show floors gained with the unit `floors`; levels and resources
+  Campaigns show a stage range; towers show floors gained with the unit `floors` (`floor` for one); levels and resources
   show the signed change and "now X". Recycle rows are labelled by console alone ("Personal"), since the
   section title says Recycle room.
 - Signed changes use `formatSignedShort` (`services/stats/format.ts`): a true minus (U+2212, also in
