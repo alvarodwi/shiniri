@@ -102,11 +102,14 @@ async function loadIndex() {
   }
 }
 
+// Only the last read counts: a slow one can end after its note was closed, or opened again.
+let lastRead = 0
 // The note's text is from the game's site, so it is sanitised before it becomes HTML.
 async function loadNote() {
+  const read = ++lastRead
   body.value = ''
   noteError.value = ''
-  noteLoading.value = false // a note closed while it was read
+  noteLoading.value = false // a read that no longer counts leaves it on
   const id = noteId.value
   if (!id || !note.value) return
   noteLoading.value = true
@@ -118,11 +121,11 @@ async function loadNote() {
       import('dompurify'),
     ])
     const html = DOMPurify.sanitize(await marked.parse(tidyNote(await res.text(), note.value.kind)))
-    if (id === noteId.value) body.value = html
+    if (read === lastRead) body.value = html
   } catch (e) {
-    if (id === noteId.value) noteError.value = e instanceof Error ? e.message : String(e)
+    if (read === lastRead) noteError.value = e instanceof Error ? e.message : String(e)
   } finally {
-    if (id === noteId.value) noteLoading.value = false
+    if (read === lastRead) noteLoading.value = false
   }
 }
 

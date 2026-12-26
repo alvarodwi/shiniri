@@ -200,6 +200,7 @@ describe('a note', () => {
     expect(app.get('main').attributes('aria-busy')).toBe('true')
     expect(heading(app)).toBe(DECEMBER)
     expect(text(app.get('section[aria-label=Note] header'))).toContain('Patch note · 3 Dec 2026')
+    expect(app.get('header time').attributes('datetime')).toBe('2026-12-03')
     release()
     await reads(app, 'Rapi joins the squad.')
     expect(window.scrollY).toBe(0)
@@ -212,6 +213,8 @@ describe('a note', () => {
     // The filter is still on.
     expect(titles(app)).toEqual([DECEMBER, NOVEMBER, OLD])
     expect(() => button(app, 'All news')).toThrow()
+    router.back()
+    await reads(app, 'Rapi joins the squad.')
   })
 
   it('goes back to the list with Back', async () => {
@@ -254,13 +257,13 @@ describe('a note', () => {
         'Safe words. <script>window.hacked = 1</script>',
         '<img src="/a.png" alt="A door" onerror="window.hacked = 1">',
         '[A link](javascript:window.hacked=1)',
-        '<iframe></iframe>',
+        '<object data="/a.swf"></object>',
         '<a href="https://example.com" onclick="window.hacked = 1">A site</a>',
       ].join('\n\n'),
     )
     const app = await openAt('november')
     await reads(app, 'Safe words.')
-    expect(article(app).find('script, iframe').exists()).toBe(false)
+    expect(article(app).find('script, object').exists()).toBe(false)
     expect(article(app).html()).not.toMatch(/hacked|onerror|onclick|javascript:/)
     // What is harmless stays.
     expect(article(app).get('img').attributes('alt')).toBe('A door')
@@ -300,6 +303,7 @@ describe('a note', () => {
   it('leads to the notes beside it, whatever the filter', async () => {
     const app = await openList()
     await press(app, 'Patch notes')
+    scroll(200)
     await openNote(app, NOVEMBER)
     await reads(app, 'A quiet week.')
     expect(neighbours(app)).toEqual([
@@ -319,6 +323,8 @@ describe('a note', () => {
 
     await press(nav(app, 'Other notes'), 'All news')
     await vi.waitFor(() => expect(titles(app)).toEqual([DECEMBER, NOVEMBER, OLD]))
+    // Where the list was, not the note before.
+    await vi.waitFor(() => expect(window.scrollY).toBe(200))
   })
 
   it('has only one neighbour at either end of the list', async () => {
@@ -381,19 +387,25 @@ describe('a note that is not there', () => {
     expect(app.find('[role=alert]').exists()).toBe(false)
   })
 
-  it('offers to reload when a new version of the app took its parts away', async () => {
-    serveNews()
-    // Stands in for the import of `marked`, which fails with these words in Chrome.
-    vi.spyOn(marked, 'parse').mockImplementation(() => {
-      throw new TypeError('Failed to fetch dynamically imported module: /assets/marked.js')
-    })
-    const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {})
-    const app = await openAt('december')
-    expect(() => button(app, 'Try again')).toThrow()
-    await press(app, 'Reload')
-    expect(reload).toHaveBeenCalledOnce()
-    expect(asked(path('december'))).toBe(1)
-  })
+  it.each([
+    ['Chrome', 'Failed to fetch dynamically imported module: /assets/marked.js'],
+    ['Safari', 'Importing a module script failed.'],
+  ])(
+    'offers to reload when a new version of the app took its parts away, in %s',
+    async (_, words) => {
+      serveNews()
+      // Stands in for the import of `marked`, which fails with these words.
+      vi.spyOn(marked, 'parse').mockImplementation(() => {
+        throw new TypeError(words)
+      })
+      const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {})
+      const app = await openAt('december')
+      expect(() => button(app, 'Try again')).toThrow()
+      await press(app, 'Reload')
+      expect(reload).toHaveBeenCalledOnce()
+      expect(asked(path('december'))).toBe(1)
+    },
+  )
 })
 
 describe('a slow note', () => {
@@ -407,6 +419,52 @@ describe('a slow note', () => {
     release()
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(text(article(app))).toBe('A quiet week.')
+  })
+
+  it('does not say that the one opened after it failed', async () => {
+    const app = await openList()
+    refuse(path('december'), 500)
+    const [december, november] = [hold(path('december')), hold(path('november'))]
+    await openNote(app, DECEMBER)
+    await vi.waitFor(() => expect(asked(path('december'))).toBe(1))
+    await router.push('/info/news?note=november')
+    await vi.waitFor(() => expect(asked(path('november'))).toBe(1))
+    december()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(app.find('[role=alert]').exists()).toBe(false)
+    expect(text(app)).toContain('Reading the note…')
+    november()
+    await reads(app, 'A quiet week.')
+  })
+
+  it('does not fail when it is closed and opened again, and only the first read failed', async () => {
+    const app = await openList()
+    refuse(path('december'), 500)
+    const release = hold(path('december'))
+    await openNote(app, DECEMBER)
+    await vi.waitFor(() => expect(asked(path('december'))).toBe(1))
+    await press(app, 'All news')
+    await vi.waitFor(() => expect(titles(app)).toHaveLength(5))
+    serveText(path('december'), PATCH)
+    await openNote(app, DECEMBER)
+    await reads(app, 'Rapi joins the squad.')
+    release()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(app.find('[role=alert]').exists()).toBe(false)
+    expect(text(article(app))).toContain('Rapi joins the squad.')
+  })
+
+  it('takes the text and the links of the one before it away', async () => {
+    serveNews()
+    const app = await openAt('december')
+    await reads(app, 'Rapi joins the squad.')
+    const release = hold(path('november'))
+    await router.push('/info/news?note=november')
+    await says(app, 'Reading the note…')
+    expect(text(app)).not.toContain('Rapi joins the squad.')
+    expect(() => nav(app, 'Other notes')).toThrow()
+    release()
+    await reads(app, 'A quiet week.')
   })
 
   it('leaves the list ready when it is closed before it is read', async () => {
