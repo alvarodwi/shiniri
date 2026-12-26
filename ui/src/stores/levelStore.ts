@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 
-import { LEVEL_STEP } from '@/config/limits'
 import { LEVEL_TAB } from '@/config/sheets'
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import {
   type LevelPoint,
   lastLevel,
+  levelChoices,
   levelHistory,
   levelSteps,
   toRows,
@@ -87,7 +87,7 @@ export const useLevelStore = defineStore('level', {
         this.last = level
         this.lastDate = date
         this.history = history
-        this.target = level === null ? null : level + LEVEL_STEP
+        this.target = level === null ? null : levelChoices(level)[0]
         this.status = 'idle'
         return true
       } catch (e) {

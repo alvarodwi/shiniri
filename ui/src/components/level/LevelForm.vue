@@ -5,7 +5,8 @@ import LevelChart from '@/components/level/LevelChart.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import TapGroup from '@/components/TapGroup.vue'
-import { LEVEL_MAX_JUMP, LEVEL_STEP } from '@/config/limits'
+import { LEVEL_STEP } from '@/config/limits'
+import { levelChoices } from '@/services/level/levelRows'
 import { useLevelStore } from '@/stores/levelStore'
 import { gameDay } from '@/utils/gameDay'
 import { prettyDate } from '@/utils/prettyDate'
@@ -42,15 +43,13 @@ const reason = computed(() =>
 )
 const isProblem = computed(() => store.status !== 'saved')
 
-// The legal jumps, one tap each: +5 up to the cap.
-const jumps = computed(() =>
-  store.last === null
+// The legal jumps, one tap each, by what they really gain: +5 up to the cap.
+const jumps = computed(() => {
+  const { last } = store
+  return last === null
     ? []
-    : Array.from({ length: LEVEL_MAX_JUMP / LEVEL_STEP }, (_, i) => {
-        const n = (i + 1) * LEVEL_STEP
-        return { value: String(store.last! + n), label: `+${n}` }
-      }),
-)
+    : levelChoices(last).map((level) => ({ value: String(level), label: `+${level - last}` }))
+})
 
 // An emptied box reads as NaN; null keeps Save disabled without a misleading number.
 function setTarget(input: HTMLInputElement) {
@@ -84,7 +83,7 @@ function pick(v: string) {
 
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
         <span v-if="jumps.length" class="field-label pt-1">Levels gained</span>
-        <label v-else for="level-target" class="field-label pt-1">Levels gained</label>
+        <label v-else for="level-target" class="field-label pt-1">Synchro level</label>
         <TapGroup
           v-if="jumps.length"
           :options="jumps"

@@ -376,6 +376,17 @@ describe('the Level tab', () => {
     expect(text(app)).toContain('Pick how many levels you gained.')
   })
 
+  it('leads to the next milestones from a level typed by hand, by what each really gains', async () => {
+    const api = seed({ levels: [{ synchroLevel: 102, date: '2026-12-10' }] })
+    const app = await open('/journal/outpost?tab=level')
+    expect(jumps(app).findAll('button').map(text)).toEqual(['+3', '+8', '+13', '+18'])
+    expect(text(jumps(app).get('[aria-pressed=true]'))).toBe('+3')
+    await press(jumps(app), '+8')
+    await saveButton(app).trigger('click')
+    await says(app, 'Saved 2 rows')
+    expect((await logged(api, LEVEL_TAB)).slice(1).map((r) => r[0])).toEqual(['105', '110'])
+  })
+
   it('opens the date by itself when the last level is dated later than today', async () => {
     seed({ levels: [{ synchroLevel: 100, date: '2026-12-22' }] })
     const app = await open('/journal/outpost?tab=level')
@@ -425,7 +436,7 @@ describe('the Level tab', () => {
     expect(canSave(app)).toBe(false)
     expect(text(app)).toContain('Enter a multiple of 5.')
 
-    const level = field(app, 'Levels gained')
+    const level = field(app, 'Synchro level')
     await type(level, '203')
     expect(canSave(app)).toBe(false)
     expect(level.attributes('aria-invalid')).toBe('true')
@@ -505,6 +516,14 @@ describe('the Level tab', () => {
 })
 
 describe('the open tab', () => {
+  it('follows an old Level bookmark while Outpost is on screen', async () => {
+    seed()
+    const app = await open()
+    await router.push('/journal/outpost?tab=level')
+    await vi.waitFor(() => expect(selected(app)).toBe('Level'))
+    await vi.waitFor(() => expect(address()).toBe('/journal/outpost'))
+  })
+
   it('comes once from an old Level bookmark, which leaves a clean address', async () => {
     seed()
     const app = await open('/journal/level')
@@ -516,14 +535,6 @@ describe('the open tab', () => {
     expect(address()).toBe('/journal/outpost')
     app.unmount()
     expect(selected(await open())).toBe('Resource gen')
-  it('follows an old Level bookmark while Outpost is on screen', async () => {
-    seed()
-    const app = await open()
-    await router.push('/journal/outpost?tab=level')
-    await vi.waitFor(() => expect(selected(app)).toBe('Level'))
-    await vi.waitFor(() => expect(address()).toBe('/journal/outpost'))
-  })
-
   })
 
   it('is Resource gen for a tab that does not exist', async () => {
