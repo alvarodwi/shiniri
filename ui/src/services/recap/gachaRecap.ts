@@ -35,8 +35,9 @@ import type { ReadCell } from '@/types/sheet'
 // The recap label of a mold type's shard balance: "HQ shards" (HQ Perfect only), "Elysion Perfect shards".
 export const shardLabel = (type: string) =>
   type === 'HQ Perfect Mold' ? 'HQ shards' : `${type.replace(' Mold', '')} shards`
-// The Molds opened row of a mold type: "HQ Molds opened".
-export const openedLabel = (type: string) => `${type.replace(/Mold$/, 'Molds')} opened`
+// The Molds opened row of a mold type: "HQ Molds opened", or "HQ Mold opened" for one.
+export const openedLabel = (type: string, n: number) =>
+  `${n === 1 ? type : type.replace(/Mold$/, 'Molds')} opened`
 // Opening one of these costs SHARDS_PER_PERFECT of its own shards (a normal HQ open gives shards instead).
 const spendsShards = (type: string) =>
   type === 'HQ Perfect Mold' ||
@@ -181,7 +182,9 @@ function column(
     from === undefined || to === undefined ? [] : net(label, from, to)
   const towerFrom = towerShardsOf(cols.Mold, cols.Profile, base.day)
   const towerTo = towerShardsOf(cols.Mold, cols.Profile, latest.day)
-  const moldsOpened = [...opened].filter(([, n]) => n).map(([t, n]) => happened(openedLabel(t), n))
+  const moldsOpened = [...opened]
+    .filter(([, n]) => n)
+    .map(([t, n]) => happened(openedLabel(t, n), n))
   const shards = [
     ...shardRow('HQ shards', hqShardsOf(cols.Mold, base.day), hqShardsOf(cols.Mold, latest.day)),
     ...Object.keys(towerTo ?? {}).flatMap((k) =>
@@ -221,7 +224,9 @@ function column(
       const source = text(tab?.source?.[r.i])
       if (source) by.set(source, (by.get(source) ?? 0) + 1)
     }
-    return [...by].map(([source, n]) => happened(`Copies from ${source}`, n))
+    return [...by].map(([source, n]) =>
+      happened(`${n === 1 ? 'Copy' : 'Copies'} from ${source}`, n),
+    )
   }
   const recruitPulls = [cols.Social, cols.Event, cols.Ordinary].reduce(
     (n, tab, k) => n + sumOf(tab, 'pulls', [social, event, ordinary][k]),

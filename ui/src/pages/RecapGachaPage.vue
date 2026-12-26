@@ -45,7 +45,7 @@ for (const [label, c] of Object.entries(CURRENCY_ROWS))
   ROW_ART[label] = ROW_ART[`${label} spent`] = color(currencyArt(c))
 for (const t of MOLD_TYPES) {
   const art = color(moldArt(t))
-  ROW_ART[openedLabel(t)] = art
+  ROW_ART[openedLabel(t, 1)] = ROW_ART[openedLabel(t, 2)] = art
   if (t !== 'HQ Mold' && t !== 'Purple Mold' && t !== 'Yellow Mold') {
     ROW_ART[shardLabel(t)] = art
     ROW_ART[`${shardLabel(t)} spent`] = art
