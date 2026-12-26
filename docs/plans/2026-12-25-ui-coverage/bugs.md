@@ -256,3 +256,24 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - Steps: on a slow connection, scroll Gacha until it reads more, open Journal, press Refresh, open Gacha at once.
 - Where: `reset` in `ui/src/stores/logStore.ts` marks a busy sheet too, `open` then skips it for being busy, and `more` doesn't mark
   it as loaded again.
+
+## The Report and Facts keep old figures after a save or a Refresh
+
+- What happens: once read, a tab's columns are kept until the page is reloaded. After a save in the app, or "Refresh all" on Data, the
+  Report still shows the figures from before, in every period, and so do Facts. Data says "the next visit reads the sheet again".
+  A fact that failed on a missing header can't be tried again either: Retry reads the same kept header row after it was fixed in the sheet (seen in the
+  code, not tried).
+- What should: both read again after a save, a Refresh and a Retry. `docs/state/ui-stats.md` records keeping them for the session as
+  intended, so this needs the owner's decision.
+- Steps: open the Report, save pulls on Social, open the Report again.
+- Where: `memoRanges` in `ui/src/services/sheets/tabReader.ts`, made once in `ui/src/stores/statsStore.ts`, sits above the read cache and is
+  never emptied. `show` in `ui/src/stores/reportStore.ts` also keeps a section that was read. `statsStore.test.ts` has a test for the
+  one read per session.
+
+## The Report shows the old period's figures under the new one while another section is read
+
+- What happens: a period picked while another section is still being read leaves the figures of the period before in place, with no
+  "Reading…", until that read ends.
+- What should: say that it is reading, or show the new period at once, since its columns are there already.
+- Steps: on a slow connection, open the Report, open Special, go back before it is read, pick 2025.
+- Where: `setPeriod` in `ui/src/stores/reportStore.ts` puts the new figures in the same queue as the reads, and leaves the section `ready`.
