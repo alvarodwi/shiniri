@@ -12,6 +12,7 @@ import {
   rushTotal,
   rushYear,
   rushYears,
+  unknownWeakness,
   unreadableSeasons,
 } from '@/services/soloRaid/rush'
 import { frameTier, showRank } from '@/services/soloRaid/soloRaidRows'
@@ -42,6 +43,7 @@ const year = computed(() =>
 )
 const seasons = computed(() => (year.value === null ? [] : byYear.value.get(year.value)!))
 const newestFirst = computed(() => [...seasons.value].reverse())
+const unknown = computed(() => unknownWeakness(seasons.value))
 const best = computed(() => bestSeason(seasons.value))
 const rush = computed(() => rushTotal(seasons.value))
 // Every weakness gets a line, so one not fought yet this year shows as a gap to fill.
@@ -97,6 +99,13 @@ const seasonTag = (n: number) => ({
         {{ unreadable.length === 1 ? 'Season' : 'Seasons' }} {{ unreadable.join(', ') }}
         {{ unreadable.length === 1 ? 'has' : 'have' }} no readable month in column B of SoloRaid, so
         Rush leaves {{ unreadable.length === 1 ? 'it' : 'them' }} out. Fix it in the sheet, then
+        reload.
+      </p>
+
+      <p v-if="unknown.length" role="alert" class="text-accent-ink py-3">
+        {{ unknown.length === 1 ? 'Season' : 'Seasons' }} {{ unknown.join(', ') }}
+        {{ unknown.length === 1 ? 'has' : 'have' }} an unknown weakness in SoloRaid, so the Raid
+        Rush total leaves {{ unknown.length === 1 ? 'it' : 'them' }} out. Fix it in the sheet, then
         reload.
       </p>
 

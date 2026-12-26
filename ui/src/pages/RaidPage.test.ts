@@ -760,6 +760,19 @@ describe('Rush', () => {
     ])
   })
 
+  it('leaves an unknown weakness out of the total, and names its season', async () => {
+    const ice = (n: number) => solo(n, '2026-06-01', 'Yeti', 'Ice', { damage: 99_000_000 })
+    seed({ solo: [...RUSH, ice(39)] })
+    const app = await open('rush')
+    expect(text(app.get('section[aria-labelledby=rush-total]'))).toContain('22,500,000')
+    expect(alerts(app)).toEqual([
+      'Season 39 has an unknown weakness in SoloRaid, so the Raid Rush total leaves it out. Fix it in the sheet, then reload.',
+    ])
+    app.unmount()
+    seed({ solo: [...RUSH, ice(39), ice(40)] })
+    expect(alerts(await open('rush'))[0]).toContain('Seasons 39, 40 have an unknown weakness')
+  })
+
   it('has no total without damage and a weakness', async () => {
     seed({ solo: [solo(35, '2026-02-03', 'Gravedigger', '', { damage: 'lots', rank: '7%' })] })
     const app = await open('rush')

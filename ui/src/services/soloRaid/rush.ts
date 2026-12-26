@@ -39,20 +39,24 @@ export function bestSeason(seasons: SoloRecord[]): SoloRecord | null {
   return best?.s ?? null
 }
 
+// A weakness typed by hand that isn't one of the game's five.
+const unknown = (s: SoloRecord) =>
+  !!s.weakness.trim() && !(WEAKNESSES as readonly string[]).includes(s.weakness.trim())
+// Seasons whose weakness can't be told: the total leaves them out, so the page names them.
+export const unknownWeakness = (seasons: SoloRecord[]): number[] =>
+  seasons.filter(unknown).map((s) => s.season)
+
 // The Raid Rush score: each weakness's best Solo Raid damage of the year, added up. Seasons with no
-// weakness or no readable damage don't count; weaknesses come in the game's order.
+// known weakness or no readable damage don't count; weaknesses come in the game's order.
 export function rushTotal(seasons: SoloRecord[]): { total: number; best: SoloRecord[] } {
   const best = new Map<string, { s: SoloRecord; dmg: number }>()
   for (const s of seasons) {
     const w = s.weakness.trim()
     const dmg = s.damage
-    if (!w || dmg === null) continue
+    if (!w || unknown(s) || dmg === null) continue
     if (dmg > (best.get(w)?.dmg ?? 0)) best.set(w, { s, dmg })
   }
-  const rank = (w: string) => {
-    const i = (WEAKNESSES as readonly string[]).indexOf(w)
-    return i < 0 ? Infinity : i
-  }
+  const rank = (w: string) => (WEAKNESSES as readonly string[]).indexOf(w)
   const kept = [...best].sort(([a], [b]) => rank(a) - rank(b)).map(([, v]) => v)
   return { total: kept.reduce((sum, v) => sum + v.dmg, 0), best: kept.map((v) => v.s) }
 }
