@@ -2,6 +2,29 @@
 
 Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 
+## Decisions
+
+Settled with the owner on 26 December 2026. An entry not named here is fixed as it describes.
+
+1. Dates left open past the reset (midnight WIB on Spending): an empty form moves to the new day. A form with input keeps its
+   date and shows a note with a "Use today" button. A date picked by hand holds for the rest of that game day, and for as long
+   as the form has input; after that the same two rules apply to it.
+2. Failed reads: every form shows the error with a "Read the sheet again" link above Save, which keeps what was typed. "Try again"
+   shows only after a failed save. Save stays enabled where a form can be saved without the read. The Outpost calculators and the
+   Database get a way to read again too.
+3. A Solo Raid season logged on another device: the form stays on its season until "Read the sheet again" is pressed, then moves on with
+   the input kept. It never moves by itself, since Save would then log the same season twice.
+4. Pull form previews: a form reads again on return only if another form saved since its last read. The message of a failed save stays.
+5. Report, Facts, Recaps and Heatmap: the in-memory copy is dropped each time a page opens and on Retry. A period or filter change
+   still reads nothing new.
+6. Banners: the page says that it is reading, or that the read failed with a "Try again", and keeps the banners on show. A missing file is a
+   failed read. Event and Other still take any failure as no banners.
+7. Fields are locked while a form saves, on every form that clears itself after a save.
+8. Level after a number that is not a multiple of 5: the choices show the real gain (+3, +8, +13, +18 from 102).
+9. Raid Rush: a season with an unknown weakness is left out of the total, and an alert names it.
+10. Escape on the Nikke sheet and the swipe on the costume strip are fixed even if Chrome doesn't reproduce them; the entry then says so.
+11. One `fix:` commit per cause, not per entry. Each entry still gets its own test and a line on what was decided.
+
 ## A form left open past the reset logs on the day before
 
 - What happens: a form takes today's date once, when its store is made. Left open, or left and opened again in the same session,
