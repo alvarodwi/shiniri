@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import RateUpPicker from '@/components/RateUpPicker.vue'
@@ -37,6 +38,13 @@ usePullForm(store)
           type="date"
           class="input-line w-full"
           @input="store.setDate(($event.target as HTMLInputElement).value)"
+        />
+        <DayNote
+          :date="store.entry.date"
+          form="other"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+          @update:date="store.setDate"
         />
         <label for="other-type" class="field-label pt-2">Type</label>
         <select

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import PullSpend from '@/components/PullSpend.vue'
@@ -37,6 +38,12 @@ usePullForm(store)
           v-model="store.entry.date"
           type="date"
           class="input-line w-full"
+        />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="ordinary"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
         />
       </StickyNote>
 

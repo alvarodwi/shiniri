@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import CurrencyIcon from '@/components/CurrencyIcon.vue'
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -38,6 +39,12 @@ const points = computed(() => {
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
         <label for="social-date" class="field-label pt-1">Date</label>
         <input id="social-date" v-model="store.entry.date" type="date" class="input-line w-full" />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="social"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Pulls">

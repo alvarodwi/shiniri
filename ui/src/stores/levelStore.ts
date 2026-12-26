@@ -66,6 +66,7 @@ export const useLevelStore = defineStore('level', {
 
   getters: {
     steps: (state) => levelSteps(state.last, state.target ?? 0),
+    isDirty: (state) => state.picked || !!state.note.trim(),
     dateProblem: (state) => dateProblem(state.date, state.lastDate),
     canSave(): boolean {
       return (

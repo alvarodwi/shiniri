@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import { FOLD_DELAY_MS, calm } from '@/components/gear/fold'
 import GearCard from '@/components/gear/GearCard.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -184,6 +185,12 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`
     >
       <label for="gear-date" class="field-label pt-1">Date</label>
       <input id="gear-date" v-model="store.date" type="date" class="input-line w-full" />
+      <DayNote
+        v-model:date="store.date"
+        form="gear"
+        :dirty="store.isDirty"
+        :saving="store.status === 'saving'"
+      />
       <span class="field-label pt-2">Source</span>
       <TapGroup
         label="Source"

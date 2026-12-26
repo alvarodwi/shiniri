@@ -399,7 +399,7 @@ describe('the Level tab', () => {
     )
   })
 
-  it('shows the date of a draft that is a day old', async () => {
+  it('shows the date of a draft that is a day old, and moves an empty form on', async () => {
     seed({ levels: [{ synchroLevel: 100, date: '2026-12-19' }] })
     const app = await open('/journal/outpost?tab=level')
     expect(text(note(app, 'Level'))).toContain('(yesterday)')
@@ -407,7 +407,14 @@ describe('the Level tab', () => {
     await router.push('/journal/equip')
     vi.setSystemTime(new Date('2026-12-21T12:00:00Z'))
     await router.push('/journal/outpost?tab=level')
-    await vi.waitFor(() => expect(field(app, 'Date').element.value).toBe(TODAY))
+    await says(app, 'Logged for 21 Dec 2026.')
+
+    await field(app, 'Notes').setValue('event')
+    await router.push('/journal/equip')
+    vi.setSystemTime(new Date('2026-12-22T12:00:00Z'))
+    await router.push('/journal/outpost?tab=level')
+    await vi.waitFor(() => expect(field(app, 'Date').element.value).toBe('2026-12-21'))
+    await says(app, 'This is for 21 Dec 2026. A new day has started since.')
   })
 
   it('logs on another day, but not before the last level', async () => {

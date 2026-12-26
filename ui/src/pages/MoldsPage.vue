@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import GlossText from '@/components/GlossText.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
@@ -80,6 +81,12 @@ usePullForm(store)
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Mold">
         <label for="molds-date" class="field-label pt-1">Date</label>
         <input id="molds-date" v-model="store.entry.date" type="date" class="input-line w-full" />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="molds"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
         <label for="molds-family" class="field-label pt-2"><GlossText text="Mold" hover /></label>
         <select
           id="molds-family"

@@ -53,6 +53,8 @@ export const useAnomalyStore = defineStore('anomaly', {
     activeRuns(): AnomalyRun[] {
       return this.runs.slice(0, this.dailyLimit)
     },
+    // Double day alone is no run typed in, and stays on when the date moves.
+    isDirty: (state) => state.touched.includes(true) || state.runs.some((r) => r.modules !== 0),
     locked: (state) => state.loggedRows.length > 0,
     // 1-based number of the first run still waiting for its gear, or 0.
     missingGear(): number {

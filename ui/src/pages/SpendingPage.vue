@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -8,6 +9,7 @@ import TapGroup from '@/components/TapGroup.vue'
 import { monthOf, validIdr, validUsd } from '@/services/spending/spendingRows'
 import { useSpendingStore } from '@/stores/spendingStore'
 import { MONTHS, PLATFORMS, SPENDING_TYPES } from '@/types/spending'
+import { wibDay } from '@/utils/wibTimestamp'
 
 const PLATFORM_OPTIONS = PLATFORMS.map((t) => ({ value: t, label: t }))
 
@@ -105,6 +107,14 @@ watch(
             </select>
           </div>
         </div>
+        <!-- A purchase goes by the calendar day in WIB. -->
+        <DayNote
+          v-model:date="store.entry.date"
+          form="spending"
+          :day="wibDay"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
       </StickyNote>
 
       <StickyNote :index="1" class="mt-5 flex flex-col gap-2" aria-label="Price">

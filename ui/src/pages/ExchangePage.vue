@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DayNote from '@/components/DayNote.vue'
 import NikkePicker from '@/components/nikke/NikkePicker.vue'
 import OvercoreRemark from '@/components/OvercoreRemark.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -47,6 +48,12 @@ usePullForm(store)
           v-model="store.entry.date"
           type="date"
           class="input-line w-full"
+        />
+        <DayNote
+          v-model:date="store.entry.date"
+          form="exchange"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
         />
         <label for="exchange-source" class="field-label pt-2">Source</label>
         <!-- A native select can't hold images, so the picked source's icon sits inside the field. -->

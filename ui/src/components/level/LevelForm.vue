@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import LevelChart from '@/components/level/LevelChart.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -8,10 +9,11 @@ import TapGroup from '@/components/TapGroup.vue'
 import { LEVEL_STEP } from '@/config/limits'
 import { levelChoices } from '@/services/level/levelRows'
 import { useLevelStore } from '@/stores/levelStore'
-import { gameDay } from '@/utils/gameDay'
 import { prettyDate } from '@/utils/prettyDate'
+import { useToday } from '@/utils/today'
 
 const store = useLevelStore()
+const today = useToday()
 
 const rows = (n: number) => `${n} ${n === 1 ? 'row' : 'rows'}`
 
@@ -20,7 +22,7 @@ const day = (iso: string) => Date.parse(iso) / 86_400_000
 // Most saves are for today, so the date shows as a line and opens its field on a tap.
 const editingDate = ref(false)
 const showDateField = computed(
-  () => editingDate.value || store.date !== gameDay() || !!store.dateProblem,
+  () => editingDate.value || store.date !== today.value || !!store.dateProblem,
 )
 
 // A failed first read is not an empty log.
@@ -29,7 +31,7 @@ const unread = computed(() => store.reread && store.last === null)
 const logged = computed(() => {
   if (unread.value) return "Couldn't read the level log, so the last level is unknown."
   if (store.last === null) return 'Nothing logged yet.'
-  const ago = store.lastDate ? Math.round(day(gameDay()) - day(store.lastDate)) : -1
+  const ago = store.lastDate ? Math.round(day(today.value) - day(store.lastDate)) : -1
   const when = ago === 0 ? 'today' : ago === 1 ? 'yesterday' : `${ago} days ago`
   return `Last logged: ${store.last}${store.lastDate ? ` on ${prettyDate(store.lastDate)}${ago >= 0 ? ` (${when})` : ''}` : ''}.`
 })
@@ -130,6 +132,12 @@ function snap() {
           Logged for {{ prettyDate(store.date) }}.
           <button type="button" class="focus underline" @click="editingDate = true">Change</button>
         </p>
+        <DayNote
+          v-model:date="store.date"
+          form="level"
+          :dirty="store.isDirty"
+          :saving="store.status === 'saving'"
+        />
         <label for="level-note" class="field-label pt-2">Notes</label>
         <input
           id="level-note"

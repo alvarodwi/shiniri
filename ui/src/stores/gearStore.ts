@@ -10,6 +10,7 @@ import { sheetsApi } from '@/stores/authStore'
 import type { GearCard, GearSource } from '@/types/gear'
 import { gameDay } from '@/utils/gameDay'
 
+const isBlank = (c: GearCard) => JSON.stringify(c) === JSON.stringify(newCard())
 const piece = (g: { manufacturer: string | null; classType: string | null; slot: string | null }) =>
   [g.manufacturer, g.classType, g.slot].filter(Boolean).join(' ')
 
@@ -42,6 +43,9 @@ export const useGearStore = defineStore('gear', {
   getters: {
     // Cards past the count stay in `cards` (hidden, not saved), so raising it again restores them.
     activeCards: (state) => state.cards.slice(0, state.count),
+    isDirty(): boolean {
+      return !this.activeCards.every(isBlank)
+    },
     // 1-based number of the first card still missing a pick, or 0.
     firstIncomplete(): number {
       return this.activeCards.findIndex((c) => !isCardComplete(c, this.source)) + 1

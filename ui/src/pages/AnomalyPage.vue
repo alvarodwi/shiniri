@@ -4,6 +4,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import DayTotal from '@/components/anomaly/DayTotal.vue'
 import ModuleRock from '@/components/anomaly/ModuleRock.vue'
 import RunCard from '@/components/anomaly/RunCard.vue'
+import DayNote from '@/components/DayNote.vue'
 import GearPreview from '@/components/gear/GearPreview.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import ScreenshotDialog from '@/components/ScreenshotDialog.vue'
@@ -120,6 +121,12 @@ watch(
     >
       <label for="anomaly-date" class="field-label pt-1">Date</label>
       <input id="anomaly-date" v-model="store.date" type="date" class="input-line w-full" />
+      <DayNote
+        v-model:date="store.date"
+        form="anomaly"
+        :dirty="store.isDirty"
+        :saving="store.status === 'saving'"
+      />
       <TapGroup
         v-if="!store.locked"
         label="Double day"

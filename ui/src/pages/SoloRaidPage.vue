@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 
+import DayNote from '@/components/DayNote.vue'
 import GlossText from '@/components/GlossText.vue'
 import RaidBoss from '@/components/RaidBoss.vue'
 import SaveButton from '@/components/SaveButton.vue'
@@ -199,6 +200,12 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
             v-model="store.entry.date"
             type="date"
             class="input-line w-full"
+          />
+          <DayNote
+            v-model:date="store.entry.date"
+            form="soloRaid"
+            :dirty="store.isDirty"
+            :saving="store.status === 'saving'"
           />
           <div class="flex items-baseline justify-between pt-2">
             <label for="solo-raid-damage" class="field-label">Total damage</label>

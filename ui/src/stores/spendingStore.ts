@@ -18,11 +18,12 @@ import {
 import type { Purchase } from '@/services/spending/spendingRows'
 import { cachedSheetsApi, sheetsApi } from '@/stores/authStore'
 import type { SpendingEntry } from '@/types/spending'
-import { wibTimestamp } from '@/utils/wibTimestamp'
+import { isEntryDirty } from '@/utils/dirty'
+import { wibDay } from '@/utils/wibTimestamp'
 
 // A purchase belongs to its calendar day in WIB, not the game day.
 const newEntry = (): SpendingEntry => ({
-  date: wibTimestamp().slice(0, 10),
+  date: wibDay(),
   type: '',
   name: '',
   ssr: '',
@@ -41,6 +42,8 @@ const readHistory = async (api: SheetsApi): Promise<Purchase[]> =>
 
 type State = {
   entry: SpendingEntry
+  // What the form started from: after a save it keeps the type, the prices and the platform.
+  fresh: SpendingEntry
   nikkes: Nikke[]
   history: Purchase[]
   status: 'idle' | 'loading' | 'saving' | 'saved' | 'error'
@@ -53,6 +56,7 @@ type State = {
 export const useSpendingStore = defineStore('spending', {
   state: (): State => ({
     entry: newEntry(),
+    fresh: newEntry(),
     nikkes: [],
     history: [],
     status: 'idle',
@@ -62,6 +66,7 @@ export const useSpendingStore = defineStore('spending', {
   }),
 
   getters: {
+    isDirty: (state) => isEntryDirty(state.entry, state.fresh),
     pool: (state) => spendingPool(state.nikkes),
     name: (state) => packageName(state.entry),
     pastNames: (state) => pastNames(state.history, state.entry.type),
@@ -135,7 +140,8 @@ export const useSpendingStore = defineStore('spending', {
         // (the monthly pass): then a stray second tap would log the purchase again.
         const { type, priceIdr, priceUsd } = this.entry
         const kept = { ...newEntry(), type, priceIdr, priceUsd, platform: this.platform }
-        this.entry = packageName(kept) ? newEntry() : kept
+        this.fresh = packageName(kept) ? newEntry() : kept
+        this.entry = { ...this.fresh }
         this.lastSaved = updatedRanges[0]
         this.status = 'idle' // the write is done; let load run
         if (await this.load(api)) this.status = 'saved'

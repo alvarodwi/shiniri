@@ -18,6 +18,7 @@ import {
   SOLO_RAID_TAB,
   SPENDING_TAB,
 } from '@/config/sheets'
+import { router } from '@/router'
 import { useAnomalyStore } from '@/stores/anomalyStore'
 import { useEventStore } from '@/stores/eventStore'
 import { useExchangeStore } from '@/stores/exchangeStore'
@@ -29,7 +30,7 @@ import { useOtherStore } from '@/stores/otherStore'
 import { useSocialStore } from '@/stores/socialStore'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { useSpendingStore } from '@/stores/spendingStore'
-import { field, group, openApp, press, text } from '@/testing/app'
+import { field, group, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
 import { comeBack } from '@/testing/browser'
 import { fillSheet, nikkes, rows } from '@/testing/sheet'
@@ -88,7 +89,36 @@ async function open(path: string) {
   })
   return app
 }
-describe.each(FORMS)('%s', (_, path, useStore) => {
+const visible = (app: App) => app.find<HTMLInputElement>('main input[type=date]')
+/** The date as the form shows it. The Level tab keeps today's as a line. */
+const shown = (app: App) =>
+  visible(app).exists()
+    ? visible(app).element.value
+    : /Logged for (.*?)\./.exec(text(app))?.[1].replace(/^(\d+) Dec (\d+)$/, '$2-12-$1')
+const STALE = 'This is for 20 Dec 2026. A new day has started since.'
+
+describe.each(FORMS)('%s', (_, path, useStore, fill) => {
+  it('moves on to the new day while it is empty', async () => {
+    const app = await open(path)
+    expect(shown(app)).toBe('2026-12-20')
+    at('2026-12-21T12:00:00Z')
+    await comeBack()
+    expect(shown(app)).toBe('2026-12-21')
+    expect(text(app)).not.toContain('A new day has started')
+  })
+
+  it('keeps the date of input from before the reset, and says so', async () => {
+    const app = await open(path)
+    await fill(app)
+    at('2026-12-21T12:00:00Z')
+    await comeBack()
+    expect(shown(app)).toBe('2026-12-20')
+    await says(app, STALE)
+    await press(app, 'Use today')
+    expect(shown(app)).toBe('2026-12-21')
+    expect(text(app)).not.toContain('A new day has started')
+  })
+
   it('closes its fields while it saves', async () => {
     const app = await open(path)
     const closed = () => app.get('main input, main .underline').element.closest('[inert]')
@@ -97,4 +127,39 @@ describe.each(FORMS)('%s', (_, path, useStore) => {
     await comeBack()
     expect(closed()).not.toBeNull()
   })
+})
+
+it('keeps a date picked by hand until the next reset', async () => {
+  const app = await open('/journal/gear')
+  await field(app, 'Date').setValue('2026-12-18')
+  await comeBack()
+  expect(shown(app)).toBe('2026-12-18')
+  // Also over a look at another page.
+  await router.push('/journal/equip')
+  await router.push('/journal/gear')
+  expect(shown(app)).toBe('2026-12-18')
+
+  at('2026-12-21T12:00:00Z')
+  await router.push('/journal/equip')
+  await router.push('/journal/gear')
+  expect(shown(app)).toBe('2026-12-21')
+})
+
+it('goes by the calendar day in WIB on Spending', async () => {
+  const app = await open('/gacha/spending')
+  // Past midnight in WIB, before the reset.
+  at('2026-12-20T18:00:00Z')
+  await comeBack()
+  expect(shown(app)).toBe('2026-12-21')
+})
+
+it('does not move the date under a save that is on its way', async () => {
+  const app = await open('/journal/gear')
+  useGearStore().status = 'saving'
+  at('2026-12-21T12:00:00Z')
+  await comeBack()
+  expect(shown(app)).toBe('2026-12-20')
+  useGearStore().status = 'saved'
+  await comeBack()
+  expect(shown(app)).toBe('2026-12-21')
 })
