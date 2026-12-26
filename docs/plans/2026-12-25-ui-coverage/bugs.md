@@ -7,11 +7,12 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What happens: a form takes today's date once, when its store is made. Left open, or left and opened again in the same session,
   it still saves on the old day. On the Level tab it is easy to miss: the date is a line of text, which still reads
   "Logged for 20 Dec 2026." with the field closed. Seen there: opened on 20 December, saved on the 21st, both rows
-  dated the 20th. The other forms show the date in its field.
+  dated the 20th. The other forms show the date in its field. Spending does the same past midnight WIB, as it goes by the calendar
+  day: opened on the 21st, left for Banners and opened again on the 22nd, it saved on the 21st.
 - What should: a date the user didn't pick follows the game day, or the form points out that it is an older one.
 - Steps: open the Level tab, wait past the reset (03:00 WIB), pick +10, Save.
 - Where: `date: gameDay()` in the state of `ui/src/stores/levelStore.ts`, and in the Anomaly, Gear, Event, Exchange, Molds, Ordinary,
-  Other, Social and Solo Raid stores (seen in their code, not tried). `showDateField` in
+  Other, Social and Solo Raid stores (seen in their code, not tried). `newEntry` in `ui/src/stores/spendingStore.ts`. `showDateField` in
   `ui/src/components/level/LevelForm.vue` compares with a `gameDay()` that nothing makes it read again.
 
 ## A refused tab switch still moves the focus
@@ -46,8 +47,9 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 
 - What happens: the button reads "Try again: Save session" but is disabled, since there are no Nikkes to save with. Switching
   tabs doesn't read again either. Only leaving Pulls, or a reload of the page, does. The same happens when a save lands and
-  the read after it fails.
-- What should: a way to read the sheet again, as Costumes and Log have, and no "Try again" on a button that can't.
+  the read after it fails. Spending has the same button, but a purchase typed in full can still be saved, with "Try again: Save
+  spending" though no save failed.
+- What should: a way to read the sheet again, as Costumes and Log have, and "Try again" only after a failed save.
 - Steps: open Pulls while the sheet can't be read, then restore the connection.
 - Where: `failed` in `ui/src/components/SaveButton.vue` doesn't tell a failed load from a failed save, and
   `loadForm` in `ui/src/stores/pullForm.ts` sets the same status for both. The same `onMounted` as above.
@@ -236,3 +238,21 @@ Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
 - What should: count as undated.
 - Steps: type "TBA" as a release date in the sheet copy.
 - Where: `cellToIsoDate` in `ui/src/services/anomaly/anomalyRows.ts` passes on any text, and the pages format it.
+
+## What is typed on Spending while it saves is lost
+
+- What happens: the fields stay open while the button reads "Saving…". When the save lands, the form starts over, and a name, SSR,
+  note or date typed meanwhile is gone. The row that lands is right.
+- What should: keep what was typed after Save, or close the fields while saving.
+- Steps: save a Music Pack on a slow connection, and type the next name before it lands.
+- Where: `save` in `ui/src/stores/spendingStore.ts` replaces `entry` once the write lands. The pull forms may do the same (not tried).
+
+## A sheet on the Log can stay old after Refresh
+
+- What happens: when Refresh is pressed on one sheet while the other still reads older saves, and that other one is opened before
+  its read ends, it keeps its old saves and loads no more. It says neither that there are more nor that the log ends. Another Refresh or
+  switching sheets helps.
+- What should: the opened sheet is read again.
+- Steps: on a slow connection, scroll Gacha until it reads more, open Journal, press Refresh, open Gacha at once.
+- Where: `reset` in `ui/src/stores/logStore.ts` marks a busy sheet too, `open` then skips it for being busy, and `more` doesn't mark
+  it as loaded again.
