@@ -59,11 +59,11 @@ function refresh() {
 }
 
 // A sentinel that is still near after a chunk lands loads the next chunk too. A failed chunk waits
-// for Retry instead.
+// for Retry instead. Another form or sheet can bring the sentinel near without a scroll.
 const check = useNearBottom(sentinel, () => {
   if (!active.value.busy && !active.value.error) void store.more(activeName.value)
 })
-watch([() => active.value.busy, () => active.value.error], () => nextTick(check))
+watch([activeName, form, () => active.value.busy, () => active.value.error], () => nextTick(check))
 
 onMounted(() => store.open(activeName.value))
 </script>
