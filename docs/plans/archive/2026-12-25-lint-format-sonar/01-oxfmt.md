@@ -1,6 +1,6 @@
 # 01: Oxfmt replaces Prettier
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 
 Spec: `../2026-12-25-lint-format-sonar.md`

@@ -1,6 +1,6 @@
 # Lint, format and Sonar, to the edelweiss standard
 
-Status: ready-for-agent
+Status: done
 
 Bring edelweiss's frontend measures here: its ESLint config, Oxfmt instead of Prettier, and SonarQube
 scans. The CLI gets Ruff and its own scan. The reference is `../edelweiss` (a sibling checkout):

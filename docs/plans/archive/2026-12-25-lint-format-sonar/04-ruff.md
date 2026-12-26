@@ -1,6 +1,6 @@
 # 04: Ruff for the CLI
 
-Status: ready-for-agent
+Status: done
 Blocked by: 03 (both edit the hook)
 
 Spec: `../2026-12-25-lint-format-sonar.md`

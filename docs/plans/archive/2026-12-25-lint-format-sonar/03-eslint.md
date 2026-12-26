@@ -1,6 +1,6 @@
 # 03: Edelweiss's ESLint config, and one `yarn check`
 
-Status: ready-for-agent
+Status: done
 Blocked by: 02
 
 Spec: `../2026-12-25-lint-format-sonar.md`

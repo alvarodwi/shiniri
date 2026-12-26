@@ -1,6 +1,6 @@
 # 02: Every page component ends in `Page`
 
-Status: ready-for-agent
+Status: done
 Blocked by: 01
 
 Spec: `../2026-12-25-lint-format-sonar.md`

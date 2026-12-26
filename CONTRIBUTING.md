@@ -31,7 +31,6 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, 
 - CLI, from `cli/`: `uv run ruff format && uv run ruff check && uv run pytest`.
 - After a merge to `develop`, `mise run sonar` scans both parts into SonarQube. It runs only on `develop` and needs
   `SONAR_HOST_URL` and `SONAR_TOKEN` in a root `.env`, copied from `.env.example`. It reports and blocks nothing.
-  The gate may fail on UI coverage until component tests exist.
 
 ## Release (web app only)
 

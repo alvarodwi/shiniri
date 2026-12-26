@@ -10,7 +10,7 @@ read-only Costumes and Banners pages in `ui-costumes-banners.md`. Routing and th
 
 ## Public surface
 
-One form is `pages/<Name>.vue` + `stores/<name>Store.ts` + `services/<name>/<name>Rows.ts`, with a
+One form is `pages/<Name>Page.vue` + `stores/<name>Store.ts` + `services/<name>/<name>Rows.ts`, with a
 test next to each store and rows file. Tabs and headers are in `config/sheets.ts` (`TabSpec`).
 
 Shared pieces:

@@ -1,6 +1,6 @@
 # 05: Sonar scans for both parts
 
-Status: ready-for-agent
+Status: done
 Blocked by: 04
 
 Spec: `../2026-12-25-lint-format-sonar.md`
