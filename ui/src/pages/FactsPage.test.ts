@@ -9,12 +9,11 @@ import {
   SPENDING_TAB,
 } from '@/config/sheets'
 import { router } from '@/router'
-import type { SheetsApi } from '@/services/google/sheetsApi'
 import { CATEGORIES, FACTS } from '@/services/stats/facts'
 import { useSheetsApi } from '@/stores/authStore'
 import { button, field, group, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
-import { away, costumes, failing, fillSheet, nikkes, rows } from '@/testing/sheet'
+import { away, costumes, failing, fillSheet, holding, nikkes, rows } from '@/testing/sheet'
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-20T05:00:00Z') })
@@ -98,20 +97,6 @@ async function openChip(app: App, label: string) {
   chip(app, label).element.focus()
   await chip(app, label).trigger('click')
 }
-/** The sheet, but each read of this tab waits until the function it returns is called. */
-function holding(api: SheetsApi, tab: string) {
-  let release = () => {}
-  const held = new Promise<void>((resolve) => (release = resolve))
-  useSheetsApi({
-    ...api,
-    batchGetValues: async (id, ranges, render) => {
-      if (ranges.some((r) => r.includes(tab))) await held
-      return api.batchGetValues!(id, ranges, render)
-    },
-  })
-  return release
-}
-
 describe('a random fact', () => {
   it('is on the page when it opens, with its filters drawn too', async () => {
     fillSheet(SPENDING)
@@ -288,6 +273,22 @@ describe('a fact from the list', () => {
     await vi.waitFor(() => button(sheet(), 'Spending'))
     expect(focused().element).toBe(close)
     expect(title(app)).toBe('Since last splurge')
+  })
+
+  it('does not ask for its filters over a sheet that was opened again', async () => {
+    const api = fillSheet(SPENDING, rows(ORDINARY_TAB))
+    const app = await openOn('ordinary-last-splurge')
+    const release = holding(api, 'Spending')
+    await pickFact(app, 'Spending', 'Money spent')
+    await tap(sheet(), 'Close')
+    await tap(app, 'Pick a fact')
+    release()
+    await vi.waitFor(() => button(sheet(), 'Spending'))
+    expect(title(app)).toBe('Money spent')
+    expect(sheets()).toEqual(['Pick a fact'])
+    await tap(sheet(), 'Close')
+    await vi.waitFor(() => expect(sheets()).toEqual(['Choose Purchase type']))
+    expect(document.documentElement.style.overflow).toBe('hidden')
   })
 
   it('has its sheet closed by leaving the page', async () => {
