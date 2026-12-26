@@ -55,8 +55,9 @@ function save() {
   if (!saving.value) props.store.save()
 }
 
-// Ctrl/Cmd+Enter saves from anywhere on the page.
+// Ctrl/Cmd+Enter saves from anywhere on the page, but not from under a sheet that still picks for it.
 function onKey(e: KeyboardEvent) {
+  if (document.querySelector('[aria-modal=true]')) return
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && props.store.canSave) save()
 }
 onMounted(() => window.addEventListener('keydown', onKey))

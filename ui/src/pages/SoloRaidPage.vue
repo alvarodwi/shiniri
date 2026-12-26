@@ -155,7 +155,12 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
         <p v-if="record.notes" class="wide text-sm">{{ record.notes }}</p>
       </StickyNote>
 
-      <template v-else-if="store.entry.season !== null">
+      <!-- Closed while it saves: the form starts over once the write lands. -->
+      <div
+        v-else-if="store.entry.season !== null"
+        class="contents"
+        :inert="store.status === 'saving'"
+      >
         <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Boss">
           <label for="solo-raid-boss" class="field-label pt-1">Boss</label>
           <div class="flex items-center gap-3">
@@ -243,7 +248,7 @@ const isWeakness = (w: string): w is Weakness => (WEAKNESSES as readonly string[
             class="input-line w-full"
           />
         </StickyNote>
-      </template>
+      </div>
     </template>
 
     <div v-if="store.error && record && !unread" class="py-3">

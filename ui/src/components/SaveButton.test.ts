@@ -115,3 +115,16 @@ it('offers to read the sheet again when that is what failed, not to save again',
   expect(read).toHaveBeenCalledTimes(1)
   expect(load).toHaveBeenCalledTimes(1)
 })
+
+it('leaves Ctrl and Enter alone while a sheet is open over the form', () => {
+  const s = store({})
+  open({ store: s })
+  const sheet = document.createElement('div')
+  sheet.setAttribute('aria-modal', 'true')
+  document.body.append(sheet)
+  ctrlEnter()
+  expect(s.save).not.toHaveBeenCalled()
+  sheet.remove()
+  ctrlEnter()
+  expect(s.save).toHaveBeenCalledTimes(1)
+})

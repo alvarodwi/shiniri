@@ -80,7 +80,13 @@ function snap() {
         class="pt-5"
       />
 
-      <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Level">
+      <!-- Closed while it saves: the form starts over once the write lands. -->
+      <StickyNote
+        :index="0"
+        class="mt-5 flex flex-col gap-2"
+        aria-label="Level"
+        :inert="store.status === 'saving'"
+      >
         <span v-if="jumps.length || unread" class="field-label pt-1">Levels gained</span>
         <label v-else for="level-target" class="field-label pt-1">Synchro level</label>
         <TapGroup

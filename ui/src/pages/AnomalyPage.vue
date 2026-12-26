@@ -111,7 +111,13 @@ watch(
       </p>
     </StickyNote>
 
-    <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Day">
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <StickyNote
+      :index="0"
+      class="mt-5 flex flex-col gap-2"
+      aria-label="Day"
+      :inert="store.status === 'saving'"
+    >
       <label for="anomaly-date" class="field-label pt-1">Date</label>
       <input id="anomaly-date" v-model="store.date" type="date" class="input-line w-full" />
       <TapGroup
@@ -204,7 +210,7 @@ watch(
       >
     </section>
 
-    <div v-else class="flex flex-col gap-5 pt-6">
+    <div v-else class="flex flex-col gap-5 pt-6" :inert="store.status === 'saving'">
       <RunCard
         v-for="(run, i) in store.activeRuns"
         :key="i"

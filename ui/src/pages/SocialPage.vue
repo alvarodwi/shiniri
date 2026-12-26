@@ -33,7 +33,8 @@ const points = computed(() => {
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Session">
         <label for="social-date" class="field-label pt-1">Date</label>
         <input id="social-date" v-model="store.entry.date" type="date" class="input-line w-full" />
@@ -78,7 +79,7 @@ const points = computed(() => {
           class="input-line w-full"
         />
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote

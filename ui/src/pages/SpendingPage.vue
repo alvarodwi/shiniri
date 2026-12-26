@@ -77,7 +77,8 @@ watch(
     >
       Reading the sheet…
     </p>
-    <template v-else>
+    <!-- Closed while it saves: the form starts over once the write lands. -->
+    <div v-else class="contents" :inert="store.status === 'saving'">
       <!-- Three notes for every type, as on the pull forms: when and what, how much, which package. -->
       <StickyNote :index="0" class="mt-5 flex flex-col gap-2" aria-label="Purchase">
         <div class="grid grid-cols-2 gap-3">
@@ -202,7 +203,7 @@ watch(
           <span class="ink-soft">Package:</span> {{ store.name }}
         </p>
       </StickyNote>
-    </template>
+    </div>
 
     <!-- The last save, as a pencilled apricot note; the key replays the stick-on per save. -->
     <StickyNote
