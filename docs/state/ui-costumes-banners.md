@@ -15,7 +15,7 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
 ## Invariants and rules
 
 - Costumes: reads by header (`readCostumes`); `priceUsd` is an optional column (Free = 0 shows a Free sticker, blank or
-  text shows none); `releaseDate` is column H, a date serial or typed text. `costumeImage` accepts only
+  text shows none); `releaseDate` is column H, a date serial or typed text (undated when it isn't a date, `cellToDateOrBlank`). `costumeImage` accepts only
   `character/mi/<name>.webp`. The page column is `max-w-2xl`; the album is a fixed two columns and ends with an "End of the album" line once every result is loaded (never on a no-match search). Paperback album: search, the owned count with the total spent, and a
   Refresh tape on a yellow note; then owned costumes sorted by `newestReleaseFirst` (newest release
   first, undated last, equal dates keep newest-id first) and grouped by `byReleaseMonth` under a
@@ -33,10 +33,11 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   raw error in small text and a Try again tape.
 - Shared with the Database page (`ui-database.md`): `components/PrintTile.vue` (tilted print, dashed slot with a
   fallback text, corner sticker slot), `components/PrintViewer.vue` (the dialog shell: backdrop, lift-in, tap
-  beside `.viewer-keep` content closes, `step` events from arrows and swipe) and `utils/paged.ts` (`usePaged`:
+  beside `.viewer-keep` content closes, `step` events from arrows and swipe; it listens for the keys on the window, since a
+  control that goes `inert` or `disabled` drops the focus out of the dialog; a swipe on a `.viewer-scroll` strip only scrolls it) and `utils/paged.ts` (`usePaged`:
   the 24-at-a-time loading).
 - Banners (`pages/BannersPage.vue`, `/gacha/banners`): the `comingUp` list of `nikke` entries
-  (`services/banner/banners.ts`: banners whose `end` is not before today's game day, running first,
+  (`services/banner/banners.ts`: banners whose `end` is not before today's game day (`useToday`), running first,
   then by start), set as a Paperback playbill: a Refresh tape by the title, then "Now showing" (live)
   and "Coming soon" (announced). Each banner is a contents line: a `.photo-sticker` print
   (`nikkeIcon(resourceId)`, tilted by its id; missing art is a dashed slot with the initial) with a
@@ -47,4 +48,6 @@ writes to the sheet. The pull forms and Spending are in `ui-gacha.md`. All paths
   remark names it once ("Dec 3 → Dec 23, all three"). Nothing announced leaves the next act blank,
   "to be announced", with the remark "the calendar updates on patch day"; nothing live says "nothing
   running right now". `bannersStore` loads `banners.json` only (no sheet read, no costumes: the site's
-  file has none); it never touches the Event lock, and a missing `banners.json` is both empty states.
+  file has none); it never touches the Event lock. The
+  page says that it is reading, or that the read failed (a missing file too) with "Try again", and a failed Refresh keeps the banners on
+  show. Event and Extra read through `readBanners`, which takes any failure as no banners.

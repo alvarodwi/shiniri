@@ -29,7 +29,8 @@ Perfect shards and tower shards. The forms themselves are in `ui-gacha.md`. All 
   that source dated after it. Same-day rows are skipped (no time to order them), so the balance can
   trail by that day's logs; the preview says "Since Profile <date>". Extra and Social earn nothing.
   No dated Profile row, or a failed read, hides the preview. All four tabs are read on every
-  load of Event, Ordinary and Exchange (`readMileages`), with no cache.
+  load of Event, Ordinary and Exchange (`readMileages`), with no cache. A form loads again when it is shown after another pull form
+  saved.
 - Gems and vouchers (`stockBalance`, same read as mileage): the latest dated `Profile` row (`paidGems` +
   `freeGems`; `advRecruitVouchers` on Event; `recruitVouchers` on Ordinary), minus `gems`/`tickets` of
   `Event` and `Ordinary` rows dated after its game day (gems from both tabs; Event vouchers from Event only,
@@ -45,7 +46,7 @@ Perfect shards and tower shards. The forms themselves are in `ui-gacha.md`. All 
   Perfect balances. `TOWER_SHARDS_AT` (a game reading with its date) plus the floors climbed between
   the `Profile` tower row on or before that date and the newest one (per floor 1 shard, 5 on every 5th;
   Perfect 5 on every 20th, Pilgrim every 30th), minus 50 per mold opened in `Mold` rows dated after
-  that date. The reading is end of day, and a Profile row counts that day's floors whole. The newest
+  that date. A tower column with no floor to count from drops only that tower. The reading is end of day, and a Profile row counts that day's floors whole. The newest
   row is used as is. No Profile row to start from, or a failed read, hides the preview (`tower` in
   `moldsStore`). Drift is fixed by editing `TOWER_SHARDS_AT` (a release).
 

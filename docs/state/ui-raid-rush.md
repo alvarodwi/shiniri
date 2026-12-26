@@ -32,7 +32,8 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
 - Best rank: any placement beats any %, then the lower %. Ties go to the later season. Seasons with a
   blank or unreadable rank don't count (`bestSeason`).
 - Raid Rush total (`rushTotal`): each weakness's highest damage of the year, added up. Seasons with no
-  weakness or with null damage are skipped. The note lists all five
+  weakness, a weakness outside `WEAKNESSES` or null damage are skipped, and an alert names a season with an unknown weakness
+  (`unknownWeakness`). The note lists all five
   `WEAKNESSES`, and one with no season shows "not fought this year". The note is hidden when the
   total is 0.
 - A season whose month can't be read belongs to no year. The page names it in an alert under the
@@ -47,7 +48,8 @@ It reads the SoloRaid rows the Solo tab loads. It writes nothing and reads no ex
      leaders to the rank ("no rank yet" when blank), then weakness icon · month · damage. Each line
      is a button that opens the season in Solo.
 - A failed read with no records shows the error and a `.btn-tape` retry. A failed reload over
-  records already shown keeps them, with an alert saying they are the last read.
+  records already shown keeps them, with an alert saying they are the last read. A failed or refused save on Solo is
+  no failed read (`reread` without `refused`).
 
 ## Gotchas
 

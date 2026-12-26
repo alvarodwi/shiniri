@@ -30,7 +30,7 @@ Shared pieces:
   term once per text). `vite.config.ts` lets the dev server read the repo root for it.
 - Carried-forward values: `.set-once` in `styles/app.css`, a `<details>` whose summary shows values set
   once (used by Anomaly).
-- Dates: `gameDay` (`utils/gameDay.ts`), `wibTimestamp`, `isEntryDirty` (`utils/dirty.ts`).
+- Dates: `gameDay` (`utils/gameDay.ts`), `useToday` (`utils/today.ts`, the same day kept current while a page stays open), `wibTimestamp` and `wibDay`, `isEntryDirty` (`utils/dirty.ts`).
 - Cell text: `asText` and `cellToIsoDate` in `services/anomaly/anomalyRows.ts`, reused by other forms.
 
 ## Invariants and rules
@@ -41,18 +41,27 @@ Shared pieces:
 - `components/SaveButton.vue` is every form's save control and owns what sits beside it: the store's
   `error` (`role="alert"`) above the button, a `reason` line while Save is disabled (the page's
   `reason` prop, "Loading the sheet…" while loading; the Nikke forms use `utils/saveReason.ts`), a
-  "Try again: " label prefix after an error, Ctrl/Cmd+Enter, and with `saved` a "Saved ✓" line (the pull forms pass it, since the page's receipt can sit under the bar). While `saving` the button stays
+  "Try again: " label prefix after a failed save, Ctrl/Cmd+Enter (ignored while a modal sheet is open), and with `saved` a "Saved ✓" line (the pull forms pass it, since the page's receipt can sit under the bar). While `saving` the button stays
   enabled and solid with `aria-busy`, and ignores clicks. The `hint` prop is a link above the full-width
   button that emits `hint` (Gear and Anomaly jump to the missing piece; ADR 0021); `aria-describedby`
   points at it.
 - The six pull forms (Event, Ordinary, Social, Mold, Exchange, Extra) share `loadForm` and `saveForm` in
   `stores/pullForm.ts`: the status and error handling, the Overcore check, the write, and the clear and reload. A
   store passes its own reads, tab and rows. `saveForm` clears through the store's `discard`.
+- `reread` on a form store: the error is of a read, or only a read can mend it. `SaveButton` then shows "Read the sheet
+  again" above Save, which calls the store's `load` (or the page's `read` prop), instead of "Try again". It blocks Save on Level,
+  Anomaly and Solo Raid. The pull forms have no Nikkes then, so they can't save either. A Spending entry that is complete
+  still saves.
+- A form is `inert` while its store is `saving`, because it starts over once the write lands.
+- `components/DayNote.vue` sits under every form's date. Past the reset (midnight WIB on Spending) an empty form moves to the new day.
+  One with input (`isDirty`) keeps its date and gets a note with a "Use today" button, because the runs may be from before the reset. A date
+  picked by hand holds until the next reset. The day each date was set on is in `stores/formDays.ts`, so this works after
+  leaving the page too. Tests for all forms: `pages/forms.test.ts`.
 - `save` returns early unless `canSave`. A save is one `writeTabsAtEnd` call, so a form's data tab
   and its `Overcore` or `Gear` rows land together or not at all.
 - The form is cleared before the post-save reload, so a failed reload cannot leave the entry to be
   saved twice. The status goes `saved` only if the reload works.
-- `load` runs on every visit to a page. It returns early when a save is running, and it must not wipe
+- `load` runs on every visit to a page, and on the pull forms also after another one saved (`ui-navigation.md`). It returns early when a save is running, and it must not wipe
   a typed entry.
 - Duplicate guards re-read the sheet at save time, because another device may have logged. Which
   forms have one is in the per-group docs.

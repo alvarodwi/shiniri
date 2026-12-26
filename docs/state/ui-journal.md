@@ -57,8 +57,8 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   the pace over that stretch in the caption as days a level (dropped while a target is pencilled), a pencilled first
   level at the left end, and one dashed pencil tick to the target the form would save. The axis
   always ends at the form date; an unsavable level shows no pencil. The only level control is the
-  +5/+10/+15/+20 `TapGroup` chips (no typed box, no "Writes N rows" line: the pencil tick is the
-  preview). Exception: with nothing logged yet the chips have no base, so a number box (multiple of 5) takes the first level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
+  +5/+10/+15/+20 `TapGroup` chips (`levelChoices`: the next four milestones, so +3/+8/+13/+18 after a hand-typed 102; no typed box, no "Writes N rows" line: the pencil tick is the
+  preview). Exception: with nothing logged yet the chips have no base, so a "Synchro level" number box (multiple of 5) takes the first level. A log that can't be read says so and offers no level. The "Last logged on 8 Nov 2026 (N days ago)" line follows. The date shows
   as "Logged for 10 Dec 2026. Change" and opens its field on a tap, or already when it is not today
   or is invalid (dashed border and `aria-describedby` to the save-bar reason). Notes sit on one
   yellow note. The one reason Save is dead shows once in the save bar (error-styled via
@@ -75,7 +75,9 @@ Anomaly's own rules are in `ui-anomaly.md`. Shared store shape, save rules and p
   is in `ui-anomaly.md`):
   - Solo Raid: refuses a season already in column A (`isLogged`). `load` reads the tab once through `readTabs` (the
     season stepper, `nextSeason` and `pastBosses` all use it), while `isLogged` reads column A unformatted at save time.
-    `load` resets the season every time, so a season logged on another device moves the form on.
+    `load` resets the season every time, so a season logged on another device moves the form on. A save it refuses does not
+    load by itself (`refused`): the season on the other device may be this entry, and Save would log it again on the next number.
+    "Read the sheet again" moves on and keeps the input.
   - Level: `levelSteps` re-derives from the last level, so a stale page cannot log a lower one.
     Rejects a date before the last logged date.
   - Gear has no duplicate guard and no once-a-day lock: several entries per day are normal.

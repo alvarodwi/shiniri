@@ -1,5 +1,6 @@
 | file | module | status | superseded-by |
 | --- | --- | --- | --- |
+| 2026-12-25-ui-coverage.md | ui-pages and every other ui doc | implemented | |
 | 2026-12-12-solo-raid-rank-optional.md | ui-journal | implemented | |
 | 2026-12-12-outpost-level-pace.md | ui-outpost, ui-navigation, ui-journal | implemented | |
 | 2026-12-11-event-banner-type.md | ui-gacha | implemented | |

@@ -17,7 +17,7 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
   (`ui/src/services/gacha/pullForms.ts`) that renders one form page inside `<KeepAlive>`.
 - Raid page: `ui/src/pages/RaidPage.vue`, the Journal running head and Solo | Rush | Union `ChapterTabs` (`services/unionRaid/raidView.ts`, remembered in
   `shiniri.raidView`, first visit Union). Leaving Solo asks first when `useSoloRaidStore().isDirty`, and confirming
-  calls `discard()`. No tab has an h2 title, and each tab page's root is a `div` inside Raid's one `<main>`. Rush is `RaidRushPage.vue` (`ui-raid-rush.md`); a Rush season line switches to Solo with that season picked. Union is `UnionRaidPage.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
+  calls `discard()`. The page's h2 is visually hidden, and each tab page's root is a `div` inside Raid's one `<main>`. Rush is `RaidRushPage.vue` (`ui-raid-rush.md`); a Rush season line switches to Solo with that season picked. Union is `UnionRaidPage.vue`, a read-only viewer: `useUnionRaidStore` reads `UnionRaid`,
   `UnionSeason` and `NikkeDatabase` once per session; `services/unionRaid/unionView.ts` (`unionView.test.ts`) builds
   the Members and Bosses tables for one finished season and mode (default newest season, Hard). Squads show as
   NIKKE icons (`SquadIcons`, photo prints) matched by name, text when unmatched. The owner's row is matched by the
@@ -61,7 +61,8 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 
 - The active group comes from the URL, never from a hand-kept list. Tested in `nav.test.ts`.
 - A new page edits two lists: its link in `NAV` (`router/nav.ts`) and its route in `router/index.ts`. `nav.test.ts` checks invariants, not labels: every link resolves to a page (not a redirect), each group's `to` is one of its links, and every link sits in its own group. One generated route table was considered and dropped: it saves two mechanical lines per page and would need entries with no link (`/stats/:group`).
-- Old bookmarks keep working. Tested in `redirects.test.ts`.
+- Old bookmarks keep working. Tested in `redirects.test.ts`. Pulls, Raid and Outpost also follow one (`?form=`, `?view=`, `?tab=`) while they are
+  open, and drop the query.
 - Switching form never asks and never discards: `<KeepAlive>` keeps every form's draft, and a tab whose
   store is `isDirty` shows a dot (`dirty` on the `ChapterTabs` option). Leaving Pulls through the header
   is not guarded. The six form pages have a visually hidden `<h2>`; the open tab is the title.
@@ -93,8 +94,9 @@ the Log pages audit rows. All in `ui/`. No sheet write behaviour lives here.
 ## Gotchas
 
 - The six form pages have a `<div>` root. `PullsPage.vue` owns the page's `<main>`.
-- `KeepAlive` means a form's `onMounted` load runs once per visit to Pulls, not per switch. Leaving
-  Pulls and returning reloads.
+- `KeepAlive` keeps a form mounted for a visit to Pulls, so a switch doesn't read the sheet. `usePullForm` (`stores/pullForm.ts`)
+  loads on each visit, and again when a form is shown after another one saved, since a save moves the balances that all of them
+  preview. The message of a failed save outlives that read.
 - `LogPage.vue` loads the next chunk through `useNearBottom` (`utils/nearBottom.ts`, shared with Database and Costumes), re-checking after each chunk, and does not load while a section
   has an error. Retry is the way out.
 - Adding a pull form needs a `PULL_FORMS` entry, the `pages` and `stores` maps in `PullsPage.vue`, and

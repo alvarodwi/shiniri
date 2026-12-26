@@ -12,7 +12,7 @@ kept mounted (`v-show`) so typed values survive a switch. `?tab=<gen|sim|level>`
 then dropped from the URL (like Raid's `?view=`); clicking a tab writes nothing to the URL. `/journal/level` and
 `/level` redirect to `?tab=level`. `OutpostPage.vue` owns the outpost level, the box counts, the sheet reads and
 the `levelStore` load (the form and the sim's Pace note share it); the sim only reads the counts, so boxes
-set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, so the
+set on Resource gen feed it. A failed Metadata read shows its error on the two calculator tabs only, with "Read the sheet again", so the
 Level tab still logs.
 
 Paperback layout (DESIGN.md): running head and chapter title, the tabs as `ChapterTabs` (a centred contents

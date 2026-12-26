@@ -1,6 +1,6 @@
 # UI component tests
 
-Status: ready-for-agent
+Status: done
 
 Component tests for `ui/`, to reach 80% of the lines in its `.vue` files. On 2026-12-25 they were at 21.64% (496 of
 2,292). `ui/` overall was at 73.48% (5,678 of 7,727), because services and stores are tested well already.

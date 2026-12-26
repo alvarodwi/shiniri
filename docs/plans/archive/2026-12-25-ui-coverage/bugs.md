@@ -1,6 +1,6 @@
 # Bugs found while testing the UI
 
-Ticket 10 fixes these. One that writes wrong data to the sheet goes at the top.
+All 30 were fixed in ticket 10. Each entry describes the bug as it was found and ends with what was done.
 
 ## Decisions
 
@@ -37,6 +37,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Where: `date: gameDay()` in the state of `ui/src/stores/levelStore.ts`, and in the Anomaly, Gear, Event, Exchange, Molds, Ordinary,
   Other, Social and Solo Raid stores (seen in their code, not tried). `newEntry` in `ui/src/stores/spendingStore.ts`. `showDateField` in
   `ui/src/components/level/LevelForm.vue` compares with a `gameDay()` that nothing makes it read again.
+- **Fixed.** Decision 1. `components/DayNote.vue` on every form, tested for all of them in `forms.test.ts`.
 
 ## A refused tab switch still moves the focus
 
@@ -46,6 +47,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: type into the Social form, press the right arrow on its tab, choose Cancel.
 - Where: `onKey` in `ui/src/components/ChapterTabs.vue:33` focuses the picked tab without checking that its page accepted.
   Seen in `ChapterTabs` alone, with a parent that ignores the pick.
+- **Fixed.** As described. The focus goes to the tab that is open after the pick.
 
 ## Raid has no heading
 
@@ -53,6 +55,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: a hidden "Raid" heading, as Modes has.
 - Steps: open Raid and list the headings with a screen reader.
 - Where: the template of `ui/src/pages/RaidPage.vue`.
+- **Fixed.** As described.
 
 ## A save on one pull form leaves the other forms' previews stale
 
@@ -65,6 +68,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Where: the forms load in `onMounted`, which `<KeepAlive>` in `ui/src/pages/PullsPage.vue` runs once per visit to Pulls.
   `docs/state/ui-navigation.md` records that as a gotcha. Loading in `onActivated` would fix it, at the cost of more reads.
   But `loadForm` clears `error`, so coming back to a form would then erase the message of a failed save.
+- **Fixed.** Decision 4. `usePullForm` in `stores/pullForm.ts`.
 
 ## A pull form whose read failed cannot try again
 
@@ -76,6 +80,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open Pulls while the sheet can't be read, then restore the connection.
 - Where: `failed` in `ui/src/components/SaveButton.vue` doesn't tell a failed load from a failed save, and
   `loadForm` in `ui/src/stores/pullForm.ts` sets the same status for both. The same `onMounted` as above.
+- **Fixed.** Decision 2. `reread` on the store tells a failed read from a failed save.
 
 ## A day that cannot be read on Anomaly shows the wrong day, or an old error
 
@@ -87,6 +92,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Where: the watch on `store.date` in `ui/src/pages/AnomalyPage.vue` only sets `store.error`, and `readDay` in
   `ui/src/stores/anomalyStore.ts` keeps `loggedRows` when it fails. The page shows `store.error` only without runs or in
   the save bar, which a logged day doesn't have.
+- **Fixed.** Decision 2. `openDay` in `stores/anomalyStore.ts`.
 
 ## A day another device logged is refused on Anomaly without a word
 
@@ -97,6 +103,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open Anomaly on two devices, save on one, then on the other, then press "Log the next day".
 - Where: `save` in `ui/src/stores/anomalyStore.ts` sets `error`, which `ui/src/pages/AnomalyPage.vue` shows only without runs or
   in the save bar. Same cause as the entry above, so fix them together.
+- **Fixed.** The logged view shows why, and the message goes with its day.
 
 ## Anomaly offers "Try again" for a save that landed
 
@@ -106,6 +113,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: a way to read the sheet again, not to save.
 - Steps: save a day that ends on Kraken, with the connection cut right after the write.
 - Where: `save` in `ui/src/stores/anomalyStore.ts` leaves the status of the failed `load`. Like the pull forms above.
+- **Fixed.** Decision 2.
 
 ## The Level tab says "Nothing logged yet." when the log could not be read
 
@@ -117,6 +125,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open `/journal/outpost?tab=level` while the sheet can't be read.
 - Where: `load` in `ui/src/stores/levelStore.ts` leaves `last` empty, and `ui/src/components/level/LevelForm.vue` reads that as an empty
   log. `ui/src/pages/OutpostPage.vue` reads only in `onMounted`. Like the pull forms above.
+- **Fixed.** Decision 2, on the Pace note and both calculators too.
 
 ## The Level tab cannot save after a level that is not a multiple of 5
 
@@ -125,6 +134,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: the choices lead to the next milestones, 105 to 120, which `levelSteps` can already log.
 - Steps: end `LevelLog` on 102, open the Level tab, pick +10.
 - Where: `jumps` in `ui/src/components/level/LevelForm.vue` and `load` in `ui/src/stores/levelStore.ts` add to the last level as it is.
+- **Fixed.** Decision 8. `levelChoices` in `services/level/levelRows.ts`.
 
 ## The Tower Sim counts from yesterday when the page stays open past the reset
 
@@ -133,6 +143,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: count from the current game day, as the Pace note on Outpost does.
 - Steps: open the Tower Sim, wait past the reset, press Refresh.
 - Where: `today` in `ui/src/pages/ModesSimPage.vue` is set once, and `<KeepAlive>` in `ui/src/pages/ModesPage.vue` keeps it.
+- **Fixed.** Counts from `useToday`, which follows the game day while the page is open.
 
 ## One manufacturer tower without a floor takes the answer from all four in the Tower Sim
 
@@ -142,6 +153,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: clear one tower column of `Profile` in the sheet copy, open the Tower Sim.
 - Where: `towerShardsOf` in `ui/src/services/molds/moldRows.ts` returns null for all molds at the first one it can't count. The Mold form
   uses it too.
+- **Fixed.** As described. The Gacha Recap then also shows the shards of the towers that do have a floor.
 
 ## A tower a few floors short reads 100% on Modes
 
@@ -150,6 +162,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open Modes with a tower at 1543 to 1549.
   Tribe does the same at 1642 to 1649 of 1650.
 - Where: `Math.round` on the share in `ui/src/pages/ModesProgressPage.vue`.
+- **Fixed.** As described: 99% at most until it is cleared.
 
 ## The first level ever logged is asked for as "Levels gained"
 
@@ -157,6 +170,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: a label that asks for the synchro level.
 - Steps: open the Level tab on a sheet with no levels.
 - Where: the `v-else` label for `level-target` in `ui/src/components/level/LevelForm.vue`. `OutpostPage.test.ts` finds the field by it.
+- **Fixed.** The label is "Synchro level".
 
 ## A failed save on Solo Raid reads as a failed read on Rush
 
@@ -167,6 +181,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Where: `ui/src/pages/RaidRushPage.vue` takes any `error` status as a failed read, and `discard` in
   `ui/src/stores/soloRaidStore.ts` keeps `error` and `status`. `discard` also runs when nothing was typed, so it can't just clear
   them: the error of a failed read has to stay.
+- **Fixed.** As described. The error of a failed read stays.
 
 ## Solo Raid cannot read the sheet again once it has seasons
 
@@ -178,6 +193,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open Rush, cut the connection, open Solo. Or fill in Solo on two devices and save on both.
 - Where: `unread` in `ui/src/pages/SoloRaidPage.vue` needs a season of null, `save` in `ui/src/stores/soloRaidStore.ts` doesn't load after a
   refusal, and `<KeepAlive>` in `ui/src/pages/RaidPage.vue` runs `onMounted` once per visit. Like the pull forms above.
+- **Fixed.** Decisions 2 and 3.
 
 ## An old Solo Raid bookmark does nothing while Raid is open
 
@@ -187,6 +203,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: open Raid on Union, type `/#/solo-raid` in the address bar.
 - Where: `ui/src/pages/RaidPage.vue` reads `route.query.view` once, in its setup. `ui/src/pages/OutpostPage.vue` does the same with `tab` (seen
   in its code, not tried).
+- **Fixed.** As described, on Outpost too, and on Pulls, which had the same fault.
 
 ## Solo Raid shows a save button without a form
 
@@ -195,6 +212,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: no save bar without a form.
 - Steps: a `SoloRaid` tab with one row, its season "next".
 - Where: the `v-if` of the save bar in `ui/src/pages/SoloRaidPage.vue`.
+- **Fixed.** As described.
 
 ## The Raid Rush total can count a weakness it doesn't list
 
@@ -204,6 +222,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: a 2026 season with the weakness "Ice", open Rush. Seen in the code, not tried.
 - Where: `rushTotal` in `ui/src/services/soloRaid/rush.ts` keeps any weakness, `rushLines` in `ui/src/pages/RaidRushPage.vue` only
   `WEAKNESSES`.
+- **Fixed.** Decision 9.
 
 ## The arrow keys stop working in the print viewer
 
@@ -214,6 +233,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
   right arrow. Both seen in Chrome.
 - Where: the focused element turns `inert` or `disabled`, so the focus falls to the page, and the keys no longer reach the `<dialog>`
   that listens in `ui/src/components/PrintViewer.vue`. happy-dom can't show it: the tests send the keys to the dialog itself.
+- **Fixed.** The viewer listens on the window while it is open.
 
 ## Escape may stop closing the Nikke sheet after a pick is taken off
 
@@ -222,6 +242,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: Escape closes the sheet for as long as it is open.
 - Steps: open the sheet of a form that takes several Nikkes, pick one, take it off again, press Escape.
 - Where: `@keydown.esc` on the panel in `ui/src/components/nikke/NikkeSheet.vue`, which has no focus trap (its comment says so).
+- **Fixed.** Decision 10. Reproduced in Chrome after both "Remove" and "Clear all", and gone with the fix there.
 
 ## A swipe over the costume strip may change the Nikke
 
@@ -230,6 +251,8 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: a swipe on the strip only scrolls it.
 - Steps: on a phone, open a Nikke with more costumes than fit, and swipe the strip.
 - Where: `swipeEnd` in `ui/src/components/PrintViewer.vue` takes any touch in the dialog.
+- **Fixed.** Decision 10. Reproduced in Chrome with touch emulation and a strip made longer by hand (Rapi turned to Anis), and gone with the fix
+  there. Not tried on a phone.
 
 ## Banners says nothing is running while it doesn't know
 
@@ -239,6 +262,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
   the two empty parts for a missing file as intended, so this needs the owner's decision.
 - Steps: open Banners, cut the connection, press Refresh.
 - Where: `readBanners` in `ui/src/services/banner/banners.ts` gives an empty list for any failure.
+- **Fixed.** Decision 6.
 
 ## Banners counts from yesterday when the page stays open past the reset
 
@@ -246,6 +270,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: count from the current game day.
 - Steps: open Banners, wait past the reset, press Refresh.
 - Where: `today` in `ui/src/pages/BannersPage.vue` is set once. Like the Tower Sim above.
+- **Fixed.** Like the Tower Sim.
 
 ## A failed read of the Database cannot be tried again
 
@@ -253,6 +278,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: a "Try again", as Costumes has.
 - Steps: open the Database while the sheet can't be read.
 - Where: the `role="alert"` line in `ui/src/pages/DatabasePage.vue`.
+- **Fixed.** As described.
 
 ## A release date that isn't a date reads "Invalid Date"
 
@@ -261,6 +287,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: count as undated.
 - Steps: type "TBA" as a release date in the sheet copy.
 - Where: `cellToIsoDate` in `ui/src/services/anomaly/anomalyRows.ts` passes on any text, and the pages format it.
+- **Fixed.** As described, for costumes and Nikkes.
 
 ## What is typed on Spending while it saves is lost
 
@@ -269,6 +296,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: keep what was typed after Save, or close the fields while saving.
 - Steps: save a Music Pack on a slow connection, and type the next name before it lands.
 - Where: `save` in `ui/src/stores/spendingStore.ts` replaces `entry` once the write lands. The pull forms may do the same (not tried).
+- **Fixed.** Decision 7, on every form that starts over after a save.
 
 ## A sheet on the Log can stay old after Refresh
 
@@ -279,6 +307,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Steps: on a slow connection, scroll Gacha until it reads more, open Journal, press Refresh, open Gacha at once.
 - Where: `reset` in `ui/src/stores/logStore.ts` marks a busy sheet too, `open` then skips it for being busy, and `more` doesn't mark
   it as loaded again.
+- **Fixed.** As described.
 
 ## The Report, Facts, Recap and Heatmap keep old figures after a save or a Refresh
 
@@ -293,6 +322,7 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - Where: `memoRanges` in `ui/src/services/sheets/tabReader.ts`, made once in `ui/src/stores/statsStore.ts`, sits above the read cache and is
   never emptied. `show` in `ui/src/stores/reportStore.ts` also keeps a section that was read. `statsStore.test.ts` has a test for the
   one read per session.
+- **Fixed.** Decision 5. A missing header also drops its tab from the read cache, which kept the old header row as well.
 
 ## The Report shows the old period's figures under the new one while another section is read
 
@@ -301,3 +331,4 @@ Settled with the owner on 26 December 2026. An entry not named here is fixed as 
 - What should: say that it is reading, or show the new period at once, since its columns are there already.
 - Steps: on a slow connection, open the Report, open Special, go back before it is read, pick 2025.
 - Where: `setPeriod` in `ui/src/stores/reportStore.ts` puts the new figures in the same queue as the reads, and leaves the section `ready`.
+- **Fixed.** It says "Reading…" from the moment the period changes.

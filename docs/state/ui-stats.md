@@ -99,8 +99,9 @@ A new tab or header is a sheet change the owner makes by hand. Say so when a fac
 - `load` is `readTabs` (`sheet-writer.md`): the header row (`'Tab'!1:1`) once per tab, then each
   declared column (`'Tab'!C:C`), unformatted, columns padded to the tab's length.
 - The cache is `memoRanges()` inside the store, keyed on `spreadsheetId!range`, holding the read's
-  promise. It lives in memory for the session, so concurrent asks share one read. A failed read is
-  evicted so Retry refetches. A header row that was read stays, so Retry can't see a header fixed since (`docs/plans/2026-12-25-ui-coverage/bugs.md`). Below it, `cachedSheetsApi` keeps reads across reloads (`ui-read-cache.md`).
+  promise, so concurrent asks share one read. It lives for one visit: each Stats page calls `startVisit` when it opens, and Retry does too, so
+  a save, a Refresh on Data and a fix in the sheet all show. A failed read is evicted. A missing header (`MissingHeader` in
+  `tabReader.ts`) also drops its tab from the read cache, or Retry would get the old header row. Below it, `cachedSheetsApi` keeps reads across reloads (`ui-read-cache.md`).
 - `setFilter` re-runs `show` against the cache, so changing a filter makes no new read.
 
 ## Filter text and the Date range
