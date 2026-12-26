@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MOLD_TAB, PROFILE_TAB } from '@/config/sheets'
-import type { SheetsApi } from '@/services/google/sheetsApi'
 import { useSheetsApi } from '@/stores/authStore'
 import { button, field, group, openApp, press, says, text } from '@/testing/app'
 import type { App } from '@/testing/app'
-import { away, fillSheet, rows } from '@/testing/sheet'
+import { away, fillSheet, holding, rows } from '@/testing/sheet'
 import type { Cell } from '@/types/sheet'
 
 // A Sunday, when every manufacturer tower is open.
@@ -44,19 +43,6 @@ async function open() {
   const app = await openApp('/journal/modes')
   await vi.waitFor(() => expect(text(app)).not.toContain('Reading the sheet…'))
   return app
-}
-/** Keeps every read waiting until the returned function is called. */
-function hold(api: SheetsApi) {
-  let finish = () => {}
-  const held = new Promise<void>((resolve) => (finish = resolve))
-  useSheetsApi({
-    ...api,
-    batchGetValues: async (...args) => {
-      await held
-      return api.batchGetValues!(...args)
-    },
-  })
-  return finish
 }
 async function openSim() {
   const app = await open()
@@ -283,7 +269,7 @@ it.each(['Progress', 'Tower Sim'])(
       { range: "'Profile'!A4:A4", rows: [[TODAY]] },
       { range: "'Profile'!Z4:Z4", rows: [[1303]] },
     ])
-    const finish = hold(api)
+    const finish = holding(api)
     await press(app, 'Refresh')
     await vi.waitFor(() => expect(button(app, 'Reading…').element.disabled).toBe(true))
     finish()
@@ -299,7 +285,7 @@ it('says when the sheet cannot be read, and tries again', async () => {
   await says(app, 'Reading the sheet…')
   await says(app, "Couldn't read the sheet: Google is away.")
 
-  const finish = hold(api)
+  const finish = holding(api)
   await press(app, 'Try again')
   await vi.waitFor(() => expect(button(app, 'Reading…').element.disabled).toBe(true))
   finish()

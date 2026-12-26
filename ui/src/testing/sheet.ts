@@ -114,6 +114,20 @@ export const failing = (api: SheetsApi, tabName: string, answer = away): SheetsA
     ranges.some((r) => r.includes(tabName)) ? answer() : api.batchGetValues!(id, ranges, render),
 })
 
+/** Makes each read of one tab, or of any, wait until the function this returns is called. */
+export function holding(api: SheetsApi, tabName = '') {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  useSheetsApi({
+    ...api,
+    batchGetValues: async (id, ranges, render) => {
+      if (ranges.some((r) => r.includes(tabName))) await held
+      return api.batchGetValues!(id, ranges, render)
+    },
+  })
+  return release
+}
+
 beforeEach(async () => {
   fillSheet()
   await readCache.clear()

@@ -60,7 +60,7 @@ it.each([
   const panel = show()
   await type(panel, from, to)
   expect(usable(panel)).toBe(false)
-  // Enter in a field sends the form all the same.
+  // The button is off, and the form refuses on its own too.
   await panel.get('form').trigger('submit')
   expect(panel.emitted('pick')).toBeUndefined()
 })
