@@ -66,7 +66,7 @@ searching the count reads "N of M shown". Both counts add "$X spent", unless it 
 
 ### Detail: Costume viewer
 
-Costumes viewer: a `PrintViewer` holding a flip card. The front is the 2048² cut-out, die-cut with a keyline on a dotted mat in the back note's pastel,
+Costumes viewer: a `PrintViewer` holding a flip card (`components/FlipCard.vue`, shared with Database: the two faces, the mat, the art placement and the fallbacks; the page fills the back). The front is the 2048² cut-out, die-cut with a keyline on a dotted mat in the back note's pastel,
 `full/c{rid}_{skin}.webp` (`parseSkin(image)` → `skinArt('full', ...)`) in a 2:3 card that fills the panel. `utils/artBounds.ts` measures the drawn figure's box on load; the canvas is scaled so the figure fills the card width (at least the plain fit) and the window is centred on it, so a wide pose is cut at the canvas edges rather than shown small. A figure taller than the card hangs its head 4% from the top (zoom capped so the figure is at most 1.3 cards high), so the face always stays in; a
 missing file or an unparseable path falls back to the `mi` thumbnail, then to the name. The card's tilt is a twentieth of the grid's and its perspective is deep (3000px), because anything wider
 overflows the dialog and adds a scrollbar. Tapping the card turns
@@ -101,7 +101,8 @@ show. Event and Extra read through `readBanners`, which takes any failure as no 
 
 ### Other rules
 
-- Shared with the Database page (`ui-database/spec.md`): `components/PrintTile.vue` (tilted print, dashed slot with a
+- Shared with the Database page (`ui-database/spec.md`): `components/FlipCard.vue` (the viewer's card; a page with more
+  around it sets `--flip-reserve`, the screen height the card leaves free), `components/PrintTile.vue` (tilted print, dashed slot with a
   fallback text, corner sticker slot), `components/PrintViewer.vue` (the dialog shell: backdrop, lift-in, tap
   beside `.viewer-keep` content closes, `step` events from arrows and swipe; it listens for the keys on the window, since a
   control that goes `inert` or `disabled` drops the focus out of the dialog; a swipe on a `.viewer-scroll` strip only scrolls it) and `utils/paged.ts` (`usePaged`:
