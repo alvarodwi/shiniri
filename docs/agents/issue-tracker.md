@@ -1,32 +1,34 @@
-# Issue tracker: Local Markdown in `docs/plans/`
+# Issue tracker: OpenSpec changes in `openspec/changes/`
 
-Specs and tickets for this repo live as markdown files in `docs/plans/`. Never use GitHub Issues.
-`/sync-state` moves finished ones into `docs/plans/archive/`.
+Specs and tickets for this repo live as OpenSpec changes. Never use GitHub Issues.
 
 ## Conventions
 
-- The spec is `docs/plans/YYYY-MM-DD-<slug>.md` (today's date).
-- Implementation tickets are one file each at `docs/plans/YYYY-MM-DD-<slug>/NN-<slug>.md`, numbered
-  from `01`, never a single combined tickets file.
-- Triage state is a `Status:` line near the top of each ticket file (see `triage-labels.md`).
-- Comments append to the bottom of the file under a `## Comments` heading.
-- Never read `docs/plans/archive/` unless asked for history.
+- A spec is a change, `openspec/changes/<slug>/`: `proposal.md` (why and what), `specs/<module>/spec.md` (the
+  requirements it adds, changes or removes), `design.md` when there are real choices, and `tasks.md`.
+- Tickets are the numbered groups in `tasks.md` (`## 1. <title>`, with `- [ ] 1.1 <step>` under it). Tick a step when
+  it is done.
+- Triage state is a `Status:` line near the top of `proposal.md` (see `triage-labels.md`).
+- Comments append to the bottom of `proposal.md` under a `## Comments` heading.
+- `openspec list` shows the open changes, `openspec validate <slug>` checks one.
+- A finished change is archived with the `openspec-archive-change` skill, which updates `openspec/specs/`.
+- Never read `openspec/changes/archive/` unless asked for history.
 
 ## When a skill says "publish to the issue tracker"
 
-Write the spec or ticket file under `docs/plans/` as above.
+Create the change with the `openspec-propose` skill.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the ticket number
-(`/implement 03` means `NN = 03` in the current plan folder).
+Read the change's `proposal.md` and `tasks.md`. The user will normally pass the change name or the ticket
+number (`/implement 3` means group 3 of the current change's `tasks.md`).
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+Used by `/wayfinder`. The **map** is a file with one **child** file per ticket, both inside the change's folder.
 
-- **Map**: `docs/plans/YYYY-MM-DD-<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
-- **Child ticket**: `docs/plans/YYYY-MM-DD-<effort>/NN-<slug>.md`, numbered from `01`. A `Type:` line
+- **Map**: `openspec/changes/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
+- **Child ticket**: `openspec/changes/<effort>/NN-<slug>.md`, numbered from `01`. A `Type:` line
   records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records
   `claimed`/`resolved`.
 - **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it

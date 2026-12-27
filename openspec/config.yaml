@@ -1,0 +1,24 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The sheet contract, branches and release rules in CLAUDE.md apply to every change.
+  Sheet strings (tab names, headers, source values) must match the sheet verbatim. Ask, never guess.
+  Capabilities are the module folders in openspec/specs/ (ui-*, cli-*, sheet-writer). Reuse one before adding one.
+
+rules:
+  proposal:
+    - Say whether the change needs a manual step on the sheet, and that the real sheet needs it before release.
+    - A change to the sheet contract covers both ui/ and cli/.
+  specs:
+    - Keep a requirement to one or two sentences of behaviour. Code paths, look and gotchas go in the main spec's Notes.
+  tasks:
+    - When the behaviour detail, paths, gotchas or known gaps change, add a task to rewrite the touched main specs' Notes, since spec deltas carry requirements only.
+
+operations:
+  archive:
+    guidance:
+      - Rewrite the Notes of each touched main spec to match the code now. Present tense, no dates, no changelog.
+      - Check that every path, symbol and command named in the edited specs exists.
+      - If the change settled a real trade-off with rejected alternatives, write an ADR in docs/decisions/.
+      - Update the Specs section of CLAUDE.md only when a module is added, removed or renamed.

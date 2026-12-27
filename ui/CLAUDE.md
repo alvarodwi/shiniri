@@ -63,7 +63,7 @@ dashboard), label every input, and hide sheet links on small screens.
 
 - `yarn format && yarn check && yarn build`, run from `ui/`.
   `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
-- Facts (`/stats/random`): see `docs/state/ui-stats.md`, `docs/state/ui-stats-card.md`, `docs/state/ui-stats-facts.md` and ADR 0008. Stats report (`/stats`): `docs/state/ui-report.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `docs/state/ui-gacha-heatmap.md`.
+- Facts (`/stats/random`): see `openspec/specs/ui-stats/spec.md`, `openspec/specs/ui-stats-card/spec.md`, `openspec/specs/ui-stats-facts/spec.md` and ADR 0008. Stats report (`/stats`): `openspec/specs/ui-report/spec.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `openspec/specs/ui-gacha-heatmap/spec.md`.
 - A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Logic, stores and UI have Vitest tests next to the source (`*.test.ts`). A UI change needs a component test: mount the
   page with `openApp` and assert on what the user sees and does. The Access sign-in and the look of a page are still

@@ -32,9 +32,9 @@ CONTRIBUTING.md       branches, commits, checks, release
 GLOSSARY.md           the project's vocabulary
 PRODUCT.md            what the app is for
 DESIGN.md             the web app's design system
-docs/state/           how each module works now
+openspec/specs/       how each module works now
+openspec/changes/     planned changes, and finished ones in archive/ for history
 docs/decisions/       decisions worth not undoing
-docs/plans/archive/   finished specs and plans, for history
 docs/cdn-map.md       what the blablalink CDN serves
 docs/sheet-formulas.md  formulas that live only in the sheet
 docs/new-patch.md     what to do by hand after each game patch

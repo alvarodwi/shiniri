@@ -10,12 +10,27 @@ NIKKE progress, logged into one Google Sheet by two parts:
 Both write to the same sheet under the same contract. Some logic is duplicated between them on
 purpose (TypeScript vs Python), and that's expected.
 
-## State docs
+## Specs
 
-`docs/state/` describes the code as it is now, one file per module (`ui-navigation.md` covers
-routing, the Pulls page and the Log; `sheet-writer.md` covers both writers, the Sheets clients and
-mock mode; `cli-watch.md` covers the CLI's `watch` loop, the `Profile` row, Telegram and the content PR; `cli-watch-sheets.md` the other tabs `watch` writes; `cli-edelweiss.md` the push to Edelweiss and the raid sync; `ui-pages.md` covers what every form page shares (store shape, save rules, NikkePicker); `ui-journal.md` the Journal forms; `ui-anomaly.md` the Anomaly page (`/journal/anomaly`) and its screenshot reader; `ui-recap.md` the Recap page (`/stats/recap`); `ui-gacha-recap.md` the Gacha Recap (`/stats/recap`); `ui-outpost.md` the Outpost box calculator; `ui-level-up-sim.md` its Level-up sim tab and Pace note; `ui-modes.md` the Modes page (`/journal/modes`); `ui-raid-rush.md` the Rush tab of the Raid page; `ui-gacha.md` the Gacha forms and Overcore; `ui-gacha-balances.md` their mileage, gem, voucher and shard previews; `ui-costumes-banners.md` the read-only Costumes and Banners pages; `ui-database.md` the Nikke Database page (`/info/database`); `ui-read-cache.md` the client read cache and the Data page (`/info/data`); `cli-shell.md` covers the interactive shell, the Store and Union Raid data; `cli-tools.md` covers `cli/tools/`; `ui-report.md` covers the Stats report page (`/stats`); `ui-stats.md` covers the Facts page (`/stats/random`) and its engine: facts, how to add one, loading and the cache, range presets; `ui-stats-card.md` the Facts card, pick sheet and filter panels; `ui-stats-facts.md` has the per-tab sheet rules; `ui-gacha-heatmap.md` covers the Gacha Heatmap page, `/stats/heatmap`). Formulas that live only in the sheet are in `docs/sheet-formulas.md`. Decisions worth not undoing are in `docs/decisions/`. Finished specs and plans go to `docs/plans/archive/`; read
-them only for history.
+`openspec/specs/<module>/spec.md` says how each module behaves now: short requirements with scenarios, then
+`## Notes` with the detail behind them (code paths, look, gotchas, known gaps). Find one by its folder name.
+The less obvious ones:
+
+- `sheet-writer`: both writers, the Sheets clients, the token Worker and mock mode.
+- `cli-watch`: the `watch` loop, the `Profile` row, Telegram and the content PR. The other tabs it writes are in
+  `cli-watch-sheets`, the push to Edelweiss and the raid sync in `cli-edelweiss`.
+- `cli-shell`: the interactive shell, the Store and the Union Raid data.
+- `ui-pages`: what every form page shares (store shape, save rules, NikkePicker).
+- `ui-navigation`: routing, the Pulls, Raid (Union tab), News and Log pages.
+- `ui-stats`: the Facts engine and how to add a fact. The card is in `ui-stats-card`, the per-tab sheet rules in
+  `ui-stats-facts`, the Stats report in `ui-report`.
+
+Plan work as an OpenSpec change (`openspec/changes/<name>/`); archiving it updates the specs. A fix with no
+change folder that alters what a spec says edits that spec in the same commit: rewrite it to match the code
+now, no changelog. Never read `openspec/changes/archive/` unless asked for history.
+
+Formulas that live only in the sheet are in `docs/sheet-formulas.md`. Decisions worth not undoing are in
+`docs/decisions/`.
 
 ## Sheet contract
 
@@ -61,7 +76,7 @@ Releases are web-only; see `ui/CLAUDE.md`. The CLI ships by the homeserver pulli
 ## Formatting
 
 Oxfmt, configured in `ui/.oxfmtrc.json`. `yarn format` from `ui/` formats `ui/`, the root Markdown
-files, `mise.toml`, `docs/` (without `docs/plans/archive/`), and the CLI's `README.md`, `CLAUDE.md` and
+files, `mise.toml`, `docs/`, `openspec/` (without `openspec/changes/archive/`), and the CLI's `README.md`, `CLAUDE.md` and
 `pyproject.toml`. `yarn check` checks the same files (then lints, typechecks and tests `ui/`), so run `yarn format` after editing docs too.
 
 The CLI's Python is formatted and linted by Ruff, configured in `cli/pyproject.toml` (`cli/CLAUDE.md`, Checks).
@@ -70,7 +85,7 @@ The CLI's Python is formatted and linted by Ruff, configured in `cli/pyproject.t
 
 ### Issue tracker
 
-Local markdown in `docs/plans/` (specs and tickets), archived by `/sync-state`. No GitHub Issues. See `docs/agents/issue-tracker.md`.
+OpenSpec changes in `openspec/changes/`. No GitHub Issues. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
