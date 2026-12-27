@@ -105,7 +105,7 @@ Each check refreshes the reference files, then writes what is new:
 Every write also appends an `AuditLog` row in the same request, the same way the
 [shiniri web app](../ui/) does. A failed check is logged and retried the next hour, and a check never
 stops the loop. What each step holds back, skips or dedupes is in
-[`../docs/state/cli-watch-sheets.md`](../docs/state/cli-watch-sheets.md).
+[`../openspec/specs/cli-watch-sheets/spec.md`](../openspec/specs/cli-watch-sheets/spec.md).
 
 The cookie is read again on every check. `ambil` is a separate tool outside this repo that keeps
 `config/cookie.txt` fresh when it runs on the same machine (set its `cookieExportPath` to that file).
@@ -161,7 +161,7 @@ code behind `assets.py`, `publish_banners.py` and `publish_news.py`).
 
 What else the CDN holds is in [`../docs/cdn-map.md`](../docs/cdn-map.md), and what to run after each
 game patch is in [`../docs/new-patch.md`](../docs/new-patch.md). Each tool's rules are in
-[`../docs/state/cli-tools.md`](../docs/state/cli-tools.md).
+[`../openspec/specs/cli-tools/spec.md`](../openspec/specs/cli-tools/spec.md).
 
 ## Where things live
 

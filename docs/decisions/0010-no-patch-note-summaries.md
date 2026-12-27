@@ -16,7 +16,7 @@ costume reruns with unix times and resource ids, so no text has to be read.
 
 - `summarize.py`, `summary_prompt.md` and `test_summarize.py` are removed. `data/summaries/` is no longer
   produced or read; the owner's existing files there are left alone.
-- Banners come from the calendar (`banners` in the shell, `docs/state/cli-shell.md`). The old banners were
+- Banners come from the calendar (`banners` in the shell, `openspec/specs/cli-shell/spec.md`). The old banners were
   backfilled once from the summaries (`source: summary`, end dates cut by a day to game days) and
   are committed in `ui/public/banners.json`.
 - `releaseDate` and costume `source` are filled from the banner in `data/banners.json`, or from the patch

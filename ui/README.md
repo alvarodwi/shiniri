@@ -18,8 +18,8 @@ Pages, by header group:
 - **Stats**: a report of a year (or all time) in nine sections.
 
 How the pages are grouped and what each form writes is in
-[`../docs/state/ui-navigation.md`](../docs/state/ui-navigation.md) and the other `ui-*.md` files
-beside it.
+[`../openspec/specs/ui-navigation/spec.md`](../openspec/specs/ui-navigation/spec.md) and the other `ui-*`
+specs beside it.
 
 Stack: Vue 3, Vite, UnoCSS, Pinia, TypeScript. Static assets plus one Worker
 route (`GET /api/token`) that mints a service account token. Cloudflare Access is the only access control.

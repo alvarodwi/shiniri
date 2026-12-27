@@ -1,6 +1,6 @@
 # Triage Labels
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the `Status:` values written in ticket files under `docs/plans/`.
+The skills speak in terms of five canonical triage roles. This file maps those roles to the `Status:` values written in the `proposal.md` of a change under `openspec/changes/`.
 
 | Label in mattpocock/skills | `Status:` value   | Meaning                                  |
 | -------------------------- | ----------------- | ---------------------------------------- |
@@ -10,6 +10,6 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 | `ready-for-human`          | `ready-for-human` | Requires human implementation            |
 | `wontfix`                  | `wontfix`         | Will not be actioned                     |
 
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), set the `Status:` line to the corresponding value from this table.
+When a skill mentions a role (e.g. "apply the AFK-ready triage label"), set the `Status:` line near the top of `proposal.md` to the corresponding value from this table.
 
 Edit the `Status:` column to match whatever vocabulary you actually use.

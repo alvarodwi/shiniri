@@ -292,7 +292,7 @@ Live on the real sheet and its copy since 2026-12-02. Baseline filled with `asOf
 totals 128 and no row is negative, so the logs never contradict "nothing lost except `Furnace`
 sacrifices". Before the fix below, the Abnormal rows were negative (-30 in all): `EquipLog` skipped
 level-1 NIKKEs (such as 2B), so their worn pieces never reached `EquipState`. `watch` now logs them
-(`docs/state/cli-watch-sheets.md`).
+(`openspec/specs/cli-watch-sheets/spec.md`).
 
 Earlier check, on the formula before the baseline and before that fix (2026-12-02): 172 NIKKEs in
 `EquipState` (28 `low`, 19 `none` pieces), haul total 905, equipped total 641, and
@@ -301,8 +301,8 @@ Earlier check, on the formula before the baseline and before that fix (2026-12-0
 ## Metadata and BoxCalc (journal spreadsheet)
 
 Unlike the sections above, these tabs are in the journal spreadsheet. The Outpost page
-(`ui/src/pages/OutpostPage.vue`, `docs/state/ui-outpost.md`) reads `Metadata!A:D`. `BoxCalc` is the
-owner's older calculator. The Level-up sim tab reads `Y:AB` (`docs/state/ui-outpost.md`).
+(`ui/src/pages/OutpostPage.vue`, `openspec/specs/ui-outpost/spec.md`) reads `Metadata!A:D`. `BoxCalc` is the
+owner's older calculator. The Level-up sim tab reads `Y:AB` (`openspec/specs/ui-outpost/spec.md`).
 
 ### `Metadata` layout
 

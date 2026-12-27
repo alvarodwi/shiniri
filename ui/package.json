@@ -7,7 +7,7 @@
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "oxfmt && yarn format:docs",
-    "format:docs": "cd .. && ui/node_modules/.bin/oxfmt -c ui/.oxfmtrc.json *.md mise.toml docs '!docs/plans/archive' cli/README.md cli/CLAUDE.md cli/pyproject.toml",
+    "format:docs": "cd .. && ui/node_modules/.bin/oxfmt -c ui/.oxfmtrc.json *.md mise.toml docs openspec '!openspec/changes/archive' cli/README.md cli/CLAUDE.md cli/pyproject.toml",
     "check": "oxfmt --check && yarn format:docs --check && yarn lint && yarn typecheck && yarn test",
     "typecheck": "vue-tsc -b",
     "dev": "vite",
