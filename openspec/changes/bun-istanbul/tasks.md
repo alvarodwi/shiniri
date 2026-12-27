@@ -34,11 +34,11 @@ runs the full check, so commit groups 1 and 2 together.
 
 ## 3. Mise tasks
 
-- [ ] 3.1 Add the `ui:*` tasks of design.md to `mise.toml`, each with a description, and load `.env` only in `sonar`. Verify from the
+- [x] 3.1 Add the `ui:*` tasks of design.md to `mise.toml`, each with a description, and load `.env` only in `sonar`. Verify from the
       repo root: `mise tasks` lists them, `mise run ui:check` and `mise run ui:build` pass, `mise run ui:test src/services/mock`
       runs only those tests, `ui:dev`, `ui:mock` and `ui:full` each serve the app and leave no process behind when stopped, and
       `mise env` shows no `SONAR_` name.
-- [ ] 3.2 Document the tasks in `CONTRIBUTING.md` and `ui/README.md`. Verify: every task named there is in `mise tasks`.
+- [x] 3.2 Document the tasks in `CONTRIBUTING.md` and `ui/README.md`. Verify: every task named there is in `mise tasks`.
 
 ## 4. Whole-change checks
 

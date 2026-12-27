@@ -58,6 +58,20 @@ bun run dev
 real sheets are live data, so test writes should never land there. A stale copy is fine; it only
 needs the same tab layout.
 
+### Mise tasks
+
+These run from anywhere in the repo and install the packages first:
+
+| Task                      | Does                                                                      |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `mise run ui:dev`         | `bun run dev`                                                             |
+| `mise run ui:mock`        | `bun run dev:mock`                                                        |
+| `mise run ui:full`        | `bun run build`, then `bun run dev:full` (see the local token flow below) |
+| `mise run ui:test <path>` | `bun run test`, for every test without a path                             |
+| `mise run ui:format`      | `bun run format`                                                          |
+| `mise run ui:check`       | `bun run check`                                                           |
+| `mise run ui:build`       | `bun run build`                                                           |
+
 ## Audit log tab (once per spreadsheet)
 
 Every save also appends a row to an `AuditLog` tab in the spreadsheet it wrote to, and the Log page

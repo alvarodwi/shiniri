@@ -26,6 +26,8 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, 
   typecheck and the tests. Import from `@/` instead of `../`, and keep `src/utils/` to logic only. For
   changes that write to the sheet, also log a few runs against a **copy** of the journal and
   confirm the rows land directly below the existing data, with nothing else changed.
+- The same from anywhere in the repo, installing the packages first: `mise run ui:format`, `mise run ui:check` and
+  `mise run ui:build`. `mise run ui:test <path>` runs only the tests under that path. `mise tasks` lists them all.
 - Docs: `bun run format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
   Formatting, and `bun run check` checks them. Run it after a docs-only change, since the hook runs `bun run check` only for commits that touch `ui/`.
 - CLI, from `cli/`: `uv run ruff format && uv run ruff check && uv run pytest`.
