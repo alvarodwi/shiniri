@@ -281,9 +281,8 @@ hour later): `banners.update` + `news.update`, then `publish_all` (`content/publ
 - Clears and union run only in the check that writes (or finds) the day's profile row. While the daily
   is under 100 points, no check runs them, so Campaign and Tower stay behind until the daily is done
   or the 02:59 check.
-- `store.mark` stamps machine local time, but `needs_full_refresh` compares that stamp's date with
-  the WIB game day. The homeserver's zone is WIB, so they agree; on any other zone the full
-  roledata refresh would run on the wrong day boundary.
+- `store.mark` stamps machine local time. `needs_full_refresh` converts that stamp to its game day before
+  comparing, so a refresh between 00:00 and 03:00 WIB counts for the previous game day, in any machine zone.
 - Without `force`, `fetch_roledata` also refetches `stale_ids`: a NIKKE whose running or upcoming costume entry (any `type`: gacha, pass or login, in `data/banners.json`; its end is compared with the game day) names a costume its stored roledata lacks (the calendar leads the CDN, so the daily refresh can land first).
 - `fetch_roledata` marks `roledata` even when some files failed. Missing files retry as missing on
   the next check; a permanent failure does not force a full re-download each hour. A forced run only rewrites files whose
