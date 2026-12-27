@@ -1,5 +1,5 @@
 // One-off: cuts the Anomaly screenshot templates and test fixtures from Total Reward screenshots.
-// Run from ui/: yarn dlx tsx --tsconfig tsconfig.app.json scripts/cut-anomaly-templates.ts <dir with the three PNGs>
+// Run from ui/: bun --tsconfig-override=tsconfig.app.json scripts/cut-anomaly-templates.ts <dir with the three PNGs>
 // Writes src/services/anomaly/readTemplates.ts and src/services/anomaly/fixtures/*.bin.gz.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'

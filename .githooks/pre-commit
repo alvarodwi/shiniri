@@ -6,7 +6,7 @@ cd "$(git rev-parse --show-toplevel)"
 # Git points hooks at this repo's index; the cli tests run git in repos of their own.
 unset $(git rev-parse --local-env-vars)
 if echo "$changed" | grep -q '^ui/'; then
-  (cd ui && yarn check)
+  (cd ui && bun run check)
 fi
 if echo "$changed" | grep -q '^cli/'; then
   (cd cli && uv run ruff format --check && uv run ruff check && uv run pytest)

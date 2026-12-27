@@ -11,7 +11,7 @@ import { useMoldsStore } from '@/stores/moldsStore'
 import { useSoloRaidStore } from '@/stores/soloRaidStore'
 import { gameDay } from '@/utils/gameDay'
 
-// The real stores against the mock sheet: what yarn dev:mock shows after a save.
+// The real stores against the mock sheet: what bun run dev:mock shows after a save.
 beforeEach(() => setActivePinia(createPinia()))
 
 describe('mock sheet with the real stores', () => {
@@ -50,7 +50,7 @@ describe('mock sheet with the real stores', () => {
     expect(raid.bosses[0]).toBe('Kraken')
   })
 
-  // The two painful overcores `yarn dev:mock` reproduces (see ui/CLAUDE.md, Reviewing the UI).
+  // The two painful overcores `bun run dev:mock` reproduces (see ui/CLAUDE.md, Reviewing the UI).
   const overcoredWrites = (api: ReturnType<typeof createMockSheetsApi>) => {
     const spy = vi.spyOn(api, 'batchUpdateValues')
     return () =>

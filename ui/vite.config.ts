@@ -9,7 +9,7 @@ import packageJson from './package.json' with { type: 'json' }
 export default defineConfig(({ command, mode }) => {
   // Mock mode is dev-server only; a build with its placeholder IDs would be a broken app.
   if (command === 'build' && mode === 'mock')
-    throw new Error('Mock mode is dev only: use yarn dev:mock.')
+    throw new Error('Mock mode is dev only: use bun run dev:mock.')
   return {
     plugins: [vue(), UnoCSS()],
     resolve: {
@@ -24,7 +24,7 @@ export default defineConfig(({ command, mode }) => {
     },
     define: {
       __APP_VERSION__: JSON.stringify(packageJson.version),
-      // yarn dev:mock only. A literal false in every build, so mock code is dropped from the bundle.
+      // bun run dev:mock only. A literal false in every build, so mock code is dropped from the bundle.
       __MOCK__: JSON.stringify(command === 'serve' && mode === 'mock'),
     },
     test: {
@@ -32,6 +32,8 @@ export default defineConfig(({ command, mode }) => {
       // tests must not depend on .env.local
       env: { VITE_JOURNAL_SHEET_ID: 'test-journal', VITE_GACHA_SHEET_ID: 'test-gacha' },
       coverage: {
+        // Vitest's V8 provider does not work on Bun.
+        provider: 'istanbul',
         include: ['src/**/*.{ts,vue}'],
         // Tests and their helpers. main.ts only starts the app. Sonar excludes the same files.
         exclude: [

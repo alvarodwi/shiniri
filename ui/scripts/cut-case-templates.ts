@@ -1,5 +1,5 @@
 // Cuts the Resource Case templates from the Inventory screenshots in scripts/case-shots/.
-// Run from ui/: yarn dlx tsx --tsconfig tsconfig.app.json scripts/cut-case-templates.ts
+// Run from ui/: bun --tsconfig-override=tsconfig.app.json scripts/cut-case-templates.ts
 // Writes src/services/outpost/caseTemplates.ts. The tests read the same shots, and CASE_SHOTS below
 // is what they expect.
 import { readFileSync, writeFileSync } from 'node:fs'

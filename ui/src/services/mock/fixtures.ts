@@ -31,7 +31,7 @@ import {
 import type { TabSpec } from '@/config/sheets'
 import type { Cell } from '@/types/sheet'
 
-// Starting data for yarn dev:mock. Headers come from the real TabSpecs; rows are made up but shaped
+// Starting data for bun run dev:mock. Headers come from the real TabSpecs; rows are made up but shaped
 // like the journal, with past dates only so today's forms are open. A new form adds its tab here.
 
 type Seed = [TabSpec, Cell[][]]

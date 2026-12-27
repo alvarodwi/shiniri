@@ -1,5 +1,5 @@
 [tools]
-node = "26.13.1"
+bun = "1.5.0"
 
 [env]
 _.file = ".env"
@@ -12,7 +12,7 @@ set -e
 [ "$(git branch --show-current)" = develop ] || { echo "Run this on develop." >&2; exit 1; }
 [ -n "$SONAR_HOST_URL" ] && [ -n "$SONAR_TOKEN" ] || { echo "Set SONAR_HOST_URL and SONAR_TOKEN in .env first." >&2; exit 1; }
 # New code is what changed since the last version. The CLI's own never changes, so it sends the UI's too.
-version="$(node -p "require('./ui/package.json').version")"
-(cd ui && yarn install --immutable && yarn test --coverage && yarn dlx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
-(cd cli && uv run pytest --cov=. --cov-report=xml && yarn dlx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
+version="$(bun -p "require('./ui/package.json').version")"
+(cd ui && bun install --frozen-lockfile && bun run test --coverage && bunx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
+(cd cli && uv run pytest --cov=. --cov-report=xml && bunx @sonar/scan@5.1.0 -Dsonar.projectVersion="$version")
 '''
