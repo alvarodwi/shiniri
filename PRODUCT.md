@@ -21,7 +21,7 @@ A personal, backend-less logger: browser OAuth writes straight to the owner's ow
 ## Operating Context
 
 - Vue 3 SPA, hash routing, no backend, deployed by Cloudflare from `main`.
-- Writes go to Google Sheets via browser OAuth. In dev, `yarn dev:mock` runs against a fake in-memory sheet.
+- Writes go to Google Sheets via browser OAuth. In dev, `bun run dev:mock` runs against a fake in-memory sheet.
 - Used between or during game sessions, usually one-handed on a phone.
 
 ## Capabilities and Constraints

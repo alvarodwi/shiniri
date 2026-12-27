@@ -75,9 +75,9 @@ Releases are web-only; see `ui/CLAUDE.md`. The CLI ships by the homeserver pulli
 
 ## Formatting
 
-Oxfmt, configured in `ui/.oxfmtrc.json`. `yarn format` from `ui/` formats `ui/`, the root Markdown
+Oxfmt, configured in `ui/.oxfmtrc.json`. `bun run format` from `ui/` formats `ui/`, the root Markdown
 files, `mise.toml`, `docs/`, `openspec/` (without `openspec/changes/archive/`), and the CLI's `README.md`, `CLAUDE.md` and
-`pyproject.toml`. `yarn check` checks the same files (then lints, typechecks and tests `ui/`), so run `yarn format` after editing docs too.
+`pyproject.toml`. `bun run check` checks the same files (then lints, typechecks and tests `ui/`), so run `bun run format` after editing docs too.
 
 The CLI's Python is formatted and linted by Ruff, configured in `cli/pyproject.toml` (`cli/CLAUDE.md`, Checks).
 

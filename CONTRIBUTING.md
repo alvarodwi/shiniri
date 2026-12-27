@@ -19,15 +19,17 @@ Conventional Commits: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`, 
 ## Checks
 
 - Once per clone: `git config core.hooksPath .githooks`. The pre-commit hook then runs
-  `yarn check` when a commit touches `ui/`, and Ruff (check only) and pytest when it touches `cli/`.
+  `bun run check` when a commit touches `ui/`, and Ruff (check only) and pytest when it touches `cli/`.
 - Once per clone: `git config blame.ignoreRevsFile .git-blame-ignore-revs`, so `git blame` skips the
   formatting commits.
-- Web app, from `ui/`: `yarn format && yarn check && yarn build`. `yarn check` runs the format check, ESLint, the
+- Web app, from `ui/`: `bun run format && bun run check && bun run build`. `bun run check` runs the format check, ESLint, the
   typecheck and the tests. Import from `@/` instead of `../`, and keep `src/utils/` to logic only. For
   changes that write to the sheet, also log a few runs against a **copy** of the journal and
   confirm the rows land directly below the existing data, with nothing else changed.
-- Docs: `yarn format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
-  Formatting, and `yarn check` checks them. Run it after a docs-only change, since the hook runs `yarn check` only for commits that touch `ui/`.
+- The same from anywhere in the repo, installing the packages first: `mise run ui:format`, `mise run ui:check` and
+  `mise run ui:build`. `mise run ui:test <path>` runs only the tests under that path. `mise tasks` lists them all.
+- Docs: `bun run format` from `ui/` also formats the files outside `ui/` that `CLAUDE.md` lists under
+  Formatting, and `bun run check` checks them. Run it after a docs-only change, since the hook runs `bun run check` only for commits that touch `ui/`.
 - CLI, from `cli/`: `uv run ruff format && uv run ruff check && uv run pytest`.
 - After a merge to `develop`, `mise run sonar` scans both parts into SonarQube. It runs only on `develop` and needs
   `SONAR_HOST_URL` and `SONAR_TOKEN` in a root `.env`, copied from `.env.example`. It reports and blocks nothing.

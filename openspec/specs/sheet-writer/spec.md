@@ -170,14 +170,14 @@ CLI:
 - Env: `VITE_JOURNAL_SHEET_ID`, `VITE_GACHA_SHEET_ID` (`ui/.env.example`). Worker: secret
   `SERVICE_ACCOUNT_KEY`, vars `TEAM_DOMAIN` and `POLICY_AUD` in `wrangler.jsonc` (empty refuses every
   request), `DEV=1` in `.dev.vars` (skips Access on localhost only; `ui/.dev.vars.example`).
-- Local dev with the token flow: `yarn build` once, then `yarn dev:full` (wrangler on :8788 plus Vite,
+- Local dev with the token flow: `bun run build` once, then `bun run dev:full` (wrangler on :8788 plus Vite,
   which proxies `/api`). `dev.host` in `wrangler.jsonc` must stay `localhost`: without it wrangler
   takes the Worker's `request.url` hostname from `routes`, the DEV bypass fails and `/api/token` returns 403.
 - The `AuditLog` tab of each spreadsheet and its headers (`AUDIT_HEADERS`, `AUDIT_HEADERS` in
   `sheets/writer.py`).
 - Browser `sessionStorage` key `shiniri.token` (access token from `/api/token`, about 1h).
 - CLI service-account file, read by `service_account_token`.
-- Mock mode: `yarn dev:mock` only. `vite.config.ts` throws on `build` in mock mode and `__MOCK__` is
+- Mock mode: `bun run dev:mock` only. `vite.config.ts` throws on `build` in mock mode and `__MOCK__` is
   a literal `false` in every build.
 
 ### Gotchas

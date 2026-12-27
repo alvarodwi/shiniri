@@ -27,8 +27,8 @@ route (`GET /api/token`) that mints a service account token. Cloudflare Access i
 ## Try it without a sheet
 
 ```sh
-yarn install
-yarn dev:mock
+bun install
+bun run dev:mock
 ```
 
 Open the URL Vite prints. The app starts signed in on a fake in-memory sheet, a banner says so, and
@@ -42,20 +42,35 @@ nothing is sent to Google. Everything resets on reload.
 
 ## Local development
 
-Needs Node 24 or newer (developed on 26.13.1); Vitest 5 does not run on Node 23 or 25. See `CLAUDE.md`.
+Needs Bun 1.5.0: `mise install` gets the version pinned in `../mise.toml`. Only the local token flow below needs Node, and mise
+fetches it. See `CLAUDE.md`.
 
 Run from `ui/`:
 
 ```sh
 cp .env.example .env.local   # fill in both values
-yarn install
-yarn dev
+bun install
+bun run dev
 ```
 
 `.env.local` takes two spreadsheet ids: `VITE_JOURNAL_SHEET_ID` (the Progression Journal) and
 `VITE_GACHA_SHEET_ID` (the Nikke Gacha Tracker). Point both at **copies** (File > Make a copy). The
 real sheets are live data, so test writes should never land there. A stale copy is fine; it only
 needs the same tab layout.
+
+### Mise tasks
+
+These run from anywhere in the repo and install the packages first:
+
+| Task                      | Does                                                                      |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `mise run ui:dev`         | `bun run dev`                                                             |
+| `mise run ui:mock`        | `bun run dev:mock`                                                        |
+| `mise run ui:full`        | `bun run build`, then `bun run dev:full` (see the local token flow below) |
+| `mise run ui:test <path>` | `bun run test`, for every test without a path                             |
+| `mise run ui:format`      | `bun run format`                                                          |
+| `mise run ui:check`       | `bun run check`                                                           |
+| `mise run ui:build`       | `bun run build`                                                           |
 
 ## Audit log tab (once per spreadsheet)
 
@@ -72,16 +87,16 @@ Without it, every save to that spreadsheet is refused: a missing tab shows `Shee
 ## Deploy (Cloudflare)
 
 1. Connect the GitHub repo in the Cloudflare dashboard (Workers & Pages). Production branch: `main`.
-2. Build settings live in the dashboard: root directory `ui`, build command `yarn build`. The
+2. Build settings live in the dashboard: root directory `ui`, build command `bun run build`. The
    Worker config is `wrangler.jsonc`.
-3. Build variables (Settings, Build, Build variables and secrets): `VITE_JOURNAL_SHEET_ID` and
-   `VITE_GACHA_SHEET_ID`, both set to the **real** sheets. Vite bakes `VITE_*` values in at build
+3. Build variables (Settings, Build, Build variables and secrets): `BUN_VERSION`, the version pinned in
+   `../mise.toml` (`1.5.0`), and `VITE_JOURNAL_SHEET_ID` and `VITE_GACHA_SHEET_ID`, both set to the **real** sheets. Vite bakes `VITE_*` values in at build
    time, so redeploy after changing them.
 4. Worker secret `SERVICE_ACCOUNT_KEY`: the full JSON key. Fill `TEAM_DOMAIN` and `POLICY_AUD` in
    `wrangler.jsonc`.
 5. Zero Trust, Access: create an application on the site's hostname with an email allowlist.
 
-Local token flow (optional): copy `.dev.vars.example` to `.dev.vars`, run `yarn build` once (wrangler needs `dist/`), then `yarn dev:full`.
+Local token flow (optional): copy `.dev.vars.example` to `.dev.vars`, run `bun run build` once (wrangler needs `dist/`), then `bun run dev:full`.
 It starts wrangler on :8788 and Vite together; Vite proxies `/api` to it and the Access check is skipped.
 
 ## Checks
@@ -89,8 +104,8 @@ It starts wrangler on :8788 and Vite together; Vite proxies `/api` to it and the
 Run from `ui/`:
 
 ```sh
-yarn format && yarn check && yarn build
+bun run format && bun run check && bun run build
 ```
 
-Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `yarn check`
+Once per clone, `git config core.hooksPath .githooks` enables a pre-commit hook that runs `bun run check`
 when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. The release steps are in `CLAUDE.md`.

@@ -5,7 +5,7 @@ hash routing. No server-side copy of data and no fullstack framework: the only s
 token-minting Worker (`src/worker.ts`, ADR 0009). The browser writes to Google Sheets directly with a
 short-lived service account token from `GET /api/token`; Cloudflare Access gates the site.
 Cloudflare deploys from `main`, with build settings in the Cloudflare dashboard (root
-directory `ui`, build command `yarn build`) and `wrangler.jsonc` in the repo. Preview builds are off (Settings, Build, Branch control), so only `main` deploys.
+directory `ui`, build command `bun run build`) and `wrangler.jsonc` in the repo. Preview builds are off (Settings, Build, Branch control), so only `main` deploys.
 
 The sheet contract and development flow are in `../CLAUDE.md`. Paths here are relative to `ui/`.
 
@@ -51,20 +51,21 @@ changes.
 UI is phone-first. Keep pages uncluttered (no long lists of logged items; that belongs to a future
 dashboard), label every input, and hide sheet links on small screens.
 
-## Node
+## Bun
 
-- Developed and tested on Node 26.13.1 (Yarn 4.18.1 via `packageManager`).
-- Vitest 5.1 requires `^22.12.0 || ^24.0.0 || >=26.0.0`, so odd or old lines (20, 21, 23, 25) cannot run
-  the tests. Vite 8.3 alone needs `^20.19.0 || >=22.12.0`. Use Node 24 or newer.
-- No `engines` field or `.nvmrc` pins this. After bumping `vitest` or `vite`, re-check
-  `node_modules/vitest/package.json` `engines` and update this section.
+- Bun 1.5.0, pinned in `../mise.toml`, installs the packages and runs Vite, Vitest, ESLint, Oxfmt and vue-tsc
+  (`[run] bun = true` in `bunfig.toml`). After bumping it, set `BUN_VERSION` in the Cloudflare dashboard to match.
+- Node runs only Wrangler, in `dev:full`: Bun's `fetch()` ignores the undici `dispatcher` that Miniflare needs
+  (<https://github.com/oven-sh/bun/issues/39247>), so `wrangler dev` on Bun answers every request with 503. The script
+  gets its own Node through `mise x`, and that is where the Node version is pinned.
+- Run the tests with `bun run test`. `bun test` starts Bun's own runner, which these tests are not written for.
 
 ## Checks
 
-- `yarn format && yarn check && yarn build`, run from `ui/`.
-  `yarn check` is everything: the Oxfmt check (docs outside `ui/` included), `yarn lint` (warnings fail), `yarn typecheck` (`vue-tsc -b`, the first half of `build`) and `yarn test`.
+- `bun run format && bun run check && bun run build`, run from `ui/`.
+  `bun run check` is everything: the Oxfmt check (docs outside `ui/` included), `bun run lint` (warnings fail), `bun run typecheck` (`vue-tsc -b`, the first half of `build`) and `bun run test`.
 - Facts (`/stats/random`): see `openspec/specs/ui-stats/spec.md`, `openspec/specs/ui-stats-card/spec.md`, `openspec/specs/ui-stats-facts/spec.md` and ADR 0008. Stats report (`/stats`): `openspec/specs/ui-report/spec.md` and ADR 0013. Gacha Heatmap (`/stats/heatmap`): `openspec/specs/ui-gacha-heatmap/spec.md`.
-- A pre-commit hook (`.githooks/pre-commit`) runs `yarn check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
+- A pre-commit hook (`.githooks/pre-commit`) runs `bun run check` when a commit touches `ui/`, and the CLI's checks when it touches `cli/`. Enable it once per clone: `git config core.hooksPath .githooks`.
 - Logic, stores and UI have Vitest tests next to the source (`*.test.ts`). A UI change needs a component test: mount the
   page with `openApp` and assert on what the user sees and does. The Access sign-in and the look of a page are still
   checked by hand, against a sheet copy.
@@ -86,7 +87,7 @@ dashboard), label every input, and hide sheet links on small screens.
 
 - The mock server always lives on port 5199 (`--strictPort`; `dev:full` stays on 5173). First
   `curl -s -o /dev/null localhost:5199`. If it answers, the owner's mock server is already running,
-  so use it and leave it running. Otherwise start `yarn dev:mock` yourself in the background. Then open
+  so use it and leave it running. Otherwise start `bun run dev:mock` yourself in the background. Then open
   `http://localhost:5199/#/journal/anomaly`. The app starts signed in on a fake
   in-memory sheet (`src/services/mock/`); nothing is sent to Google, and a banner says so.
 - Saves land in the fake sheet, so follow-up screens update. Everything resets on reload.
@@ -109,8 +110,8 @@ dashboard), label every input, and hide sheet links on small screens.
 - Test on both. Mock (`:5199`) for layout and flows, since its data is fixtures. Then `dev:full`
   (`:5173`, needs `.dev.vars`, see `.dev.vars.example`) for anything that depends on real data:
   the real sheet copy's rows, formats and headers. Without it you only see fixtures. If
-  `curl -s -o /dev/null localhost:5173` fails, start `yarn dev:full` in the background (after one
-  `yarn build`) and stop only what you started. It talks to the sheet COPY, so saves there are real
+  `curl -s -o /dev/null localhost:5173` fails, start `bun run dev:full` in the background (after one
+  `bun run build`) and stop only what you started. It talks to the sheet COPY, so saves there are real
   writes: say what you saved.
 - `dev:full` (`:5173`) shows a sign-in screen first, unlike mock (`:5199`), which starts signed in.
   Wrangler serves the token Worker locally from `.dev.vars`, so there's nothing for the owner to do:

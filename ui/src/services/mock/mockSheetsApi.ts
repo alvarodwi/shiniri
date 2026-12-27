@@ -1,7 +1,7 @@
 import type { SheetsApi } from '@/services/google/sheetsApi'
 import type { Cell } from '@/types/sheet'
 
-// Dev-only stand-in for the Sheets API (yarn dev:mock): one in-memory grid per tab of each spreadsheet id, nothing leaves
+// Dev-only stand-in for the Sheets API (bun run dev:mock): one in-memory grid per tab of each spreadsheet id, nothing leaves
 // the browser. It covers the A1 ranges the app uses: 'Tab'!A1:G1, 'Tab'!A:A, 'Tab'!B12.
 
 const RANGE = /^'((?:[^']|'')+)'!(?:([A-Z]+)(\d*)(?::([A-Z]+)(\d*))?|(\d+):(\d+))$/

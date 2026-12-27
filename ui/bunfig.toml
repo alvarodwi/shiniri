@@ -1,0 +1,3 @@
+# Vite, Vitest, ESLint and vue-tsc run on Bun too. Only Wrangler needs Node (dev:full in package.json).
+[run]
+bun = true
