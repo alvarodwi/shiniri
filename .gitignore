@@ -4,6 +4,7 @@
 .obsidian/
 .DS_Store
 .claude/
+.agents/
 ui/blabla.yml
 # Impeccable surface briefs (local design notes)
 .impeccable/surfaces/
