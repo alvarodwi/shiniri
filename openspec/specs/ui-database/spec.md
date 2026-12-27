@@ -30,7 +30,7 @@ Skins: `parseSkin`, `skinsByRid`, `skinArt` in `services/costume/costumeDatabase
 
 ### Requirement: Viewer
 
-The viewer SHALL show a Nikke's full art and skins and step through the filtered results.
+The viewer SHALL show a Nikke's full art and skins on a card that turns to its details, and step through the filtered results.
 
 #### Scenario: Costume read fails
 
@@ -39,8 +39,37 @@ The viewer SHALL show a Nikke's full art and skins and step through the filtered
 
 #### Scenario: Unowned skin
 
-- **WHEN** an unowned skin is picked
+- **WHEN** an unowned skin is picked and the card is turned
 - **THEN** the note says `not owned` and its price
+
+#### Scenario: Turn the card
+
+- **WHEN** the owner taps the art
+- **THEN** the card turns to the details note, which offers a way back to the art
+
+#### Scenario: Pick a skin from the details
+
+- **WHEN** the details are showing and the owner picks a skin
+- **THEN** the card shows its front with that skin's art
+
+#### Scenario: Next Nikke
+
+- **WHEN** the owner swipes, presses an arrow key or taps a step button
+- **THEN** the next filtered Nikke opens on its front with the base skin
+
+### Requirement: Viewer art fills the card
+
+The viewer SHALL scale the art to the drawn figure rather than its empty canvas, keeping the face in view.
+
+#### Scenario: Wide empty margins
+
+- **WHEN** the figure covers only part of its canvas
+- **THEN** the art is enlarged and centred so the figure fills the card
+
+#### Scenario: Art missing
+
+- **WHEN** the full art file is missing
+- **THEN** the thumbnail shows, or else the Nikke's name
 
 ### Requirement: Attribute icons
 
@@ -62,7 +91,7 @@ List: newest `releaseDate` first, undated last, stable. Text that isn't a date c
 
 Viewer: a `PrintViewer` (native `<dialog>`: focus trap, Esc, inert page; shared with Costumes, see
 `ui-costumes-banners/spec.md`, as are `PrintTile` for the grid prints and `usePaged` for the batches) holding a strip of
-skins over a `components/FlipCard.vue`, the card Costumes uses. The card scales the art to its drawn figure, so Nikkes don't show their relative height.
+skins over a `components/FlipCard.vue`, the card Costumes uses. The card scales the art to its drawn figure, so Nikkes don't show their relative height (ADR 0027).
 The front is `full/c{rid}_{skin}.webp` on a mat in the element's note colour, with the name faint and huge up the right margin behind the figure, the five attribute
 icons as stickers over its feet, and "Details ↻" in the top left corner. A missing file falls back to the `mi` thumbnail, then to the name. The front is one button, so its label (`cardLabel`) names the attributes.
 The back is a note in the same colour: a thumbnail print, Limited / Overspec stamps and a rarity seal, the name, the release date, and
