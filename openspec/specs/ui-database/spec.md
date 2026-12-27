@@ -61,15 +61,17 @@ List: newest `releaseDate` first, undated last, stable. Text that isn't a date c
 ### Detail: Viewer
 
 Viewer: a `PrintViewer` (native `<dialog>`: focus trap, Esc, inert page; shared with Costumes, see
-`ui-costumes-banners/spec.md`, as are `PrintTile` for the grid prints and `usePaged` for the batches). Large art `full/c{rid}_{skin}.webp`, a strip of skins
-(base always owned, unowned dimmed with grade and `priceUsd`), the five attribute icons as stickers under the figure's
-feet, a rarity seal and Limited / Overspec stamps. The figure is placed by its drawn pixels (`measure`, `BASELINE`),
-not its canvas. A missing `full` file leaves the text only. A failed costume read leaves base skins only. A failed read of the Nikkes shows its message with "Try again".
-The note names the skin on show (costume name, grade; unowned adds `not owned` and its price), since the strip has
-no text. Arrow keys, a swipe and the ‹ › tapes step through the filtered results (the skin resets to base); the
-footer is `components/ViewerFooter.vue`, shared with Costumes. Skin thumbnails have a 44px hit area.
-The dialog is one size for every Nikke: the strip row (hidden when a Nikke has no costumes), the date line and the two-line name keep their height,
-and the print window is `100dvh - 28.5rem` (16rem to 36rem), so it never scrolls.
+`ui-costumes-banners/spec.md`, as are `PrintTile` for the grid prints and `usePaged` for the batches) holding a strip of
+skins over a `components/FlipCard.vue`, the card Costumes uses. The card scales the art to its drawn figure, so Nikkes don't show their relative height.
+The front is `full/c{rid}_{skin}.webp` on a mat in the element's note colour, with the name faint and huge up the right margin behind the figure, the five attribute
+icons as stickers over its feet, and "Details ↻" in the top left corner. A missing file falls back to the `mi` thumbnail, then to the name. The front is one button, so its label (`cardLabel`) names the attributes.
+The back is a note in the same colour: a thumbnail print, Limited / Overspec stamps and a rarity seal, the name, the release date, and
+the skin on show (costume name, grade; unowned adds `not owned` and its price), since the strip has no text. The Art tape turns it back.
+The strip (base always owned, unowned dimmed with its `priceUsd`) stays in reach on both faces, and its thumbnails have a 44px hit area. Opening, stepping and picking a skin all show the front.
+A failed costume read leaves base skins only. A failed read of the Nikkes shows its message with "Try again".
+Arrow keys, a swipe and the ‹ › tapes step through the filtered results (the skin resets to base); the
+footer is `components/ViewerFooter.vue`, shared with Costumes.
+The dialog is one size for every Nikke: the strip's row keeps its height when a Nikke has no costumes. `--flip-reserve` (14.75rem) is the height the card leaves for the strip and the footer, so the dialog doesn't scroll on a phone 667px tall or more.
 
 ### Detail: Attribute icons
 
@@ -93,7 +95,7 @@ Nothing. `ui/public/img/nikke/full/` (committed art, ADR 0007 in `docs/decisions
 
 ### Gotchas
 
-- `measure` and `measureIcon` read pixels, so the art must be same-origin.
+- `artBounds` (`utils/artBounds.ts`) and `measureIcon` read pixels, so the art must be same-origin.
 - The Costumes page stays owned-only (ADR 0015); do not add unowned costumes there.
 
 ### Known gaps

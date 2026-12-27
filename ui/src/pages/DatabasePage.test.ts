@@ -43,8 +43,16 @@ const names = (app: App) => tiles(app).map((t) => t.get('.truncate').text())
 const search = (app: App) => app.get('input[type=search]')
 const viewer = (app: App) => app.get('dialog')
 const at = (app: App) => viewer(app).attributes('aria-label')
-const note = (app: App) => text(viewer(app).get('[aria-label=Details]'))
-const print = (app: App) => viewer(app).get<HTMLImageElement>('.window img')
+const front = (app: App) => viewer(app).get('.front')
+const back = (app: App) => viewer(app).get('.back')
+const note = (app: App) => text(back(app))
+const print = (app: App) => front(app).get<HTMLImageElement>('img')
+/** Whether the details are up; the face turned away can't be reached. */
+function turned(app: App) {
+  const [art, details] = [front(app), back(app)].map((f) => f.attributes('inert') === undefined)
+  expect(art, 'One face in reach at a time').toBe(!details)
+  return details
+}
 
 async function openPrint(app: App, name: string) {
   await tiles(app)[names(app).indexOf(name)].get('button').trigger('click')
@@ -173,7 +181,7 @@ describe('a print', () => {
   it('names the Nikke with its details', async () => {
     const app = await openDatabase()
     await openPrint(app, 'Anis')
-    expect(note(app)).toBe('LimitedOverspecSSRAnisReleased 1 July 2025Base')
+    expect(note(app)).toBe('LimitedOverspecSSRAnis Released 1 July 2025BaseArt')
     expect(
       viewer(app)
         .findAll('.icons img')
@@ -187,7 +195,7 @@ describe('a print', () => {
     ])
     expect(
       viewer(app)
-        .findAll('.icons li')
+        .findAll('.icon-slot')
         .map((i) => i.attributes('title')),
     ).toEqual(['Elysion', 'Attacker', 'AR', 'Water', 'III'])
     // Without a costume there is nothing to pick.
@@ -227,13 +235,13 @@ describe('a print', () => {
       'false',
       'false',
     ])
-    expect(note(app)).toMatch(/2022Red$/)
+    expect(note(app)).toMatch(/2022RedArt$/)
     await press(viewer(app), 'Sea · Gold, not owned')
-    expect(note(app)).toMatch(/2022Sea · Gold · not owned · \$19\.99$/)
+    expect(note(app)).toMatch(/2022Sea · Gold · not owned · \$19\.99Art$/)
     await press(viewer(app), 'Skin 3, not owned')
-    expect(note(app)).toMatch(/2022Skin 3 · not owned · Free$/)
+    expect(note(app)).toMatch(/2022Skin 3 · not owned · FreeArt$/)
     await press(viewer(app), 'Pass, not owned')
-    expect(note(app)).toMatch(/2022Pass · not owned$/)
+    expect(note(app)).toMatch(/2022Pass · not ownedArt$/)
   })
 
   it('moves to its neighbours in the filtered order, back on the base art', async () => {
@@ -278,11 +286,45 @@ describe('a print', () => {
     expect(print(app).attributes('src')).toContain('/full/c010_00.webp')
   })
 
-  it('shows an initial for missing art, and a number for a missing costume', async () => {
+  it('turns to its details and back', async () => {
+    const app = await openDatabase()
+    await openPrint(app, 'Anis')
+    expect(turned(app)).toBe(false)
+    // The front is one button, so its label says what the icons show.
+    expect(front(app).attributes('aria-label')).toBe(
+      'Anis. Elysion, Attacker, AR, Water, Burst III. Show details',
+    )
+    await front(app).trigger('click')
+    expect(turned(app)).toBe(true)
+    await press(viewer(app), 'Art')
+    expect(turned(app)).toBe(false)
+  })
+
+  it('turns back to the art for another skin, another Nikke and the next visit', async () => {
+    const app = await openDatabase()
+    await openPrint(app, 'Rapi')
+    await front(app).trigger('click')
+    await press(viewer(app), 'Red')
+    expect(turned(app)).toBe(false)
+
+    await front(app).trigger('click')
+    await press(viewer(app), 'Next Nikke')
+    expect(turned(app)).toBe(false)
+
+    await front(app).trigger('click')
+    await press(viewer(app), 'Close')
+    await openPrint(app, 'Rapi')
+    expect(turned(app)).toBe(false)
+  })
+
+  it('falls back to the small art, then to the name, and to a number in the strip', async () => {
     const app = await openDatabase()
     await openPrint(app, 'Rapi')
     await print(app).trigger('error')
-    expect(text(viewer(app).get('.window'))).toBe('R')
+    expect(print(app).attributes('src')).toContain('/mi/mi_c010_00_s.webp')
+    await print(app).trigger('error')
+    expect(text(front(app).get('.ink-soft'))).toBe('Rapi')
+    expect(back(app).find('img').exists()).toBe(false)
     const red = button(viewer(app), 'Red')
     await red.get('img').trigger('error')
     expect(text(red)).toBe('1')
@@ -290,29 +332,19 @@ describe('a print', () => {
     expect(print(app).attributes('src')).toContain('/full/c010_01.webp')
 
     await press(viewer(app), 'Next Nikke')
-    expect(text(viewer(app).get('.window'))).toBe('U')
-    expect(note(app)).toBe('SSRUndated')
+    expect(text(front(app).get('.ink-soft'))).toBe('Undated')
+    expect(note(app)).toBe('SSRUndatedArt')
   })
 
-  it('stands the figure on the baseline, in the middle, once its art loads', async () => {
+  it('scales the art to its figure once it loads', async () => {
     const app = await openDatabase()
     await openPrint(app, 'Rapi')
-    const moved = () => {
-      const { style } = print(app).element
-      return [style.getPropertyValue('--tx'), style.getPropertyValue('--drop')]
-    }
-    const still = ['calc(-50% + 0.0%)', '0.0%']
-    expect(moved()).toEqual(still)
-    // Art that can't be read, and art with nothing on it, stay where they are.
+    expect(print(app).element.style.height).toBe('100%')
+    serveImage(print(app).attributes('src')!, cutOut([8, 8], [3, 2, 4, 6]))
     await print(app).trigger('load')
-    expect(moved()).toEqual(still)
-    const src = print(app).attributes('src')!
-    serveImage(src, cutOut([8, 8], [0, 0, 0, 0]))
-    await print(app).trigger('load')
-    expect(moved()).toEqual(still)
-
-    serveImage(src, cutOut([8, 8], [1, 1, 3, 6]))
-    await print(app).trigger('load')
-    expect(moved()).toEqual(['calc(-50% + 25.0%)', '20.0%'])
+    expect(print(app).element.style.height).toBe('260%')
+    // Another skin starts unscaled, until it loads too.
+    await press(viewer(app), 'Red')
+    expect(print(app).element.style.height).toBe('100%')
   })
 })

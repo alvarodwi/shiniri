@@ -2,11 +2,11 @@
 import { computed, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
+import FlipCard from '@/components/FlipCard.vue'
 import AttrIcon from '@/components/nikke/AttrIcon.vue'
 import NikkeFilters from '@/components/nikke/NikkeFilters.vue'
 import PrintTile from '@/components/PrintTile.vue'
 import PrintViewer from '@/components/PrintViewer.vue'
-import StickyNote from '@/components/StickyNote.vue'
 import ViewerFooter from '@/components/ViewerFooter.vue'
 import { skinArt, skinsByRid } from '@/services/costume/costumeDatabase'
 import { attrIcon, attrLabel, filterNikkes, noFilters } from '@/services/nikke/nikkeDatabase'
@@ -14,7 +14,7 @@ import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
 import { useNikkeStore } from '@/stores/nikkeStore'
 import { usePaged } from '@/utils/paged'
-import { stickerStyle } from '@/utils/sticker'
+import { stickerStyle, type NoteColor } from '@/utils/sticker'
 
 const nikkes = useNikkeStore()
 const costumes = useCostumeStore()
@@ -47,10 +47,11 @@ const dayLabel = (iso: string) =>
     year: 'numeric',
   })
 
-// The viewer: a native modal dialog (focus trap, Esc, inert page). The strip swaps the large art.
+// The viewer: a strip of skins over a flip card, the art on its front and the details on its back.
 const viewer = ref<InstanceType<typeof PrintViewer> | null>(null)
 const picked = ref<Nikke | null>(null)
 const skin = ref(0)
+const flipped = ref(false)
 const skinMap = computed(() => skinsByRid(costumes.costumes))
 // Base skin first (always owned), then the costumes by skin index.
 const strip = computed(() => {
@@ -67,62 +68,33 @@ const strip = computed(() => {
     })),
   ]
 })
-// The element's note colour: the backdrop behind the print.
-const TINT: Record<string, string> = {
+// The element's note colour: the card and the strip's paper.
+const TINT: Record<string, NoteColor> = {
   fire: 'apricot',
   water: 'blue',
   wind: 'mint',
   electronic: 'yellow',
   iron: 'pink',
 }
-const tint = (n: Nikke) => `var(--note-${TINT[n.element.toLowerCase()] ?? 'yellow'})`
-const bigKey = (n: Nikke, s: number) => `full-${n.resourceId}-${s}`
-// The prints are cut-outs on same-size canvases, with the figure at different heights and sides.
-// Once a print loads, find where the figure really is and put its feet on one shared baseline and
-// its middle in the middle of the window, so a short Nikke stands lower than a tall one and wide
-// poses (hair, a gun) are not cut by the window.
-const BASELINE = 0.95
-const placed = ref<Record<string, { bottom: number; mid: number }>>({})
-function measure(e: Event, key: string) {
-  const size = 256
-  const g = Object.assign(document.createElement('canvas'), {
-    width: size,
-    height: size,
-  }).getContext('2d', { willReadFrequently: true })
-  if (!g) return
-  try {
-    g.drawImage(e.target as HTMLImageElement, 0, 0, size, size)
-    const px = g.getImageData(0, 0, size, size).data
-    let bottom = -1
-    let left = size
-    let right = -1
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        if (px[(y * size + x) * 4 + 3] > 20) {
-          bottom = y
-          left = Math.min(left, x)
-          right = Math.max(right, x)
-        }
-      }
-    }
-    if (bottom >= 0) {
-      placed.value[key] = { bottom: (bottom + 1) / size, mid: (left + right + 1) / 2 / size }
-    }
-  } catch {
-    // shortcut: a tainted canvas leaves the print where the art put it; none expected, same origin
-  }
+const tint = (n: Nikke) => TINT[n.element.toLowerCase()] ?? 'yellow'
+// The front is one button, so its label carries what the icons on it say.
+const cardLabel = (n: Nikke) => {
+  const attrs = ATTRS.filter((k) => n[k]).map(
+    (k) => `${k === 'burst' ? 'Burst ' : ''}${attrLabel(k, n[k])}`,
+  )
+  return [n.name, attrs.join(', ')].filter(Boolean).join('. ')
 }
-// Percentages of the print's own size, so they hold at any window height.
-const fit = (n: Nikke, s: number) => {
-  const p = placed.value[bigKey(n, s)]
-  return {
-    '--tx': `calc(-50% + ${((0.5 - (p?.mid ?? 0.5)) * 100).toFixed(1)}%)`,
-    '--drop': `${((BASELINE - (p?.bottom ?? BASELINE)) * 100).toFixed(1)}%`,
-  }
+function show(n: Nikke) {
+  picked.value = n
+  pick(0)
+}
+// Whoever picks a skin wants to see it, so the card turns back to the art.
+function pick(s: number) {
+  skin.value = s
+  flipped.value = false
 }
 function view(n: Nikke) {
-  picked.value = n
-  skin.value = 0
+  show(n)
   viewer.value?.open()
 }
 
@@ -132,10 +104,7 @@ const pos = computed(() =>
 )
 function step(by: number) {
   const next = results.value[pos.value - 1 + by]
-  if (next) {
-    picked.value = next
-    skin.value = 0
-  }
+  if (next) show(next)
 }
 // The skin on show, named in the note: the strip's thumbnails carry no text.
 const current = computed(() => strip.value.find((s) => s.skin === skin.value))
@@ -226,98 +195,107 @@ onMounted(() => {
 
     <!-- Tap beside the print to put it back; Esc and the tape close it too. -->
     <PrintViewer ref="viewer" :label="picked?.name ?? 'Nikke'" @close="picked = null" @step="step">
-      <div v-if="picked" class="viewer-keep grid gap-4" :style="{ '--el': tint(picked) }">
-        <div class="relative flex min-w-0 flex-col items-center gap-4">
-          <div class="stage">
-            <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
-            <!-- Only a Nikke with costumes has something to pick; the row stays so the dialog keeps its height. -->
-            <ul class="skins viewer-scroll flex gap-2 overflow-x-auto">
-              <li v-for="s in strip.length > 1 ? strip : []" :key="s.skin" class="w-11 shrink-0">
-                <button
-                  type="button"
-                  class="focus block w-full px-1"
-                  :class="{ 'opacity-45': !s.owned }"
-                  :aria-pressed="skin === s.skin"
-                  :aria-label="`${s.label}${s.owned ? '' : ', not owned'}`"
-                  :title="s.label"
-                  @click="skin = s.skin"
-                >
-                  <img
-                    v-if="!broken.has(`mi-${picked.resourceId}-${s.skin}`)"
-                    :src="skinArt('mi', rid(picked), s.skin)"
-                    alt=""
-                    loading="lazy"
-                    class="photo-print block aspect-[1/2] w-full object-cover"
-                    :class="{ 'photo-sticker': skin === s.skin }"
-                    @error="broken.add(`mi-${picked.resourceId}-${s.skin}`)"
-                  />
-                  <span
-                    v-else
-                    class="photo-slot ink-soft grid aspect-[1/2] w-full place-items-center"
-                  >
-                    {{ s.skin }}
-                  </span>
-                  <span v-if="!s.owned && s.price !== null" class="block text-center text-xs">
-                    {{ s.price ? `$${s.price}` : 'Free' }}
-                  </span>
-                </button>
-              </li>
-            </ul>
-            <div class="window">
+      <div
+        v-if="picked"
+        class="viewer-keep viewer-body flex flex-col items-center"
+        :style="{ '--el': `var(--note-${tint(picked)})` }"
+      >
+        <!-- Only a Nikke with costumes has something to pick; the row stays so the card doesn't move. -->
+        <ul
+          class="skins viewer-scroll flex gap-2 overflow-x-auto"
+          :class="{ invisible: strip.length < 2 }"
+        >
+          <li v-for="s in strip.length > 1 ? strip : []" :key="s.skin" class="w-11 shrink-0">
+            <button
+              type="button"
+              class="focus block w-full px-1"
+              :class="{ 'opacity-45': !s.owned }"
+              :aria-pressed="skin === s.skin"
+              :aria-label="`${s.label}${s.owned ? '' : ', not owned'}`"
+              :title="s.label"
+              @click="pick(s.skin)"
+            >
               <img
-                v-if="hasArt(picked) && !broken.has(bigKey(picked, skin))"
-                :key="bigKey(picked, skin)"
-                :src="skinArt('full', rid(picked), skin)"
+                v-if="!broken.has(`mi-${picked.resourceId}-${s.skin}`)"
+                :src="skinArt('mi', rid(picked), s.skin)"
                 alt=""
-                class="viewer-print fig block"
-                :style="fit(picked, skin)"
-                @load="measure($event, bigKey(picked, skin))"
-                @error="broken.add(bigKey(picked, skin))"
+                loading="lazy"
+                class="photo-print block aspect-[1/2] w-full object-cover"
+                :class="{ 'photo-sticker': skin === s.skin }"
+                @error="broken.add(`mi-${picked.resourceId}-${s.skin}`)"
               />
-              <span
-                v-else
-                class="photo-slot ink-soft grid h-full w-full place-items-center text-5xl"
-              >
-                {{ picked.name.charAt(0) }}
+              <span v-else class="photo-slot ink-soft grid aspect-[1/2] w-full place-items-center">
+                {{ s.skin }}
               </span>
-            </div>
-            <ul class="icons relative flex justify-center gap-2">
-              <li
-                v-for="k in ATTRS"
-                v-show="picked[k]"
-                :key="k"
-                :title="attrLabel(k, picked[k])"
-                class="icon-slot"
-              >
-                <AttrIcon
-                  :src="attrIcon(k, picked[k])"
-                  :alt="`${k}: ${picked[k]}`"
-                  :chip="k !== 'element' && k !== 'burst'"
-                  class="size-full"
+              <span v-if="!s.owned && s.price !== null" class="block text-center text-xs">
+                {{ s.price ? `$${s.price}` : 'Free' }}
+              </span>
+            </button>
+          </li>
+        </ul>
+        <FlipCard
+          v-model:flipped="flipped"
+          :art="hasArt(picked) ? skinArt('full', rid(picked), skin) : null"
+          :thumb="hasArt(picked) ? skinArt('mi', rid(picked), skin) : null"
+          :fallback="picked.name"
+          :label="cardLabel(picked)"
+          :index="Number(picked.nameCode) || 0"
+          :color="tint(picked)"
+          hint="top-3 left-3"
+          :style="tilt(picked)"
+        >
+          <span class="stage-name font-display" aria-hidden="true">{{ picked.name }}</span>
+          <span class="icons absolute inset-x-0 bottom-3 flex justify-center gap-2">
+            <span
+              v-for="k in ATTRS"
+              v-show="picked[k]"
+              :key="k"
+              :title="attrLabel(k, picked[k])"
+              class="icon-slot"
+            >
+              <AttrIcon
+                :src="attrIcon(k, picked[k])"
+                :alt="`${k}: ${picked[k]}`"
+                :chip="k !== 'element' && k !== 'burst'"
+                class="size-full"
+              />
+            </span>
+          </span>
+          <template #back="{ thumb, thumbFailed }">
+            <div class="min-h-0 flex-1 overflow-hidden px-1.5 pt-2">
+              <div class="flex items-end justify-between gap-3">
+                <img
+                  v-if="thumb"
+                  :src="thumb"
+                  alt=""
+                  class="photo-sticker aspect-[2/3] w-[48%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
+                  @error="thumbFailed"
                 />
-              </li>
-            </ul>
-          </div>
-        </div>
-        <StickyNote :index="0" class="card w-full" aria-label="Details">
-          <p class="badges flex items-center gap-1.5">
-            <span v-if="picked.limited" class="badge badge-stamp">Limited</span>
-            <span v-if="picked.overspec" class="badge badge-stamp">Overspec</span>
-            <span v-if="picked.rarity" class="badge badge-seal font-display">{{
-              picked.rarity
-            }}</span>
-          </p>
-          <p class="card-name font-display line-clamp-2 leading-tight font-semibold break-words">
-            {{ picked.name }}
-          </p>
-          <p class="mt-1 min-h-4 text-xs tabular-nums">
-            {{ picked.releaseDate ? `Released ${dayLabel(picked.releaseDate)}` : '' }}
-          </p>
-          <p class="mt-1 min-h-4 text-xs">
-            {{ current ? skinLine(current) : '' }}
-          </p>
-        </StickyNote>
+                <div class="mb-2 flex flex-col items-center gap-3">
+                  <span v-if="picked.limited" class="badge badge-stamp">Limited</span>
+                  <span v-if="picked.overspec" class="badge badge-stamp">Overspec</span>
+                  <span v-if="picked.rarity" class="badge badge-seal font-display">{{
+                    picked.rarity
+                  }}</span>
+                </div>
+              </div>
+              <p
+                class="font-display mt-3 line-clamp-2 text-2xl leading-tight font-bold break-words"
+              >
+                {{ picked.name }}
+              </p>
+              <p v-if="picked.releaseDate" class="mt-1.5 text-sm tabular-nums">
+                Released {{ dayLabel(picked.releaseDate) }}
+              </p>
+              <p v-if="current" class="mt-1.5 line-clamp-2 text-sm">{{ skinLine(current) }}</p>
+            </div>
+            <div class="flex justify-end pt-3">
+              <button type="button" class="btn-tape focus" @click="flipped = false">Art</button>
+            </div>
+          </template>
+        </FlipCard>
         <ViewerFooter
+          class="mt-5"
           :pos="pos"
           :total="results.length"
           noun="Nikke"
@@ -330,25 +308,30 @@ onMounted(() => {
 </template>
 
 <style scoped>
-/* A sheet of the element's note paper: the skin strip along its top, then a window onto the print
-   (a die-cut sticker, the whole canvas shown, never cropped to a box), the name set huge up the
-   margin. The details note overlaps the sheet's empty lower margin, on every screen size. */
-.stage {
-  position: relative;
-  display: grid;
-  width: 100%;
-  gap: 0.5rem;
-  overflow: hidden;
-  padding: 0.5rem 0 3.75rem;
-  background: var(--el);
-  box-shadow: var(--paper-shadow);
-  rotate: -1.2deg;
+/* The strip's row (6rem) and its gap, on top of what the card leaves free by itself. */
+.viewer-body {
+  --flip-reserve: 14.75rem;
 }
+/* The skins lie on a slip of the element's note paper. */
+.skins {
+  width: 100%;
+  min-height: 6rem;
+  margin-bottom: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--el);
+  color: var(--note-ink);
+  box-shadow: var(--paper-shadow);
+}
+/* The name set huge up the margin, behind the figure. */
 .stage-name {
   position: absolute;
-  inset-block: 0.5rem;
+  z-index: -1;
+  top: 0.5rem;
   right: 0.25rem;
+  bottom: 0.5rem;
+  overflow: hidden;
   writing-mode: vertical-rl;
+  text-align: start;
   white-space: nowrap;
   font-size: 4.5rem;
   font-weight: 700;
@@ -357,53 +340,11 @@ onMounted(() => {
   opacity: 0.16;
   pointer-events: none;
 }
-.skins {
-  position: relative;
-  padding: 0.25rem 0.5rem;
-  min-height: 6rem;
-}
-/* One size for every Nikke: the strip row and the window never change height. */
-.window {
-  position: relative;
-  /* 28.5rem is the strip, icons, note and footer around it, so the dialog fits the screen. */
-  height: clamp(16rem, calc(100dvh - 28.5rem), 36rem);
-}
-/* The canvas is square, so it is wider than the window and the window shows its middle part. */
-.fig {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  max-width: none;
-  height: 100%;
-  aspect-ratio: 1;
-  translate: var(--tx, -50%) var(--drop, 0%);
-  rotate: 2deg;
-  filter: drop-shadow(2px 0 0 var(--keyline)) drop-shadow(-2px 0 0 var(--keyline))
-    drop-shadow(0 2px 0 var(--keyline)) drop-shadow(0 -2px 0 var(--keyline))
-    drop-shadow(0 8px 8px rgb(0 0 0 / 0.3));
-}
-.viewer .card {
-  position: relative;
-  margin-top: -3rem;
-}
-.viewer .card-name {
-  font-size: 1.5rem;
-  /* Two lines always, so a long name never changes the note's height. */
-  min-height: 2.5em;
-  /* The badges hang over the top-right corner; keep a long name clear of them. */
-  padding-right: 0.5rem;
-}
-.badges {
-  position: absolute;
-  top: 0;
-  right: 0.75rem;
-  translate: 0 -55%;
-}
-/* The five attributes: stickers laid under the figure's feet, alternately tilted. */
-.icons li:nth-child(odd) {
+/* The five attributes: stickers laid over the figure's feet, alternately tilted. */
+.icons > :nth-child(odd) {
   rotate: -4deg;
 }
-.icons li:nth-child(even) {
+.icons > :nth-child(even) {
   rotate: 3deg;
 }
 .icon-slot {

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import BackToTop from '@/components/BackToTop.vue'
+import FlipCard from '@/components/FlipCard.vue'
 import PrintTile from '@/components/PrintTile.vue'
 import PrintViewer from '@/components/PrintViewer.vue'
 import StickyNote from '@/components/StickyNote.vue'
@@ -17,9 +18,8 @@ import {
   type Costume,
 } from '@/services/costume/costumeDatabase'
 import { useCostumeStore } from '@/stores/costumeStore'
-import { artBounds, type Bounds } from '@/utils/artBounds'
 import { usePaged } from '@/utils/paged'
-import { NOTE_COLORS, stickerStyle } from '@/utils/sticker'
+import { stickerStyle } from '@/utils/sticker'
 
 const store = useCostumeStore()
 
@@ -63,20 +63,14 @@ const dayLabel = (iso: string) =>
     year: 'numeric',
   })
 
-// The viewer: a flip card. The front is the full art (the thumbnail when that file is missing), the
-// back the details. Arrow keys and a swipe step through the album in its shown order.
+// The viewer: a flip card, the art on its front and the details on its back. Arrow keys and a swipe
+// step through the album in its shown order.
 const viewer = ref<InstanceType<typeof PrintViewer> | null>(null)
 const picked = ref<Costume | null>(null)
 const flipped = ref(false)
-const fullBroken = ref(false)
-const thumbBroken = ref(false)
-const bounds = ref<Bounds | null>(null)
 function show(c: Costume) {
   picked.value = c
   flipped.value = false
-  fullBroken.value = false
-  thumbBroken.value = false
-  bounds.value = null
 }
 function view(c: Costume) {
   show(c)
@@ -88,38 +82,14 @@ function step(by: number) {
   const next = results.value[i + by]
   if (next) show(next)
 }
-// The card is a 2:3 window on a square canvas. Scale the canvas so the figure fills the card's width
-// (never below the plain fit, and never so far that a tall figure is more than 1.3 cards high), then
-// centre the window on the figure. A figure taller than the card hangs its head from the top edge
-// instead, so the face always stays in. Sizes are in card heights.
 // 1-based place of the open costume in the shown order, for the "3 of 41" line.
 const pos = computed(() =>
   picked.value ? results.value.findIndex((c) => c.costumeId === picked.value!.costumeId) + 1 : 0,
 )
-// The card's mat is the back note's pastel, so both faces of one costume share a colour.
-const mat = computed(
-  () => `var(--note-${NOTE_COLORS[(Number(picked.value?.costumeId) || 0) % NOTE_COLORS.length]})`,
-)
-const artStyle = computed(() => {
-  const b = bounds.value
-  if (!b) return { height: '100%', left: '50%', top: '0', transform: 'translateX(-50%)' }
-  const h = b.bottom - b.top
-  const k = Math.max(1, Math.min((0.94 * (2 / 3)) / (b.right - b.left), 1.3 / h))
-  const cx = (b.left + b.right) / 2
-  const top = h * k > 0.92 ? 4 - b.top * k * 100 : 50 - ((b.top + b.bottom) / 2) * k * 100
-  return {
-    height: `${k * 100}%`,
-    left: `calc(50% - ${cx * k * 100}% * 1.5)`,
-    top: `${top}%`,
-  }
-})
 const fullArt = computed(() => {
   const s = picked.value && parseSkin(picked.value.image)
   return s ? skinArt('full', s.rid, s.skin) : null
 })
-const thumb = computed(() =>
-  picked.value && !thumbBroken.value ? costumeImage(picked.value.image) : null,
-)
 
 const searchInput = ref<HTMLInputElement | null>(null)
 // On a pointer device Top also lands in the search field; on touch it would raise the keyboard.
@@ -256,95 +226,62 @@ onMounted(() => store.load())
       @step="step"
     >
       <div v-if="picked" class="viewer-keep flex flex-col items-center">
-        <div class="flip viewer-print" :class="{ flipped }" :style="tilt(picked)">
-          <div class="flip-card">
-            <button
-              type="button"
-              class="flip-face front focus"
-              :style="{ '--mat': mat }"
-              :inert="flipped"
-              :aria-label="`${nameOf(picked)}. Show details`"
-              @click="flipped = true"
-            >
-              <img
-                v-if="fullArt && !fullBroken"
-                :key="fullArt"
-                :src="fullArt"
-                alt=""
-                class="art absolute aspect-square max-w-none"
-                :style="artStyle"
-                @load="bounds = artBounds($event.target as HTMLImageElement)"
-                @error="fullBroken = true"
-              />
-              <img
-                v-else-if="thumb"
-                :src="thumb"
-                alt=""
-                class="size-full object-cover object-[50%_12%]"
-                @error="thumbBroken = true"
-              />
-              <span v-else class="ink-soft grid size-full place-items-center p-4 italic">
-                {{ picked.costumeName || picked.nikke }}
-              </span>
-              <span
-                class="count-sticker absolute right-3 bottom-3 rotate-2 px-3 py-0.5 text-sm font-bold"
-                aria-hidden="true"
-              >
-                Details ↻
-              </span>
-            </button>
-            <StickyNote
-              :index="Number(picked.costumeId) || 0"
-              class="flip-face back flex flex-col"
-              :inert="!flipped"
-            >
-              <div class="min-h-0 flex-1 overflow-hidden px-1.5 pt-2">
-                <header>
-                  <div class="flex items-end justify-between gap-3">
-                    <img
-                      v-if="thumb"
-                      :src="thumb"
-                      alt=""
-                      class="photo-sticker aspect-[2/3] w-[48%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
-                      @error="thumbBroken = true"
-                    />
-                    <span v-if="picked.grade" class="grade-stamp mb-2 inline-block">
-                      {{ picked.grade }}
-                    </span>
-                  </div>
-                  <p
-                    class="font-display mt-3 line-clamp-2 text-2xl leading-none font-bold break-words"
-                  >
-                    {{ picked.nikke }}
-                  </p>
-                  <p class="mt-1.5 line-clamp-2 break-words whitespace-normal italic">
-                    {{ picked.costumeName.replace(/\u00a0/g, ' ') }}
-                  </p>
-                </header>
-                <dl class="facts mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
-                  <template v-if="picked.releaseDate">
-                    <dt>Released</dt>
-                    <dd class="tabular-nums">{{ dayLabel(picked.releaseDate) }}</dd>
-                  </template>
-                  <template v-if="picked.source">
-                    <dt>Source</dt>
-                    <dd class="line-clamp-2">{{ picked.source }}</dd>
-                  </template>
-                </dl>
-              </div>
-              <div class="flex items-end justify-between gap-2 pt-3">
-                <span
-                  v-if="picked.priceUsd !== null"
-                  class="count-sticker -rotate-3 px-3 py-0.5 text-xl font-bold"
+        <FlipCard
+          v-model:flipped="flipped"
+          :art="fullArt"
+          :thumb="costumeImage(picked.image)"
+          :fallback="picked.costumeName || picked.nikke"
+          :label="nameOf(picked)"
+          :index="Number(picked.costumeId) || 0"
+          :style="tilt(picked)"
+        >
+          <template #back="{ thumb, thumbFailed }">
+            <div class="min-h-0 flex-1 overflow-hidden px-1.5 pt-2">
+              <header>
+                <div class="flex items-end justify-between gap-3">
+                  <img
+                    v-if="thumb"
+                    :src="thumb"
+                    alt=""
+                    class="photo-sticker aspect-[2/3] w-[48%] shrink-0 -rotate-3 object-cover object-[50%_12%]"
+                    @error="thumbFailed"
+                  />
+                  <span v-if="picked.grade" class="grade-stamp mb-2 inline-block">
+                    {{ picked.grade }}
+                  </span>
+                </div>
+                <p
+                  class="font-display mt-3 line-clamp-2 text-2xl leading-none font-bold break-words"
                 >
-                  {{ price(picked) }}
-                </span>
-                <span v-else />
-                <button type="button" class="btn-tape focus" @click="flipped = false">Art</button>
-              </div>
-            </StickyNote>
-          </div>
-        </div>
+                  {{ picked.nikke }}
+                </p>
+                <p class="mt-1.5 line-clamp-2 break-words whitespace-normal italic">
+                  {{ picked.costumeName.replace(/\u00a0/g, ' ') }}
+                </p>
+              </header>
+              <dl class="facts mt-4 grid grid-cols-[auto_1fr] gap-x-4 text-sm">
+                <template v-if="picked.releaseDate">
+                  <dt>Released</dt>
+                  <dd class="tabular-nums">{{ dayLabel(picked.releaseDate) }}</dd>
+                </template>
+                <template v-if="picked.source">
+                  <dt>Source</dt>
+                  <dd class="line-clamp-2">{{ picked.source }}</dd>
+                </template>
+              </dl>
+            </div>
+            <div class="flex items-end justify-between gap-2 pt-3">
+              <span
+                v-if="picked.priceUsd !== null"
+                class="count-sticker -rotate-3 px-3 py-0.5 text-xl font-bold"
+              >
+                {{ price(picked) }}
+              </span>
+              <span v-else />
+              <button type="button" class="btn-tape focus" @click="flipped = false">Art</button>
+            </div>
+          </template>
+        </FlipCard>
         <ViewerFooter
           class="mt-5"
           :pos="pos"
@@ -379,48 +316,7 @@ onMounted(() => store.load())
 .price {
   rotate: calc(var(--tilt, 0deg) * -0.4);
 }
-/* The card fills the panel: a 2:3 window onto the square art (the sides are empty canvas), as
-   tall as the screen leaves room for, with the Close tape under it. The tilt is a tenth of the
-   grid's: a rotated card past the dialog's padding would add a scrollbar, and so would a deep
-   perspective while it turns. */
-.flip {
-  width: min(100%, max(10rem, calc((100dvh - 7.5rem) * 2 / 3)));
-  aspect-ratio: 2 / 3;
-  perspective: 3000px;
-  rotate: calc(var(--tilt, 0deg) * 0.05);
-}
-.flip-card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.flipped .flip-card {
-  transform: rotateY(180deg);
-}
-.flip-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-}
-.front {
-  --glow: rgb(255 255 255 / 0.55);
-  --dot: rgb(0 0 0 / 0.07);
-  background:
-    radial-gradient(ellipse at 50% 42%, var(--glow), transparent 62%),
-    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.5px) 0 0 / 7px 7px,
-    var(--mat, var(--well));
-  border: 2px solid var(--keyline);
-  border-radius: 2px;
-  box-shadow: var(--paper-shadow);
-}
 /* The grade, inked on the note like a rubber stamp: a doubled keyline in note ink, leaning. */
-:global(:root.dark) .front {
-  --glow: rgb(255 255 255 / 0.12);
-  --dot: rgb(255 255 255 / 0.06);
-}
 .btn-tape:disabled {
   opacity: 0.45;
   filter: saturate(0.3);
@@ -444,19 +340,5 @@ onMounted(() => store.load())
 }
 .facts > dt {
   font-weight: 600;
-}
-/* The cut-out is a die-cut sticker pressed on the mat: keyline edge, paper shadow. */
-.art {
-  filter: drop-shadow(2px 0 0 var(--keyline)) drop-shadow(-2px 0 0 var(--keyline))
-    drop-shadow(0 2px 0 var(--keyline)) drop-shadow(0 -2px 0 var(--keyline))
-    drop-shadow(0 6px 8px rgb(0 0 0 / 0.3));
-}
-.back {
-  transform: rotateY(180deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .flip-card {
-    transition: none;
-  }
 }
 </style>
