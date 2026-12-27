@@ -42,10 +42,10 @@ runs the full check, so commit groups 1 and 2 together.
 
 ## 4. Whole-change checks
 
-- [ ] 4.1 With `bun run dev:mock`, edit a component. Verify: the browser updates without a full reload. Undo the edit.
-- [ ] 4.2 From a clean clone of the branch, run `bun install --frozen-lockfile`, `bun run check` and `bun run build`. Verify: all
+- [x] 4.1 With `bun run dev:mock`, edit a component. Verify: the browser updates without a full reload. Undo the edit.
+- [x] 4.2 From a clean clone of the branch, run `bun install --frozen-lockfile`, `bun run check` and `bun run build`. Verify: all
       pass.
-- [ ] 4.3 Run `bun run format`, then `openspec validate --all` from the repo root. Verify: it passes, and `git status` shows no
+- [x] 4.3 Run `bun run format`, then `openspec validate --all` from the repo root. Verify: it passes, and `git status` shows no
       unexpected changes.
 
 ## Workflow follow-up
