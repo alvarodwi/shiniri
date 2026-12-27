@@ -1,9 +1,11 @@
 import asyncio
 import json
+from datetime import datetime
 
 import httpx
 
 from shiniri_cli.blablalink import roledata
+from shiniri_cli.gametime import WIB, game_day
 
 
 def _costume(**over):
@@ -119,16 +121,22 @@ def test_fetch_one_failure_does_not_abort(store):
 def test_needs_full_refresh(store):
     assert roledata.needs_full_refresh(store, "2026-11-23")
     store.mark("roledata")
-    today = store.state()["roledata"][:10]
-    assert not roledata.needs_full_refresh(store, today)
+    assert not roledata.needs_full_refresh(store, game_day(datetime.now(WIB)))
     assert roledata.needs_full_refresh(store, "1999-01-01")
+
+
+def test_stamp_before_the_reset_counts_for_the_previous_game_day(store):
+    at = datetime(2026, 12, 28, 1, 0, tzinfo=WIB)
+    store.mark("roledata", at.astimezone().strftime("%Y-%m-%d %H:%M"))
+    assert not roledata.needs_full_refresh(store, "2026-12-27")
+    assert roledata.needs_full_refresh(store, "2026-12-28")
 
 
 def test_failure_still_marks_the_day(store):
     # a file that keeps failing must not turn every hourly check into a full re-download
     _with_list(store, [19, 20])
     _run(store, lambda req: httpx.Response(404), force=True)
-    assert not roledata.needs_full_refresh(store, store.state()["roledata"][:10])
+    assert not roledata.needs_full_refresh(store, game_day(datetime.now(WIB)))
 
 
 def test_non_object_body_is_a_failure(store):

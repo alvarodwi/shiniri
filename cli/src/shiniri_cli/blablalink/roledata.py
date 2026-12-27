@@ -3,10 +3,11 @@
 import asyncio
 import json
 import time
+from datetime import datetime
 
 import httpx
 
-from ..gametime import unix_game_day
+from ..gametime import game_day, unix_game_day
 from ..store import Store
 from .fetch import CDN_HEADERS, ROLEDATA_PATH, cdn_url
 
@@ -116,4 +117,6 @@ async def fetch_roledata(
 
 
 def needs_full_refresh(store: Store, day: str) -> bool:
-    return store.state().get("roledata", "")[:10] != day
+    stamp = store.state().get("roledata")
+    # the stamp is naive machine local time, which game_day converts
+    return not stamp or game_day(datetime.fromisoformat(stamp)) != day
