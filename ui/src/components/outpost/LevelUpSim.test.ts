@@ -69,7 +69,8 @@ type Sim = Awaited<ReturnType<typeof open>>
 /** The answer, under the note that asks for the goal. */
 const answer = (sim: Sim) => text(sim.findAll('section[aria-label=Goal]')[1])
 const pace = (sim: Sim) => text(sim.get('section[aria-label=Pace]'))
-const working = (sim: Sim) => sim.findAll('table tr').map((tr) => tr.findAll('th, td').map(text))
+const working = (sim: Sim) =>
+  sim.findAll('details table tr').map((tr) => tr.findAll('th, td').map(text))
 const spend = (sim: Sim, mode: string) => press(group(sim, 'Resources to use'), mode)
 const goal = (sim: Sim) => field(sim, 'Goal level')
 
@@ -135,7 +136,7 @@ describe('the goal', () => {
     expect(text(sim.get('[role=alert]'))).toBe(
       "The level table has no cost row for every level before 111, so the total can't be worked out.",
     )
-    expect(sim.find('table').exists()).toBe(false)
+    expect(sim.find('details table').exists()).toBe(false)
     // What you have still goes somewhere.
     expect(answer(sim)).toContain('What you have now gets you to level 103 (+1).')
   })
@@ -200,31 +201,61 @@ describe('what you have', () => {
     expect(answer(sim)).toContain('Short on all three.')
     expect(answer(sim)).toContain('Core Dust100≈')
     expect(answer(sim)).toContain('What you have now leaves you at level 100.')
-    expect(pace(sim)).toContain('≈ 2.0 days a level')
+    expect(pace(sim)).toContain('2.00days a level')
   })
 })
 
 describe('the pace', () => {
-  const byDate = (sim: Sim) => field(sim, 'By date')
+  const level = (sim: Sim) => field(sim, 'Level to look up')
+  const date = (sim: Sim) => field(sim, 'Date to look up')
+  /** The lookup row: its level, its date and the days from today. */
+  const row = (sim: Sim) => [
+    level(sim).element.value,
+    date(sim).element.value,
+    text(sim.findAll('section[aria-label=Pace] tr').at(-1)!.findAll('td').at(-1)!),
+  ]
 
-  it('dates the goal, and says how far behind you are', async () => {
+  it('dates the goal in the goal note', async () => {
     const sim = await open()
     await goal(sim).setValue('110')
-    expect(pace(sim)).toContain('Around30 Dec')
-    expect(pace(sim)).toContain('Level 110 at your pace, in ~10 days.')
-    expect(pace(sim)).toContain('3 behind pace.')
-    expect(pace(sim)).toContain('About 105 by now; your stock covers 1.')
-    expect(pace(sim)).toContain('≈ 2.0 days a level, last 90 days.')
-
-    // Next year's day has its year.
+    expect(answer(sim)).toContain('Around 30 Dec at your pace.What you have now')
     await goal(sim).setValue('115')
-    expect(pace(sim)).toContain('9 Jan2027')
-    expect(pace(sim)).not.toContain('Around')
+    expect(answer(sim)).toContain('Around 9 Jan 2027 at your pace.')
+    await goal(sim).setValue('103')
+    expect(answer(sim)).toContain('Around 16 Dec at your pace, overdue by 4 days.')
     await goal(sim).setValue('400')
-    expect(pace(sim)).toContain('Level 400 is too far out to guess.')
-    // Nothing to date, but the pace stands.
+    expect(answer(sim)).toContain('Level 400 is too far out to guess.')
     await goal(sim).setValue('')
-    expect(pace(sim)).toMatch(/^Pace3 behind pace\./)
+    expect(answer(sim)).not.toContain('pace')
+  })
+
+  it('leaves the date out of the goal note while the level log loads', async () => {
+    const sim = await open({}, [])
+    const log = useLevelStore()
+    log.status = 'loading'
+    await sim.vm.$nextTick()
+    expect(answer(sim)).toContain('Short on')
+    expect(answer(sim)).not.toMatch(/pace|level log/)
+    expect(pace(sim)).toBe('PaceReading the level log…')
+    fillSheet(rows(LEVEL_TAB, ...LEVELS))
+    await log.load()
+    await vi.waitFor(() => expect(answer(sim)).toContain('at your pace'))
+  })
+
+  it('lists the levels ahead under the verdict and the average', async () => {
+    const sim = await open()
+    expect(pace(sim)).toContain('3 behind pace.')
+    expect(pace(sim)).toContain('Last logged: 100 on 10 Dec')
+    expect(pace(sim)).toContain('5 levels take you 10.00 days on average')
+    expect(pace(sim)).toContain('2.00days a level')
+    const table = sim
+      .findAll('section[aria-label=Pace] tr')
+      .map((tr) => tr.findAll('th, td').map(text))
+    expect(table[0]).toEqual(['+Levels ahead', 'Level', 'Date', 'Days from today'])
+    expect(table[1]).toEqual(['1', '101', '12 Dec', '-8'])
+    expect(table[6]).toEqual(['21', '121', '21 Jan 2027', '32'])
+    expect(table).toHaveLength(13)
+    expect(pace(sim)).not.toContain('stock')
   })
 
   it('says when you are on or ahead of it', async () => {
@@ -232,41 +263,75 @@ describe('the pace', () => {
     const synchro = field(sim, 'Synchro level')
     await synchro.setValue('105')
     expect(pace(sim)).toContain('Right on pace.')
-    expect(pace(sim)).not.toContain('by now')
     await synchro.setValue('107')
     expect(pace(sim)).toContain('About 2 ahead of pace.')
   })
 
-  it('guesses the level by a date, and remembers the date', async () => {
+  it('looks up a level or a date, and remembers the one entered last', async () => {
     const sim = await open()
-    expect(byDate(sim).element.value).toBe('2027-01-19')
-    expect(pace(sim)).toContain('By 19 Jan 2027, around level 120.')
-    await byDate(sim).setValue('2026-12-30')
-    expect(pace(sim)).toContain('By 30 Dec 2026, around level 110.')
+    expect(row(sim)).toEqual(['120', '2027-01-19', '30'])
+    await level(sim).setValue('110')
+    expect(row(sim)).toEqual(['110', '2026-12-30', '10'])
+    await date(sim).setValue('2026-12-31')
+    expect(row(sim)).toEqual(['110', '2026-12-31', '11'])
     sim.unmount()
     const again = await open()
-    expect(byDate(again).element.value).toBe('2026-12-30')
-
-    for (const day of ['2026-12-19', '2028-01-15', '']) {
-      await byDate(again).setValue(day)
-      expect(pace(again), day).toContain('Pick a day from today up to 14 Jan 2028.')
-    }
-    expect(byDate(again).attributes()).toMatchObject({ min: TODAY, max: '2028-01-14' })
-    // A stored day that has passed gives way to the usual one.
-    await byDate(again).setValue('2026-12-19')
+    expect(row(again)).toEqual(['110', '2026-12-31', '11'])
+    await level(again).setValue('150')
     again.unmount()
-    expect(byDate(await open()).element.value).toBe('2027-01-19')
+    expect(row(await open())).toEqual(['150', '2027-03-20', '90'])
+  })
+
+  it('names the range for a level or date out of it', async () => {
+    const sim = await open()
+    const range = 'Type a level from 101 to 300, or pick a day from today up to 14 Jan 2028.'
+    expect(pace(sim)).not.toContain(range)
+    expect(level(sim).attributes()).toMatchObject({ min: '101', max: '300' })
+    expect(date(sim).attributes()).toMatchObject({ min: TODAY, max: '2028-01-14' })
+    for (const typed of ['100', '301', '']) {
+      await level(sim).setValue(typed)
+      expect(row(sim), typed).toEqual([typed, '', ''])
+      expect(pace(sim), typed).toContain(range)
+    }
+    for (const picked of ['2026-12-19', '2028-01-15', '']) {
+      await date(sim).setValue(picked)
+      expect(row(sim), picked).toEqual(['', picked, ''])
+      expect(pace(sim), picked).toContain(range)
+    }
+  })
+
+  it('starts over once the remembered date has passed or its level is logged', async () => {
+    const usual = ['120', '2027-01-19', '30']
+    const remember = async (put: (sim: Sim) => Promise<unknown>) => {
+      const sim = await open()
+      await put(sim)
+      sim.unmount()
+    }
+    await remember((sim) => date(sim).setValue('2026-12-19'))
+    expect(row(await open())).toEqual(usual)
+    await remember((sim) => level(sim).setValue('105'))
+    const later = [...LEVELS, { synchroLevel: 105, date: '2026-12-20' }]
+    // 105 on 20 December is still two days a level.
+    expect(row(await open({}, later))).toEqual(['120', '2027-01-19', '30'])
+  })
+
+  it('starts over when the remembered level turns out logged after the note opened', async () => {
+    localStorage.setItem('shiniri.outpost.paceLookup', '95')
+    const sim = await open({}, [])
+    fillSheet(rows(LEVEL_TAB, ...LEVELS))
+    await useLevelStore().load()
+    await vi.waitFor(() => expect(row(sim)).toEqual(['120', '2027-01-19', '30']))
   })
 
   it('moves on when the page comes back on another day', async () => {
     const sim = await open()
-    await goal(sim).setValue('110')
+    await level(sim).setValue('110')
     setVisibility('hidden')
     vi.setSystemTime(new Date('2026-12-24T12:00:00Z'))
     await sim.vm.$nextTick()
-    expect(pace(sim)).toContain('in ~10 days.')
+    expect(row(sim)[2]).toBe('10')
     setVisibility('visible')
-    await vi.waitFor(() => expect(pace(sim)).toContain('in ~6 days.'))
+    await vi.waitFor(() => expect(row(sim)[2]).toBe('6'))
     expect(pace(sim)).toContain('5 behind pace.')
   })
 

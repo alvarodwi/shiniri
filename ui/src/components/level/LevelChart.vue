@@ -77,7 +77,8 @@ const inked = computed(() => {
   return out.join(' ')
 })
 
-// Days a level over the plotted stretch, so it matches what the chart shows (and the sim's Pace note).
+// Days a level over the plotted stretch, so it matches what the chart shows. The sim's Pace note
+// averages the whole log instead.
 const pace = computed(() => {
   const levels = lastPt.value.level - pts.value[0].level
   return levels > 0 ? (day(lastPt.value.date) - day(pts.value[0].date)) / levels : 0

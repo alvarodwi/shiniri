@@ -332,7 +332,7 @@ An inventory item that pays out hours of one outpost resource (core dust, battle
 _Avoid_: Outpost box, passive-resource box, Box (a gear box)
 
 **Level-up pace**:
-How many days, on average, it takes to gain one synchro level, from the logged milestones. It is a reading of history, not a promise.
+How many days, on average, it takes to gain one synchro level, from the logged milestones. The level-up simulation averages the whole log. It is a reading of history, not a promise.
 _Avoid_: Level rate, speed
 
 **Level jump**:
@@ -347,14 +347,14 @@ The credits, battle data and core dust needed to raise the synchro level by one,
 _Avoid_: Synchro requirement
 
 **Level-up simulation**:
-How many synchro levels the resources in hand can pay for, with and without the boxes you have not opened yet, and how that compares with the cost of a goal level. Beside it, the same goal read through the level-up pace: when you would reach it, what level a date brings, and how far behind schedule you stand.
+How many synchro levels the resources in hand can pay for, with and without the boxes you have not opened yet, and how that compares with the cost of a goal level. Beside it, the same goal read through the level-up pace: when you would reach it, when the levels ahead land, what level a date brings, and how far behind schedule you stand.
 _Avoid_: Level calc
 
 **Reach**:
 The synchro level that spending everything in hand, plus the boxes and then the investment funds as chosen, gets you to one level at a time, and which resource runs out first.
 
 **Behind schedule**:
-How many synchro levels short you are of where the level-up pace, counted from the last logged milestone, puts you today. One level short is only due a level-up, since levels land in jumps. The part of it your stock could already pay for is hoarded, not missing.
+How many synchro levels short you are of where the level-up pace, counted from the last logged milestone, puts you today. One level short is only due a level-up, since levels land in jumps.
 _Avoid_: Behind plan, delay
 
 ## Interception

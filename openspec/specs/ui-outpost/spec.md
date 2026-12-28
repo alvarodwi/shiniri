@@ -91,7 +91,7 @@ line with a pencil underline). Field groups sit on `StickyNote`s in page order: 
 level (yellow), the boxes (pink), challenger boxes (mint), investment funds (blue, the note
 is the `<details>`) and the Total, a sticky `savebar` strip; on Level-up sim the goal and Resources to use (yellow, `TapGroup` `box`) and
 the goal answer (pink), the Pace note (mint) and "Edit what you have" (blue, also the `<details>`), the reach line
-inside the goal note. A 🎯 emoji sticker sits beside the goal number, a ⏳ beside the Pace note's date. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
+inside the goal note. A 🎯 emoji sticker sits beside the goal number, a ⏳ beside the Pace note's pace. Crate and box art are `sticker`s; inline currency icons (`CurrencyAmount`, `CurrencyLabel`)
 are `sticker-sm`.
 
 ### Detail: Tabs keep their input

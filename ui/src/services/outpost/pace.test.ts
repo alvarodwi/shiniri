@@ -1,85 +1,82 @@
 import { describe, expect, it } from 'vitest'
 
-import { behind, goalDate, paceHorizon, levelBy, levelPace } from './pace'
-
-const TODAY = '2026-12-12'
+import { behind, goalDate, levelBy, levelPace, paceHorizon } from './pace'
 
 describe('levelPace', () => {
-  it('reads days per level over the last 90 days, from the milestone before the window', () => {
-    // 800 on 1 Aug is before the window, so the stretch runs 1 Aug to 1 Dec: 122 days for 20 levels.
+  it('averages days per level over the whole log', () => {
+    // 334 days for 120 levels, whatever the last 90 days did.
     const history = [
       { date: '2026-01-01', level: 700 },
       { date: '2026-08-01', level: 800 },
-      { date: '2026-10-01', level: 810 },
       { date: '2026-12-01', level: 820 },
     ]
-    expect(levelPace(history, TODAY)).toEqual({ days: 6.1, window: 'last 90 days' })
-  })
-  it('falls back to all time when nothing was logged in the last 90 days', () => {
-    const history = [
-      { date: '2026-01-01', level: 700 },
-      { date: '2026-06-01', level: 760 },
-    ]
-    // 151 days for 60 levels.
-    expect(levelPace(history, TODAY)).toEqual({ days: 151 / 60, window: 'all time' })
+    expect(levelPace(history)).toBe(334 / 120)
   })
   it('has no pace with fewer than two milestones', () => {
-    expect(levelPace([], TODAY)).toBeNull()
-    expect(levelPace([{ date: '2026-12-01', level: 820 }], TODAY)).toBeNull()
+    expect(levelPace([])).toBeNull()
+    expect(levelPace([{ date: '2026-12-01', level: 820 }])).toBeNull()
   })
 })
 
-// The last logged milestone every projection counts from.
-const LAST = { date: '2026-12-04', level: 815 }
+// The sheet's own numbers: 11.41 days for five levels, counted from the last logged milestone.
+const LAST = { date: '2026-12-18', level: 820 }
+const PACE = 11.41 / 5
 
 describe('goalDate', () => {
-  it('lands the goal at pace from the last milestone, rounded to a day', () => {
-    // 6 levels at 2.28 days is 13.68 days, so 18 Dec, not counted from today.
-    expect(goalDate(2.28, LAST, 821)).toBe('2026-12-18')
+  it("lands on the sheet's dates, the part-day dropped", () => {
+    expect(goalDate(PACE, LAST, 821)).toBe('2026-12-20')
+    expect(goalDate(PACE, LAST, 841)).toBe('2027-02-03')
+    expect(goalDate(PACE, LAST, 1001)).toBe('2028-02-04')
   })
-  it('can land before today when the pace has slipped', () => {
-    expect(goalDate(2.28, LAST, 817)! < TODAY).toBe(true)
+  it('keeps a whole number of days whole', () => {
+    // 41 / 20 * 60 is a hair under 123 in floats.
+    expect((41 / 20) * 60).toBeLessThan(123)
+    expect(goalDate(41 / 20, LAST, 880)).toBe('2027-04-20')
   })
   it('will not guess past 200 levels', () => {
-    expect(goalDate(2.5, LAST, 1015)).toBe('2028-04-17')
-    expect(goalDate(2.5, LAST, 1016)).toBeNull()
+    expect(goalDate(2.5, LAST, 1020)).toBe('2028-05-01')
+    expect(goalDate(2.5, LAST, 1021)).toBeNull()
   })
 })
 
 describe('levelBy', () => {
-  it('counts only whole levels the pace has reached by the date', () => {
-    // 30 days at 2.5 is 12 levels; at 2.6 it is 11.5, so 11.
-    expect(levelBy(2.5, LAST, '2027-01-03')).toBe(827)
-    expect(levelBy(2.6, LAST, '2027-01-03')).toBe(826)
+  it('gives back the level whose date it is given', () => {
+    for (const pace of [PACE, 2.5, 3, 41 / 20, 7 / 3])
+      for (let level = 821; level <= 1020; level++)
+        expect(levelBy(pace, LAST, goalDate(pace, LAST, level)!), `${level} at ${pace}`).toBe(level)
+  })
+  it('stays on a level until the day the next one lands', () => {
+    // 821 lands on 20 Dec and 822 on 22 Dec.
+    expect(levelBy(PACE, LAST, '2026-12-19')).toBe(820)
+    expect(levelBy(PACE, LAST, '2026-12-21')).toBe(821)
+    expect(levelBy(PACE, LAST, '2026-12-22')).toBe(822)
   })
   it('stays at the milestone on its own day', () => {
-    expect(levelBy(2.5, LAST, LAST.date)).toBe(815)
+    expect(levelBy(PACE, LAST, LAST.date)).toBe(820)
   })
 })
 
 describe('paceHorizon', () => {
   it('is the day the pace adds 200 levels to the milestone', () => {
-    expect(paceHorizon(2.5, LAST)).toBe('2028-04-17')
-    expect(levelBy(2.5, LAST, paceHorizon(2.5, LAST))).toBe(1015)
+    expect(paceHorizon(2.5, LAST)).toBe('2028-05-01')
+    expect(levelBy(2.5, LAST, paceHorizon(2.5, LAST))).toBe(1020)
   })
 })
 
 describe('behind', () => {
-  // 815 logged ten days ago at 2.5 days a level: about 819 by now.
+  // 815 logged ten days ago at 2.5 days a level: 819 by now.
+  const TODAY = '2026-12-12'
   const history = [
     { date: '2026-11-01', level: 800 },
     { date: '2026-12-02', level: 815 },
   ]
-  it('counts from the newest milestone, and the stock backs part of the gap', () => {
-    expect(behind(history, 2.5, 816, 2, TODAY)).toEqual({ expected: 819, levels: 3, backed: 2 })
+  it('counts from the newest milestone', () => {
+    expect(behind(history, 2.5, 816, TODAY)).toEqual({ expected: 819, levels: 3 })
   })
-  it('never backs more levels than are missing', () => {
-    expect(behind(history, 2.5, 816, 7, TODAY)).toEqual({ expected: 819, levels: 3, backed: 3 })
-  })
-  it('reads ahead of pace as negative, with nothing to back', () => {
-    expect(behind(history, 2.5, 821, 4, TODAY)).toEqual({ expected: 819, levels: -2, backed: 0 })
+  it('reads ahead of pace as negative', () => {
+    expect(behind(history, 2.5, 821, TODAY)).toEqual({ expected: 819, levels: -2 })
   })
   it('has nothing to count from without a milestone', () => {
-    expect(behind([], 2.5, 816, 2, TODAY)).toBeNull()
+    expect(behind([], 2.5, 816, TODAY)).toBeNull()
   })
 })
