@@ -157,7 +157,7 @@ describe('simPace', () => {
     expect(pace()).toMatchObject({
       lastLine: 'Last logged: 820 on 18 Dec',
       stepLine: '5 levels take you 11.41 days on average',
-      levelLine: '1 level: 2.28 days',
+      perLevel: '2.28',
     })
   })
 

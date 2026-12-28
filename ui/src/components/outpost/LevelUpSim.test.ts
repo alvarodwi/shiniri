@@ -201,7 +201,7 @@ describe('what you have', () => {
     expect(answer(sim)).toContain('Short on all three.')
     expect(answer(sim)).toContain('Core Dust100≈')
     expect(answer(sim)).toContain('What you have now leaves you at level 100.')
-    expect(pace(sim)).toContain('1 level: 2.00 days')
+    expect(pace(sim)).toContain('2.00days a level')
   })
 })
 
@@ -247,7 +247,7 @@ describe('the pace', () => {
     expect(pace(sim)).toContain('3 behind pace.')
     expect(pace(sim)).toContain('Last logged: 100 on 10 Dec')
     expect(pace(sim)).toContain('5 levels take you 10.00 days on average')
-    expect(pace(sim)).toContain('1 level: 2.00 days')
+    expect(pace(sim)).toContain('2.00days a level')
     const table = sim
       .findAll('section[aria-label=Pace] tr')
       .map((tr) => tr.findAll('th, td').map(text))

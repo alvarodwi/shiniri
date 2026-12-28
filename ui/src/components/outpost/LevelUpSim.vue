@@ -227,8 +227,8 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       </template>
     </StickyNote>
 
-    <!-- Time, from the level log: where you stand against the pace as the verdict, what it counts
-         from, then the levels ahead as a timetable whose last row answers for any level or date. -->
+    <!-- Time, from the level log: the pace leads, where you stand against it is the verdict, then what it
+         counts from, then the levels ahead as a timetable whose last row answers for any level or date. -->
     <StickyNote
       v-if="synchro !== null"
       :index="2"
@@ -259,7 +259,19 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         <p>Log two level-ups to see a pace.</p>
       </template>
       <template v-else>
-        <h3 class="flex items-start justify-between gap-2 pt-1">
+        <!-- Set as the goal note's head: the pace at chapter-title scale, then the verdict. -->
+        <h3 class="flex flex-col gap-1.5 pt-1">
+          <span class="font-display flex items-baseline gap-2 leading-none font-semibold">
+            <span class="text-5xl">{{ paceNote.perLevel }}</span>
+            <span class="text-2xl">days a level</span>
+            <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
+            <span
+              class="sticker ms-auto inline-block text-4xl leading-none"
+              :style="stickerStyle(4)"
+              aria-hidden="true"
+              >⏳</span
+            >
+          </span>
           <span
             class="text-lg font-bold"
             :class="
@@ -269,18 +281,10 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
             aria-live="polite"
             >{{ paceNote.verdict }}</span
           >
-          <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
-          <span
-            class="sticker inline-block text-4xl leading-none"
-            :style="stickerStyle(4)"
-            aria-hidden="true"
-            >⏳</span
-          >
         </h3>
         <p class="-mt-1 flex flex-col">
           <span>{{ paceNote.lastLine }}</span>
-          <span class="font-hand">{{ paceNote.stepLine }}</span>
-          <span class="font-hand">{{ paceNote.levelLine }}</span>
+          <span>{{ paceNote.stepLine }}</span>
         </p>
         <table class="w-full">
           <thead>
@@ -290,7 +294,9 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               </th>
               <th scope="col" class="px-2 text-left font-normal">Level</th>
               <th scope="col" class="px-2 text-left font-normal">Date</th>
-              <th scope="col" class="text-right font-normal">Days from today</th>
+              <th scope="col" class="text-right font-normal">
+                Days<span class="sr-only"> from today</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -300,7 +306,8 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
               <td class="px-2 py-1 whitespace-nowrap">{{ row.date }}</td>
               <td class="py-1 text-right">{{ row.days }}</td>
             </tr>
-            <tr>
+            <!-- The gap sets the lookup row apart from the list. -->
+            <tr class="[&>*]:!pt-4">
               <td class="ink-soft py-1 pe-2 text-right" aria-hidden="true">#</td>
               <td class="py-1 pe-2">
                 <label>

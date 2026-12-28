@@ -201,7 +201,7 @@ export function simPace(input: {
     verdict,
     lastLine: `Last logged: ${last.level} on ${shortDate(last.date)}`,
     stepLine: `${LEVEL_STEP} levels take you ${(pace * LEVEL_STEP).toFixed(2)} days on average`,
-    levelLine: `1 level: ${pace.toFixed(2)} days`,
+    perLevel: pace.toFixed(2),
     rows: tableLevels(last.level).map((level) => {
       const date = goalDate(pace, last, level)!
       return {

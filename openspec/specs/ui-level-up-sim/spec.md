@@ -164,13 +164,14 @@ An unlogged level-up reads as behind until it is logged (the Profile reading's d
 
 ### Detail: Pace note
 
-Pace note (mint, shown when there is a synchro level): an `h3` with the bold verdict and a ⏳ sticker:
+Pace note (mint, shown when there is a synchro level): an `h3` set like the goal note's, with the pace
+("2.28 days a level", the number in the mincho at chapter-title scale) and a ⏳ sticker, then the bold verdict:
 "3 behind pace." (two or more, wavy ink underline), "Due a level-up." (one; levels land in jumps),
-"Right on pace." or "About N ahead of pace.". Under it "Last logged: 820 on 18 Dec", then the pencilled
-"5 levels take you 11.41 days on average" and "1 level: 2.28 days".
+"Right on pace." or "About N ahead of pace.". Under it "Last logged: 820 on 18 Dec", then
+"5 levels take you 11.41 days on average", both in the body face.
 
-Then a table: + (levels past the last logged one), Level, Date and Days from today (negative once
-passed). Its rows are the next five levels, then six from the next block of twenty (841, 861, …), as the
+Then a table: + (levels past the last logged one), Level, Date and Days (from today, which only screen
+readers hear so the header fits one line on a phone; negative once passed). A gap sets off the lookup row only. Its rows are the next five levels, then six from the next block of twenty (841, 861, …), as the
 sheet's; when a hand-typed last level puts that block inside the next five, it starts 20 later. Dates
 show the year only when it isn't this one.
 

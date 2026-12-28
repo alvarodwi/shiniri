@@ -7,12 +7,12 @@
 The target layout, with the owner's sheet dates (last logged 820 on 18 Dec 2026, today 28 Dec):
 
 ```
-3 behind pace.                      [hourglass]
+2.28 days a level                   [hourglass]
+3 behind pace.
 Last logged: 820 on 18 Dec
 5 levels take you 11.41 days on average
-1 level: 2.28 days
 
-  +    Level    Date             Days from today
+  +    Level    Date                      Days
   1    821      20 Dec                -8
   2    822      22 Dec                -6
   3    823      24 Dec                -4

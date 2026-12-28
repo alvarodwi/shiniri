@@ -333,7 +333,7 @@ describe('the Level tab', () => {
     const api = seed()
     const app = await open('/journal/outpost?tab=level')
     expect(text(note(app, 'Level'))).toContain('Last logged: 100 on 10 Dec 2026 (10 days ago).')
-    expect(text(note(app, 'Pace'))).toContain('1 level: 2.00 days')
+    expect(text(note(app, 'Pace'))).toContain('2.00days a level')
     expect(jumps(app).findAll('button').map(text)).toEqual(['+5', '+10', '+15', '+20'])
     // The next milestone is picked from the start.
     expect(text(jumps(app).get('[aria-pressed=true]'))).toBe('+5')
@@ -355,7 +355,7 @@ describe('the Level tab', () => {
     ])
     expect(text(note(app, 'Level'))).toContain('Last logged: 110 on 20 Dec 2026 (today).')
     expect(chart(app)).toBe('Level 90 on 2026-11-20 to 110 on 2026-12-20')
-    expect(text(note(app, 'Pace'))).toContain('1 level: 1.50 days')
+    expect(text(note(app, 'Pace'))).toContain('1.50days a level')
 
     // A second tap can't log it again: the next level waits for a pick.
     expect(canSave(app)).toBe(false)
