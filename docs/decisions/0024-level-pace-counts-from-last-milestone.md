@@ -12,7 +12,9 @@ the level landed, so it said "Right on pace" while about 3 levels behind.
 - `goalDate`, `levelBy`, `paceHorizon` and `behind` (`ui/src/services/outpost/pace.ts`) all count
   from the last LevelLog milestone (level and date), as the sheet does.
 - A goal date already passed reads "overdue by N days".
-- The date is `Math.round`ed, so it can sit a day after the sheet's truncated date (owner's pick).
+- The pace averages the whole log, as the sheet's `AVERAGE` over `LevelLog` does.
+- A date drops its part-day, as the sheet does, so both give the same day. `levelBy` is the inverse
+  of `goalDate`: the highest level landing on or before a date.
 - The Profile or typed synchro level only sets the reach line and the default goal.
 
 ## Rejected
@@ -20,6 +22,9 @@ the level landed, so it said "Right on pace" while about 3 levels behind.
 - Counting from today: never shows an unreachable date, but hides the lag inside the date.
 - Counting from the newest of milestone and Profile reading: the reading's date isn't a level-up date.
 
+- Averaging a recent window: reacts faster to a change of speed, but gives other dates than the sheet.
+
 ## Consequence
 
-An unlogged level-up reads as behind until it is logged.
+An unlogged level-up reads as behind until it is logged. The average is slow to notice a change of
+speed, and differs from the Level tab chart's, which covers only the plotted stretch.

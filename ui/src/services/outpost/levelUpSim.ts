@@ -1,3 +1,4 @@
+import { LEVEL_STEP } from '@/config/limits'
 import type { LevelPoint } from '@/services/level/levelRows'
 import {
   LABEL,
@@ -13,7 +14,14 @@ import {
   type Rates,
   type Resource,
 } from '@/services/outpost/outpost'
-import { behind, goalDate, levelBy, levelPace, paceHorizon } from '@/services/outpost/pace'
+import {
+  MAX_LEVELS,
+  behind,
+  goalDate,
+  levelBy,
+  levelPace,
+  paceHorizon,
+} from '@/services/outpost/pace'
 import { daysBetween } from '@/services/stats/rules'
 import { prettyDate } from '@/utils/prettyDate'
 
@@ -121,72 +129,97 @@ export function simGoal(input: {
 export const isDay = (v: unknown, today: string): v is string =>
   typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= today
 
-// The goal and a date read through the level-up pace. Every projection counts from the last logged
-// milestone, as the sheet's estimate does (ADR 0024). Null without a pace.
+// The levels the pace table lists: the next five, then six from the next block of twenty.
+function tableLevels(last: number) {
+  const block = Math.ceil((last + 1) / 20) * 20 + 1
+  // A hand-typed last level can put the block inside the next five.
+  const first = block > last + 5 ? block : block + 20
+  return [
+    ...Array.from({ length: 5 }, (_, i) => last + 1 + i),
+    ...Array.from({ length: 6 }, (_, i) => first + i * 20),
+  ]
+}
+
+// The goal, the levels ahead and one looked up, read through the level-up pace. Every projection
+// counts from the last logged milestone, as the sheet's estimate does (ADR 0024). Null without a pace.
 export function simPace(input: {
   history: LevelPoint[]
   today: string
   synchro: number
   goal: number | null
-  byDate: string
-  // The levels the reach pays for, part of being behind schedule.
-  reachLevels: number
+  // What the lookup row was last given: a level, or a date as ISO text.
+  lookup: number | string | null
 }) {
-  const { history, today, synchro, goal, byDate, reachLevels } = input
-  const pace = levelPace(history, today)
-  const anchor = history.at(-1)
-  if (!pace || !anchor) return null
+  const { history, today, synchro, goal, lookup } = input
+  const pace = levelPace(history)
+  const last = history.at(-1)
+  if (!pace || !last) return null
 
-  // The goal's day, split for the Pace note's head, or 'far' past the cap.
-  const when = (() => {
-    if (goal === null || goal <= synchro || goal <= anchor.level) return null
-    const d = goalDate(pace.days, anchor, goal)
-    if (d === null) return 'far' as const
-    const [day, month, year] = prettyDate(d).split(' ')
-    return {
-      day: `${day}\u00a0${month}`,
-      // The year only once it isn't this one.
-      year: year === today.slice(0, 4) ? '' : year,
-      days: daysBetween(today, d),
-    }
+  // The year only once it isn't this one.
+  const shortDate = (iso: string) => prettyDate(iso).replace(` ${today.slice(0, 4)}`, '')
+
+  const goalLine = (() => {
+    if (goal === null || goal <= synchro || goal <= last.level) return null
+    const date = goalDate(pace, last, goal)
+    if (date === null) return `Level ${goal} is too far out to guess.`
+    const late = daysBetween(date, today)
+    return late > 0
+      ? `Around ${shortDate(date)} at your pace, overdue by ${late} ${plural(late, 'day', 'days')}.`
+      : `Around ${shortDate(date)} at your pace.`
   })()
-  const goalLine =
-    when === null
-      ? null
-      : when === 'far'
-        ? `Level ${goal} is too far out to guess.`
-        : when.days < 0
-          ? `Level ${goal} at your pace, overdue by ${-when.days} ${plural(-when.days, 'day', 'days')}.`
-          : `Level ${goal} at your pace, in ~${when.days} ${plural(when.days, 'day', 'days')}.`
 
-  // Where you stand against the pace, as the Pace note's verdict. Levels land in jumps, so one
-  // interval without one is only due, not behind.
-  const schedule = behind(history, pace.days, synchro, reachLevels, today)
-  const lag = schedule && {
-    ...schedule,
-    behind: schedule.levels > 1,
-    verdict:
-      schedule.levels > 1
-        ? `${schedule.levels} behind pace.`
-        : schedule.levels === 1
-          ? 'Due a level-up.'
-          : schedule.levels === 0
-            ? 'Right on pace.'
-            : `About ${-schedule.levels} ahead of pace.`,
-  }
-  const lagLine = lag?.behind
-    ? `About ${lag.expected} by now${lag.backed ? `; your stock covers ${lag.backed}` : ''}.`
-    : null
+  // Where you stand against the pace. Levels land in jumps, so one interval without one is only
+  // due, not behind.
+  const short = behind(history, pace, synchro, today)!.levels
+  const verdict =
+    short > 1
+      ? `${short} behind pace.`
+      : short === 1
+        ? 'Due a level-up.'
+        : short === 0
+          ? 'Right on pace.'
+          : `About ${-short} ahead of pace.`
 
-  // A date the pace can answer for: today up to the day it adds the capped levels.
-  const maxDate = paceHorizon(pace.days, anchor)
+  // The lookup row: whichever of the two was given, and the other when it is in range.
+  const [minLevel, maxLevel] = [last.level + 1, last.level + MAX_LEVELS]
+  const maxDate = paceHorizon(pace, last)
+  const found =
+    typeof lookup === 'number'
+      ? {
+          level: lookup,
+          date: lookup >= minLevel ? goalDate(pace, last, lookup) : null,
+        }
+      : {
+          level: isDay(lookup, today) && lookup <= maxDate ? levelBy(pace, last, lookup) : null,
+          date: lookup,
+        }
+  const inRange = found.level !== null && found.date !== null
+
   return {
-    paceLine: `≈ ${pace.days.toFixed(1)} days a level, ${pace.window}.`,
-    when,
     goalLine,
-    lag,
-    lagLine,
-    maxDate,
-    byLevel: isDay(byDate, today) && byDate <= maxDate ? levelBy(pace.days, anchor, byDate) : null,
+    behind: short > 1,
+    verdict,
+    lastLine: `Last logged: ${last.level} on ${shortDate(last.date)}`,
+    stepLine: `${LEVEL_STEP} levels take you ${(pace * LEVEL_STEP).toFixed(2)} days on average`,
+    levelLine: `1 level: ${pace.toFixed(2)} days`,
+    rows: tableLevels(last.level).map((level) => {
+      const date = goalDate(pace, last, level)!
+      return {
+        plus: level - last.level,
+        level,
+        date: shortDate(date),
+        days: daysBetween(today, date),
+      }
+    }),
+    lookup: {
+      ...found,
+      days: inRange ? daysBetween(today, found.date!) : null,
+      minLevel,
+      maxLevel,
+      maxDate,
+      rangeLine: inRange
+        ? null
+        : `Type a level from ${minLevel} to ${maxLevel}, or pick a day from today up to ${prettyDate(maxDate)}.`,
+    },
   }
 }

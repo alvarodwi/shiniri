@@ -26,7 +26,6 @@ import {
 } from '@/services/outpost/outpost'
 import { addDays } from '@/services/stats/rules'
 import { useLevelStore } from '@/stores/levelStore'
-import { prettyDate } from '@/utils/prettyDate'
 import { stickerStyle } from '@/utils/sticker'
 import { useToday } from '@/utils/today'
 
@@ -71,14 +70,29 @@ const startOpen = props.latest.synchroLevel === null || props.latest.stock === n
 // The level-up pace, from the milestones the Level tab logs, so a save there moves it at once.
 const levelLog = useLevelStore()
 const today = useToday()
-const DATE_KEY = 'shiniri.outpost.byDate'
-const byDate = ref(
-  isDay(readLocal(DATE_KEY), today.value)
-    ? (readLocal(DATE_KEY) as string)
-    : addDays(today.value, 30),
+// The lookup row keeps the one value entered last, a level or a date; the note works out the other.
+const LOOKUP_KEY = 'shiniri.outpost.paceLookup'
+const inAMonth = () => addDays(today.value, 30)
+const lookup = ref<number | string | null>(
+  (() => {
+    const stored = readLocal(LOOKUP_KEY)
+    return typeof stored === 'number' || isDay(stored, today.value) ? stored : inAMonth()
+  })(),
 )
-watch(byDate, (d) => saveLocal(DATE_KEY, d))
-// The Pace note: the goal and a date read through the pace.
+function lookUp(value: number | string | null) {
+  lookup.value = value
+  saveLocal(LOOKUP_KEY, value)
+}
+// Once the log reaches the level there is nothing left to look up. The log can load after this note.
+watch(
+  () => levelLog.history.at(-1)?.level,
+  (last) => {
+    if (last !== undefined && typeof lookup.value === 'number' && lookup.value <= last)
+      lookup.value = inAMonth()
+  },
+  { immediate: true },
+)
+// The Pace note, and the goal note's date line.
 const paceNote = computed(() =>
   synchro.value === null
     ? null
@@ -87,8 +101,7 @@ const paceNote = computed(() =>
         today: today.value,
         synchro: synchro.value,
         goal: goal.value,
-        byDate: byDate.value,
-        reachLevels: sim.value?.reach.levels ?? 0,
+        lookup: lookup.value,
       }),
 )
 
@@ -160,8 +173,9 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
           >{{ sim.verdict }}</span
         >
       </h3>
-      <!-- How far what you have goes today, under the verdict so the head reads goal, verdict, reach. -->
+      <!-- When the goal lands and how far what you have goes, so the head reads goal, verdict, date, reach. -->
       <p class="-mt-1 flex flex-col" aria-live="polite">
+        <span v-if="paceNote?.goalLine">{{ paceNote.goalLine }}</span>
         <span>{{ sim.reach.where }}</span>
         <span>{{ sim.reach.why }}</span>
       </p>
@@ -213,8 +227,8 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
       </template>
     </StickyNote>
 
-    <!-- Time, from the level log, headed like the goal note: the goal's day at chapter-title scale,
-         where you stand against the pace as the verdict, then the pencilled pace and a date's level. -->
+    <!-- Time, from the level log: where you stand against the pace as the verdict, what it counts
+         from, then the levels ahead as a timetable whose last row answers for any level or date. -->
     <StickyNote
       v-if="synchro !== null"
       :index="2"
@@ -245,60 +259,83 @@ const n = (x: number) => Math.floor(x).toLocaleString('en-US')
         <p>Log two level-ups to see a pace.</p>
       </template>
       <template v-else>
-        <h3 class="flex flex-col gap-1.5 pt-1">
+        <h3 class="flex items-start justify-between gap-2 pt-1">
           <span
-            v-if="paceNote.when && paceNote.when !== 'far'"
-            class="font-display flex items-baseline gap-2 leading-none font-semibold"
-          >
-            <!-- Next year's date has no room for "Around" beside it at phone width. -->
-            <span v-if="!paceNote.when.year" class="text-2xl">Around</span>
-            <span class="text-5xl">{{ paceNote.when.day }}</span>
-            <span v-if="paceNote.when.year" class="text-2xl">{{ paceNote.when.year }}</span>
-            <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
-            <span
-              class="sticker ms-auto inline-block text-4xl leading-none"
-              :style="stickerStyle(4)"
-              aria-hidden="true"
-              >⏳</span
-            >
-          </span>
-          <span v-else class="field-label">Pace</span>
-          <span
-            v-if="paceNote.lag"
             class="text-lg font-bold"
             :class="
-              paceNote.lag.behind &&
+              paceNote.behind &&
               'underline decoration-wavy decoration-[1.5px] underline-offset-[5px]'
             "
             aria-live="polite"
-            >{{ paceNote.lag.verdict }}</span
+            >{{ paceNote.verdict }}</span
+          >
+          <!-- An emoji is a die-cut sticker like the art: keyline from its own glyph, fixed tilt. -->
+          <span
+            class="sticker inline-block text-4xl leading-none"
+            :style="stickerStyle(4)"
+            aria-hidden="true"
+            >⏳</span
           >
         </h3>
-        <p
-          v-if="paceNote.goalLine || paceNote.lagLine"
-          class="-mt-1 flex flex-col"
-          aria-live="polite"
-        >
-          <span v-if="paceNote.goalLine">{{ paceNote.goalLine }}</span>
-          <span v-if="paceNote.lagLine">{{ paceNote.lagLine }}</span>
+        <p class="-mt-1 flex flex-col">
+          <span>{{ paceNote.lastLine }}</span>
+          <span class="font-hand">{{ paceNote.stepLine }}</span>
+          <span class="font-hand">{{ paceNote.levelLine }}</span>
         </p>
-        <p class="font-hand">{{ paceNote.paceLine }}</p>
-        <label class="flex flex-col gap-1">
-          <span class="field-label">By date</span>
-          <input
-            v-model="byDate"
-            type="date"
-            :min="today"
-            :max="paceNote.maxDate"
-            class="input-line w-full"
-          />
-        </label>
-        <p v-if="paceNote.byLevel !== null" aria-live="polite">
-          By {{ prettyDate(byDate) }}, around level {{ paceNote.byLevel }}.
-        </p>
-        <p v-else class="ink-soft">
-          Pick a day from today up to {{ prettyDate(paceNote.maxDate) }}.
-        </p>
+        <table class="w-full">
+          <thead>
+            <tr class="field-label">
+              <th scope="col" class="pe-2 text-right font-normal">
+                <span aria-hidden="true">+</span><span class="sr-only">Levels ahead</span>
+              </th>
+              <th scope="col" class="px-2 text-left font-normal">Level</th>
+              <th scope="col" class="px-2 text-left font-normal">Date</th>
+              <th scope="col" class="text-right font-normal">Days from today</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="row in paceNote.rows" :key="row.level">
+              <td class="ink-soft py-1 pe-2 text-right">{{ row.plus }}</td>
+              <th scope="row" class="px-2 py-1 text-left font-semibold">{{ row.level }}</th>
+              <td class="px-2 py-1 whitespace-nowrap">{{ row.date }}</td>
+              <td class="py-1 text-right">{{ row.days }}</td>
+            </tr>
+            <tr>
+              <td class="ink-soft py-1 pe-2 text-right" aria-hidden="true">#</td>
+              <td class="py-1 pe-2">
+                <label>
+                  <span class="sr-only">Level to look up</span>
+                  <input
+                    :value="paceNote.lookup.level ?? ''"
+                    type="number"
+                    inputmode="numeric"
+                    :min="paceNote.lookup.minLevel"
+                    :max="paceNote.lookup.maxLevel"
+                    step="1"
+                    class="input-line w-full min-w-16"
+                    @input="lookUp(toLevel(($event.target as HTMLInputElement).valueAsNumber))"
+                    @change="settle($event.target as HTMLInputElement, paceNote.lookup.level)"
+                  />
+                </label>
+              </td>
+              <td class="py-1 pe-2">
+                <label>
+                  <span class="sr-only">Date to look up</span>
+                  <input
+                    :value="paceNote.lookup.date ?? ''"
+                    type="date"
+                    :min="today"
+                    :max="paceNote.lookup.maxDate"
+                    class="input-line w-full"
+                    @input="lookUp(($event.target as HTMLInputElement).value || null)"
+                  />
+                </label>
+              </td>
+              <td class="py-1 text-right" aria-live="polite">{{ paceNote.lookup.days }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="paceNote.lookup.rangeLine" class="ink-soft">{{ paceNote.lookup.rangeLine }}</p>
       </template>
     </StickyNote>
 
