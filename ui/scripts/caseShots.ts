@@ -122,4 +122,25 @@ export const CASE_SHOTS: Record<string, CaseShot> = {
     ],
     others: { 0: 10069 },
   },
+  // PC cropped to 1895x406
+  'Screenshot_20261228.png': {
+    cases: [
+      [24, 'coreDust', 9],
+      [24, 'battleData', 30],
+      [24, 'credits', 5],
+      [12, 'battleData', 26],
+      [8, 'battleData', 13],
+      [8, 'credits', 2],
+      [4, 'coreDust', 10],
+      [2, 'coreDust', 58],
+      [1, 'coreDust', 274],
+      [4, 'battleData', 28],
+      [2, 'battleData', 1347],
+      [1, 'battleData', 1041],
+      [4, 'credits', 6],
+      [2, 'credits', 41],
+      [1, 'credits', 73],
+    ],
+    others: { 27: 35, 28: 28, 29: 47, 30: 35, 31: 46, 32: 40, 33: 35, 34: 10 },
+  },
 }
