@@ -159,7 +159,9 @@ Inventory, Consumable tab, from PC or phone, cropped or not. It finds the grid f
 rarity bars under every slot (`findSlots`; scale is the pitch over `REF_PITCH`, never the height),
 names each slot's case by its art and frame (`kinds`, the resource and size group) and its label
 (`hours`, within the group), skips other items, and reads "xN" with a right-to-left beam search over
-glyph templates (`decodeCount`). Matched cases must follow `ORDER` in consecutive slots. Any unclear
+glyph templates (`decodeCount`). `countBand` first raises everything darker than `FLOOR` to it, which
+flattens the case art behind the near-white digits, so one set of glyphs serves every case size; after
+changing it, regenerate the templates. Matched cases must follow `ORDER` in consecutive slots. Any unclear
 case, size or glyph, or a break in order, fills nothing and the dialog keeps the reason. A good read
 sets only `counts[resource][hours]` of the cases seen (a case you own none of doesn't show, so the
 rest keep theirs) and says so under the button ("Filled 13 cases; 5 cases not in the shot kept

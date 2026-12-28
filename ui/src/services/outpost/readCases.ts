@@ -57,8 +57,8 @@ const NAME: Record<Resource, string> = {
 // every pick must beat the runner-up by MARGIN.
 const MATCH = 0.85
 const MARGIN = 0.03
-// Each count glyph must score this (the 24H art behind the x keeps some near 0.5) and beat every
-// other glyph at its place by this (the samples keep at least 0.06).
+// Each count glyph must score this (the samples keep at least 0.75) and beat every other glyph at
+// its place by this (the samples keep at least 0.05; 3 and 9 are the closest pair).
 const GLYPH_MATCH = 0.4
 const GLYPH_MARGIN = 0.03
 
@@ -168,13 +168,21 @@ export const hoursPatch = (img: Pixels, at: Slot, s: number) =>
   sample(img, at.x, at.y, s / 2, 52, -132, 32, 28)
 
 // The count band, four samples per reference pixel, softened (sigma 0.75 reference pixels) so the
-// glyphs match across scales and JPEG noise.
+// glyphs match across scales and JPEG noise. Everything darker than FLOOR is raised to it: the
+// digits are near white, so this flattens the case art behind them and one set of glyphs fits all.
 const Q = 4
+const FLOOR = 150
 const BAND = { x: 40, y: -22, w: 36, h: 22 }
 export function countBand(img: Pixels, at: Slot, s: number): Float32Array {
   const w = BAND.w * Q
   const h = BAND.h * Q
-  return blur(sample(img, at.x, at.y, s / Q, BAND.x * Q, BAND.y * Q, w, h), w, h, 3)
+  const band = sample(img, at.x, at.y, s / Q, BAND.x * Q, BAND.y * Q, w, h)
+  return blur(
+    band.map((v) => Math.max(v, FLOOR)),
+    w,
+    h,
+    3,
+  )
 }
 
 function blur(src: ArrayLike<number>, w: number, h: number, sigma: number): Float32Array {

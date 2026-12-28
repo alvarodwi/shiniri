@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CASE_TEMPLATES } from './caseTemplates'
-import { findSlots, readCases, REF_PITCH } from './readCases'
+import { countBand, decodeCount, findSlots, readCases, REF_PITCH } from './readCases'
 import { caseShot } from './readCases.fixture'
 
 import { CASE_SHOTS } from '@/../scripts/caseShots'
@@ -26,6 +26,20 @@ describe('readCases', () => {
         shot.cases.map(([hours, resource, count]) => ({ resource, hours, count })),
       )
     })
+
+  it('matches the digits over the busy 24H art as well as elsewhere', () => {
+    for (const [file, shot] of Object.entries(CASE_SHOTS)) {
+      const img = caseShot(file)
+      const grid = findSlots(img)!
+      shot.cases.forEach(([hours, , count], k) => {
+        if (hours !== 24) return
+        const band = countBand(img, grid.slots[k + 1], grid.pitch / REF_PITCH)
+        const read = decodeCount(band, CASE_TEMPLATES.glyphs)!
+        expect(read.digits).toBe(String(count))
+        expect(read.low).toBeGreaterThan(0.7)
+      })
+    }
+  })
 
   const pc = 'Screenshot_20261127_183259.png'
 
