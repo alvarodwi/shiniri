@@ -746,3 +746,40 @@ def test_watch_stops_cleanly_on_interrupt(store, capsys, monkeypatch):
     lines = capsys.readouterr().out.splitlines()
     assert lines[-1] == "2026-11-20 12:00:00 stopped"
     assert lines.count("2026-11-20 12:00:00 stopped") == 2
+
+
+def test_content_command_off_without_config(store):
+    now = datetime(2026, 12, 3, 12, tzinfo=WIB)
+    assert loop._content_command(store, now, print) == "content check is off"
+
+
+def test_content_command_runs_a_manual_check_at_any_hour(store, monkeypatch):
+    store.config_dir.mkdir(parents=True, exist_ok=True)
+    (store.config_dir / "content.json").write_text("{}")
+    sheets_json = store.config_dir / "sheets.json"
+    sheets_json.write_text('{"spreadsheet_id": "a", "gacha_spreadsheet_id": "g"}')
+    monkeypatch.setattr(loop, "service_account_token", lambda path: lambda: "tok")
+    calls, lines = [], []
+
+    def run_once(store_, day, log, *, sheets, manual):
+        calls.append((day, sheets, manual))
+        return "content: nothing new"
+
+    monkeypatch.setattr(loop.content_pr, "run_once", run_once)
+    now = datetime(2026, 12, 3, 12, tzinfo=WIB)
+    assert loop._content_command(store, now, lines.append) == "content: nothing new"
+    sheets_json.write_text('{"spreadsheet_id": "a"}')  # config is read again
+    loop._content_command(store, now, lines.append)
+    [(day, gacha, manual), (_, no_gacha, _)] = calls
+    assert day == "2026-12-03" and manual
+    assert isinstance(gacha, loop.HttpSheets) and no_gacha is None
+    assert lines == ["content: nothing new"] * 2
+
+
+def test_watch_hands_the_poller_the_content_command(store, monkeypatch):
+    handed = []
+    monkeypatch.setattr(loop.telegram, "load_config", lambda st: ("t", 1))
+    monkeypatch.setattr(loop.telegram, "start_poller", lambda *a: handed.append(a[3]))
+    monkeypatch.setattr(loop, "_check", lambda *a: "ok")
+    loop.watch(store, once=True)
+    assert handed[0]() == "content check is off"

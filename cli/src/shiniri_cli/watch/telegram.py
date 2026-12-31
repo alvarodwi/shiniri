@@ -1,4 +1,4 @@
-"""Telegram bot: the Anomaly reminder and the `/union` command. Missing config turns it all off."""
+"""Telegram bot: the Anomaly reminder and the `/union` and `/content` commands. Missing config turns it all off."""
 
 import asyncio
 import json
@@ -91,10 +91,24 @@ def anomaly_logged(sheets, day: str) -> bool:
 def poll(
     bot: Bot,
     on_union: Callable[[], tuple[tuple[str, bytes] | None, str | None]],
+    on_content: Callable[[], str],
     stop: threading.Event,
 ) -> None:
-    """Long-poll loop for `/union`. `on_union` gives the digest and an optional line sent after it.
-    Never raises; sleeps on errors so a dead bot costs nothing."""
+    """Long-poll loop for `/union` and `/content`. `on_union` gives the digest and an optional line sent after it,
+    `on_content` the reply. Never raises; sleeps on errors so a dead bot costs nothing."""
+
+    def union() -> None:
+        doc, note = on_union()
+        if doc:
+            bot.send_document(*doc)
+        else:
+            bot.send_message("no union raid running right now")
+        if note:
+            bot.send_message(note)
+
+    def content() -> None:
+        bot.send_message(on_content())
+
     offset = 0
     while not stop.is_set():
         try:
@@ -104,24 +118,27 @@ def poll(
             updates = bot.get_updates(offset)
             if updates:
                 offset = updates[-1]["update_id"] + 1
-            if "/union" in bot.commands(updates):
+            asked = bot.commands(updates)
+            for name, answer in (("/union", union), ("/content", content)):
+                if name not in asked:
+                    continue
                 try:
-                    doc, note = on_union()
-                    if doc:
-                        bot.send_document(*doc)
-                    else:
-                        bot.send_message("no union raid running right now")
-                    if note:
-                        bot.send_message(note)
-                except Exception as e:  # tell the owner, not only the log
-                    bot.send_message(f"/union failed: {e}")
-                    raise
-        except Exception as e:  # bot down, bad token, live fetch failed  # noqa: BLE001
+                    answer()
+                # tell the owner, not only the log; one failed command must not drop the other
+                except Exception as e:  # noqa: BLE001
+                    print(f"telegram {name}: {type(e).__name__}: {e}", flush=True)
+                    bot.send_message(f"{name} failed: {e}")
+        except Exception as e:  # bot down, bad token  # noqa: BLE001
             print(f"telegram poll: {type(e).__name__}: {e}", flush=True)
             stop.wait(30)
 
 
-def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threading.Event:
+def start_poller(
+    store: Store,
+    bot: Bot,
+    log: Callable[[str], None],
+    on_content: Callable[[], str],
+) -> threading.Event:
     def push() -> str | None:
         try:
             if not (cfg := edelweiss.load_config(store)):
@@ -145,8 +162,10 @@ def start_poller(store: Store, bot: Bot, log: Callable[[str], None]) -> threadin
         return (f"union-s{u.live}.html", render(u, u.live).encode()), note
 
     stop = threading.Event()
-    threading.Thread(target=poll, args=(bot, union, stop), daemon=True).start()
-    log("telegram: listening for /union")
+    threading.Thread(
+        target=poll, args=(bot, union, on_content, stop), daemon=True
+    ).start()
+    log("telegram: listening for /union and /content")
     return stop
 
 

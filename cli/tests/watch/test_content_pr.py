@@ -1,5 +1,6 @@
 import json
 import subprocess
+import threading
 from datetime import datetime
 
 import pytest
@@ -46,6 +47,17 @@ def env(tmp_path):
     (store.config_dir / "content.json").write_text("{}")
     (store.root / "data" / "banners.json").write_text(json.dumps([ENTRY]))
     return store, origin
+
+
+@pytest.fixture(autouse=True)
+def no_outside_config(monkeypatch):
+    for name in (
+        "EDELWEISS_URL",
+        "EDELWEISS_INGEST_TOKEN",
+        "TELEGRAM_BOT_TOKEN",
+        "TELEGRAM_CHAT_ID",
+    ):
+        monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(autouse=True)
@@ -304,7 +316,6 @@ def test_a_costume_alone_opens_no_pr(env):
             )
             == "content: nothing new"
         )
-        store.mark("content", "")
 
 
 def test_telegram_hears_once_after_a_day_of_waiting(env, monkeypatch):
@@ -327,3 +338,159 @@ def test_content_pr_runs_from_20_wib_to_the_end_of_the_game_day():
     at = lambda h, m=0: content_pr.in_window(datetime(2026, 12, 3, h, m))
     assert not at(3) and not at(19, 59)
     assert at(20) and at(23, 59) and at(2, 59)
+
+
+DAY = "2026-12-31"
+
+
+def check(store, **kw):
+    kw = {"fetch_fn": no_fetch, "gh": lambda a, c: ""} | kw
+    return content_pr.run_once(store, DAY, **kw)
+
+
+async def down(store):
+    raise OSError("down")
+
+
+def set_banners(store, *entries):
+    (store.root / "data" / "banners.json").write_text(json.dumps(entries))
+
+
+def add_note(store, id_, title):
+    store.save_raw(
+        f"news/{id_}",
+        {
+            "content_id": id_,
+            "title": title,
+            "pub_timestamp": "1798430400",  # 2026-12-28
+            "content": "<p>x</p>",
+        },
+    )
+
+
+def test_nothing_new_keeps_looking_until_the_banner_appears(env):
+    store, _ = env
+    set_banners(store)
+    for _ in range(3):
+        assert check(store) == "content: nothing new"
+    set_banners(store, ENTRY)
+    assert check(store) == f"content: pushed chore/content-{DAY}"
+    assert check(store) == ""
+
+
+def test_only_failures_use_up_the_tries(env):
+    store, _ = env
+    set_banners(store)
+    assert "OSError" in check(store, fetch_fn=down)
+    assert check(store) == "content: nothing new"
+    assert "OSError" in check(store, fetch_fn=down)
+    assert check(store) == ""
+
+
+def test_pending_patch_note_is_told_once(env, monkeypatch):
+    store, origin = env
+    msgs = sent(monkeypatch)
+    set_banners(store)
+    add_note(store, "n1", "Update on December 31")
+    assert check(store) == "content: nothing new, told telegram"
+    assert check(store) == "content: nothing new"
+    assert len(msgs) == 1
+    assert "pending" in msgs[0] and "Update on December 31" in msgs[0]
+    assert "chore/content" not in git(origin, "branch")
+    add_note(store, "n2", "Update on January 7")
+    check(store)
+    assert len(msgs) == 2 and "December 31" not in msgs[1]
+
+
+def test_two_pending_patch_notes_share_one_message(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+    set_banners(store)
+    add_note(store, "n1", "Update on December 31")
+    add_note(store, "n2", "Update on January 7")
+    check(store)
+    assert len(msgs) == 1 and "December 31" in msgs[0] and "January 7" in msgs[0]
+
+
+def test_failed_pending_message_is_sent_by_the_next_check(env, monkeypatch):
+    store, _ = env
+    sent(monkeypatch)
+    set_banners(store)
+    add_note(store, "n1", "Update on December 31")
+
+    def boom(self, text):
+        raise OSError("down")
+
+    with monkeypatch.context() as m:
+        m.setattr(content_pr.telegram.Bot, "send_message", boom)
+        assert check(store) == "content: nothing new, telegram OSError: down"
+    assert check(store) == "content: nothing new, told telegram"
+
+
+def test_developer_note_and_carried_patch_note_are_silent(env, monkeypatch):
+    store, _ = env
+    msgs = sent(monkeypatch)
+    set_banners(store)
+    add_note(store, "d1", "Developer's Note")
+    assert check(store) == "content: nothing new"
+    assert not msgs
+    set_banners(store, ENTRY)
+    add_note(store, "n1", "Update on December 31")
+    check(store)
+    assert len(msgs) == 1 and msgs[0].startswith("banners +1 / news +2")
+
+
+def test_manual_check_ignores_the_done_mark(env):
+    store, _ = env
+    set_banners(store)
+    store.mark("content", DAY)
+    assert check(store) == ""
+    assert check(store, manual=True) == "content: nothing new"
+
+
+def test_manual_check_ignores_and_keeps_the_tries(env):
+    store, _ = env
+    set_banners(store)
+    assert "OSError" in check(store, fetch_fn=down, manual=True)
+    assert "content_try" not in store.state()
+    check(store, fetch_fn=down)
+    check(store, fetch_fn=down)
+    assert check(store) == ""
+    assert "OSError" in check(store, fetch_fn=down, manual=True)
+    assert check(store, manual=True) == "content: nothing new"
+    assert store.state()["content_try"] == f"{DAY}|2"
+
+
+def test_manual_check_with_an_open_pr_leaves_the_day_open(env):
+    store, _ = env
+    url = "https://github.com/alvarodwi/shiniri/pull/7"
+    assert url in check(store, gh=lambda a, c: url, manual=True)
+    assert check(store) == f"content: pushed chore/content-{DAY}"
+
+
+def test_one_check_at_a_time(env):
+    store, _ = env
+    set_banners(store)
+    lines = []
+    hourly = threading.Thread(target=lambda: lines.append(check(store)))
+    with content_pr._LOCK:
+        assert check(store, manual=True) == "content: a check is already running"
+        hourly.start()
+        hourly.join(0.2)
+        assert hourly.is_alive() and not lines  # waits instead of skipping
+    hourly.join(30)
+    assert lines == ["content: nothing new"]
+
+
+@pytest.mark.parametrize(
+    ("cfg", "reminded"),
+    [('{"url": "https://e", "token": "t"}', True), (None, False), ("{bad", False)],
+)
+def test_edelweiss_image_reminder(env, monkeypatch, cfg, reminded):
+    store, _ = env
+    msgs = sent(monkeypatch)
+    if cfg:
+        (store.config_dir / "edelweiss.json").write_text(cfg)
+    assert check(store) == f"content: pushed chore/content-{DAY}"
+    assert "compare/develop" in msgs[0]
+    assert ("After merging, sync Edelweiss images." in msgs[0]) is reminded

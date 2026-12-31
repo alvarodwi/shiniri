@@ -115,11 +115,12 @@ Optional, each off until its config file exists:
 - **Content PR** (`config/content.json`, `{"deploy_key": "<path to a push key>"}`, plus an optional `"repo": "<owner/name>"`): from 20:00
   WIB, once a new NIKKE banner and its `NikkeDatabase` row exist, `watch` fetches the new art, pushes a
   `chore/content-<day>` branch with the banners and patch notes under `ui/public/`, and opens a pull
-  request with `gh`. It never touches `develop` or `main`. Needs `cwebp` and `gh` on the server.
+  request with `gh`. Until then it looks again every hour. It never touches `develop` or `main`. Needs `cwebp` and `gh` on the server.
 - **Telegram** (`config/telegram.json`, `{"bot_token": "...", "chat_id": "..."}`, or the
-  `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` variables): the content PR link, an "Anomaly not logged"
+  `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` variables): the content PR link, a patch note still waiting for its banner, an "Anomaly not logged"
   reminder at 21:59, 22:59 and 23:59 WIB, an hourly message at any hour while outpost storage is 80%
-  full or more, and a `/union` command that sends the live season as an HTML file.
+  full or more, a `/union` command that sends the live season as an HTML file, and a `/content` command
+  that runs the content PR check at once.
 
 One-time setup:
 

@@ -71,12 +71,21 @@ def publish_news(store: Store, out: Path, *, force: bool = False) -> tuple[int, 
     return written, len(rows)
 
 
-def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict]]:
-    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE entries)."""
+def _patch_rows(path: Path) -> list[dict]:
+    rows = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    return [r for r in rows if r["kind"] == "patch"]
+
+
+def publish_all(store: Store, dest: Path) -> tuple[int, int, list[dict], list[dict]]:
+    """Write banners.json and news/ under `dest` (a ui/public); (new banners, new notes, the new NIKKE entries,
+    the patch notes the index gains)."""
     out = dest / "banners.json"
     before = _nikke_rows(out)
     seen = {e["resourceId"] for e in before}
     after = publish_banners(store, out)
     fresh = [e for e in _nikke_rows(out) if e["resourceId"] not in seen]
+    index = dest / "news" / "index.json"
+    listed = {r["id"] for r in _patch_rows(index)}
     written, _ = publish_news(store, dest / "news")
-    return after - len(before), written, fresh
+    patches = [r for r in _patch_rows(index) if r["id"] not in listed]
+    return after - len(before), written, fresh, patches
