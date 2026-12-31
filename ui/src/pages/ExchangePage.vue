@@ -19,6 +19,8 @@ const SOURCE_ICON = {
   'Gold Mileage': 'gold_mileage',
   'Silver Mileage': 'silver_mileage',
   'Union Chip': 'union_chip',
+  // Its points come from Ordinary Recruit.
+  'Bonus Recruit': 'recruit_voucher',
 } as const
 
 const store = useExchangeStore()

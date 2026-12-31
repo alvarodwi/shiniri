@@ -579,6 +579,16 @@ describe('Exchange', () => {
     expect(canSave(app)).toBe(true)
   })
 
+  it('offers the Bonus Recruit list, with no mileage to spend', async () => {
+    seed(nikkes({ nikke: 'Rapi' }, { nikke: 'Liter' }, { nikke: 'Helm' }))
+    const app = await openForm('exchange', 'Exchange')
+    await field(app, 'Source').setValue('Bonus Recruit')
+    expect(effects(app)).toEqual([])
+    expect(note(app, 'Exchange').get('img').attributes('src')).toContain('/recruit_voucher.webp')
+    await browse(app, 'Target')
+    expect(offered()).toEqual(['Liter', 'Helm'])
+  })
+
   it('says how many sparks the mileage still holds', async () => {
     seed(rows(PROFILE_TAB, { date: '2026-12-19', goldMileage: 1000 }))
     const app = await openForm('exchange', 'Exchange')
@@ -680,6 +690,39 @@ describe('Extra', () => {
     await press(app, 'All Nikke')
     await browse(app, 'Details', true)
     expect(offered()).toContain('Anis')
+  })
+
+  it('suggests the New Year recruits for a guaranteed SSR, by date', async () => {
+    seed()
+    const app = await openForm('extra', 'Extra')
+    const suggested = () =>
+      [...(field(app, 'Info').element.list?.options ?? [])].map((o) => o.value)
+    expect(suggested()).toEqual([])
+    await field(app, 'Type').setValue('Guaranteed SSR')
+    expect(suggested()).toEqual(['Step Up 2027', 'New Year SSR Selection Box 2027'])
+    await field(app, 'Date').setValue('2026-01-02')
+    expect(suggested()).toEqual(['Step Up 2026', 'New Year SSR Selection Box 2026'])
+    await field(app, 'Type').setValue('Welfare Pass')
+    expect(suggested()).toEqual([])
+  })
+
+  it('logs a Step Up that gave no SSR', async () => {
+    const api = seed()
+    const app = await openForm('extra', 'Extra')
+    await field(app, 'Type').setValue('Guaranteed SSR')
+    await field(app, 'Info').setValue('Step Up 2027')
+    // Picking a suggestion fills Info only.
+    expect(field(app, 'Gems').element.value).toBe('')
+    expect(field(app, 'Pulls').element.value).toBe('')
+    await field(app, 'Gems').setValue('6600')
+    expect(canSave(app)).toBe(false)
+    await field(app, 'Pulls').setValue('31')
+    await save(app)
+
+    await landed(app, "Saved to 'Extra'!A2:I2.")
+    expect(await logged(api, EXTRA_TAB)).toEqual([
+      [TODAY, 'Guaranteed SSR', 'Step Up 2027', '', '6600', '31', '0'],
+    ])
   })
 
   it('logs a guaranteed SSR, with its gems and pulls as typed', async () => {

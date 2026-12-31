@@ -68,6 +68,11 @@ Each form SHALL offer only the SSRs its source can give.
 - **WHEN** the mold type changes after a pick
 - **THEN** picks outside the new pool are dropped
 
+#### Scenario: Bonus Recruit
+
+- **WHEN** the Exchange source is `Bonus Recruit`
+- **THEN** only Liter, Naga, Alice, Tia, Helm, Moran and Mast: Romantic Maid are offered, and no mileage preview is shown
+
 ### Requirement: Event rate-up
 
 The Event form SHALL narrow the rate-up to the banners live on the entry date.
@@ -147,6 +152,44 @@ A purchase SHALL belong to its WIB calendar day, with strictly checked prices.
 - **WHEN** the prices are the old type's untouched fill
 - **THEN** they become the new type's last prices
 
+### Requirement: Guaranteed SSR hits
+
+A `Guaranteed SSR` entry SHALL accept any number of SSRs, including none.
+
+#### Scenario: Step Up with no SSR
+
+- **WHEN** Info, 31 pulls and 6600 gems are filled in and no SSR is picked
+- **THEN** one row is saved with `totalSsr` 0 and a blank `ssrDetails`
+
+#### Scenario: Pulls missing
+
+- **WHEN** the pulls are blank or 0
+- **THEN** the entry can't be saved
+
+### Requirement: Info suggestions
+
+For `Guaranteed SSR`, Info SHALL suggest the New Year Step Up and selector box texts, while any other text can still be typed. A December date SHALL suggest the next year.
+
+#### Scenario: January entry
+
+- **WHEN** the type is `Guaranteed SSR` and the date is 2027-01-01
+- **THEN** Info suggests `Step Up 2027` and `New Year SSR Selection Box 2027`
+
+#### Scenario: Last game day of the year
+
+- **WHEN** the date is 2026-12-31
+- **THEN** the suggestions carry 2027
+
+#### Scenario: Other type
+
+- **WHEN** the type is `Welfare Unit` or `Welfare Pass`
+- **THEN** Info suggests nothing
+
+#### Scenario: Suggestion picked
+
+- **WHEN** a suggestion is picked
+- **THEN** only Info changes
+
 ## Notes
 
 ### Detail: Overcore rows
@@ -165,7 +208,9 @@ Pools by source (`ssrPool`, from the `overspec` and `limited` columns): Ordinary
 Exchange Silver Mileage allow overspec, not limited; Social allows neither; Exchange Gold Mileage
 and Spending allow both. The Pilgrim molds give every non-limited overspec SSR, the other molds none.
 A Union Chip gives only `LIBERATION_UNITS` (`Sin`, `Quency`, `Guilty`, `Nihilister`), by exact name
-(`types/exchange.ts`). Changing the mold type or source prunes picks outside the new pool
+(`types/exchange.ts`). Bonus Recruit gives only `BONUS_RECRUIT_UNITS` (`Liter`, `Naga`, `Alice`, `Tia`,
+`Helm`, `Moran`, `Mast: Romantic Maid`), also by exact name: a fixed list, edited when the game changes
+it. Its cap of 14 exchanges is not enforced. Changing the mold type or source prunes picks outside the new pool
 (`setMoldType`, `setSource`).
 
 The Mold page picks a family (`MOLD_FAMILIES`) and Normal or Perfect, and `moldType` turns the pair into
@@ -217,7 +262,11 @@ like Event: the rate-up picker uses Event's banner lock and `autofill` (`rateUpP
 (`hitPool`: non-limited SSRs plus the rate-up) with the rate-up as its `pinned` chip. A hit is
 required (exactly one name; misses are not logged). `prune` drops a limited name that is no longer
 the rate-up, for every type. Guaranteed SSR
-needs `sourceDetail`, and its `pulls` is typed, never derived from gems.
+needs `sourceDetail`, and its `pulls` is typed, never derived from gems. It needs no hit: a Step Up can
+give no SSR, saved as `totalSsr` 0 with a blank `ssrDetails`. For this type only, Info suggests
+`Step Up <year>` and `New Year SSR Selection Box <year>` in a `datalist` (`infoSuggestions` in
+`services/other/otherRows.ts`): the year of the entry date, or the next one in December, since the
+New Year patch starts on the last game day of the year. Picking one fills Info only.
 
 ### Detail: Spending
 

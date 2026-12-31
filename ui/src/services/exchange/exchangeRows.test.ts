@@ -43,6 +43,12 @@ describe('exchangePool', () => {
   it('gives only the exact liberation names for Union Chip', () => {
     expect(pool('Union Chip')).toEqual(['Sin', 'Quency'])
   })
+  it('gives only the exact seven names for Bonus Recruit', () => {
+    const seven = ['Liter', 'Naga', 'Alice', 'Tia', 'Helm', 'Moran', 'Mast: Romantic Maid']
+    const others = ['Mast', 'Helm: Aquamarine', 'Rapi']
+    const all = [...others, ...seven].map((name) => nikke(name, 'SSR', 'Elysion'))
+    expect(exchangePool(all, 'Bonus Recruit').map((n) => n.name)).toEqual(seven)
+  })
   it('is empty for Liberation and no source', () => {
     expect(pool('Liberation')).toEqual([])
     expect(pool('')).toEqual([])
@@ -77,6 +83,11 @@ describe('toRows', () => {
     expect(toRows(entry({ copies: '1' }))).toEqual([
       ['2026-11-18', "'Marian: Queen", 'Gold Mileage', "'c7"],
     ])
+  })
+  it('writes Bonus Recruit verbatim', () => {
+    expect(
+      toRows(entry({ source: 'Bonus Recruit', target: 'Mast: Romantic Maid', copies: '1' })),
+    ).toEqual([['2026-11-18', "'Mast: Romantic Maid", 'Bonus Recruit', "'c7"]])
   })
   it.each([
     { date: '' },

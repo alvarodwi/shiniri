@@ -56,6 +56,9 @@ describe('extra facts', () => {
   it('bonus-guests counts SSRs beyond one per guaranteed recruit', () => {
     expect(compute('bonus-guests', ROWS)).toBe('2')
     expect(compute('bonus-guests', [ROWS[6]])).toBe('0')
+    // A Step Up with no SSR takes nothing off the others.
+    const none = ['2027-01-01', 'Guaranteed SSR', '', 0, '']
+    expect(compute('bonus-guests', [...ROWS, none])).toBe('2')
     expect(compute('bonus-guests', [])).toBe('0')
   })
 
