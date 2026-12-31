@@ -290,6 +290,20 @@ def _check(store: Store, now: datetime, log: Callable[[str], None]) -> str:
         return text
 
 
+def _content_command(store: Store, now: datetime, log: Callable[[str], None]) -> str:
+    """The `/content` reply. Runs on the poller thread, so it re-reads config and has its own sheet client."""
+    if not (store.config_dir / "content.json").exists():
+        return "content check is off"
+    ids = json.loads((store.config_dir / "sheets.json").read_text(encoding="utf-8"))
+    token = service_account_token(store.config_dir / "service-account.json")
+    with httpx.Client() as http:
+        gacha_id = ids.get("gacha_spreadsheet_id")
+        gacha = HttpSheets(gacha_id, token, http) if gacha_id else None
+        line = content_pr.run_once(store, game_day(now), log, sheets=gacha, manual=True)
+    log(line)
+    return line
+
+
 def watch(
     store: Store,
     *,
@@ -305,7 +319,12 @@ def watch(
         print(f"{wib_timestamp(clock())} {msg}", flush=True)
 
     if cfg := telegram.load_config(store):
-        telegram.start_poller(store, telegram.Bot(*cfg), log)
+        telegram.start_poller(
+            store,
+            telegram.Bot(*cfg),
+            log,
+            lambda: _content_command(store, clock(), log),
+        )
     try:
         tick = None  # startup: a full check
         while True:

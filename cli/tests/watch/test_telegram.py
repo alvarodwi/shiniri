@@ -74,6 +74,53 @@ def test_render_has_no_external_urls():
     assert "http" not in html and "<table" in html
 
 
+def no_content():
+    raise AssertionError("/content was not asked")
+
+
+def _ask(on_union, on_content, *texts):
+    """The replies to `texts`, all sent in one batch of updates."""
+    import threading
+
+    sent, stop = [], threading.Event()
+
+    class B(Bot):
+        def get_updates(self, offset, timeout=25):
+            if offset == -1:
+                return []
+            stop.set()
+            return [
+                {"update_id": i, "message": {"chat": {"id": 1}, "text": t}}
+                for i, t in enumerate(texts, 1)
+            ]
+
+        def send_message(self, text):
+            sent.append(text)
+
+    telegram.poll(B("t", 1, httpx.Client()), on_union, on_content, stop)
+    return sent
+
+
+def test_content_command_replies_with_the_result():
+    assert _ask(no_content, lambda: "content: nothing new", "/content") == [
+        "content: nothing new"
+    ]
+
+
+def test_a_failed_command_replies_and_does_not_drop_the_other():
+    def boom():
+        raise ValueError("no sheets.json")
+
+    assert _ask(lambda: (None, None), boom, "/content", "/union") == [
+        "no union raid running right now",
+        "/content failed: no sheets.json",
+    ]
+    assert _ask(boom, lambda: "content: nothing new", "/content", "/union") == [
+        "/union failed: no sheets.json",
+        "content: nothing new",
+    ]
+
+
 def test_poll_replies_when_no_live_season():
     import threading
 
@@ -89,7 +136,7 @@ def test_poll_replies_when_no_live_season():
         def send_message(self, text):
             sent.append(text)
 
-    telegram.poll(B("t", 1, httpx.Client()), lambda: (None, None), stop)
+    telegram.poll(B("t", 1, httpx.Client()), lambda: (None, None), no_content, stop)
     assert sent == ["no union raid running right now"]
 
 
@@ -114,7 +161,7 @@ def test_poll_skips_backlog_and_reports_failure():
         raise ValueError("in maintenance")
 
     stop.wait = lambda _: None
-    telegram.poll(B("t", 1, httpx.Client()), boom, stop)
+    telegram.poll(B("t", 1, httpx.Client()), boom, no_content, stop)
     assert calls == [-1, 8]
     assert sent == ["/union failed: in maintenance"]
 
@@ -140,7 +187,9 @@ def _union_command(store, monkeypatch, put):
 
     monkeypatch.setattr(union, "fetch_union", no_live)
     callbacks, sent, stop = [], [], threading.Event()
-    monkeypatch.setattr(telegram, "poll", lambda bot, cb, stop_: callbacks.append(cb))
+    monkeypatch.setattr(
+        telegram, "poll", lambda bot, cb, on_content, stop_: callbacks.append(cb)
+    )
 
     class B(Bot):
         def get_updates(self, offset, timeout=25):
@@ -153,10 +202,10 @@ def _union_command(store, monkeypatch, put):
             sent.append(text)
 
     bot = B("t", 1, real_client())
-    telegram.start_poller(store, bot, lambda line: None)
+    telegram.start_poller(store, bot, lambda line: None, no_content)
     while not callbacks:  # start_poller hands the callback to poll on its own thread
         time.sleep(0.01)
-    real_poll(bot, callbacks[0], stop)
+    real_poll(bot, callbacks[0], no_content, stop)
     return sent
 
 

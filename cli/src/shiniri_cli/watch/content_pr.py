@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -16,10 +17,12 @@ import httpx
 from ..content import assets, banners, news
 from ..content.publish import publish_all
 from ..store import Store
-from . import telegram
+from . import edelweiss, telegram
 
 REPO = "alvarodwi/shiniri"
-TRIES = 2  # the first check after the reset, then one retry an hour later
+TRIES = 2  # failed checks a game day may have
+# the hourly check and `/content` (the poller thread) share data/content-worktree
+_LOCK = threading.Lock()
 
 
 def _exec(cmd: list[str], cwd: Path, env: dict, name: str) -> str:
@@ -150,10 +153,10 @@ async def fetch(store: Store) -> str:
 
 def publish_branch(
     store: Store, cfg: dict, day: str, run=run_git, gh=run_gh, sheets=None
-) -> tuple[str, int, int] | None:
-    """Commit the new content on chore/content-<day> and push it; (branch, banners, notes), or None when no new
-    NIKKE is confirmed. A new NIKKE is confirmed once its banner and its art are both in. Art that failed raises
-    (a failed try); an open content PR raises PrOpen."""
+) -> tuple[str, int, int] | list[dict]:
+    """Commit the new content on chore/content-<day> and push it; (branch, banners, notes), or the patch notes
+    left pending when no new NIKKE is confirmed. A new NIKKE is confirmed once its banner and its art are both in.
+    Art that failed raises (a failed try); an open content PR raises PrOpen."""
     root, wt, branch = (
         store.root,
         store.root / "data" / "content-worktree",
@@ -179,9 +182,9 @@ def publish_branch(
     try:
         run(["read-tree", "HEAD"], wt, env)
         run(["checkout", "--", "ui/public"], wt, env)
-        b, n_, fresh = publish_all(store, wt / "ui" / "public")
+        b, n_, fresh, patches = publish_all(store, wt / "ui" / "public")
         if not fresh:
-            return None  # news alone never opens a PR; it stays in data/ and rides the next one
+            return patches  # news alone never opens a PR; it stays in data/ and rides the next one
         if sheets and (lack := missing_rows(fresh, sheets)):
             raise NotReady(", ".join(lack))
         img = wt / "ui" / "public" / "img"
@@ -198,7 +201,7 @@ def publish_branch(
             raise PrOpen(url)
         run(["add", "-A", "ui/public"], wt, env)
         if not run(["diff", "--cached", "--name-only"], wt, env).strip():
-            return None
+            return []
         run(["commit", "-m", f"chore: content {day}"], wt, env)
         run(["push", "origin", branch], wt, env)
         return branch, b, n_
@@ -235,6 +238,37 @@ def wait_notice(store: Store, lack: str) -> str:
     return ", told telegram"
 
 
+def tell_pending(store: Store, patches: list[dict]) -> str:
+    """Tell Telegram once about each patch note that waits for a new NIKKE banner; a failed send is tried again."""
+    told = store.state().get("content_notes_told", [])
+    new = [r for r in patches if r["id"] not in told]
+    if not new:
+        return ""
+    try:
+        if not (tg := telegram.load_config(store)):
+            return ""
+        telegram.Bot(*tg).send_message(
+            "\n".join(
+                [
+                    "Patch note pending until the next NIKKE banner:",
+                    *(f"- {r['title']}" for r in new),
+                ]
+            )
+        )
+    except Exception as e:  # noqa: BLE001
+        return f", telegram {type(e).__name__}: {e}"
+    store.mark("content_notes_told", told + [r["id"] for r in new])
+    return ", told telegram"
+
+
+def image_reminder(store: Store) -> str:
+    """The push to Edelweiss carries JSON only; its images are committed copies of the ones in this PR."""
+    with contextlib.suppress(Exception):  # a bad edelweiss.json must not stop the link
+        if edelweiss.load_config(store):
+            return "\nAfter merging, sync Edelweiss images."
+    return ""
+
+
 def in_window(now: datetime) -> bool:
     """From 20:00 WIB to the end of the game day (02:59). The game's maintenance has ended at 19:00 UTC+9 (17:00
     WIB), and blablalink's data lags it, so an earlier check could see the calendar ahead of the roledata."""
@@ -250,29 +284,57 @@ def run_once(
     run=run_git,
     gh=run_gh,
     sheets=None,
+    manual: bool = False,
 ) -> str:
-    """One log line, or '' when off or already done today. Never raises."""
+    """One log line, or '' when off, already done today or out of tries. Never raises. `manual` (`/content`)
+    ignores the done mark and the tries, and doesn't wait for a check that is already running."""
+    if not _LOCK.acquire(blocking=not manual):
+        return "content: a check is already running"
+    try:
+        return _run_once(store, day, log, fetch_fn, run, gh, sheets, manual)
+    finally:
+        _LOCK.release()
+
+
+def _run_once(
+    store: Store,
+    day: str,
+    log: Callable[[str], None],
+    fetch_fn,
+    run,
+    gh,
+    sheets,
+    manual: bool,
+) -> str:
     path = store.config_dir / "content.json"
     if not path.exists():
         return ""
     state = store.state()
-    if state.get("content") == day:
-        return ""
-    day_, _, n = state.get("content_try", "").partition("|")
-    tries = int(n) + 1 if day_ == day else 1
-    if tries > TRIES:
-        return ""
-    store.mark("content_try", f"{day}|{tries}")
+    tries = 0  # a manual check never counts as one
+    if not manual:
+        if state.get("content") == day:
+            return ""
+        day_, _, n = state.get("content_try", "").partition("|")
+        tries = int(n) + 1 if day_ == day else 1
+        if tries > TRIES:
+            return ""
+        store.mark("content_try", f"{day}|{tries}")
+
+    def give_back() -> None:  # only a failure uses up a try
+        if not manual:
+            store.mark("content_try", f"{day}|{tries - 1}")
+
     try:
         cfg = json.loads(path.read_text(encoding="utf-8"))
         log(asyncio.run(fetch_fn(store)))
         try:
             done = publish_branch(store, cfg, day, run, gh, sheets)
         except NotReady as e:
-            store.mark("content_try", f"{day}|{tries - 1}")  # waiting is not a try
+            give_back()
             return f"content: waiting for the sheet: {e}" + wait_notice(store, str(e))
         except PrOpen as e:
-            store.mark("content", day)
+            if not manual:  # an early `/content` must not cancel tonight's check
+                store.mark("content", day)
             url = str(e)
             line = f"content: new NIKKE waits, PR open: {url}"
             if state.get("content_blocked") == url:
@@ -288,17 +350,18 @@ def run_once(
             except Exception as te:  # noqa: BLE001
                 return f"{line}, telegram {type(te).__name__}: {te}"
             return line
-        store.mark("content", day)
         store.mark("content_wait", "-")
-        if not done:
-            return "content: nothing new"
+        if isinstance(done, list):
+            give_back()
+            return "content: nothing new" + tell_pending(store, done)
+        store.mark("content", day)
         branch, b, n_ = done
         repo = cfg.get("repo", REPO)
         link = (
             open_pr(gh, store.root, repo, branch, day)
             or f"https://github.com/{repo}/compare/develop...{branch}"
         )
-        text = f"banners +{b} / news +{n_}: {link}"
+        text = f"banners +{b} / news +{n_}: {link}" + image_reminder(store)
         try:  # the push is done and marked: a Telegram failure must not read as a failed run
             if tg := telegram.load_config(store):
                 telegram.Bot(*tg).send_message(text)
