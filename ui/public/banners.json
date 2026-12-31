@@ -838,5 +838,19 @@
   "name": "Quiry: Blind Rudolph",
   "start": "2026-12-10",
   "end": "2026-12-31"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "471",
+  "name": "Snow White: Heavy Arms",
+  "start": "2026-12-31",
+  "end": "2027-01-21"
+ },
+ {
+  "kind": "nikke",
+  "resourceId": "474",
+  "name": "Dorothy: Goddess",
+  "start": "2026-12-31",
+  "end": "2027-01-21"
  }
 ]
