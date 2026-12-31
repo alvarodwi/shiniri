@@ -6,6 +6,7 @@ import RateUpPicker from '@/components/RateUpPicker.vue'
 import SaveButton from '@/components/SaveButton.vue'
 import StickyNote from '@/components/StickyNote.vue'
 import { MAX_COPIES } from '@/config/limits'
+import { infoSuggestions } from '@/services/other/otherRows'
 import { useOtherStore } from '@/stores/otherStore'
 import { usePullForm } from '@/stores/pullForm'
 import { FREE_PULLS, GUARANTEED, OTHER_TYPES } from '@/types/other'
@@ -73,10 +74,18 @@ usePullForm(store)
             id="other-info"
             v-model="store.entry.sourceInfo"
             type="text"
+            list="other-infos"
             placeholder="3.5 Anniv, Step Up 2026, Tutorial"
             autocomplete="off"
             class="input-line w-full"
           />
+          <datalist id="other-infos">
+            <option
+              v-for="s in infoSuggestions(store.entry.sourceType, store.entry.date)"
+              :key="s"
+              :value="s"
+            />
+          </datalist>
           <div v-if="store.entry.sourceType === GUARANTEED" class="grid grid-cols-2 gap-3 pt-1">
             <div class="flex flex-col gap-2">
               <label for="other-gems" class="field-label pt-1">Gems</label>

@@ -65,7 +65,7 @@ export const useExchangeStore = defineStore('exchange', {
       const names = Array<string>(n).fill(target)
       return { from, to: from + n, overcores: findOvercores(names, state.entry.date, state.starts) }
     },
-    // The picked mileage before and after this exchange; null for Union Chip or an unknown balance.
+    // The picked mileage before and after this exchange; null for a source without mileage or an unknown balance.
     spend(state): { kind: MileageKind; before: Mileage; after: number } | null {
       const s = state.entry.source
       const kind = s === 'Gold Mileage' ? 'gold' : s === 'Silver Mileage' ? 'silver' : null

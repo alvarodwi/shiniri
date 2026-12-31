@@ -2,7 +2,7 @@ import { MAX_COPIES } from '@/config/limits'
 import { asText } from '@/services/anomaly/anomalyRows'
 import type { Nikke } from '@/services/nikke/nikkeDatabase'
 import { ssrPool } from '@/services/nikke/nikkePool'
-import { LIBERATION_UNITS, EXCHANGE_SOURCES } from '@/types/exchange'
+import { BONUS_RECRUIT_UNITS, LIBERATION_UNITS, EXCHANGE_SOURCES } from '@/types/exchange'
 import type { ExchangeEntry } from '@/types/exchange'
 import type { Cell } from '@/types/sheet'
 
@@ -14,15 +14,15 @@ export function parseCopies(s: string): number | null {
   return n >= 1 && n <= MAX_COPIES ? n : null
 }
 
+const ssrsNamed = (nikkes: Nikke[], names: readonly string[]) =>
+  nikkes.filter((n) => n.rarity === 'SSR' && names.includes(n.name))
+
 // The SSRs an Exchange source can give; [] when it isn't a source the form offers.
 export function exchangePool(nikkes: Nikke[], source: string): Nikke[] {
   if (source === 'Gold Mileage') return ssrPool(nikkes, { overspec: true, limited: true })
   if (source === 'Silver Mileage') return ssrPool(nikkes, { overspec: true, limited: false })
-  if (source === 'Union Chip') {
-    return nikkes.filter(
-      (n) => n.rarity === 'SSR' && (LIBERATION_UNITS as readonly string[]).includes(n.name),
-    )
-  }
+  if (source === 'Union Chip') return ssrsNamed(nikkes, LIBERATION_UNITS)
+  if (source === 'Bonus Recruit') return ssrsNamed(nikkes, BONUS_RECRUIT_UNITS)
   return []
 }
 
